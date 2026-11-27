@@ -134,4 +134,46 @@ theorem cubic_head_mul_head_transpose (hc : G.IsRegularOfDegree 3) :
       rw [tail_mul_reversal]
     _ = _ := cubic_tail_reversal_head_transpose G hc
 
+theorem tail_mulVec_const (a : ℝ) (v : V) :
+    (tailMatrix G *ᵥ fun _ => a) v = (G.degree v : ℝ) * a := by
+  simp only [Matrix.mulVec, dotProduct, tailMatrix, ite_mul, one_mul, zero_mul,
+    eq_comm (a := v)]
+  rw [← Finset.sum_filter]
+  simp [nsmul_eq_mul, G.dart_fst_fiber_card_eq_degree]
+
+omit [DecidableRel G.Adj] in
+theorem head_transpose_mulVec_const (a : ℝ) :
+    (headMatrix G).transpose *ᵥ (fun _ => a) = fun _ => a := by
+  ext d
+  simp [Matrix.mulVec, dotProduct, headMatrix, ite_mul]
+
+theorem reversal_mulVec_const (a : ℝ) :
+    reversalMatrix G *ᵥ (fun _ => a) = fun _ => a := by
+  ext d
+  simp [Matrix.mulVec, dotProduct, reversalMatrix, ite_mul]
+
+theorem cubic_nonbacktracking_mulVec_one (hc : G.IsRegularOfDegree 3) :
+    nonbacktrackingMatrix G *ᵥ (fun _ => 1) = fun _ => 2 := by
+  rw [nonbacktrackingMatrix_eq, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec]
+  have hU : tailMatrix G *ᵥ (fun _ => 1) = fun _ => (3 : ℝ) := by
+    ext v
+    simp [tail_mulVec_const, hc.degree_eq]
+  rw [hU, head_transpose_mulVec_const, reversal_mulVec_const]
+  ext d
+  norm_num
+
+theorem cubic_nonbacktracking_pow_mulVec_one (hc : G.IsRegularOfDegree 3) (n : ℕ) :
+    nonbacktrackingMatrix G ^ n *ᵥ (fun _ => 1) = fun _ => (2 : ℝ) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ', ← Matrix.mulVec_mulVec, ih]
+    have he : (fun _ : G.Dart => (2 : ℝ) ^ n) =
+        (2 : ℝ) ^ n • (fun _ : G.Dart => (1 : ℝ)) := by
+      ext d
+      simp
+    rw [he, Matrix.mulVec_smul, cubic_nonbacktracking_mulVec_one G hc]
+    ext d
+    simp [pow_succ]
+
 end ErdosGyarfas

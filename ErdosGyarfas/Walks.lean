@@ -44,6 +44,51 @@ theorem Nonbacktracking.of_append_left {u v w : V} (p : G.Walk u v) (q : G.Walk 
     | nil => trivial
     | cons h' p => exact ⟨hp.1, ht⟩
 
+theorem Nonbacktracking.of_append_right {u v w : V} (p : G.Walk u v) (q : G.Walk v w)
+    (hp : Nonbacktracking (p.append q)) : Nonbacktracking q := by
+  induction p with
+  | nil => exact hp
+  | cons _ p ih => exact ih q hp.tail
+
+theorem walk_take_append_drop {u v : V} (p : G.Walk u v) (n : ℕ) :
+    (p.take n).append (p.drop n) = p := by
+  induction p generalizing n with
+  | nil => cases n <;> rfl
+  | cons h p ih =>
+    cases n with
+    | zero => rfl
+    | succ n => exact congrArg (Walk.cons h) (ih n)
+
+theorem walk_length_take {u v : V} (p : G.Walk u v) (n : ℕ) (hn : n ≤ p.length) :
+    (p.take n).length = n := by
+  induction p generalizing n with
+  | nil =>
+    have hn0 : n = 0 := by simpa using hn
+    subst n
+    rfl
+  | cons h p ih =>
+    cases n with
+    | zero => rfl
+    | succ n =>
+      change (p.take n).length + 1 = n + 1
+      rw [ih n (by simpa using hn)]
+
+theorem walk_length_drop {u v : V} (p : G.Walk u v) (n : ℕ) (hn : n ≤ p.length) :
+    (p.drop n).length = p.length - n := by
+  have he := congrArg Walk.length (walk_take_append_drop p n)
+  rw [Walk.length_append, walk_length_take p n hn] at he
+  omega
+
+theorem Nonbacktracking.take {u v : V} {p : G.Walk u v} (hp : Nonbacktracking p) (n : ℕ) :
+    Nonbacktracking (p.take n) := by
+  apply Nonbacktracking.of_append_left (p.take n) (p.drop n)
+  rwa [walk_take_append_drop]
+
+theorem Nonbacktracking.drop {u v : V} {p : G.Walk u v} (hp : Nonbacktracking p) (n : ℕ) :
+    Nonbacktracking (p.drop n) := by
+  apply Nonbacktracking.of_append_right (p.take n) (p.drop n)
+  rwa [walk_take_append_drop]
+
 theorem Nonbacktracking.takeUntil [DecidableEq V] {u v w : V} {p : G.Walk u v}
     (hp : Nonbacktracking p) (hw : w ∈ p.support) :
     Nonbacktracking (p.takeUntil w hw) := by

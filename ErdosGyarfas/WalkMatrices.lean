@@ -79,4 +79,19 @@ theorem cubic_walkPolynomial_entry_nonneg (hc : G.IsRegularOfDegree 3) (n : ℕ)
   rw [cubic_walkPolynomial_eq_card G hc]
   positivity
 
+theorem walkPolynomial_adjacency_transpose (n : ℕ) :
+    (walkPolynomial (G.adjMatrix ℝ) n).transpose = walkPolynomial (G.adjMatrix ℝ) n := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => simp [walkPolynomial]
+    | 1 => simp [walkPolynomial]
+    | 2 => simp [walkPolynomial, pow_two]
+    | n + 3 =>
+      rw [walkPolynomial, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_mul,
+        ih (n + 2) (by omega), ih (n + 1) (by omega)]
+      simp only [SimpleGraph.transpose_adjMatrix, Matrix.transpose_ofNat]
+      rw [(walkPolynomial_commute (G.adjMatrix ℝ) (n + 2)).eq]
+      simp [walkPolynomial, two_mul, mul_two]
+
 end ErdosGyarfas

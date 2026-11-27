@@ -11,3 +11,5 @@ import ErdosGyarfas.NonbacktrackingMatrix
 import ErdosGyarfas.IharaBass
 import ErdosGyarfas.WalkMatrices
 import ErdosGyarfas.WalkCounting
+import ErdosGyarfas.ShortWalks
+import ErdosGyarfas.WalkBounds

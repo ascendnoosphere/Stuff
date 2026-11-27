@@ -136,6 +136,8 @@ The logarithmic witness statement covers the subgraph claim only.
 | [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
 | [WalkMatrices.lean](WalkMatrices.lean) | The matrix recurrence and the equality between polynomial entries and walk counts. |
+| [ShortWalks.lean](ShortWalks.lean) | Short-walk uniqueness and the absence of positive-length returns below the girth. |
+| [WalkBounds.lean](WalkBounds.lean) | Exact cubic walk totals, the girth-dependent return bound, and the local moment identity. |
 | [Polynomials.lean](Polynomials.lean) | Walk-polynomial recurrence, parity, real-root formula, and real-root bounds. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
@@ -152,7 +154,8 @@ The trace interpretation for cyclically nonbacktracking walks still needs a proo
 The Ihara–Bass determinant identity now has a checked proof.
 Its consequences for matrix eigenvalues still need proofs.
 An eigenvalue describes how a matrix scales an eigenvector.
-Further gaps include the low-eigenvalue polynomial bounds and the walk-count estimates.
+The girth-dependent return bound and the local moment identity now have checked proofs.
+Further gaps include the low-eigenvalue polynomial bounds and the repeated-vertex counting estimate.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 

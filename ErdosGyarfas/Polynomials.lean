@@ -10,6 +10,18 @@ def walkPolynomial {R : Type*} [Ring R] (x : R) : ℕ → R
   | 2 => x ^ 2 - 3
   | n + 3 => x * walkPolynomial x (n + 2) - 2 * walkPolynomial x (n + 1)
 
+theorem walkPolynomial_commute {R : Type*} [Ring R] (x : R) (n : ℕ) :
+    Commute x (walkPolynomial x n) := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => exact Commute.one_right x
+    | 1 => exact Commute.refl x
+    | 2 => exact ((Commute.refl x).pow_right 2).sub_right (Nat.cast_commute 3 x).symm
+    | n + 3 =>
+      exact ((Commute.refl x).mul_right (ih (n + 2) (by omega))).sub_right
+        ((Nat.cast_commute 2 x).symm.mul_right (ih (n + 1) (by omega)))
+
 theorem walkPolynomial_at_three (n : ℕ) :
     walkPolynomial (3 : ℝ) (n + 1) = 3 * 2 ^ n := by
   induction n using Nat.twoStepInduction with
