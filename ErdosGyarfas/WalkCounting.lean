@@ -118,4 +118,50 @@ theorem matrix_pow_eq_card_nonbacktrackingWalks (n : ℕ) (u v : V) :
     Finset.card_biUnion (cons_walks_disjoint G u v _)]
   simp only [Finset.card_map, Nat.cast_sum, matrix_pow_mul_head_eq_card_extensions]
 
+/-- Extensions whose full walk has the specified last directed edge. -/
+noncomputable def dartWalks (n : ℕ) (d e : G.Dart) : Finset (G.Walk d.snd e.snd) := by
+  classical
+  exact (dartExtensions G n d e.snd).filter fun p =>
+    (Walk.cons d.adj p).lastDart Walk.not_nil_cons = e
+
+theorem dartWalks_succ (n : ℕ) (d e : G.Dart) :
+    dartWalks G (n + 1) d e = univ.biUnion fun w : G.neighborSet d.snd =>
+      ((dartWalks G n (G.dartOfNeighborSet d.snd w) e).filter
+        fun _ => d.fst ≠ w.val).map
+        ⟨fun p => Walk.cons w.property p, fun _ _ => by simp⟩ := by
+  classical
+  unfold dartWalks
+  rw [dartExtensions_succ, Finset.filter_biUnion]
+  apply Finset.biUnion_congr rfl
+  intro w _
+  rw [Finset.filter_map]
+  congr 1
+  ext p
+  by_cases h : d.fst = w.val <;> simp [Walk.lastDart, h, and_comm, and_left_comm]
+
+/-- Matrix entries count native walks with both endpoint darts fixed. -/
+theorem matrix_pow_eq_card_dartWalks (n : ℕ) (d e : G.Dart) :
+    (nonbacktrackingMatrix G ^ n) d e = (dartWalks G n d e).card := by
+  classical
+  induction n generalizing d with
+  | zero =>
+    rcases d with ⟨⟨a, b⟩, hab⟩
+    rcases e with ⟨⟨c, d⟩, hcd⟩
+    by_cases hbd : b = d
+    · subst d
+      by_cases hac : a = c <;>
+        simp [dartWalks, dartExtensions, SimpleGraph.finsetWalkLength, Nonbacktracking,
+          Walk.lastDart, Finset.filter_singleton, Matrix.one_apply, Dart.ext_iff, Prod.ext_iff, hac]
+    · simp [dartWalks, dartExtensions, SimpleGraph.finsetWalkLength, Nonbacktracking,
+        Matrix.one_apply, Dart.ext_iff, Prod.ext_iff, hbd]
+  | succ n ih =>
+    rw [pow_succ', nonbacktracking_mul_apply, dartWalks_succ,
+      Finset.card_biUnion (cons_walks_disjoint G d.snd e.snd _)]
+    simp only [Nat.cast_sum]
+    apply Finset.sum_congr rfl
+    intro w _
+    by_cases h : d.fst = w.val
+    · simp [h]
+    · simp [h, ih]
+
 end ErdosGyarfas

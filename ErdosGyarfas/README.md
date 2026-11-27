@@ -132,6 +132,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Basic.lean](Basic.lean) | Cycle definitions, cycle length bounds, and cubic degree facts. |
 | [Walks.lean](Walks.lean) | A nonbacktracking return contains a simple cycle. Short walks below the girth are paths. |
 | [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
+| [CyclicTrace.lean](CyclicTrace.lean) | The trace counts rooted cyclically nonbacktracking returns. A strict count comparison gives a simple cycle. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
 | [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
@@ -149,7 +150,7 @@ For a closed walk, this rule can also apply across the last and first edges.
 [Counts.lean](Counts.lean) applies that closing rule.
 It retains the first vertex and the direction of each walk.
 The polynomial matrix entries equal the counts of internally nonbacktracking graph walks.
-The trace interpretation for cyclically nonbacktracking walks still needs a proof.
+The matrix trace equals the number of rooted, oriented, cyclically nonbacktracking returns of each length at least three.
 
 The Ihara–Bass determinant identity now has a checked proof.
 Its consequences for matrix eigenvalues still need proofs.

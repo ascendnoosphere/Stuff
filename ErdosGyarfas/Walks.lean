@@ -89,6 +89,39 @@ theorem Nonbacktracking.drop {u v : V} {p : G.Walk u v} (hp : Nonbacktracking p)
   apply Nonbacktracking.of_append_right (p.take n) (p.drop n)
   rwa [walk_take_append_drop]
 
+theorem nonbacktracking_concat_iff {u v w : V} (p : G.Walk u v) (h : G.Adj v w) :
+    Nonbacktracking (p.concat h) ↔ Nonbacktracking p ∧ (p.Nil ∨ p.penultimate ≠ w) := by
+  induction p with
+  | nil => simp [Walk.concat, Nonbacktracking]
+  | cons h' p ih =>
+    cases p with
+    | nil => simp [Walk.concat, Nonbacktracking]
+    | cons h'' q =>
+      simp only [Walk.concat_cons, Nonbacktracking, Walk.not_nil_cons, false_or,
+        Walk.penultimate_cons_cons] at ih ⊢
+      rw [ih]
+      tauto
+
+theorem lastDart_eq_iff_exists_prefix {u : V} (d : G.Dart) (p : G.Walk u d.snd)
+    (hp : ¬ p.Nil) : p.lastDart hp = d ↔ ∃ r : G.Walk u d.fst, r.concat d.adj = p := by
+  rcases d with ⟨⟨a, b⟩, hadj⟩
+  change G.Walk u b at p
+  change G.Adj a b at hadj
+  constructor
+  · intro he
+    have ha : p.penultimate = a := congrArg (fun d : G.Dart => d.fst) he
+    subst a
+    exact ⟨p.dropLast, p.concat_dropLast hadj⟩
+  · rintro ⟨r, rfl⟩
+    apply Dart.ext
+    simp [Walk.lastDart]
+
+theorem snd_concat_of_not_nil {u v w : V} (p : G.Walk u v) (hp : ¬ p.Nil)
+    (h : G.Adj v w) : (p.concat h).snd = p.snd := by
+  cases p with
+  | nil => exact (hp .nil).elim
+  | cons h' p => simp [Walk.concat_cons, Walk.snd_cons]
+
 theorem Nonbacktracking.takeUntil [DecidableEq V] {u v w : V} {p : G.Walk u v}
     (hp : Nonbacktracking p) (hw : w ∈ p.support) :
     Nonbacktracking (p.takeUntil w hw) := by
