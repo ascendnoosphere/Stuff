@@ -1,0 +1,188 @@
+# Erdős–Gyárfás
+
+This folder contains Lean 4 proof work about cycle lengths in finite simple graphs.
+The formalization is incomplete.
+The main cycle and rank results still need Lean proofs.
+
+## Problem statement
+
+Let $G$ be a nonempty finite simple graph with minimum degree at least three.
+Must $G$ contain a simple cycle of length $2^k$, for some integer $k\ge2$?
+
+See [Erdős Problem 64](https://www.erdosproblems.com/64) for the statement and research links.
+See [Erdős, 1997](https://doi.org/10.1016/S0012-365X(96)00173-2) for an original published source.
+The required lengths are 4, 8, 16, and successive powers of two.
+
+A graph has vertices and edges.
+An edge joins two vertices.
+A simple graph has no loops or repeated edges.
+The degree of a vertex is the number of its neighbours.
+A cubic graph has degree three at each vertex.
+The original problem also includes graphs with larger degrees.
+
+A walk is a sequence of adjacent vertices.
+A path repeats no vertex.
+A simple cycle returns to its first vertex and repeats no other vertex.
+The length of a walk or cycle is its number of edges.
+The girth is the length of the shortest simple cycle.
+A connected graph has a path between each pair of vertices.
+
+A dyadic cycle has length $2^k$, where $k\ge2$.
+A dyadic-free graph has no dyadic cycle.
+The cycle rank of a graph is $|E|-|V|+\kappa$.
+Here, $E$ is its edge set, $V$ is its vertex set, and $\kappa$ is its number of connected components.
+
+## Main statements
+
+All logarithms below have base two.
+Let $n$ be the number of vertices, and let $g$ be the girth.
+
+### Prescribed even cycle lengths
+
+Let the graph be cubic, with $n\ge64$.
+Set $h=\lfloor(g-1)/2\rfloor$.
+The proposed result gives a simple cycle of each even integer length $q$ that satisfies
+
+$$
+q\ge2\log_2 n+4,
+\qquad
+2^{2h}>\frac92nq^2.
+$$
+
+A related result assumes
+
+$$
+g\ge\log_2 n+2\log_2(\log_2 n)+9.
+$$
+
+It gives every even length in
+
+$$
+2\log_2 n+4\le q<\frac{16}{3}\log_2 n.
+$$
+
+This interval contains a power of two.
+These statements permit disconnected graphs.
+
+### An interval under a smaller girth bound
+
+Let the graph be cubic, with $n\ge2^{64}$.
+Set
+
+$$
+t=\log_2 n,\quad \ell=\log_2 t,\quad H=2\ell+2\log_2\ell+10.
+$$
+
+The proposed result assumes
+
+$$
+g\ge\left\lceil4\ell+4\log_2\ell+22\right\rceil.
+$$
+
+It gives a simple cycle of every even integer length $q$ in $[tH,2tH]$.
+
+### A small subgraph with a specified rank
+
+Let the graph be connected and cubic.
+Choose an integer $R\ge3$, with $n>2(R-1)$.
+Set
+
+$$
+\begin{aligned}
+t&=\log_2 n,&u&=\log_2(t+2),&c&=16(R-1)^2,\\
+h&=\left\lceil4c\bigl(u+\log_2(u+2)+2\log_2(c+1)+10\bigr)\right\rceil,\\
+W&=(4R-1)(2h+1),&q&=2^{\lceil\log_2(2ht)\rceil}.
+\end{aligned}
+$$
+
+The proposed result gives one of two outcomes.
+The graph contains a simple cycle of length $q$.
+Or it contains a connected subgraph of rank $R+1$ with at most $W$ edges.
+
+For a dyadic-free graph, set
+
+$$
+R=\left\lfloor\left(\frac{t}{4096u}\right)^{1/3}\right\rfloor.
+$$
+
+Write $r(J)$ for the cycle rank of $J$.
+If $u\ge20$ and $R\ge3$, a further claim gives a connected subgraph $J$ with
+
+$$
+|E(J)|<t,\qquad r(J)=R+1>\frac1{16}(t/u)^{1/3}.
+$$
+
+Another claim removes leaves and replaces degree-two chains with single edges.
+The resulting cubic multigraph has $2R$ vertices and $3R$ edges.
+A multigraph permits loops and repeated edges.
+A loop contributes two to the degree.
+Each new edge retains its chain length as a positive weight.
+The weights preserve cycle lengths.
+This construction and its proof are not yet in Lean.
+
+## Proof status
+
+A Lean theorem contains a checked proof.
+A definition with type `Prop` only specifies a statement.
+[Statements.lean](Statements.lean) contains the unproved main statements above, except the multigraph construction.
+The logarithmic witness statement covers the subgraph claim only.
+
+| File | Checked content |
+| --- | --- |
+| [Basic.lean](Basic.lean) | Cycle definitions, cycle length bounds, and cubic degree facts. |
+| [Walks.lean](Walks.lean) | A nonbacktracking return contains a simple cycle. Short walks below the girth are paths. |
+| [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
+| [Polynomials.lean](Polynomials.lean) | Walk-polynomial recurrence, parity, real-root formula, and real-root bounds. |
+| [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
+| [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
+| [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
+| [Checks.lean](Checks.lean) | Boundary cases for empty graphs, dyadic lengths, and the closing reversal rule. |
+
+A nonbacktracking walk does not reverse an edge at the next step.
+For a closed walk, this rule can also apply across the last and first edges.
+[Counts.lean](Counts.lean) applies that closing rule.
+It retains the first vertex and the direction of each walk.
+The polynomial formulas still need proofs that they count the graph walks.
+
+The missing proofs include the Ihara–Bass determinant identity and its consequences for matrix eigenvalues.
+An eigenvalue describes how a matrix scales an eigenvector.
+Further gaps include the low-eigenvalue polynomial bounds and the walk-count estimates.
+The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
+The checked numerical comparisons do not establish these missing estimates.
+
+## Check the proofs
+
+Install [Lean through elan](https://lean-lang.org/install/).
+Use a terminal in the repository root, one level above this folder.
+Prepare the local build folder.
+Run these commands:
+
+```sh
+mkdir -p Temp
+printf '/Temp/\nAGENTS.md\n' >> .git/info/exclude
+cp ErdosGyarfas/lakefile.lean Temp/lakefile.lean
+printf 'leanprover/lean4:v4.19.0\n' > Temp/lean-toolchain
+cd Temp
+lake update
+lake exe cache get
+lake build
+lake env lean ../ErdosGyarfas/ProofAudit.lean
+```
+
+The tracked [Lake configuration](lakefile.lean) fixes the mathlib revision.
+The commands put the toolchain file, dependency lock file, and build output in `Temp/`.
+The proof audit checks actual transitive dependencies.
+It rejects proof gaps, project axioms, and compiler-based proof evaluation.
+It permits Lean's standard foundations: `propext`, `Classical.choice`, and `Quot.sound`.
+The main statements remain unproved after a successful check.
+
+The local audit test script stays in `Temp/` because the public repository permits only Lean and Markdown files.
+Run `python3 Temp/test-proof-audit.py` from the repository root if that local script is present.
+This test inserts a proof gap, an axiom, and compiler-based evaluation into separate temporary files.
+The test checks that the audit rejects each file.
+
+The source documents are *Prescribed even cycle lengths in cubic graphs*, *A cubic girth bound for even cycle intervals*,
+and *Sparse Rank Witnesses for Dyadic-Free Cubic Graphs*.
+Their full formalization remains incomplete.
+
+The README uses short sentences and defined technical names for the mathematical terms.

@@ -1,0 +1,112 @@
+import ErdosGyarfas.Basic
+
+/-! Internal nonbacktracking permits a reversal at the closing junction. -/
+
+namespace ErdosGyarfas
+
+open SimpleGraph
+
+variable {V : Type*} {G : SimpleGraph V}
+
+def Nonbacktracking : {u v : V} → G.Walk u v → Prop
+  | _, _, .nil => True
+  | _, _, .cons _ .nil => True
+  | u, _, .cons _ (.cons (v := w) h p) => u ≠ w ∧ Nonbacktracking (.cons h p)
+
+theorem Nonbacktracking.tail {u v w : V} {h : G.Adj u v} {p : G.Walk v w}
+    (hp : Nonbacktracking (.cons h p)) : Nonbacktracking p := by
+  cases p with
+  | nil => trivial
+  | cons _ _ => exact hp.2
+
+theorem isPath_nonbacktracking {u v : V} {p : G.Walk u v} (hp : p.IsPath) :
+    Nonbacktracking p := by
+  induction p with
+  | nil => trivial
+  | cons h p ih =>
+    have ht := ih hp.of_cons
+    cases p with
+    | nil => trivial
+    | cons h' q =>
+      refine ⟨?_, ht⟩
+      have hn := (SimpleGraph.Walk.cons_isPath_iff _ _ |>.mp hp).2
+      intro he
+      apply hn
+      simp [SimpleGraph.Walk.support_cons, he]
+
+theorem Nonbacktracking.of_append_left {u v w : V} (p : G.Walk u v) (q : G.Walk v w)
+    (hp : Nonbacktracking (p.append q)) : Nonbacktracking p := by
+  induction p with
+  | nil => trivial
+  | cons h p ih =>
+    have ht := ih q hp.tail
+    cases p with
+    | nil => trivial
+    | cons h' p => exact ⟨hp.1, ht⟩
+
+theorem Nonbacktracking.takeUntil [DecidableEq V] {u v w : V} {p : G.Walk u v}
+    (hp : Nonbacktracking p) (hw : w ∈ p.support) :
+    Nonbacktracking (p.takeUntil w hw) := by
+  apply Nonbacktracking.of_append_left (p.takeUntil w hw) (p.dropUntil w hw)
+  rwa [p.take_spec hw]
+
+theorem Nonbacktracking.cons_takeUntil [DecidableEq V] {u v w z : V}
+    {h : G.Adj u v} {p : G.Walk v w} (hp : Nonbacktracking (.cons h p))
+    (hz : z ∈ p.support) : Nonbacktracking (.cons h (p.takeUntil z hz)) := by
+  apply Nonbacktracking.of_append_left (.cons h (p.takeUntil z hz)) (p.dropUntil z hz)
+  simpa only [SimpleGraph.Walk.cons_append, p.take_spec hz] using hp
+
+/-- A nonbacktracking closed walk whose tail is a path is a simple cycle. -/
+theorem cycle_of_tail_path {u v : V} (h : G.Adj u v) (p : G.Walk v u)
+    (hn : Nonbacktracking (.cons h p)) (hp : p.IsPath) : (SimpleGraph.Walk.cons h p).IsCycle := by
+  apply (SimpleGraph.Walk.cons_isCycle_iff p h).mpr
+  refine ⟨hp, ?_⟩
+  cases p with
+  | nil => exact (h.ne rfl).elim
+  | @cons v w u h' q =>
+    intro he
+    simp only [SimpleGraph.Walk.edges_cons, List.mem_cons] at he
+    rcases he with he | he
+    · have he' : u = w := by simpa [Sym2.eq_iff, h.ne] using he
+      exact hn.1 he'
+    · exact (SimpleGraph.Walk.cons_isPath_iff _ _ |>.mp hp).2
+        (q.snd_mem_support_of_mem_edges he)
+
+/-- A repeated vertex in an internally nonbacktracking walk supplies a simple cycle. -/
+theorem nonbacktracking_path_or_cycle [DecidableEq V] {u v : V} (p : G.Walk u v)
+    (hn : Nonbacktracking p) :
+    p.IsPath ∨ ∃ q, HasCycleLength G q ∧ q ≤ p.length := by
+  induction p with
+  | nil => exact Or.inl .nil
+  | @cons u v z h p ih =>
+    rcases ih hn.tail with hp | ⟨q, hq, hle⟩
+    · by_cases hu : u ∈ p.support
+      · have hc := cycle_of_tail_path h (p.takeUntil u hu)
+          (Nonbacktracking.cons_takeUntil hn hu)
+          (hp.takeUntil hu)
+        exact Or.inr ⟨_, ⟨u, _, hc, rfl⟩,
+          Nat.add_le_add_right (p.length_takeUntil_le hu) 1⟩
+      · exact Or.inl (hp.cons hu)
+    · exact Or.inr ⟨q, hq, by simpa using Nat.le_trans hle (Nat.le_succ _)⟩
+
+theorem nonbacktracking_return_contains_cycle [DecidableEq V] {v : V} (p : G.Walk v v)
+    (hn : Nonbacktracking p) (hpos : 0 < p.length) :
+    ∃ q, HasCycleLength G q ∧ q ≤ p.length := by
+  rcases nonbacktracking_path_or_cycle p hn with hp | hc
+  · have := (SimpleGraph.Walk.isPath_iff_eq_nil _).mp hp
+    simp [this] at hpos
+  · exact hc
+
+theorem nonbacktracking_isPath_of_length_lt_girth [DecidableEq V] {u v : V}
+    (p : G.Walk u v) (hn : Nonbacktracking p) (hl : p.length < G.girth) : p.IsPath := by
+  rcases nonbacktracking_path_or_cycle p hn with hp | ⟨q, hq, hle⟩
+  · exact hp
+  · have hg := HasCycleLength.girth_le G hq
+    omega
+
+theorem nonbacktracking_return_girth_le [DecidableEq V] {v : V} (p : G.Walk v v)
+    (hn : Nonbacktracking p) (hl : 0 < p.length) : G.girth ≤ p.length := by
+  obtain ⟨q, hq, hle⟩ := nonbacktracking_return_contains_cycle p hn hl
+  exact (HasCycleLength.girth_le G hq).trans hle
+
+end ErdosGyarfas
