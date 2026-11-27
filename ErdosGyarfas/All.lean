@@ -7,3 +7,7 @@ import ErdosGyarfas.Correlation
 import ErdosGyarfas.Parameters
 import ErdosGyarfas.Certificates
 import ErdosGyarfas.Checks
+import ErdosGyarfas.NonbacktrackingMatrix
+import ErdosGyarfas.IharaBass
+import ErdosGyarfas.WalkMatrices
+import ErdosGyarfas.WalkCounting

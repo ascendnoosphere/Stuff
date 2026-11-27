@@ -4,14 +4,14 @@ import Mathlib.Tactic
 
 namespace ErdosGyarfas
 
-def walkPolynomial (x : ℝ) : ℕ → ℝ
+def walkPolynomial {R : Type*} [Ring R] (x : R) : ℕ → R
   | 0 => 1
   | 1 => x
   | 2 => x ^ 2 - 3
   | n + 3 => x * walkPolynomial x (n + 2) - 2 * walkPolynomial x (n + 1)
 
 theorem walkPolynomial_at_three (n : ℕ) :
-    walkPolynomial 3 (n + 1) = 3 * 2 ^ n := by
+    walkPolynomial (3 : ℝ) (n + 1) = 3 * 2 ^ n := by
   induction n using Nat.twoStepInduction with
   | zero => norm_num [walkPolynomial]
   | one => norm_num [walkPolynomial]

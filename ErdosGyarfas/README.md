@@ -132,6 +132,10 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Basic.lean](Basic.lean) | Cycle definitions, cycle length bounds, and cubic degree facts. |
 | [Walks.lean](Walks.lean) | A nonbacktracking return contains a simple cycle. Short walks below the girth are paths. |
 | [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
+| [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
+| [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
+| [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
+| [WalkMatrices.lean](WalkMatrices.lean) | The matrix recurrence and the equality between polynomial entries and walk counts. |
 | [Polynomials.lean](Polynomials.lean) | Walk-polynomial recurrence, parity, real-root formula, and real-root bounds. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
@@ -142,9 +146,11 @@ A nonbacktracking walk does not reverse an edge at the next step.
 For a closed walk, this rule can also apply across the last and first edges.
 [Counts.lean](Counts.lean) applies that closing rule.
 It retains the first vertex and the direction of each walk.
-The polynomial formulas still need proofs that they count the graph walks.
+The polynomial matrix entries equal the counts of internally nonbacktracking graph walks.
+The trace interpretation for cyclically nonbacktracking walks still needs a proof.
 
-The missing proofs include the Ihara–Bass determinant identity and its consequences for matrix eigenvalues.
+The Ihara–Bass determinant identity now has a checked proof.
+Its consequences for matrix eigenvalues still need proofs.
 An eigenvalue describes how a matrix scales an eigenvector.
 Further gaps include the low-eigenvalue polynomial bounds and the walk-count estimates.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.

@@ -19,7 +19,7 @@ example : ¬ HasCycleLength (⊥ : SimpleGraph (Fin 4)) 4 := by
   rintro ⟨v, p, hp, _⟩
   exact hp.ne_bot rfl
 
-example : walkPolynomial 3 2 = 6 := by norm_num [walkPolynomial]
+example : walkPolynomial (3 : ℝ) 2 = 6 := by norm_num [walkPolynomial]
 
 example : roundPowerTwo 16 = 16 := by
   change 2 ^ ⌈Real.logb (2 : ℕ) (16 : ℕ)⌉₊ = 16
