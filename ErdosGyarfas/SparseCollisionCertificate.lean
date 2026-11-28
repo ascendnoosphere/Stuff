@@ -1,5 +1,6 @@
 import ErdosGyarfas.LongCycleCollisions
 import ErdosGyarfas.CyclicTrace
+import ErdosGyarfas.CycleCounting
 
 /-! The short and long marked-cycle bounds combine into a finite sparse-rank cycle certificate. -/
 
@@ -26,6 +27,24 @@ theorem sparseTraceError_mul_pow (n q : ℕ) (heven : Even q) :
   calc
     _ = (2 * n) * ((2 : ℝ)⁻¹ ^ (q / 2) * 2 ^ (q / 2)) * 2 ^ (q / 2) := by ring
     _ = _ := by rw [hc, mul_one]
+
+theorem normalized_collision_bounds (D T P η E : ℝ) (hP : 0 < P) (hE : 0 ≤ E)
+    (herror : E < 1 - η) (htrace : (1 - η) * P ≤ T) (hscaled : (1 - η) * D ≤ E * T) :
+    0 < T ∧ D / T ≤ E / (1 - η) ∧ (1 - η - E) * P ≤ T - D := by
+  have hη : 0 < 1 - η := by linarith
+  have hT : 0 < T := (mul_pos hη hP).trans_le htrace
+  have hratio : D / T ≤ E / (1 - η) := (div_le_div_iff₀ hT hη).mpr (by
+    simpa only [mul_comm] using hscaled)
+  have hD : D ≤ E / (1 - η) * T := (div_le_iff₀ hT).mp hratio
+  have hdiff : (1 - E / (1 - η)) * T ≤ T - D := by nlinarith only [hD]
+  have hfactor : 0 ≤ 1 - E / (1 - η) := by
+    have he := (div_lt_one hη).mpr herror
+    linarith
+  refine ⟨hT, hratio, ?_⟩
+  calc
+    _ = (1 - E / (1 - η)) * ((1 - η) * P) := by field_simp; ring
+    _ ≤ (1 - E / (1 - η)) * T := mul_le_mul_of_nonneg_left htrace hfactor
+    _ ≤ _ := hdiff
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
@@ -81,7 +100,7 @@ theorem nonsimple_sparse_spectral_bound (hc : G.Connected) (h3 : G.IsRegularOfDe
   have he := (nonsimpleClosed_le_short_add_long G h q hh).trans (add_le_add hsb hl)
   convert he using 1; dsimp only [c, a, Sq]; ring
 
-theorem cubic_sparse_cycle_certificate (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_sparse_cycle_count_certificate (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
@@ -92,7 +111,12 @@ theorem cubic_sparse_cycle_certificate (hc : G.Connected) (h3 : G.IsRegularOfDeg
     (hcancel : (Fintype.card V : ℝ) * (α / 2) ^ (q / 2) = 1)
     (hshort : (2 / α ^ 2) ^ h ≤ 4 * (2 : ℝ)⁻¹ ^ h)
     (herror : sparseCollisionError (Fintype.card V) R h q b < 1 - sparseTraceError (Fintype.card V) q) :
-    HasCycleLength G q := by
+    (1 - sparseTraceError (Fintype.card V) q) * (2 : ℝ) ^ q ≤ Matrix.trace (nonbacktrackingMatrix G ^ q) ∧
+      0 < Matrix.trace (nonbacktrackingMatrix G ^ q) ∧
+      ((nonsimpleClosed G q).card : ℝ) / Matrix.trace (nonbacktrackingMatrix G ^ q) ≤
+        sparseCollisionError (Fintype.card V) R h q b / (1 - sparseTraceError (Fintype.card V) q) ∧
+      ((1 - sparseTraceError (Fintype.card V) q - sparseCollisionError (Fintype.card V) R h q b) * (2 : ℝ) ^ q) /
+        (2 * q) ≤ (cycleCount G q : ℝ) := by
   letI : Nonempty V := hc.nonempty
   let n := Fintype.card V
   let c : ℝ := 16 * ((R - 1 : ℕ) : ℝ) ^ 2
@@ -152,7 +176,27 @@ theorem cubic_sparse_cycle_certificate (hc : G.Connected) (h3 : G.IsRegularOfDeg
           (mul_le_mul_of_nonneg_left hTP (by dsimp [B, c, a]; positivity)))
         (mul_le_mul_of_nonneg_left hTP (by dsimp [C, c]; positivity))
       _ = E * T := by rw [← add_mul, ← add_mul, hEeq]
-  apply hasCycleLength_of_nonsimple_lt_trace G q (by omega)
-  exact (mul_lt_mul_left hηpos).mp (hscaled.trans_lt (mul_lt_mul_of_pos_right herror hTpos))
+  obtain ⟨_, hratio, hdiff⟩ := normalized_collision_bounds D T P η E (by dsimp [P]; positivity) hE0 herror hTP hscaled
+  exact ⟨hTP, hTpos, hratio, cycleCount_lower_of_trace_difference G q (by omega) _ hdiff⟩
+
+theorem cubic_sparse_cycle_certificate (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b < α) (hα2 : α < 2)
+    (q : ℕ) (heven : Even q) (hq : 4 * h ≤ q)
+    (hscale : (b / α) ^ (2 * h) ≤ 4 * ((b / 2) ^ h) ^ 2)
+    (hgap : 1 / (1 - b / α) ≤ 4 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2))
+    (hcancel : (Fintype.card V : ℝ) * (α / 2) ^ (q / 2) = 1)
+    (hshort : (2 / α ^ 2) ^ h ≤ 4 * (2 : ℝ)⁻¹ ^ h)
+    (herror : sparseCollisionError (Fintype.card V) R h q b < 1 - sparseTraceError (Fintype.card V) q) :
+    HasCycleLength G q := by
+  have hcount := (cubic_sparse_cycle_count_certificate G hc h3 h R hh hR horder hno b α hb hbα hα2 q heven hq
+    hscale hgap hcancel hshort herror).2.2.2
+  have hqp : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hpos : 0 < ((1 - sparseTraceError (Fintype.card V) q - sparseCollisionError (Fintype.card V) R h q b) * (2 : ℝ) ^ q) /
+      (2 * q) := div_pos (mul_pos (by linarith only [herror]) (by positivity)) (by positivity)
+  apply (cycleCount_pos_iff_hasCycleLength G q).mp
+  exact_mod_cast hpos.trans_le hcount
 
 end ErdosGyarfas

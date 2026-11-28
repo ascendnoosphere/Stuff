@@ -8,11 +8,18 @@ open SimpleGraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-theorem sparse_cycle_of_no_witness (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem sparse_cycle_count_of_no_witness (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ sparseBudget (Fintype.card V) R) :
-    HasCycleLength G (sparseLength (Fintype.card V) R) := by
+    let n := Fintype.card V
+    let h := sparseRadius n R
+    let q := sparseLength n R
+    let c : ℝ := 16 * ((R - 1 : ℕ) : ℝ) ^ 2
+    let b := 2 - 1 / c
+    HasCycleLength G q ∧
+      ((1 - sparseTraceError n q - sparseCollisionError n R h q b) * (2 : ℝ) ^ q) / (2 * q) ≤
+        (cycleCount G q : ℝ) := by
   letI : Nonempty V := hc.nonempty
   let n := Fintype.card V
   let h := sparseRadius n R
@@ -39,8 +46,20 @@ theorem sparse_cycle_of_no_witness (hc : G.Connected) (h3 : G.IsRegularOfDegree 
     adaptive_exact_cancellation (by omega : 0 < n) hqpos heven
   have hη : sparseTraceError n q < 1 / 8 := sparseTraceError_lt_eighth hn ht hh4 hqlower heven
   have hE : sparseCollisionError n R h q b < 1 / 1024 := sparseCollisionError_lt_one_div_1024 hn hR
-  exact cubic_sparse_cycle_certificate G hc h3 h R hh hR horder hno b α le_rfl hbα hα2 q heven hq4h
-    hscale hgap hcancel hshort (by linarith)
+  have herr : sparseCollisionError n R h q b < 1 - sparseTraceError n q := by linarith
+  have hcount := (cubic_sparse_cycle_count_certificate G hc h3 h R hh hR horder hno b α le_rfl hbα hα2 q heven hq4h
+    hscale hgap hcancel hshort herr).2.2.2
+  have hqp : (0 : ℝ) < q := by exact_mod_cast hqpos
+  have hpos : 0 < ((1 - sparseTraceError n q - sparseCollisionError n R h q b) * (2 : ℝ) ^ q) / (2 * q) :=
+    div_pos (mul_pos (by linarith only [herr]) (by positivity)) (by positivity)
+  exact ⟨(cycleCount_pos_iff_hasCycleLength G q).mp (by exact_mod_cast hpos.trans_le hcount), hcount⟩
+
+theorem sparse_cycle_of_no_witness (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ sparseBudget (Fintype.card V) R) :
+    HasCycleLength G (sparseLength (Fintype.card V) R) :=
+  (sparse_cycle_count_of_no_witness G hc h3 R hR horder hno).1
 
 theorem sparseRankDichotomy {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     SparseRankDichotomy G := by

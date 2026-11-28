@@ -172,6 +172,7 @@ Its proof uses the checked sparse-rank dichotomy.
 | [BufferMass.lean](BufferMass.lean) | The squared eigenvector mass in a core is bounded by its buffer mass, with the original constant. |
 | [CycleSums.lean](CycleSums.lean) | Each distinct cycle gives two oriented returns. The quadratic cycle sum has constant $3c/4$. |
 | [CycleOrientations.lean](CycleOrientations.lean) | Each simple cycle has exactly two rooted orientations. Arbitrary length and vertex weights preserve this count. |
+| [CycleCounting.lean](CycleCounting.lean) | Each undirected cycle of length $q$ gives exactly $2q$ rooted returns. The trace gives the exact cycle count. |
 | [CycleTransport.lean](CycleTransport.lean) | Pulling cycles into a containing core preserves their length and squared vertex mass. |
 | [ShortCycleSums.lean](ShortCycleSums.lean) | Both short-cycle spectral sums have checked proofs with the original constants. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
@@ -189,10 +190,10 @@ Its proof uses the checked sparse-rank dichotomy.
 | [SparseSpectral.lean](SparseSpectral.lean) | The local weighted spectral moment, two-cutoff correlation, and spectral return bound have checked proofs. |
 | [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
 | [LongCycleCollisions.lean](LongCycleCollisions.lean) | Finite geometric and cutoff estimates give the long marked-cycle bound with the original constants. |
-| [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound and trace comparison give a simple cycle under explicit numerical inequalities. |
+| [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound gives the normalized error estimate and the numerical lower bound for the cycle count. |
 | [SparseCutoffs.lean](SparseCutoffs.lean) | The chosen cutoff satisfies the reciprocal gap, finite-power bounds, and trace-error bound. Radius and length bounds also hold. |
 | [SparseErrorBounds.lean](SparseErrorBounds.lean) | The original radius and decay estimates give the strict error bound $E<1/1024$. |
-| [SparseDichotomy.lean](SparseDichotomy.lean) | The sparse-rank dichotomy and logarithmic rank witness have unconditional checked proofs. |
+| [SparseDichotomy.lean](SparseDichotomy.lean) | The sparse-rank dichotomy, logarithmic rank witness, and numerical cycle-count bound have checked proofs. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -286,6 +287,7 @@ The local weighted spectral moment and the two-cutoff correlation now have check
 The short marked-cycle collision estimate now has a checked proof.
 The long marked-cycle estimate now has a checked proof under its explicit cutoff inequalities.
 The final normalization and conditional cycle certificate now have checked proofs.
+The numerical lower bound for the number of undirected simple cycles also has a checked proof.
 The chosen cutoff inequalities and trace-error bound now have checked proofs.
 The final error bound now has a checked proof with the original constant $1/1024$.
 The sparse-rank dichotomy and logarithmic rank witness now have unconditional checked proofs.
@@ -304,6 +306,25 @@ $$
 W_h(v,w)\le\frac{3c}{2}b^h,\qquad
 \sum_w W_h(v,w)^2\le\left(\frac{9c^2}{4}+\frac32\right)b^{2h},\qquad
 W_j(v,v)\le\frac{9c}{4}2^j(b/2)^h.
+$$
+
+Use the prescribed values of $c,h,q,W$ from the rank dichotomy.
+Assume no connected subgraph has rank $R+1$ and at most $W$ edges.
+Write $c_q$ for the number of undirected simple cycles of length $q$.
+Set
+
+$$
+\begin{aligned}
+a&=(b/2)^h,&\eta&=2n\,2^{-q/2},\\
+E&=16c^2q^2a^2+64cqa^2+\frac{9c}{4}q^2a
+  +12c^3q\,2^{-h}+3c(2R-1)\frac qn\,2^{-h}.
+\end{aligned}
+$$
+
+The checked proof gives $\eta<1/8$, $E<1/1024$, and
+
+$$
+c_q\ge\frac{(1-\eta-E)2^q}{2q}>0.
 $$
 The checked numerical comparisons do not establish these missing estimates.
 
