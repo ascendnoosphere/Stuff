@@ -133,6 +133,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Walks.lean](Walks.lean) | A nonbacktracking return contains a simple cycle. Short walks below the girth are paths. |
 | [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
 | [CyclicTrace.lean](CyclicTrace.lean) | The trace counts rooted cyclically nonbacktracking returns. A strict count comparison gives a simple cycle. |
+| [RepeatedVertices.lean](RepeatedVertices.lean) | The marked-return counting estimate and the uniform cubic bound for nonsimple cyclic returns. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
 | [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
@@ -156,7 +157,16 @@ The Ihara–Bass determinant identity now has a checked proof.
 Its consequences for matrix eigenvalues still need proofs.
 An eigenvalue describes how a matrix scales an eigenvector.
 The girth-dependent return bound and the local moment identity now have checked proofs.
-Further gaps include the low-eigenvalue polynomial bounds and the repeated-vertex counting estimate.
+The repeated-vertex counting estimate now has a checked proof.
+It uses the shorter return length and permits periodic walks.
+The uniform cubic bound also has a checked proof:
+
+$$
+D_q\le\frac94nq^2\,2^{q-2h}.
+$$
+
+Here, $D_q$ counts nonsimple cyclically nonbacktracking returns with a specified first vertex and direction.
+Further gaps include the trace lower bound and the low-eigenvalue polynomial bounds.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 

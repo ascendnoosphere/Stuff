@@ -1,6 +1,7 @@
 import ErdosGyarfas.Counts
 import ErdosGyarfas.Parameters
 import ErdosGyarfas.Polynomials
+import ErdosGyarfas.RepeatedVertices
 
 /-! Boundary checks for the definitions and walk conventions. -/
 
@@ -43,5 +44,23 @@ example : ¬ closingReversal.IsCycle := by
   intro h
   have hn := h.support_nodup
   norm_num [closingReversal, SimpleGraph.Walk.support] at hn
+
+/-- Two traversals of a triangle retain the numerical root in the count. -/
+def triangleDouble : (⊤ : SimpleGraph (Fin 3)).Walk 0 0 :=
+  .cons (v := 1) (by decide) (.cons (v := 2) (by decide) (.cons (v := 0) (by decide)
+    (.cons (v := 1) (by decide) (.cons (v := 2) (by decide)
+      (.cons (v := 0) (by decide) .nil)))))
+
+example : (⟨0, triangleDouble, rfl⟩ : RootedReturn (⊤ : SimpleGraph (Fin 3)) 6) ∈
+    nonsimpleClosed ⊤ 6 := by
+  classical
+  simp only [nonsimpleClosed, closedNonbacktracking, Finset.mem_filter, Finset.mem_univ, true_and]
+  refine ⟨⟨?_, by norm_num, ?_⟩, ?_⟩
+  · norm_num [Nonbacktracking, triangleDouble]
+    decide
+  · decide
+  · intro h
+    have hn := h.support_nodup
+    norm_num [triangleDouble, SimpleGraph.Walk.support] at hn
 
 end ErdosGyarfas

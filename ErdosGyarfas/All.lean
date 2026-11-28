@@ -14,3 +14,4 @@ import ErdosGyarfas.WalkCounting
 import ErdosGyarfas.ShortWalks
 import ErdosGyarfas.WalkBounds
 import ErdosGyarfas.CyclicTrace
+import ErdosGyarfas.RepeatedVertices

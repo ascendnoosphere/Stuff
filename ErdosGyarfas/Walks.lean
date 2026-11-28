@@ -50,6 +50,36 @@ theorem Nonbacktracking.of_append_right {u v w : V} (p : G.Walk u v) (q : G.Walk
   | nil => exact hp
   | cons _ p ih => exact ih q hp.tail
 
+theorem snd_append_of_not_nil {u v w : V} (p : G.Walk u v) (q : G.Walk v w)
+    (hp : ¬ p.Nil) : (p.append q).snd = p.snd := by
+  cases p with
+  | nil => exact (hp .nil).elim
+  | cons h p => simp only [Walk.cons_append, Walk.snd_cons]
+
+theorem penultimate_append_of_not_nil {u v w : V} (p : G.Walk u v) (q : G.Walk v w)
+    (hq : ¬ q.Nil) : (p.append q).penultimate = q.penultimate := by
+  induction p with
+  | nil => rfl
+  | cons h p ih =>
+    rw [Walk.cons_append, Walk.penultimate_cons_of_not_nil h _
+      (fun hn => hq (Walk.nil_append_iff.mp hn).2)]
+    exact ih q hq
+
+theorem nonbacktracking_append_iff {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
+    Nonbacktracking (p.append q) ↔
+      Nonbacktracking p ∧ Nonbacktracking q ∧
+        (p.Nil ∨ q.Nil ∨ p.penultimate ≠ q.snd) := by
+  induction p with
+  | nil => simp [Nonbacktracking]
+  | @cons u v z h p ih =>
+    cases p with
+    | nil => cases q <;> simp [Nonbacktracking, Walk.snd_cons, and_comm]
+    | cons h' p =>
+      change (_ ∧ Nonbacktracking ((Walk.cons h' p).append q)) ↔ _
+      rw [ih q]
+      simp only [Nonbacktracking, Walk.not_nil_cons, false_or, Walk.penultimate_cons_cons]
+      tauto
+
 theorem walk_take_append_drop {u v : V} (p : G.Walk u v) (n : ℕ) :
     (p.take n).append (p.drop n) = p := by
   induction p generalizing n with
