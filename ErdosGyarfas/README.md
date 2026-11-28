@@ -150,6 +150,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [ShortWalks.lean](ShortWalks.lean) | Short-walk uniqueness and the absence of positive-length returns below the girth. |
 | [WalkBounds.lean](WalkBounds.lean) | Exact cubic walk totals, the girth-dependent return bound, and the local moment identity. |
 | [Polynomials.lean](Polynomials.lean) | Walk-polynomial recurrence, parity, real-root formula, and real-root bounds. |
+| [PolynomialBounds.lean](PolynomialBounds.lean) | Uniform polynomial bounds on the whole spectral interval, including its boundary points. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
@@ -178,7 +179,8 @@ Here, $D_q$ counts nonsimple cyclically nonbacktracking returns with a specified
 The trace lower bound now has a checked proof.
 It uses the incidence identities, a polynomial doubling identity, and the Cauchy–Schwarz inequality.
 This proof does not require matrix diagonalization.
-Further gaps include polynomial bounds for small eigenvalues in the smaller-girth interval proof.
+The polynomial bounds for small eigenvalues now have checked proofs, including the repeated-root boundary points.
+Their use in the spectral estimates and the remaining interval estimates still needs proofs.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 

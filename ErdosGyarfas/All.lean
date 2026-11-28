@@ -18,3 +18,4 @@ import ErdosGyarfas.RepeatedVertices
 import ErdosGyarfas.TracePolynomials
 import ErdosGyarfas.TraceBounds
 import ErdosGyarfas.PrescribedLengths
+import ErdosGyarfas.PolynomialBounds
