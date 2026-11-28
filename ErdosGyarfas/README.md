@@ -3,7 +3,8 @@
 This folder contains Lean 4 proof work about cycle lengths in finite simple graphs.
 The formalization is incomplete.
 Both cycle interval results and the power-of-two corollary have checked Lean proofs.
-The rank results still need Lean proofs.
+Both stated rank results also have checked Lean proofs.
+The weighted cubic kernel and some standalone matrix statements still need proofs.
 
 ## Problem statement
 
@@ -103,7 +104,7 @@ W&=(4R-1)(2h+1),&q&=2^{\lceil\log_2(2ht)\rceil}.
 \end{aligned}
 $$
 
-The proposed result gives one of two outcomes.
+The checked result gives one of two outcomes.
 The graph contains a simple cycle of length $q$.
 Or it contains a connected subgraph of rank $R+1$ with at most $W$ edges.
 
@@ -114,7 +115,7 @@ R=\left\lfloor\left(\frac{t}{4096u}\right)^{1/3}\right\rfloor.
 $$
 
 Write $r(J)$ for the cycle rank of $J$.
-If $u\ge20$ and $R\ge3$, a further claim gives a connected subgraph $J$ with
+If $u\ge20$ and $R\ge3$, the checked rank result gives a connected subgraph $J$ with
 
 $$
 |E(J)|<t,\qquad r(J)=R+1>\frac1{16}(t/u)^{1/3}.
@@ -136,10 +137,10 @@ A definition with type `Prop` only specifies a statement.
 [Statements.lean](Statements.lean) defines the main statements above, except the multigraph construction.
 [PrescribedLengths.lean](PrescribedLengths.lean) proves `PrescribedEvenLengths` and `OriginalGirthCorollary`.
 [EvenInterval.lean](EvenInterval.lean) proves `EvenCycleInterval`.
-The rank statements remain unproved.
+The rank statements have checked proofs in [SparseDichotomy.lean](SparseDichotomy.lean).
 The logarithmic witness statement covers the subgraph claim only.
 Its numerical bounds have checked proofs.
-Its checked implication requires the sparse-rank dichotomy as an explicit premise.
+Its proof uses the checked sparse-rank dichotomy.
 
 | File | Checked content |
 | --- | --- |
@@ -189,6 +190,9 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
 | [LongCycleCollisions.lean](LongCycleCollisions.lean) | Finite geometric and cutoff estimates give the long marked-cycle bound with the original constants. |
 | [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound and trace comparison give a simple cycle under explicit numerical inequalities. |
+| [SparseCutoffs.lean](SparseCutoffs.lean) | The chosen cutoff satisfies the reciprocal gap, finite-power bounds, and trace-error bound. Radius and length bounds also hold. |
+| [SparseErrorBounds.lean](SparseErrorBounds.lean) | The original radius and decay estimates give the strict error bound $E<1/1024$. |
+| [SparseDichotomy.lean](SparseDichotomy.lean) | The sparse-rank dichotomy and logarithmic rank witness have unconditional checked proofs. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -222,6 +226,10 @@ The matrix trace equals the number of rooted, oriented, cyclically nonbacktracki
 
 The Ihara–Bass determinant identity now has a checked proof.
 Its full description of the directed-edge matrix eigenvalues still needs a proof.
+The supplied general Perron–Frobenius statement still needs its full standalone proof.
+A nonnegative matrix has no negative entries.
+That statement gives a nonnegative eigenvector at the spectral radius.
+The spectral radius is the largest absolute value of the matrix eigenvalues.
 An eigenvalue describes how a matrix scales an eigenvector.
 An eigenvector is a nonzero vector that a matrix scales by one number.
 An eigenbasis is a basis of eigenvectors.
@@ -278,7 +286,10 @@ The local weighted spectral moment and the two-cutoff correlation now have check
 The short marked-cycle collision estimate now has a checked proof.
 The long marked-cycle estimate now has a checked proof under its explicit cutoff inequalities.
 The final normalization and conditional cycle certificate now have checked proofs.
-The chosen cutoff inequalities, final error bound, and weighted-kernel extraction still need proofs.
+The chosen cutoff inequalities and trace-error bound now have checked proofs.
+The final error bound now has a checked proof with the original constant $1/1024$.
+The sparse-rank dichotomy and logarithmic rank witness now have unconditional checked proofs.
+Weighted-kernel extraction still needs a proof.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.
@@ -357,7 +368,7 @@ The commands put the toolchain file, dependency lock file, and build output in `
 The proof audit checks actual transitive dependencies.
 It rejects proof gaps, project axioms, and compiler-based proof evaluation.
 It permits Lean's standard foundations: `propext`, `Classical.choice`, and `Quot.sound`.
-The rank statements remain unproved after a successful check.
+The full source formalization remains incomplete after a successful check.
 
 The local audit test script stays in `Temp/` because the public repository permits only Lean and Markdown files.
 Run `python3 Temp/test-proof-audit.py` from the repository root if that local script is present.

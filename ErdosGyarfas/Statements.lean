@@ -6,7 +6,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
 /-!
 These propositions record the main cycle and rank claims. A definition of a proposition is
 not a proof. `PrescribedLengths.lean` proves the prescribed-length statement and its girth corollary.
-`EvenInterval.lean` proves the smaller-girth interval. The rank statements still need proofs.
+`EvenInterval.lean` proves the smaller-girth interval. `SparseDichotomy.lean` proves both rank statements.
 -/
 
 namespace ErdosGyarfas

@@ -6,7 +6,8 @@ Start with [Erdős–Gyárfás](ErdosGyarfas/README.md).
 
 The formalization is incomplete.
 Both cycle interval results and the power-of-two corollary have checked Lean proofs.
-The rank results still need Lean proofs.
+Both stated rank results also have checked Lean proofs.
+Some source results still need formal proofs.
 
 ## Erdős–Gyárfás problem
 

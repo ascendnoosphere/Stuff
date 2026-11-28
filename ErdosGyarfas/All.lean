@@ -68,3 +68,6 @@ import ErdosGyarfas.CycleOrientations
 import ErdosGyarfas.ShortCycleCollisions
 import ErdosGyarfas.LongCycleCollisions
 import ErdosGyarfas.SparseCollisionCertificate
+import ErdosGyarfas.SparseCutoffs
+import ErdosGyarfas.SparseErrorBounds
+import ErdosGyarfas.SparseDichotomy
