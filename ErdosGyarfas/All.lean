@@ -15,3 +15,6 @@ import ErdosGyarfas.ShortWalks
 import ErdosGyarfas.WalkBounds
 import ErdosGyarfas.CyclicTrace
 import ErdosGyarfas.RepeatedVertices
+import ErdosGyarfas.TracePolynomials
+import ErdosGyarfas.TraceBounds
+import ErdosGyarfas.PrescribedLengths

@@ -2,7 +2,8 @@
 
 This folder contains Lean 4 proof work about cycle lengths in finite simple graphs.
 The formalization is incomplete.
-The main cycle and rank results still need Lean proofs.
+The prescribed-length result and its corollary have checked Lean proofs.
+The smaller-girth interval and rank results still need Lean proofs.
 
 ## Problem statement
 
@@ -21,6 +22,9 @@ A cubic graph has degree three at each vertex.
 The original problem also includes graphs with larger degrees.
 
 A walk is a sequence of adjacent vertices.
+A return is a walk that ends at its first vertex.
+A nonsimple return repeats a vertex before its last step.
+A periodic return follows the same shorter return more than once.
 A path repeats no vertex.
 A simple cycle returns to its first vertex and repeats no other vertex.
 The length of a walk or cycle is its number of edges.
@@ -41,7 +45,7 @@ Let $n$ be the number of vertices, and let $g$ be the girth.
 
 Let the graph be cubic, with $n\ge64$.
 Set $h=\lfloor(g-1)/2\rfloor$.
-The proposed result gives a simple cycle of each even integer length $q$ that satisfies
+The checked result gives a simple cycle of each even integer length $q$ that satisfies
 
 $$
 q\ge2\log_2 n+4,
@@ -49,7 +53,7 @@ q\ge2\log_2 n+4,
 2^{2h}>\frac92nq^2.
 $$
 
-A related result assumes
+The checked corollary assumes
 
 $$
 g\ge\log_2 n+2\log_2(\log_2 n)+9.
@@ -124,7 +128,9 @@ This construction and its proof are not yet in Lean.
 
 A Lean theorem contains a checked proof.
 A definition with type `Prop` only specifies a statement.
-[Statements.lean](Statements.lean) contains the unproved main statements above, except the multigraph construction.
+[Statements.lean](Statements.lean) defines the main statements above, except the multigraph construction.
+[PrescribedLengths.lean](PrescribedLengths.lean) proves `PrescribedEvenLengths` and `OriginalGirthCorollary`.
+The smaller-girth interval and rank statements remain unproved.
 The logarithmic witness statement covers the subgraph claim only.
 
 | File | Checked content |
@@ -133,7 +139,10 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Walks.lean](Walks.lean) | A nonbacktracking return contains a simple cycle. Short walks below the girth are paths. |
 | [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
 | [CyclicTrace.lean](CyclicTrace.lean) | The trace counts rooted cyclically nonbacktracking returns. A strict count comparison gives a simple cycle. |
-| [RepeatedVertices.lean](RepeatedVertices.lean) | The marked-return counting estimate and the uniform cubic bound for nonsimple cyclic returns. |
+| [RepeatedVertices.lean](RepeatedVertices.lean) | The count from cuts at repeated vertices and the uniform cubic bound for nonsimple cyclic returns. |
+| [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
+| [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
+| [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
 | [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
@@ -144,7 +153,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
-| [Checks.lean](Checks.lean) | Boundary cases for empty graphs, dyadic lengths, and the closing reversal rule. |
+| [Checks.lean](Checks.lean) | Boundary cases for empty graphs, dyadic lengths, closing reversals, and periodic returns. |
 
 A nonbacktracking walk does not reverse an edge at the next step.
 For a closed walk, this rule can also apply across the last and first edges.
@@ -166,7 +175,10 @@ D_q\le\frac94nq^2\,2^{q-2h}.
 $$
 
 Here, $D_q$ counts nonsimple cyclically nonbacktracking returns with a specified first vertex and direction.
-Further gaps include the trace lower bound and the low-eigenvalue polynomial bounds.
+The trace lower bound now has a checked proof.
+It uses the incidence identities, a polynomial doubling identity, and the Cauchy–Schwarz inequality.
+This proof does not require matrix diagonalization.
+Further gaps include polynomial bounds for small eigenvalues in the smaller-girth interval proof.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 
@@ -194,7 +206,7 @@ The commands put the toolchain file, dependency lock file, and build output in `
 The proof audit checks actual transitive dependencies.
 It rejects proof gaps, project axioms, and compiler-based proof evaluation.
 It permits Lean's standard foundations: `propext`, `Classical.choice`, and `Quot.sound`.
-The main statements remain unproved after a successful check.
+The smaller-girth interval and rank statements remain unproved after a successful check.
 
 The local audit test script stays in `Temp/` because the public repository permits only Lean and Markdown files.
 Run `python3 Temp/test-proof-audit.py` from the repository root if that local script is present.

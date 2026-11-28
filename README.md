@@ -5,8 +5,8 @@ Each problem has a folder with its name.
 Start with [Erdős–Gyárfás](ErdosGyarfas/README.md).
 
 The formalization is incomplete.
-Lean checks the helper theorems in this repository.
-The main cycle and rank results still need Lean proofs.
+The prescribed-length result and its corollary have checked Lean proofs.
+The smaller-girth interval and rank results still need Lean proofs.
 
 ## Erdős–Gyárfás problem
 
@@ -20,12 +20,15 @@ A graph has vertices and edges.
 An edge joins two vertices.
 A simple graph has no loops or repeated edges.
 The degree of a vertex is the number of its neighbours.
+A cubic graph has degree three at each vertex.
 A simple cycle returns to its first vertex and repeats no other vertex.
 Its length is its number of edges.
+The girth is the length of the shortest simple cycle.
 The required lengths are 4, 8, 16, and successive powers of two.
 
-The [ErdosGyarfas](ErdosGyarfas/README.md) folder contains the definitions, checked helper proofs, and precise main statements.
-The statements alone do not prove the problem or the main results.
+The [ErdosGyarfas](ErdosGyarfas/README.md) folder contains the definitions, checked proofs, and precise main statements.
+The checked cycle results apply to cubic graphs with specified girth bounds.
+They do not prove the general problem above.
 
 ## Check the code
 
@@ -57,8 +60,8 @@ It permits only Lean's standard foundations: `propext`, `Classical.choice`, and 
 These are the standard assumptions of Lean and mathlib.
 This project does not claim independence from those foundations.
 
-A successful check confirms the implemented helper proofs.
-It does not confirm proofs of the unproved main statements.
+A successful check confirms the implemented proofs.
+It does not prove the remaining main statements.
 See the [proof status](ErdosGyarfas/README.md#proof-status) before you use a result.
 
 The public root contains only `README.md` and problem folders.
