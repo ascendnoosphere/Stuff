@@ -22,3 +22,4 @@ import ErdosGyarfas.PolynomialBounds
 import ErdosGyarfas.Spectral
 import ErdosGyarfas.SpectralTrace
 import ErdosGyarfas.SpectralCorrelation
+import ErdosGyarfas.IntervalCertificate

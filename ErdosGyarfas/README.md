@@ -154,6 +154,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Spectral.lean](Spectral.lean) | The adjacency eigenbasis, spectral weights, return estimates, and the local spectral moment bound. |
 | [SpectralTrace.lean](SpectralTrace.lean) | The trace bound for large eigenvalues and the contribution from the eigenvalue three. |
 | [SpectralCorrelation.lean](SpectralCorrelation.lean) | The local correlation estimate for two cutoffs, including zero spectral weight. |
+| [IntervalCertificate.lean](IntervalCertificate.lean) | A finite numerical certificate gives a simple cycle through the checked graph counts and spectral estimates. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
@@ -189,7 +190,8 @@ The polynomial bounds for small eigenvalues now have checked proofs, including t
 Their use in the return estimates now has checked proofs.
 The trace estimate from the large eigenvalues also has a checked proof.
 The correlation estimate now has a checked proof, including zero total spectral weight.
-The finite cycle certificate and its remaining parameter estimates still need proofs.
+The finite cycle certificate now has a checked proof.
+The adaptive parameters for the smaller-girth interval still need a proof of that certificate's numerical inequality.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 
