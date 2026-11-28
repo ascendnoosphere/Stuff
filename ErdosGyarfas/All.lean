@@ -61,3 +61,5 @@ import ErdosGyarfas.CoreWalkPartition
 import ErdosGyarfas.CoreForestLayers
 import ErdosGyarfas.LocalCore
 import ErdosGyarfas.BallWalkBounds
+import ErdosGyarfas.CoreWalkMoments
+import ErdosGyarfas.LocalWalkMoments

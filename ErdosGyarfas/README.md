@@ -182,6 +182,8 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [CoreForestLayers.lean](CoreForestLayers.lean) | Attached tree paths have their core depth. Each depth has at most a binary number of vertices. |
 | [LocalCore.lean](LocalCore.lean) | Connected subgraphs of low rank have proper cores and satisfy the original walk-entry bound. |
 | [BallWalkBounds.lean](BallWalkBounds.lean) | The local ball-entry estimate and the long-return estimate have checked proofs with the original constants. |
+| [CoreWalkMoments.lean](CoreWalkMoments.lean) | Binary exit layers and the core series bound the squared contribution of core-using walks. |
+| [LocalWalkMoments.lean](LocalWalkMoments.lean) | The full local second-moment bound has a checked proof with the original constant. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -266,13 +268,23 @@ The eigenvector mass bound in each buffer now has a checked proof.
 The proof permits positive and negative eigenvalues.
 Both short-cycle spectral sums now have checked proofs.
 The local ball-entry estimate and the long-return estimate now have checked proofs.
-The local second-moment estimate and weighted-kernel extraction still need proofs.
+The local second-moment estimate now has a checked proof.
+The normalized collision estimates, remaining parameter estimates, and weighted-kernel extraction still need proofs.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.
 The connected core construction now preserves rank and gives singly rooted attached trees.
 The walk decomposition through these trees now has a checked proof.
 Tree-only walks and core-using walks cannot have the same endpoint at the same length.
+Let $W_j(v,w)$ count nonbacktracking walks of length $j$ from $v$ to $w$.
+Under the same no-witness hypothesis, set $b=2-1/c$.
+For $h\ge1$ and $j\ge h+1$, the checked local bounds are
+
+$$
+W_h(v,w)\le\frac{3c}{2}b^h,\qquad
+\sum_w W_h(v,w)^2\le\left(\frac{9c^2}{4}+\frac32\right)b^{2h},\qquad
+W_j(v,v)\le\frac{9c}{4}2^j(b/2)^h.
+$$
 The checked numerical comparisons do not establish these missing estimates.
 
 The graph for the buffer mass estimate is finite, simple, and cubic.
