@@ -33,3 +33,5 @@ import ErdosGyarfas.RankParameters
 import ErdosGyarfas.CoreEnergy
 import ErdosGyarfas.CoreWalkBounds
 import ErdosGyarfas.SubgraphRank
+import ErdosGyarfas.RootedTree
+import ErdosGyarfas.SparseWitness

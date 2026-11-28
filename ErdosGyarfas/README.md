@@ -146,6 +146,8 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SimpleCycleMarking.lean](SimpleCycleMarking.lean) | The refined collision count marks a simple cycle of at most half the total length. |
 | [Rank.lean](Rank.lean) | Cycle rank from non-tree edges, exact rank selection, and degree counts for connected graphs. |
 | [SubgraphRank.lean](SubgraphRank.lean) | Rank and edge counts under injective graph maps, and exact rank selection in a subgraph. |
+| [RootedTree.lean](RootedTree.lean) | Breadth-first spanning trees, their short root paths, and connectivity of induced balls. |
+| [SparseWitness.lean](SparseWitness.lean) | Small subgraphs of exact rank from short tree paths, and the ball-rank bound under the no-witness assumption. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -213,6 +215,7 @@ The refined collision count now permits a simple marked cycle of at most half th
 The core matrix coercivity and inverse norm bound now have checked proofs.
 The core walk resolvent has a checked rational formula.
 Finite core walk sums and their uniform count bound also have checked proofs.
+The ball-rank bound now has a checked proof under the no-witness assumption.
 The short-cycle core construction, tree-buffer mass estimate, local ball walk estimates, and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
