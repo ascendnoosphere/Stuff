@@ -23,3 +23,5 @@ import ErdosGyarfas.Spectral
 import ErdosGyarfas.SpectralTrace
 import ErdosGyarfas.SpectralCorrelation
 import ErdosGyarfas.IntervalCertificate
+import ErdosGyarfas.AdaptiveParameters
+import ErdosGyarfas.GeometricError

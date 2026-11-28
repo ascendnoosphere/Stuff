@@ -155,6 +155,8 @@ The logarithmic witness statement covers the subgraph claim only.
 | [SpectralTrace.lean](SpectralTrace.lean) | The trace bound for large eigenvalues and the contribution from the eigenvalue three. |
 | [SpectralCorrelation.lean](SpectralCorrelation.lean) | The local correlation estimate for two cutoffs, including zero spectral weight. |
 | [IntervalCertificate.lean](IntervalCertificate.lean) | A finite numerical certificate gives a simple cycle through the checked graph counts and spectral estimates. |
+| [AdaptiveParameters.lean](AdaptiveParameters.lean) | Cutoff bounds, exact exponential cancellation, girth rounding, and the small trace error. |
+| [GeometricError.lean](GeometricError.lean) | Finite geometric sums and exact constants bound the adaptive exponential error. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
@@ -192,6 +194,9 @@ The trace estimate from the large eigenvalues also has a checked proof.
 The correlation estimate now has a checked proof, including zero total spectral weight.
 The finite cycle certificate now has a checked proof.
 The adaptive parameters for the smaller-girth interval still need a proof of that certificate's numerical inequality.
+Their cutoff bounds, exponential cancellation, and small trace error now have checked proofs.
+The finite geometric error bound also has a checked proof.
+Its adaptive exponential bound has a checked proof with exact constants.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 
