@@ -188,6 +188,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SparseSpectral.lean](SparseSpectral.lean) | The local weighted spectral moment, two-cutoff correlation, and spectral return bound have checked proofs. |
 | [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
 | [LongCycleCollisions.lean](LongCycleCollisions.lean) | Finite geometric and cutoff estimates give the long marked-cycle bound with the original constants. |
+| [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound and trace comparison give a simple cycle under explicit numerical inequalities. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -276,7 +277,8 @@ The local second-moment estimate now has a checked proof.
 The local weighted spectral moment and the two-cutoff correlation now have checked proofs.
 The short marked-cycle collision estimate now has a checked proof.
 The long marked-cycle estimate now has a checked proof under its explicit cutoff inequalities.
-The final normalization, remaining parameter estimates, and weighted-kernel extraction still need proofs.
+The final normalization and conditional cycle certificate now have checked proofs.
+The chosen cutoff inequalities, final error bound, and weighted-kernel extraction still need proofs.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.

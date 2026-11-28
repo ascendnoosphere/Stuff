@@ -67,3 +67,4 @@ import ErdosGyarfas.SparseSpectral
 import ErdosGyarfas.CycleOrientations
 import ErdosGyarfas.ShortCycleCollisions
 import ErdosGyarfas.LongCycleCollisions
+import ErdosGyarfas.SparseCollisionCertificate
