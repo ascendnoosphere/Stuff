@@ -11,6 +11,69 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 def coreNeighborhood (K : G.Subgraph) (h : ℕ) : G.Subgraph :=
   (⊤ : G.Subgraph).induce {v | ∃ u ∈ K.verts, ∃ p : G.Walk u v, p.length ≤ h}
 
+noncomputable def coreDistance (K : G.Subgraph) (v : V) : ℕ :=
+  sInf {n | ∃ u ∈ K.verts, ∃ p : G.Walk u v, p.length = n}
+
+omit [Fintype V] in
+theorem coreDistance_le_walk (K : G.Subgraph) {u v : V} (hu : u ∈ K.verts) (p : G.Walk u v) :
+    coreDistance G K v ≤ p.length := Nat.sInf_le ⟨u, hu, p, rfl⟩
+
+omit [Fintype V] in
+theorem coreDistance_spec (K : G.Subgraph) {v : V}
+    (hv : ∃ u ∈ K.verts, Nonempty (G.Walk u v)) :
+    ∃ u ∈ K.verts, ∃ p : G.Walk u v, p.length = coreDistance G K v := by
+  obtain ⟨u, hu, ⟨p⟩⟩ := hv
+  exact Nat.sInf_mem (s := {n | ∃ u ∈ K.verts, ∃ p : G.Walk u v, p.length = n})
+    ⟨p.length, u, hu, p, rfl⟩
+
+omit [Fintype V] in
+theorem coreDistance_zero_of_mem (K : G.Subgraph) {v : V} (hv : v ∈ K.verts) :
+    coreDistance G K v = 0 := Nat.eq_zero_of_le_zero (coreDistance_le_walk G K hv Walk.nil)
+
+omit [Fintype V] in
+theorem coreDistance_zero_iff (K : G.Subgraph) {v : V}
+    (hv : ∃ u ∈ K.verts, Nonempty (G.Walk u v)) : coreDistance G K v = 0 ↔ v ∈ K.verts := by
+  refine ⟨?_, coreDistance_zero_of_mem G K⟩
+  intro hz
+  obtain ⟨u, hu, p, hp⟩ := coreDistance_spec G K hv
+  have he : u = v := p.eq_of_length_eq_zero (hp.trans hz)
+  exact he ▸ hu
+
+omit [Fintype V] in
+theorem mem_coreNeighborhood_iff (K : G.Subgraph) (h : ℕ) {v : V}
+    (hv : ∃ u ∈ K.verts, Nonempty (G.Walk u v)) :
+    v ∈ (coreNeighborhood G K h).verts ↔ coreDistance G K v ≤ h := by
+  constructor
+  · rintro ⟨u, hu, p, hp⟩
+    exact (coreDistance_le_walk G K hu p).trans hp
+  · intro hle
+    obtain ⟨u, hu, p, hp⟩ := coreDistance_spec G K hv
+    exact ⟨u, hu, p, hp.trans_le hle⟩
+
+omit [Fintype V] in
+theorem coreDistance_predecessor (K : G.Subgraph) (h : ℕ) {v : V}
+    (hv : v ∈ (coreNeighborhood G K h).verts) (hvK : v ∉ K.verts) :
+    ∃ w ∈ (coreNeighborhood G K h).verts, G.Adj v w ∧ coreDistance G K w + 1 = coreDistance G K v := by
+  obtain ⟨u₀, hu₀, p₀, hp₀⟩ := hv
+  have hreach : ∃ u ∈ K.verts, Nonempty (G.Walk u v) := ⟨u₀, hu₀, ⟨p₀⟩⟩
+  obtain ⟨u, hu, p, hp⟩ := coreDistance_spec G K hreach
+  have hp' : p.reverse.length = coreDistance G K v := by simpa only [Walk.length_reverse] using hp
+  generalize hq : p.reverse = q at hp'
+  cases q with
+  | nil => exact (hvK hu).elim
+  | @cons v w u hvw q =>
+    have hlen : q.length + 1 = coreDistance G K v := hp'
+    have hwle : coreDistance G K w ≤ q.length := by
+      simpa only [Walk.length_reverse] using coreDistance_le_walk G K hu q.reverse
+    have hlev : coreDistance G K v ≤ coreDistance G K w + 1 := by
+      obtain ⟨r, hr, a, ha⟩ := coreDistance_spec G K ⟨u, hu, ⟨q.reverse⟩⟩
+      have hh := coreDistance_le_walk G K hr (a.append (Walk.cons hvw.symm Walk.nil))
+      simpa only [Walk.length_append, Walk.length_cons, Walk.length_nil, ha] using hh
+    have hvle := (coreDistance_le_walk G K hu₀ p₀).trans hp₀
+    refine ⟨w, ⟨u, hu, q.reverse, ?_⟩, hvw, by omega⟩
+    simp only [Walk.length_reverse]
+    omega
+
 omit [Fintype V] in
 theorem le_coreNeighborhood (K : G.Subgraph) (h : ℕ) : K ≤ coreNeighborhood G K h := by
   have hverts : K.verts ⊆ (coreNeighborhood G K h).verts :=

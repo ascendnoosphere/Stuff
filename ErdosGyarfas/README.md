@@ -159,6 +159,9 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [CoreMerging.lean](CoreMerging.lean) | Shortest connectors avoid other cores. A merger preserves the rank and edge bounds. |
 | [CoreFamilies.lean](CoreFamilies.lean) | Core mergers preserve short-cycle coverage and increase edge support. A maximal family has no short connector. |
 | [CoreNeighborhood.lean](CoreNeighborhood.lean) | Maximal core families have disjoint neighborhoods. Each core has degrees two or three and a degree-two vertex. |
+| [RootedForest.lean](RootedForest.lean) | Parent edges preserve rank. Decreasing levels exclude cycles and give exactly one root in each forest component. |
+| [CoreExpansion.lean](CoreExpansion.lean) | An extra neighborhood edge gives a short expansion. Its rank increases by one, and its minimum degree remains two. |
+| [CoreBuffers.lean](CoreBuffers.lean) | Disjoint core buffers preserve rank. Removing core edges gives a forest with exactly one core vertex in each component. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -230,7 +233,12 @@ The ball-rank bound now has a checked proof under the no-witness assumption.
 The short-cycle cluster bounds and disjointness now have checked proofs.
 A cluster support is the union of short cycles connected through shared vertices.
 Here, a short cycle has length at most the specified limit $L$.
-The disjoint core construction, eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
+A buffer contains a core and every vertex within the specified graph distance.
+The checked buffer construction removes the core edges.
+The remaining graph is a forest.
+A forest has no simple cycle.
+Each forest component contains exactly one core vertex.
+The buffer vertex counts, eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
 

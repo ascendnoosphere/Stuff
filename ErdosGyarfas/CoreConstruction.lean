@@ -126,4 +126,20 @@ theorem subgraph_cycleRank_mono (J K : G.Subgraph) (hJK : J ≤ K)
   rw [cycleRank_iso e]
   exact subgraph_cycleRank_le K.coe hKc I (e.connected_iff.mp hJc)
 
+/-- With the same vertices, a proper connected extension must increase the rank. -/
+theorem subgraph_eq_of_rank_and_verts (A B : G.Subgraph) (hAB : A ≤ B)
+    (hAc : A.coe.Connected) (hBc : B.coe.Connected)
+    (hverts : A.verts = B.verts) (hrank : cycleRank A.coe = cycleRank B.coe) : A = B := by
+  classical
+  have hA := cycleRank_add_card_vertices A.coe hAc
+  have hB := cycleRank_add_card_vertices B.coe hBc
+  rw [subgraph_edge_card] at hA hB
+  have hvcard : Nat.card A.verts = Nat.card B.verts := congrArg (fun s : Set V => Nat.card s) hverts
+  have hcards : Nat.card B.edgeSet ≤ Nat.card A.edgeSet := by omega
+  have heq : A.edgeSet = B.edgeSet := Set.eq_of_subset_of_ncard_le (Subgraph.edgeSet_mono hAB) hcards
+  ext v w
+  · exact Set.ext_iff.mp hverts v
+  · change s(v, w) ∈ A.edgeSet ↔ s(v, w) ∈ B.edgeSet
+    rw [heq]
+
 end ErdosGyarfas
