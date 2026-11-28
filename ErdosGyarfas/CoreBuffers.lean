@@ -130,12 +130,15 @@ theorem exists_rank_preserving_core_buffers [DecidableRel G.Adj] (hc : G.Connect
   change Nat.card (coreFamilyUnion G F).edgeSet < Nat.card (coreFamilyUnion G F').edgeSet at hlt
   omega
 
-/-- Equal core and buffer ranks exclude every edge outside a singly rooted parent forest. -/
-theorem coreBufferForest_of_rank_eq (K : G.Subgraph) (hKc : K.coe.Connected) (h : ℕ)
+/-- Every buffer edge outside the core follows one decreasing-level parent relation. -/
+theorem exists_coreBufferParents (K : G.Subgraph) (hKc : K.coe.Connected) (h : ℕ)
     (hrank : cycleRank (coreNeighborhood G K h).coe = cycleRank K.coe) :
-    (coreBufferForest G K h).IsAcyclic ∧
-      ∀ c : (coreBufferForest G K h).ConnectedComponent,
-        ∃! v, v ∈ c.supp ∧ v.val ∈ K.verts := by
+    ∃ par : (coreNeighborhood G K h).verts → (coreNeighborhood G K h).verts,
+      (∀ v, coreDistance G K v.val ≠ 0 → (coreBufferForest G K h).Adj v (par v) ∧
+        coreDistance G K (par v).val + 1 = coreDistance G K v.val) ∧
+      ∀ u v, (coreBufferForest G K h).Adj u v →
+        (coreDistance G K v.val + 1 = coreDistance G K u.val ∧ par u = v) ∨
+        (coreDistance G K u.val + 1 = coreDistance G K v.val ∧ par v = u) := by
   classical
   let N := coreNeighborhood G K h
   obtain ⟨parent, T, hKT, hTv, hTc, hTr, _, hparent, hedges, _⟩ := exists_rooted_level_extension G K hKc
@@ -179,6 +182,20 @@ theorem coreBufferForest_of_rank_eq (K : G.Subgraph) (hKc : K.coe.Connected) (h 
     · refine Or.inr ⟨?_, Subtype.ext ((hpar_val v hvK).trans he)⟩
       have hh := (hparent v hv hvK).2.2
       simpa only [he] using hh
+  exact ⟨par, hstep, hedge⟩
+
+/-- Equal core and buffer ranks exclude every edge outside a singly rooted parent forest. -/
+theorem coreBufferForest_of_rank_eq (K : G.Subgraph) (hKc : K.coe.Connected) (h : ℕ)
+    (hrank : cycleRank (coreNeighborhood G K h).coe = cycleRank K.coe) :
+    (coreBufferForest G K h).IsAcyclic ∧
+      ∀ c : (coreBufferForest G K h).ConnectedComponent,
+        ∃! v, v ∈ c.supp ∧ v.val ∈ K.verts := by
+  classical
+  obtain ⟨par, hstep, hedge⟩ := exists_coreBufferParents G K hKc h hrank
+  let level (v : (coreNeighborhood G K h).verts) := coreDistance G K v.val
+  have hzero (v : (coreNeighborhood G K h).verts) : level v = 0 ↔ v.val ∈ K.verts := by
+    obtain ⟨u, hu, p, _⟩ := v.property
+    exact coreDistance_zero_iff G K ⟨u, hu, ⟨p⟩⟩
   refine ⟨isAcyclic_of_parent_levels (coreBufferForest G K h) level par hedge, ?_⟩
   intro c
   simpa only [hzero] using parent_levels_unique_root (coreBufferForest G K h) level par hstep hedge c

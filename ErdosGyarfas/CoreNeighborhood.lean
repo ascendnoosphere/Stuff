@@ -90,6 +90,20 @@ theorem coreNeighborhood_disjoint_of_separated (A B : G.Subgraph) (h : ℕ)
   rw [Walk.length_append, Walk.length_reverse] at hlen
   omega
 
+omit [Fintype V] in
+/-- Before the boundary level, every ambient neighbor lies in the induced buffer. -/
+theorem coreNeighborhood_neighborSet_eq (K : G.Subgraph) (h : ℕ) {v : V}
+    (hv : v ∈ (coreNeighborhood G K h).verts) (hinner : coreDistance G K v < h) :
+    (coreNeighborhood G K h).neighborSet v = G.neighborSet v := by
+  have hvN := hv
+  obtain ⟨u, hu, p, _⟩ := hv
+  obtain ⟨r, hr, q, hq⟩ := coreDistance_spec G K ⟨u, hu, ⟨p⟩⟩
+  ext w
+  refine ⟨fun hw => (coreNeighborhood G K h).adj_sub hw, fun hw => ?_⟩
+  refine ⟨hvN, ⟨r, hr, q.append (Walk.cons hw Walk.nil), ?_⟩, hw⟩
+  simp only [Walk.length_append, Walk.length_cons, Walk.length_nil, hq]
+  omega
+
 /-- Maximal families have disjoint radius-`h` neighborhoods and proper cores. -/
 theorem exists_separated_proper_coreFamily [DecidableRel G.Adj] (hc : G.Connected)
     (h3 : G.IsRegularOfDegree 3) (h R : ℕ) (hR : 1 ≤ R)

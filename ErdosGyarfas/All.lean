@@ -44,3 +44,5 @@ import ErdosGyarfas.CoreNeighborhood
 import ErdosGyarfas.RootedForest
 import ErdosGyarfas.CoreExpansion
 import ErdosGyarfas.CoreBuffers
+import ErdosGyarfas.TreeLayers
+import ErdosGyarfas.BufferLayers

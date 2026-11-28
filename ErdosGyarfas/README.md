@@ -162,6 +162,8 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [RootedForest.lean](RootedForest.lean) | Parent edges preserve rank. Decreasing levels exclude cycles and give exactly one root in each forest component. |
 | [CoreExpansion.lean](CoreExpansion.lean) | An extra neighborhood edge gives a short expansion. Its rank increases by one, and its minimum degree remains two. |
 | [CoreBuffers.lean](CoreBuffers.lean) | Disjoint core buffers preserve rank. Removing core edges gives a forest with exactly one core vertex in each component. |
+| [TreeLayers.lean](TreeLayers.lean) | Exact layer counts and total vertex counts in finite rooted trees with binary branches. |
+| [BufferLayers.lean](BufferLayers.lean) | Cubic buffers have binary tree layers. Each attached tree has exactly $2^h$ vertices, including its core vertex. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -238,7 +240,13 @@ The checked buffer construction removes the core edges.
 The remaining graph is a forest.
 A forest has no simple cycle.
 Each forest component contains exactly one core vertex.
-The buffer vertex counts, eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
+A child is the next vertex farther from the core.
+The degree-two core vertex has one child.
+Each other vertex before the boundary has two children.
+Each attached tree has $2^{j-1}$ vertices at positive depth $j\le h$.
+It has $2^h$ vertices, including its degree-two core vertex.
+These counts give a checked lower bound for each buffer's number of vertices.
+The eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
 
