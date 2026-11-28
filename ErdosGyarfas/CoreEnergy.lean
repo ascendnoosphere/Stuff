@@ -1,5 +1,6 @@
 import ErdosGyarfas.Rank
 import ErdosGyarfas.IharaBass
+import ErdosGyarfas.WalkMatrices
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 
 /-! The quantitative energy bound for a connected proper core. -/
@@ -442,5 +443,79 @@ theorem core_nonbacktracking_det_pos (hc : G.Connected)
     exact mul_pos (pow_pos hβp _) (coreMatrix_det_pos G hc hd hz R hR hr β hβ)
   rw [ihara_bass_reduction G β (by linarith : β ^ 2 ≠ 1)]
   positivity
+
+theorem coreMatrix_expanded (β : ℝ) : coreMatrix G β = β • 1 - G.adjMatrix ℝ +
+    β⁻¹ • (Matrix.diagonal (fun v => (G.degree v : ℝ)) - 1) := by
+  ext v w
+  by_cases h : v = w
+  · subst w
+    simp [coreMatrix, div_eq_mul_inv, smul_eq_mul]
+    ring
+  · simp [coreMatrix, Matrix.one_apply, Matrix.diagonal_apply, h, smul_eq_mul]
+
+theorem coreMatrix_incidence (β : ℝ) (hβ : β ≠ 0) :
+    coreMatrix G β * tailMatrix G =
+      (tailMatrix G - β⁻¹ • headMatrix G) *
+        (β • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G) := by
+  rw [coreMatrix_expanded, Matrix.add_mul, Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul,
+    Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one,
+    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, tail_mul_nonbacktracking]
+  simp only [Matrix.smul_mul, head_mul_nonbacktracking, smul_smul,
+    inv_mul_cancel₀ hβ, mul_inv_cancel₀ hβ, one_smul]
+  module
+
+theorem coreMatrix_head_incidence (β : ℝ) (hβ : β ≠ 0) :
+    (β • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G) *
+      ((headMatrix G).transpose - β⁻¹ • (tailMatrix G).transpose) =
+      (headMatrix G).transpose * coreMatrix G β := by
+  have hh : nonbacktrackingMatrix G * (headMatrix G).transpose =
+      (headMatrix G).transpose * G.adjMatrix ℝ - (tailMatrix G).transpose := by
+    rw [nonbacktrackingMatrix_eq, Matrix.sub_mul, Matrix.mul_assoc,
+      tail_mul_head_transpose, reversal_mul_head_transpose]
+  have ht : nonbacktrackingMatrix G * (tailMatrix G).transpose =
+      (headMatrix G).transpose * (Matrix.diagonal (fun v => (G.degree v : ℝ)) - 1) := by
+    rw [nonbacktrackingMatrix_eq, Matrix.sub_mul, Matrix.mul_assoc,
+      tail_mul_tail_transpose, reversal_mul_tail_transpose, Matrix.mul_sub, Matrix.mul_one]
+  rw [coreMatrix_expanded, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hh, ht,
+    Matrix.mul_add, Matrix.mul_sub, smul_smul, inv_mul_cancel₀ hβ, mul_inv_cancel₀ hβ, one_smul]
+  module
+
+/-- The core walk resolvent has the stated rational expression; convergence is separate. -/
+theorem core_walk_resolvent (hc : G.Connected)
+    (hd : ∀ v, G.degree v = 2 ∨ G.degree v = 3) (hz : ∃ z, G.degree z = 2)
+    (R : ℕ) (hR : 3 ≤ R) (hr : cycleRank G ≤ R) (β : ℝ)
+    (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) :
+    (1 : Matrix V V ℝ) + tailMatrix G *
+      (β • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G)⁻¹ * (headMatrix G).transpose =
+      (β - β⁻¹) • (coreMatrix G β)⁻¹ := by
+  have hr2 : (2 : ℝ) ≤ (R - 1 : ℕ) := by exact_mod_cast (show 2 ≤ R - 1 by omega)
+  have hc64 : (64 : ℝ) ≤ 16 * ((R - 1 : ℕ) : ℝ) ^ 2 := by nlinarith
+  have hi : 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ (1 / 64 : ℝ) := by gcongr
+  have hβp : 0 < β := by linarith
+  let M := β • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G
+  have hM : IsUnit M.det := isUnit_iff_ne_zero.mpr
+    (ne_of_gt (core_nonbacktracking_det_pos G hc hd hz R hR hr β hβ))
+  have hQ : IsUnit (coreMatrix G β).det := isUnit_iff_ne_zero.mpr
+    (ne_of_gt (coreMatrix_det_pos G hc hd hz R hR hr β hβ))
+  have he : coreMatrix G β *
+      (1 + tailMatrix G * M⁻¹ * (headMatrix G).transpose) = (β - β⁻¹) • 1 := by
+    rw [Matrix.mul_add, Matrix.mul_one, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      coreMatrix_incidence G β (ne_of_gt hβp)]
+    change coreMatrix G β + (tailMatrix G - β⁻¹ • headMatrix G) * M * M⁻¹ *
+      (headMatrix G).transpose = _
+    rw [Matrix.mul_nonsing_inv_cancel_right _ _ hM, Matrix.sub_mul, Matrix.smul_mul,
+      tail_mul_head_transpose, head_mul_head_transpose]
+    ext v w
+    by_cases h : v = w
+    · subst w
+      simp [coreMatrix, div_eq_mul_inv, smul_eq_mul]
+      ring
+    · simp [coreMatrix, Matrix.one_apply, Matrix.diagonal_apply, h, smul_eq_mul]
+  have hf := congrArg (fun N => (coreMatrix G β)⁻¹ * N) he
+  dsimp only at hf
+  rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hQ, Matrix.one_mul,
+    Matrix.mul_smul, Matrix.mul_one] at hf
+  exact hf
 
 end ErdosGyarfas

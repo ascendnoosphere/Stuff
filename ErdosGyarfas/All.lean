@@ -31,3 +31,4 @@ import ErdosGyarfas.SimpleCycleMarking
 import ErdosGyarfas.Rank
 import ErdosGyarfas.RankParameters
 import ErdosGyarfas.CoreEnergy
+import ErdosGyarfas.CoreWalkBounds

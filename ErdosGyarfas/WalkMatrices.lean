@@ -16,6 +16,11 @@ theorem tail_mul_nonbacktracking : tailMatrix G * nonbacktrackingMatrix G =
   rw [nonbacktrackingMatrix_eq, Matrix.mul_sub, ← Matrix.mul_assoc,
     tail_mul_head_transpose, tail_mul_reversal]
 
+theorem head_mul_nonbacktracking : headMatrix G * nonbacktrackingMatrix G =
+    (Matrix.diagonal (fun v => (G.degree v : ℝ)) - 1) * tailMatrix G := by
+  rw [nonbacktrackingMatrix_eq, Matrix.mul_sub, ← Matrix.mul_assoc,
+    head_mul_head_transpose, head_mul_reversal, Matrix.sub_mul, Matrix.one_mul]
+
 theorem cubic_head_mul_nonbacktracking (hc : G.IsRegularOfDegree 3) :
     headMatrix G * nonbacktrackingMatrix G = (2 : ℝ) • tailMatrix G := by
   rw [nonbacktrackingMatrix_eq, Matrix.mul_sub, ← Matrix.mul_assoc,

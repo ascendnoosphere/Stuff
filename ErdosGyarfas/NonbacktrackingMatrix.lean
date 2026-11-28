@@ -115,6 +115,12 @@ theorem tail_reversal_head_transpose :
       Matrix.diagonal fun v => (G.degree v : ℝ) := by
   rw [Matrix.mul_assoc, reversal_mul_head_transpose, tail_mul_tail_transpose]
 
+theorem head_mul_head_transpose :
+    headMatrix G * (headMatrix G).transpose = Matrix.diagonal fun v => (G.degree v : ℝ) := by
+  calc
+    _ = tailMatrix G * reversalMatrix G * (headMatrix G).transpose := by rw [tail_mul_reversal]
+    _ = _ := tail_reversal_head_transpose G
+
 theorem cubic_tail_reversal_head_transpose (hc : G.IsRegularOfDegree 3) :
     tailMatrix G * reversalMatrix G * (headMatrix G).transpose = (3 : ℝ) • 1 := by
   rw [tail_reversal_head_transpose]
