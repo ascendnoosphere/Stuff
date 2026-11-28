@@ -25,3 +25,5 @@ import ErdosGyarfas.SpectralCorrelation
 import ErdosGyarfas.IntervalCertificate
 import ErdosGyarfas.AdaptiveParameters
 import ErdosGyarfas.GeometricError
+import ErdosGyarfas.IntervalAnalysis
+import ErdosGyarfas.EvenInterval

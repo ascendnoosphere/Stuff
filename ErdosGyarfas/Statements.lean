@@ -5,8 +5,8 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
 
 /-!
 These propositions record the main cycle and rank claims. A definition of a proposition is
-not a proof. `PrescribedLengths.lean` proves the prescribed-length statement and its stronger-girth
-corollary. The smaller-girth interval and rank statements still need proofs.
+not a proof. `PrescribedLengths.lean` proves the prescribed-length statement and its girth corollary.
+`EvenInterval.lean` proves the smaller-girth interval. The rank statements still need proofs.
 -/
 
 namespace ErdosGyarfas

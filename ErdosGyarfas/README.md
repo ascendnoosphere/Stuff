@@ -2,8 +2,8 @@
 
 This folder contains Lean 4 proof work about cycle lengths in finite simple graphs.
 The formalization is incomplete.
-The prescribed-length result and its corollary have checked Lean proofs.
-The smaller-girth interval and rank results still need Lean proofs.
+Both cycle interval results and the power-of-two corollary have checked Lean proofs.
+The rank results still need Lean proofs.
 
 ## Problem statement
 
@@ -77,7 +77,7 @@ $$
 t=\log_2 n,\quad \ell=\log_2 t,\quad H=2\ell+2\log_2\ell+10.
 $$
 
-The proposed result assumes
+The checked result assumes
 
 $$
 g\ge\left\lceil4\ell+4\log_2\ell+22\right\rceil.
@@ -130,7 +130,8 @@ A Lean theorem contains a checked proof.
 A definition with type `Prop` only specifies a statement.
 [Statements.lean](Statements.lean) defines the main statements above, except the multigraph construction.
 [PrescribedLengths.lean](PrescribedLengths.lean) proves `PrescribedEvenLengths` and `OriginalGirthCorollary`.
-The smaller-girth interval and rank statements remain unproved.
+[EvenInterval.lean](EvenInterval.lean) proves `EvenCycleInterval`.
+The rank statements remain unproved.
 The logarithmic witness statement covers the subgraph claim only.
 
 | File | Checked content |
@@ -157,6 +158,8 @@ The logarithmic witness statement covers the subgraph claim only.
 | [IntervalCertificate.lean](IntervalCertificate.lean) | A finite numerical certificate gives a simple cycle through the checked graph counts and spectral estimates. |
 | [AdaptiveParameters.lean](AdaptiveParameters.lean) | Cutoff bounds, exact exponential cancellation, girth rounding, and the small trace error. |
 | [GeometricError.lean](GeometricError.lean) | Finite geometric sums and exact constants bound the adaptive exponential error. |
+| [IntervalAnalysis.lean](IntervalAnalysis.lean) | Derivative formulas, convexity, normalization, and exact endpoint comparisons for the interval certificate. |
+| [EvenInterval.lean](EvenInterval.lean) | Every even cycle length in the stated interval under the smaller girth bound. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
@@ -193,10 +196,11 @@ Their use in the return estimates now has checked proofs.
 The trace estimate from the large eigenvalues also has a checked proof.
 The correlation estimate now has a checked proof, including zero total spectral weight.
 The finite cycle certificate now has a checked proof.
-The adaptive parameters for the smaller-girth interval still need a proof of that certificate's numerical inequality.
+The adaptive parameters satisfy that certificate's numerical inequality with a checked proof.
 Their cutoff bounds, exponential cancellation, and small trace error now have checked proofs.
 The finite geometric error bound also has a checked proof.
 Its adaptive exponential bound has a checked proof with exact constants.
+The resulting smaller-girth cycle interval now has a checked proof.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 
@@ -224,7 +228,7 @@ The commands put the toolchain file, dependency lock file, and build output in `
 The proof audit checks actual transitive dependencies.
 It rejects proof gaps, project axioms, and compiler-based proof evaluation.
 It permits Lean's standard foundations: `propext`, `Classical.choice`, and `Quot.sound`.
-The smaller-girth interval and rank statements remain unproved after a successful check.
+The rank statements remain unproved after a successful check.
 
 The local audit test script stays in `Temp/` because the public repository permits only Lean and Markdown files.
 Run `python3 Temp/test-proof-audit.py` from the repository root if that local script is present.

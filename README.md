@@ -5,8 +5,8 @@ Each problem has a folder with its name.
 Start with [Erdős–Gyárfás](ErdosGyarfas/README.md).
 
 The formalization is incomplete.
-The prescribed-length result and its corollary have checked Lean proofs.
-The smaller-girth interval and rank results still need Lean proofs.
+Both cycle interval results and the power-of-two corollary have checked Lean proofs.
+The rank results still need Lean proofs.
 
 ## Erdős–Gyárfás problem
 
