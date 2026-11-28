@@ -150,4 +150,36 @@ theorem subgraph_eq_of_rank_and_verts (A B : G.Subgraph) (hAB : A ≤ B)
   · change s(v, w) ∈ A.edgeSet ↔ s(v, w) ∈ B.edgeSet
     rw [heq]
 
+attribute [-instance] SimpleGraph.Subgraph.coeFiniteAt in
+/-- The native core order bound counts its actual degree-two vertices. -/
+theorem subgraph_core_order_le [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
+    (K : G.Subgraph) (hKc : K.coe.Connected)
+    (hmin : ∀ v ∈ K.verts, 2 ≤ Nat.card (K.neighborSet v))
+    (hz : ∃ z ∈ K.verts, Nat.card (K.neighborSet z) = 2) (R : ℕ) (hr : cycleRank K.coe ≤ R) :
+    Nat.card K.verts ≤ (2 * R - 1) * Nat.card {v : V // v ∈ K.verts ∧ Nat.card (K.neighborSet v) = 2} := by
+  classical
+  have hd (v : K.verts) : K.coe.degree v = 2 ∨ K.coe.degree v = 3 := by
+    rw [subgraph_coe_degree_eq_neighbor_card G K v]
+    exact subgraph_degrees_two_or_three G h3 K hmin v.val v.property
+  have hz' : ∃ v : K.verts, K.coe.degree v = 2 := by
+    obtain ⟨z, hzK, hdeg⟩ := hz
+    exact ⟨⟨z, hzK⟩, (subgraph_coe_degree_eq_neighbor_card G K ⟨z, hzK⟩).trans hdeg⟩
+  let Z := {v : K.verts // K.coe.degree v = 2}
+  let W := {v : V // v ∈ K.verts ∧ Nat.card (K.neighborSet v) = 2}
+  let e : Z ≃ W := {
+    toFun := fun v => ⟨v.val.val, v.val.property, (subgraph_coe_degree_eq_neighbor_card G K v.val).symm.trans v.property⟩
+    invFun := fun v => ⟨⟨v.val, v.property.1⟩,
+      (subgraph_coe_degree_eq_neighbor_card G K ⟨v.val, v.property.1⟩).trans v.property.2⟩
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl }
+  have hZ : Fintype.card Z = (univ.filter (fun v : K.verts => K.coe.degree v = 2)).card :=
+    Fintype.card_of_subtype _ (by intro v; simp only [mem_filter, mem_univ, true_and])
+  have hcard : (univ.filter (fun v : K.verts => K.coe.degree v = 2)).card = Nat.card W := by
+    rw [← hZ, ← Nat.card_eq_fintype_card]
+    exact Nat.card_congr e
+  calc
+    _ = Fintype.card K.verts := Nat.card_eq_fintype_card
+    _ ≤ (2 * R - 1) * (univ.filter (fun v : K.verts => K.coe.degree v = 2)).card := core_order_le K.coe hKc hd hz' R hr
+    _ = _ := by rw [hcard]
+
 end ErdosGyarfas

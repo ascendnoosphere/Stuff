@@ -9,6 +9,13 @@ namespace ErdosGyarfas
 
 open SimpleGraph Finset Matrix
 
+theorem core_cutoff_gt_one (R : ℕ) (hR : 3 ≤ R) :
+    1 < (2 : ℝ) - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) := by
+  have hR2 : (2 : ℝ) ≤ (R - 1 : ℕ) := by exact_mod_cast (show 2 ≤ R - 1 by omega)
+  have hc64 : (64 : ℝ) ≤ 16 * ((R - 1 : ℕ) : ℝ) ^ 2 := by nlinarith
+  have hi : 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ (1 / 64 : ℝ) := by gcongr
+  linarith
+
 variable {V : Type*}
 
 def edgeSquare (x : V → ℝ) : Sym2 V → ℝ :=

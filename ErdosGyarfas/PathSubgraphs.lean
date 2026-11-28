@@ -9,6 +9,21 @@ open SimpleGraph Finset
 variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 omit [Fintype V] in
+theorem exists_walk_lift_to_subgraph (K : G.Subgraph) {u v : V} (p : G.Walk u v) :
+    ∀ hp : p.toSubgraph ≤ K, ∃ q : K.coe.Walk
+      ⟨u, hp.1 p.start_mem_verts_toSubgraph⟩ ⟨v, hp.1 p.end_mem_verts_toSubgraph⟩, q.map K.hom = p := by
+  induction p with
+  | nil => intro hp; exact ⟨Walk.nil, rfl⟩
+  | @cons u w v huw p ih =>
+    intro hp
+    have hpK : p.toSubgraph ≤ K := le_sup_right.trans hp
+    obtain ⟨q, hq⟩ := ih hpK
+    have hKuw : K.Adj u w := hp.2 (Or.inl (by simp [subgraphOfAdj_adj]))
+    refine ⟨Walk.cons (show K.coe.Adj ⟨u, hp.1 (Walk.cons huw p).start_mem_verts_toSubgraph⟩
+      ⟨w, hpK.1 p.start_mem_verts_toSubgraph⟩ from hKuw) q, ?_⟩
+    simp only [Walk.map_cons, hq]
+
+omit [Fintype V] in
 theorem path_subgraph_vertex_card {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
     Nat.card p.toSubgraph.verts = p.length + 1 := by
   classical

@@ -38,6 +38,11 @@ noncomputable def nonbacktrackingWalks (n : ℕ) (u v : V) : Finset (G.Walk u v)
   classical
   exact (G.finsetWalkLength n u v).filter Nonbacktracking
 
+@[simp] theorem mem_nonbacktrackingWalks (n : ℕ) (u v : V) (p : G.Walk u v) :
+    p ∈ nonbacktrackingWalks G n u v ↔ p.length = n ∧ Nonbacktracking p := by
+  classical
+  simp only [nonbacktrackingWalks, mem_filter, SimpleGraph.mem_finsetWalkLength_iff]
+
 noncomputable def dartExtensions (n : ℕ) (d : G.Dart) (v : V) :
     Finset (G.Walk d.snd v) := by
   classical

@@ -51,3 +51,6 @@ import ErdosGyarfas.TreeTransfer
 import ErdosGyarfas.BufferEigenSums
 import ErdosGyarfas.ShellEnergy
 import ErdosGyarfas.BufferMass
+import ErdosGyarfas.CycleSums
+import ErdosGyarfas.CycleTransport
+import ErdosGyarfas.ShortCycleSums

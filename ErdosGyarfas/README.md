@@ -169,6 +169,9 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [BufferEigenSums.lean](BufferEigenSums.lean) | The ambient adjacency equation gives the first two layer sums and their recurrence, including negative eigenvalues. |
 | [ShellEnergy.lean](ShellEnergy.lean) | The layer matrices satisfy the energy and squared norm bounds for both signs of the adjacency term. |
 | [BufferMass.lean](BufferMass.lean) | The squared eigenvector mass in a core is bounded by its buffer mass, with the original constant. |
+| [CycleSums.lean](CycleSums.lean) | Each distinct cycle gives two oriented returns. The quadratic cycle sum has constant $3c/4$. |
+| [CycleTransport.lean](CycleTransport.lean) | Pulling cycles into a containing core preserves their length and squared vertex mass. |
+| [ShortCycleSums.lean](ShortCycleSums.lean) | Both short-cycle spectral sums have checked proofs with the original constants. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -254,7 +257,8 @@ It has $2^h$ vertices, including its degree-two core vertex.
 These counts give a checked lower bound for each buffer's number of vertices.
 The eigenvector mass bound in each buffer now has a checked proof.
 The proof permits positive and negative eigenvalues.
-The short-cycle spectral sums, local ball walk estimates, and weighted-kernel extraction still need proofs.
+Both short-cycle spectral sums now have checked proofs.
+The local ball walk estimates and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
 
@@ -275,6 +279,25 @@ If $|\lambda|>2\sqrt2$ and $\beta\ge2-1/c$, the checked proof gives
 $$
 \|\varphi_K\|^2\le c^2\left(\frac2{\beta^2}\right)^h\|\varphi_{N_h(K)}\|^2.
 $$
+
+Let $\mathcal C_h$ contain all simple cycles of length at most $2h+1$.
+Write $|C|$ for the number of edges in a cycle $C$.
+Use $\|\varphi\|^2$ for the squared mass on all vertices.
+The graph is connected.
+Let $R\ge3$ and $h\ge1$, with $n>2(R-1)$.
+Set $W=(4R-1)(2h+1)$.
+Assume no connected subgraph has rank $R+1$ and at most $W$ edges.
+The checked short-cycle bounds are
+
+$$
+\sum_{C\in\mathcal C_h}\beta^{-|C|}\|\varphi_C\|^2
+\le\frac{3c^3}{4}\left(\frac2{\beta^2}\right)^h\|\varphi\|^2,
+\qquad
+\sum_{C\in\mathcal C_h}|C|\beta^{-|C|}
+\le\frac{3c}{4}(2R-1)n\,2^{-h}.
+$$
+
+The second bound also holds for every $\beta\in[2-1/c,2]$.
 
 ## Check the proofs
 

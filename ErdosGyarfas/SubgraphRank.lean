@@ -30,6 +30,50 @@ theorem subgraph_edge_card (J : G.Subgraph) : Nat.card J.coe.edgeSet = Nat.card 
     obtain ⟨a, ha, he⟩ := he
     exact ⟨⟨a, ha⟩, Subtype.ext he⟩
 
+theorem subgraph_comap_map_of_injective (f : H →g G) (hf : Function.Injective f) (D : H.Subgraph) :
+    (D.map f).comap f = D := by
+  ext u v
+  · constructor
+    · rintro ⟨w, hw, he⟩
+      exact hf he ▸ hw
+    · intro hu
+      exact ⟨u, hu, rfl⟩
+  · constructor
+    · rintro ⟨_, a, b, hab, ha, hb⟩
+      exact hf ha ▸ hf hb ▸ hab
+    · intro hab
+      exact ⟨D.adj_sub hab, u, v, hab, rfl, rfl⟩
+
+theorem subgraph_map_comap_inclusion (K C : G.Subgraph) (hCK : C ≤ K) :
+    (C.comap K.hom).map K.hom = C := by
+  ext u v
+  · constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact hw
+    · intro hu
+      exact ⟨⟨u, hCK.1 hu⟩, hu, rfl⟩
+  · constructor
+    · rintro ⟨a, b, ⟨_, hab⟩, rfl, rfl⟩
+      exact hab
+    · intro hab
+      exact ⟨⟨u, hCK.1 (C.edge_vert hab)⟩, ⟨v, hCK.1 (C.edge_vert hab.symm)⟩,
+        ⟨hCK.2 hab, hab⟩, rfl, rfl⟩
+
+def subgraphComapInclusionIso (K C : G.Subgraph) (hCK : C ≤ K) :
+    (C.comap K.hom).coe ≃g C.coe where
+  toFun v := ⟨v.val.val, v.property⟩
+  invFun v := ⟨⟨v.val, hCK.1 v.property⟩, v.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := by
+    intro u v
+    exact ⟨fun h => ⟨hCK.2 h, h⟩, fun h => h.2⟩
+
+theorem subgraph_comap_inclusion_edge_card (K C : G.Subgraph) (hCK : C ≤ K) :
+    Nat.card (C.comap K.hom).edgeSet = Nat.card C.edgeSet := by
+  rw [← subgraph_edge_card, ← subgraph_edge_card]
+  exact Nat.card_congr (subgraphComapInclusionIso K C hCK).mapEdgeSet
+
 /-- The image of an injective graph map has exactly the original graph. -/
 noncomputable def injectiveImageIso (f : H →g G) (hf : Function.Injective f) :
     H ≃g ((⊤ : H.Subgraph).map f).coe where
