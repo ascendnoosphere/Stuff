@@ -133,6 +133,8 @@ A definition with type `Prop` only specifies a statement.
 [EvenInterval.lean](EvenInterval.lean) proves `EvenCycleInterval`.
 The rank statements remain unproved.
 The logarithmic witness statement covers the subgraph claim only.
+Its numerical bounds have checked proofs.
+Its checked implication requires the sparse-rank dichotomy as an explicit premise.
 
 | File | Checked content |
 | --- | --- |
@@ -142,6 +144,8 @@ The logarithmic witness statement covers the subgraph claim only.
 | [CyclicTrace.lean](CyclicTrace.lean) | The trace counts rooted cyclically nonbacktracking returns. A strict count comparison gives a simple cycle. |
 | [RepeatedVertices.lean](RepeatedVertices.lean) | The count from cuts at repeated vertices and the uniform cubic bound for nonsimple cyclic returns. |
 | [SimpleCycleMarking.lean](SimpleCycleMarking.lean) | The refined collision count marks a simple cycle of at most half the total length. |
+| [Rank.lean](Rank.lean) | Cycle rank from non-tree edges, exact rank selection, and degree counts for connected graphs. |
+| [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |

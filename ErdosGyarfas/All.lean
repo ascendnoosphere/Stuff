@@ -28,3 +28,5 @@ import ErdosGyarfas.GeometricError
 import ErdosGyarfas.IntervalAnalysis
 import ErdosGyarfas.EvenInterval
 import ErdosGyarfas.SimpleCycleMarking
+import ErdosGyarfas.Rank
+import ErdosGyarfas.RankParameters
