@@ -36,6 +36,10 @@ A dyadic-free graph has no dyadic cycle.
 The cycle rank of a graph is $|E|-|V|+\kappa$.
 Here, $E$ is its edge set, $V$ is its vertex set, and $\kappa$ is its number of connected components.
 
+A core is a connected subgraph with degree two or three at each vertex.
+A proper core has a vertex of degree two.
+A tree neighborhood consists of a core and trees attached at its degree-two vertices.
+
 ## Main statements
 
 All logarithms below have base two.
@@ -122,6 +126,7 @@ A multigraph permits loops and repeated edges.
 A loop contributes two to the degree.
 Each new edge retains its chain length as a positive weight.
 The weights preserve cycle lengths.
+The resulting graph is the weighted cubic kernel.
 This construction and its proof are not yet in Lean.
 
 ## Proof status
@@ -149,6 +154,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [RootedTree.lean](RootedTree.lean) | Breadth-first spanning trees, their short root paths, and connectivity of induced balls. |
 | [SparseWitness.lean](SparseWitness.lean) | Small subgraphs of exact rank from short tree paths, and the ball-rank bound under the no-witness assumption. |
 | [CoreConstruction.lean](CoreConstruction.lean) | Rank monotonicity for connected subgraphs and existence of degree-two vertices under the core order and rank bounds. |
+| [CycleClusters.lean](CycleClusters.lean) | Strict rank growth from a new cycle, short-cycle cluster bounds, disjoint cluster supports, and coverage of every short cycle. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -217,7 +223,10 @@ The core matrix coercivity and inverse norm bound now have checked proofs.
 The core walk resolvent has a checked rational formula.
 Finite core walk sums and their uniform count bound also have checked proofs.
 The ball-rank bound now has a checked proof under the no-witness assumption.
-The short-cycle core construction, tree-buffer mass estimate, local ball walk estimates, and weighted-kernel extraction still need proofs.
+The short-cycle cluster bounds and disjointness now have checked proofs.
+A cluster support is the union of short cycles connected through shared vertices.
+Here, a short cycle has length at most the specified limit $L$.
+The disjoint core construction, eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
 

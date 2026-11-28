@@ -55,6 +55,27 @@ theorem injectiveImage_edge_card (f : H →g G) (hf : Function.Injective f) :
 
 variable [Fintype V] (G)
 
+theorem graph_neighbor_card_sum : (∑ v : V, Nat.card (G.neighborSet v)) = 2 * Nat.card G.edgeSet := by
+  classical
+  have hd (v : V) : G.degree v = Nat.card (G.neighborSet v) := by
+    rw [← SimpleGraph.card_neighborSet_eq_degree, Nat.card_eq_fintype_card]
+  calc
+    _ = ∑ v : V, G.degree v := sum_congr rfl fun v _ => (hd v).symm
+    _ = 2 * G.edgeFinset.card := G.sum_degrees_eq_twice_card_edges
+    _ = _ := by rw [Nat.card_eq_fintype_card, SimpleGraph.edgeFinset_card]
+
+omit [Fintype V] in
+theorem subgraph_neighbor_card_sum (J : G.Subgraph) [Fintype J.verts] :
+    (∑ v : J.verts, Nat.card (J.neighborSet v)) = 2 * Nat.card J.edgeSet := by
+  classical
+  calc
+    _ = ∑ v : J.verts, Nat.card (J.coe.neighborSet v) := by
+      apply sum_congr rfl
+      intro v _
+      exact (Nat.card_congr (Subgraph.coeNeighborSetEquiv v)).symm
+    _ = 2 * Nat.card J.coe.edgeSet := graph_neighbor_card_sum J.coe
+    _ = _ := by rw [subgraph_edge_card]
+
 theorem subgraph_exists_connected_rank (J : G.Subgraph) (hc : J.coe.Connected)
     (k : ℕ) (hk : k ≤ cycleRank J.coe) :
     ∃ K : G.Subgraph, K ≤ J ∧ K.verts = J.verts ∧ K.coe.Connected ∧
