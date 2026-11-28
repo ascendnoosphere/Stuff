@@ -9,10 +9,9 @@ open SimpleGraph Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-theorem cubic_local_weighted_spectral_moment (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_local_weighted_spectral_moment_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
-    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
-      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
     (u : V) : highSpectralSum G b (2 * h) u ≤
       ((16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 2 / 3) * b ^ (2 * h) := by
@@ -20,13 +19,21 @@ theorem cubic_local_weighted_spectral_moment (hc : G.Connected) (h3 : G.IsRegula
     _ ≤ (4 / 9 : ℝ) * (walkPolynomial (G.adjMatrix ℝ) h ^ 2) u u :=
       cubic_weighted_spectral_moment_le_square G h3 b h u hh
     _ ≤ (4 / 9 : ℝ) * (((9 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 3 / 2) * b ^ (2 * h)) :=
-      mul_le_mul_of_nonneg_left (cubic_local_polynomial_moment_le hc h3 h R hh hR horder hno b hb hb2 u) (by norm_num)
+      mul_le_mul_of_nonneg_left (cubic_local_polynomial_moment_le_of_ball_rank hc h3 h R hh hR horder hball b hb hb2 u) (by norm_num)
     _ = _ := by ring
 
-theorem cubic_local_spectral_correlation (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_local_weighted_spectral_moment (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
+    (u : V) : highSpectralSum G b (2 * h) u ≤
+      ((16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 2 / 3) * b ^ (2 * h) :=
+  cubic_local_weighted_spectral_moment_of_ball_rank G hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b hb hb2 u
+
+theorem cubic_local_spectral_correlation_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
     (hbα : b ≤ α) (hα : 0 < α) (r s : ℕ) (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) :
     (∑ u : V, highSpectralSum G b r u * highSpectralSum G α s u) ≤
@@ -36,8 +43,19 @@ theorem cubic_local_spectral_correlation (hc : G.Connected) (h3 : G.IsRegularOfD
   calc
     _ ≤ ((((16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 2 / 3) * b ^ (2 * h)) / α ^ (2 * h)) *
         highSpectralTotal G α (r + s) := spectral_correlation_of_moment G b α hbα hα h r s hr hs _
-      (by positivity) (fun u => cubic_local_weighted_spectral_moment G hc h3 h R hh hR horder hno b hb hb2 u)
+      (by positivity) (fun u => cubic_local_weighted_spectral_moment_of_ball_rank G hc h3 h R hh hR horder hball b hb hb2 u)
     _ = _ := by rw [div_pow]; ring
+
+theorem cubic_local_spectral_correlation (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
+    (hbα : b ≤ α) (hα : 0 < α) (r s : ℕ) (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) :
+    (∑ u : V, highSpectralSum G b r u * highSpectralSum G α s u) ≤
+      ((16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 2 / 3) * (b / α) ^ (2 * h) *
+        highSpectralTotal G α (r + s) :=
+  cubic_local_spectral_correlation_of_ball_rank G hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b α hb hb2 hbα hα r s hr hs
 
 theorem cubic_sparse_return_spectral_le (h3 : G.IsRegularOfDegree 3)
     (R : ℕ) (hR : 3 ≤ R) (b α : ℝ)

@@ -200,12 +200,12 @@ Its proof uses the checked sparse-rank dichotomy.
 | [CoreWalkPartition.lean](CoreWalkPartition.lean) | The finite walk partition has no squared cross terms. Each core segment bounds its corresponding ambient walk count. |
 | [CoreForestLayers.lean](CoreForestLayers.lean) | Attached tree paths have their core depth. Each depth has at most a binary number of vertices. |
 | [LocalCore.lean](LocalCore.lean) | Connected subgraphs of low rank have proper cores and satisfy the original walk-entry bound. |
-| [BallWalkBounds.lean](BallWalkBounds.lean) | The local ball-entry estimate and the long-return estimate have checked proofs with the original constants. |
+| [BallWalkBounds.lean](BallWalkBounds.lean) | Ball-rank bounds give the local walk-entry and long-return estimates with the original constants. |
 | [CoreWalkMoments.lean](CoreWalkMoments.lean) | Binary exit layers and the core series bound the squared contribution of core-using walks. |
-| [LocalWalkMoments.lean](LocalWalkMoments.lean) | The full local second-moment bound has a checked proof with the original constant. |
-| [SparseSpectral.lean](SparseSpectral.lean) | The local weighted spectral moment, two-cutoff correlation, and spectral return bound have checked proofs. |
+| [LocalWalkMoments.lean](LocalWalkMoments.lean) | Ball-rank bounds give the full local second-moment estimate with the original constant. |
+| [SparseSpectral.lean](SparseSpectral.lean) | Ball-rank bounds give the local weighted spectral moment and two-cutoff correlation. The spectral return bound also has a checked proof. |
 | [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
-| [LongCycleCollisions.lean](LongCycleCollisions.lean) | Finite geometric and cutoff estimates give the long marked-cycle bound with the original constants. |
+| [LongCycleCollisions.lean](LongCycleCollisions.lean) | Ball-rank, geometric, and cutoff estimates give the long marked-cycle bound with the original constants. |
 | [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound gives the normalized error estimate and the numerical lower bound for the cycle count. |
 | [SparseCutoffs.lean](SparseCutoffs.lean) | The chosen cutoff satisfies the reciprocal gap, finite-power bounds, and trace-error bound. Radius and length bounds also hold. |
 | [SparseErrorBounds.lean](SparseErrorBounds.lean) | The original radius and decay estimates give the strict error bound $E<1/1024$. |
@@ -321,6 +321,7 @@ The walk decomposition through these trees now has a checked proof.
 Tree-only walks and core-using walks cannot have the same endpoint at the same length.
 Let $W_j(v,w)$ count nonbacktracking walks of length $j$ from $v$ to $w$.
 Under the same no-witness hypothesis, set $b=2-1/c$.
+These local bounds also follow directly when every induced ball of radius $h$ has cycle rank at most $R$.
 For $h\ge1$ and $j\ge h+1$, the checked local bounds are
 
 $$

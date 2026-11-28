@@ -110,10 +110,9 @@ theorem embedded_low_rank_walk_row_sq_le (hc : G.Connected) (h3 : G.IsRegularOfD
 
 variable {G H}
 
-theorem cubic_local_walk_row_sq_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_local_walk_row_sq_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
-    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
-      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (β : ℝ) (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) (hβ2 : β ≤ 2)
     (u : V) : (∑ v : V, ((nonbacktrackingWalks G h u v).card : ℝ) ^ 2) ≤
       ((9 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 3 / 2) * β ^ (2 * h) := by
@@ -127,7 +126,7 @@ theorem cubic_local_walk_row_sq_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 
     apply eq_empty_iff_forall_not_mem.mpr
     intro p hp
     exact hdist ((G.dist_le p).trans_eq ((mem_nonbacktrackingWalks G h u v p).mp hp).1)
-  have hr := ball_rank_le_of_no_sparse_witness G hc u h R (by omega) hno
+  have hr := hball u
   calc
     _ = ∑ v ∈ S, ((nonbacktrackingWalks G h u v).card : ℝ) ^ 2 := by
       symm
@@ -149,10 +148,18 @@ theorem cubic_local_walk_row_sq_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 
       (ball_connected G hc u h) R hR horder hr β hβ hβ2
       (by linarith [core_cutoff_sq_gt_three R hR β hβ]) h hh uB
 
-theorem cubic_local_polynomial_moment_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_local_walk_row_sq_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (β : ℝ) (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) (hβ2 : β ≤ 2)
+    (u : V) : (∑ v : V, ((nonbacktrackingWalks G h u v).card : ℝ) ^ 2) ≤
+      ((9 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 3 / 2) * β ^ (2 * h) :=
+  cubic_local_walk_row_sq_le_of_ball_rank hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) β hβ hβ2 u
+
+theorem cubic_local_polynomial_moment_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (β : ℝ) (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) (hβ2 : β ≤ 2)
     (u : V) : (walkPolynomial (G.adjMatrix ℝ) h ^ 2) u u ≤
       ((9 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 3 / 2) * β ^ (2 * h) := by
@@ -165,6 +172,15 @@ theorem cubic_local_polynomial_moment_le (hc : G.Connected) (h3 : G.IsRegularOfD
       congrArg (fun M : Matrix V V ℝ => M u v) (walkPolynomial_adjacency_transpose G h)
     rw [hsym, cubic_walkPolynomial_eq_card G h3, pow_two]
   rw [he]
-  exact cubic_local_walk_row_sq_le hc h3 h R hh hR horder hno β hβ hβ2 u
+  exact cubic_local_walk_row_sq_le_of_ball_rank hc h3 h R hh hR horder hball β hβ hβ2 u
+
+theorem cubic_local_polynomial_moment_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (β : ℝ) (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) (hβ2 : β ≤ 2)
+    (u : V) : (walkPolynomial (G.adjMatrix ℝ) h ^ 2) u u ≤
+      ((9 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 3 / 2) * β ^ (2 * h) :=
+  cubic_local_polynomial_moment_le_of_ball_rank hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) β hβ hβ2 u
 
 end ErdosGyarfas

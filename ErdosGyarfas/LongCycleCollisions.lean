@@ -70,15 +70,14 @@ theorem simpleRootedCycles_card_le_nonbacktrackingWalks (r : ℕ) (v : V) :
   obtain ⟨hlen, hcycle⟩ := (mem_simpleRootedCycles G r v p).mp hp
   exact (mem_nonbacktrackingWalks G r v v p).mpr ⟨hlen, isCycle_nonbacktracking hcycle⟩
 
-theorem cubic_sparse_return_mixed_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_sparse_return_mixed_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
-    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
-      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
     (r : ℕ) (hr : h + 1 ≤ r) (u : V) :
     ((nonbacktrackingWalks G r u u).card : ℝ) ≤ 2 * highSpectralSum G b r u +
       sparseReturnError (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r := by
-  have hcap := cubic_local_return_le G hc h3 h R hR horder hno b hb hb2 r hr u
+  have hcap := cubic_local_return_le_of_ball_rank G hc h3 h R hR horder hball b hb hb2 r hr u
   have hspec := cubic_sparse_return_spectral_le G h3 R hR b b hb le_rfl hb2 r (by omega) u
   have hH := highSpectralSum_nonneg G b r u
   unfold sparseReturnError
@@ -88,10 +87,19 @@ theorem cubic_sparse_return_mixed_le (hc : G.Connected) (h3 : G.IsRegularOfDegre
   · rw [min_eq_right (le_of_lt (lt_of_not_ge he))]
     exact hspec
 
-theorem cubic_sparse_return_product_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_sparse_return_mixed_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hb2 : b ≤ 2)
+    (r : ℕ) (hr : h + 1 ≤ r) (u : V) :
+    ((nonbacktrackingWalks G r u u).card : ℝ) ≤ 2 * highSpectralSum G b r u +
+      sparseReturnError (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r :=
+  cubic_sparse_return_mixed_le_of_ball_rank G hc h3 h R hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b hb hb2 r hr u
+
+theorem cubic_sparse_return_product_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b ≤ α) (hα2 : α ≤ 2)
     (r s : ℕ) (hr : h + 1 ≤ r) (hs : 0 < s) (u : V) :
     ((nonbacktrackingWalks G r u u).card : ℝ) * (nonbacktrackingWalks G s u u).card ≤
@@ -101,8 +109,8 @@ theorem cubic_sparse_return_product_le (hc : G.Connected) (h3 : G.IsRegularOfDeg
   have hbp : 0 < b := (by norm_num : (0 : ℝ) < 1).trans ((core_cutoff_gt_one R hR).trans_le hb)
   have hαp := hbp.trans_le hbα
   have hfs := cubic_sparse_return_spectral_le G h3 R hR b α hb hbα hα2 s hs u
-  have hfr := cubic_sparse_return_mixed_le G hc h3 h R hR horder hno b hb (hbα.trans hα2) r hr u
-  have hcap := cubic_local_return_le G hc h3 h R hR horder hno b hb (hbα.trans hα2) r hr u
+  have hfr := cubic_sparse_return_mixed_le_of_ball_rank G hc h3 h R hR horder hball b hb (hbα.trans hα2) r hr u
+  have hcap := cubic_local_return_le_of_ball_rank G hc h3 h R hR horder hball b hb (hbα.trans hα2) r hr u
   calc
     _ ≤ ((nonbacktrackingWalks G r u u).card : ℝ) * (2 * highSpectralSum G α s u + 2 * α ^ s) :=
       mul_le_mul_of_nonneg_left hfs (by positivity)
@@ -115,10 +123,21 @@ theorem cubic_sparse_return_product_le (hc : G.Connected) (h3 : G.IsRegularOfDeg
         (mul_le_mul_of_nonneg_left hcap (by positivity))
     _ = _ := by ring
 
-theorem cubic_sparse_return_product_sum_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
-    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+theorem cubic_sparse_return_product_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b ≤ α) (hα2 : α ≤ 2)
+    (r s : ℕ) (hr : h + 1 ≤ r) (hs : 0 < s) (u : V) :
+    ((nonbacktrackingWalks G r u u).card : ℝ) * (nonbacktrackingWalks G s u u).card ≤
+      4 * (highSpectralSum G b r u * highSpectralSum G α s u) +
+      2 * sparseReturnError (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r * highSpectralSum G α s u +
+      2 * sparseReturnCap (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r * α ^ s :=
+  cubic_sparse_return_product_le_of_ball_rank G hc h3 h R hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b α hb hbα hα2 r s hr hs u
+
+theorem cubic_sparse_return_product_sum_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b ≤ α) (hα2 : α ≤ 2)
     (q r : ℕ) (hr : r ∈ Icc (2 * h + 2) (q / 2)) :
     (∑ u : V, ((nonbacktrackingWalks G r u u).card : ℝ) * (nonbacktrackingWalks G (q - r) u u).card) ≤
@@ -130,10 +149,10 @@ theorem cubic_sparse_return_product_sum_le (hc : G.Connected) (h3 : G.IsRegularO
   have hbp : 0 < b := (by norm_num : (0 : ℝ) < 1).trans ((core_cutoff_gt_one R hR).trans_le hb)
   have hαp := hbp.trans_le hbα
   have hL := sparseReturnError_nonneg (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b (by positivity) hbp.le h r
-  have hsum := sum_le_sum (s := (univ : Finset V)) (fun u _ => cubic_sparse_return_product_le G hc h3
-    h R hR horder hno b α hb hbα hα2 r (q - r) (by omega) (by omega) u)
+  have hsum := sum_le_sum (s := (univ : Finset V)) (fun u _ => cubic_sparse_return_product_le_of_ball_rank G hc h3
+    h R hR horder hball b α hb hbα hα2 r (q - r) (by omega) (by omega) u)
   simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, nsmul_eq_mul, sum_highSpectralSum] at hsum
-  have hcorr := cubic_local_spectral_correlation G hc h3 h R hh hR horder hno b α hb
+  have hcorr := cubic_local_spectral_correlation_of_ball_rank G hc h3 h R hh hR horder hball b α hb
     (hbα.trans hα2) hbα hαp r (q - r) (by omega) (by omega)
   rw [Nat.add_sub_of_le hrq'] at hcorr
   have hsecond := highSpectralTotal_sub_le G α hαp q r hrq'
@@ -149,10 +168,21 @@ theorem cubic_sparse_return_product_sum_le (hc : G.Connected) (h3 : G.IsRegularO
         (mul_le_mul_of_nonneg_left hsecond (mul_nonneg (by norm_num) hL))) _
     _ = _ := by ring
 
-theorem longMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem cubic_sparse_return_product_sum_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b ≤ α) (hα2 : α ≤ 2)
+    (q r : ℕ) (hr : r ∈ Icc (2 * h + 2) (q / 2)) :
+    (∑ u : V, ((nonbacktrackingWalks G r u u).card : ℝ) * (nonbacktrackingWalks G (q - r) u u).card) ≤
+      (4 * (((16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 2 + 2 / 3) * (b / α) ^ (2 * h)) +
+        2 * (sparseReturnError (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r / α ^ r)) * highSpectralTotal G α q +
+      (Fintype.card V : ℝ) * (2 * sparseReturnCap (16 * ((R - 1 : ℕ) : ℝ) ^ 2) b h r * α ^ (q - r)) :=
+  cubic_sparse_return_product_sum_le_of_ball_rank G hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b α hb hbα hα2 q r hr
+
+theorem longMarkedCollisions_le_of_ball_rank (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hball : ∀ v : V, cycleRank (ballGraph G v h) ≤ R)
     (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b < α) (hα2 : α ≤ 2)
     (q : ℕ) (hscale : (b / α) ^ (2 * h) ≤ 4 * ((b / 2) ^ h) ^ 2)
     (hgap : 1 / (1 - b / α) ≤ 4 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2))
@@ -208,7 +238,7 @@ theorem longMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
       _ ≤ (4 * ((c ^ 2 + 2 / 3) * (b / α) ^ (2 * h)) +
           2 * (sparseReturnError c b h r / α ^ r)) * Sq +
           (Fintype.card V : ℝ) * (2 * sparseReturnCap c b h r * α ^ (q - r)) :=
-        cubic_sparse_return_product_sum_le G hc h3 h R hh hR horder hno b α hb hbα.le hα2 q r hr
+        cubic_sparse_return_product_sum_le_of_ball_rank G hc h3 h R hh hR horder hball b α hb hbα.le hα2 q r hr
       _ ≤ (4 * ((c ^ 2 + 2 / 3) * (b / α) ^ (2 * h)) +
           2 * (sparseReturnError c b h r / α ^ r)) * Sq + T := add_le_add_left htl _
       _ = _ := by dsimp [A]; ring
@@ -245,5 +275,20 @@ theorem longMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     _ ≤ (16 * c ^ 2 * (q : ℝ) ^ 2 * a ^ 2 * Sq) + (64 * c * q * a ^ 2 * Sq) + (9 * c / 4) * (q : ℝ) ^ 2 * a * 2 ^ q :=
       add_le_add (add_le_add hfirst hsecond) hthird
     _ = _ := by ring
+
+theorem longMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (b α : ℝ) (hb : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ b) (hbα : b < α) (hα2 : α ≤ 2)
+    (q : ℕ) (hscale : (b / α) ^ (2 * h) ≤ 4 * ((b / 2) ^ h) ^ 2)
+    (hgap : 1 / (1 - b / α) ≤ 4 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2))
+    (hcancel : (Fintype.card V : ℝ) * (α / 2) ^ (q / 2) ≤ 1) :
+    let c : ℝ := 16 * ((R - 1 : ℕ) : ℝ) ^ 2
+    let a : ℝ := (b / 2) ^ h
+    longMarkedCollisions G h q ≤
+      (16 * c ^ 2 * (q : ℝ) ^ 2 * a ^ 2 + 64 * c * q * a ^ 2) * highSpectralTotal G α q +
+        (9 * c / 4) * (q : ℝ) ^ 2 * a * 2 ^ q :=
+  longMarkedCollisions_le_of_ball_rank G hc h3 h R hh hR horder (fun v => ball_rank_le_of_no_sparse_witness G hc v h R (by omega) hno) b α hb hbα hα2 q hscale hgap hcancel
 
 end ErdosGyarfas
