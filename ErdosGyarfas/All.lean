@@ -65,3 +65,4 @@ import ErdosGyarfas.CoreWalkMoments
 import ErdosGyarfas.LocalWalkMoments
 import ErdosGyarfas.SparseSpectral
 import ErdosGyarfas.CycleOrientations
+import ErdosGyarfas.ShortCycleCollisions

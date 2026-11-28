@@ -186,6 +186,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [CoreWalkMoments.lean](CoreWalkMoments.lean) | Binary exit layers and the core series bound the squared contribution of core-using walks. |
 | [LocalWalkMoments.lean](LocalWalkMoments.lean) | The full local second-moment bound has a checked proof with the original constant. |
 | [SparseSpectral.lean](SparseSpectral.lean) | The local weighted spectral moment, two-cutoff correlation, and spectral return bound have checked proofs. |
+| [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -272,7 +273,8 @@ Both short-cycle spectral sums now have checked proofs.
 The local ball-entry estimate and the long-return estimate now have checked proofs.
 The local second-moment estimate now has a checked proof.
 The local weighted spectral moment and the two-cutoff correlation now have checked proofs.
-The normalized collision estimates, remaining parameter estimates, and weighted-kernel extraction still need proofs.
+The short marked-cycle collision estimate now has a checked proof.
+The long marked-cycle estimate, final normalization, remaining parameter estimates, and weighted-kernel extraction still need proofs.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.
