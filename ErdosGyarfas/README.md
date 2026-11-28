@@ -151,6 +151,9 @@ The logarithmic witness statement covers the subgraph claim only.
 | [WalkBounds.lean](WalkBounds.lean) | Exact cubic walk totals, the girth-dependent return bound, and the local moment identity. |
 | [Polynomials.lean](Polynomials.lean) | Walk-polynomial recurrence, parity, real-root formula, and real-root bounds. |
 | [PolynomialBounds.lean](PolynomialBounds.lean) | Uniform polynomial bounds on the whole spectral interval, including its boundary points. |
+| [Spectral.lean](Spectral.lean) | The adjacency eigenbasis, spectral weights, return estimates, and the local spectral moment bound. |
+| [SpectralTrace.lean](SpectralTrace.lean) | The trace bound for large eigenvalues and the contribution from the eigenvalue three. |
+| [SpectralCorrelation.lean](SpectralCorrelation.lean) | The local correlation estimate for two cutoffs, including zero spectral weight. |
 | [Correlation.lean](Correlation.lean) | The weighted correlation inequality, including zero total weight. |
 | [Parameters.lean](Parameters.lean) | Girth rounding, power-of-two rounding, and the power-of-two interval argument. |
 | [Certificates.lean](Certificates.lean) | Exact endpoint comparisons and the final algebraic cycle-count bound. |
@@ -164,8 +167,11 @@ The polynomial matrix entries equal the counts of internally nonbacktracking gra
 The matrix trace equals the number of rooted, oriented, cyclically nonbacktracking returns of each length at least three.
 
 The Ihara–Bass determinant identity now has a checked proof.
-Its consequences for matrix eigenvalues still need proofs.
+Its full description of the directed-edge matrix eigenvalues still needs a proof.
 An eigenvalue describes how a matrix scales an eigenvector.
+An eigenvector is a nonzero vector that a matrix scales by one number.
+An eigenbasis is a basis of eigenvectors.
+The adjacency eigenbasis now gives checked spectral weights and local moment estimates.
 The girth-dependent return bound and the local moment identity now have checked proofs.
 The repeated-vertex counting estimate now has a checked proof.
 It uses the shorter return length and permits periodic walks.
@@ -180,7 +186,10 @@ The trace lower bound now has a checked proof.
 It uses the incidence identities, a polynomial doubling identity, and the Cauchy–Schwarz inequality.
 This proof does not require matrix diagonalization.
 The polynomial bounds for small eigenvalues now have checked proofs, including the repeated-root boundary points.
-Their use in the spectral estimates and the remaining interval estimates still needs proofs.
+Their use in the return estimates now has checked proofs.
+The trace estimate from the large eigenvalues also has a checked proof.
+The correlation estimate now has a checked proof, including zero total spectral weight.
+The finite cycle certificate and its remaining parameter estimates still need proofs.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 

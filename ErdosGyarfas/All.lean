@@ -19,3 +19,6 @@ import ErdosGyarfas.TracePolynomials
 import ErdosGyarfas.TraceBounds
 import ErdosGyarfas.PrescribedLengths
 import ErdosGyarfas.PolynomialBounds
+import ErdosGyarfas.Spectral
+import ErdosGyarfas.SpectralTrace
+import ErdosGyarfas.SpectralCorrelation

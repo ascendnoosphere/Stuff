@@ -77,6 +77,23 @@ theorem tracePolynomial_at_three (n : ℕ) :
   | one => norm_num [tracePolynomial]
   | more n ih ih' => rw [tracePolynomial, ih, ih', pow_succ, pow_succ]; ring
 
+theorem tracePolynomial_parity (x : ℝ) (n : ℕ) :
+    tracePolynomial (-x) n = (-1) ^ n * tracePolynomial x n := by
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [tracePolynomial]
+  | one => simp [tracePolynomial]
+  | more n ih ih' =>
+    rw [tracePolynomial, tracePolynomial, ih, ih']
+    simp only [pow_succ]
+    ring
+
+theorem tracePolynomial_abs_even (x : ℝ) (k : ℕ) :
+    tracePolynomial |x| (2 * k) = tracePolynomial x (2 * k) := by
+  rcases le_total 0 x with hx | hx
+  · rw [abs_of_nonneg hx]
+  · rw [abs_of_nonpos hx, tracePolynomial_parity]
+    simp [pow_mul]
+
 /-- The root-power formula includes coincident roots. -/
 theorem tracePolynomial_root_sum {R : Type*} [CommRing R] (a b : R) (hab : a * b = 2) (n : ℕ) :
     tracePolynomial (a + b) n = a ^ n + b ^ n := by

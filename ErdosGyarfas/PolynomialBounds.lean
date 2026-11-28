@@ -171,16 +171,18 @@ theorem walkPolynomial_interval_bound (x y : ℝ) (hy : 2 * Real.sqrt 2 ≤ y) (
     rw [abs_of_nonneg (walkPolynomial_monotone_above |x| y hab hx n).1]
     exact (walkPolynomial_monotone_above |x| y hab hx n).2
 
+theorem root_parameter_ge_boundary (b : ℝ) (hb : 0 < b) :
+    2 * Real.sqrt 2 ≤ b + 2 / b := by
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hmul : b * (2 / b) = 2 := by field_simp
+  apply (mul_le_mul_left hb).mp
+  nlinarith [sq_nonneg (b - Real.sqrt 2)]
+
 /-- The low spectral bound includes both central boundary points and both interval endpoints. -/
 theorem walkPolynomial_low_bound (x b : ℝ) (hb : 0 < b) (hb2 : 2 < b ^ 2) (hbmax : b ≤ 2)
     (hx : |x| ≤ b + 2 / b) (n : ℕ) :
     |walkPolynomial x (n + 1)| ≤ ((b ^ 2 - 1) / (b ^ 2 - 2)) * b ^ (n + 1) := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hmul : b * (2 / b) = 2 := by field_simp
-  have hedge : 2 * Real.sqrt 2 ≤ b + 2 / b := by
-    apply (mul_le_mul_left hb).mp
-    nlinarith [sq_nonneg (b - Real.sqrt 2)]
-  exact (walkPolynomial_interval_bound x _ hedge hx n).trans
+  exact (walkPolynomial_interval_bound x _ (root_parameter_ge_boundary b hb) hx n).trans
     (walkPolynomial_real_bounds b hb hb2 hbmax n).2
 
 theorem root_coefficient_antitone (b c : ℝ) (hb : 0 < b) (hb2 : 2 < b ^ 2) (hbc : b ≤ c) :
