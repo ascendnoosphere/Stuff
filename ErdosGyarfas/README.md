@@ -170,6 +170,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [ShellEnergy.lean](ShellEnergy.lean) | The layer matrices satisfy the energy and squared norm bounds for both signs of the adjacency term. |
 | [BufferMass.lean](BufferMass.lean) | The squared eigenvector mass in a core is bounded by its buffer mass, with the original constant. |
 | [CycleSums.lean](CycleSums.lean) | Each distinct cycle gives two oriented returns. The quadratic cycle sum has constant $3c/4$. |
+| [CycleOrientations.lean](CycleOrientations.lean) | Each simple cycle has exactly two rooted orientations. Arbitrary length and vertex weights preserve this count. |
 | [CycleTransport.lean](CycleTransport.lean) | Pulling cycles into a containing core preserves their length and squared vertex mass. |
 | [ShortCycleSums.lean](ShortCycleSums.lean) | Both short-cycle spectral sums have checked proofs with the original constants. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
