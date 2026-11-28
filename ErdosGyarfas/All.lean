@@ -56,3 +56,8 @@ import ErdosGyarfas.CycleTransport
 import ErdosGyarfas.ShortCycleSums
 import ErdosGyarfas.CoreSeries
 import ErdosGyarfas.GraphCore
+import ErdosGyarfas.CoreForestWalks
+import ErdosGyarfas.CoreWalkPartition
+import ErdosGyarfas.CoreForestLayers
+import ErdosGyarfas.LocalCore
+import ErdosGyarfas.BallWalkBounds

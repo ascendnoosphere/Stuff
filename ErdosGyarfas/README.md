@@ -177,6 +177,11 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
 | [CoreSeries.lean](CoreSeries.lean) | The core walk series converges in operator norm. Its norm and finite squared row sums satisfy the original bounds. |
 | [GraphCore.lean](GraphCore.lean) | A connected graph is a tree or has a core of equal rank with singly rooted attached trees. |
+| [CoreForestWalks.lean](CoreForestWalks.lean) | Each nonbacktracking walk splits into tree paths and one core segment. Tree-only walks have smaller lengths at shared endpoints. |
+| [CoreWalkPartition.lean](CoreWalkPartition.lean) | The finite walk partition has no squared cross terms. Each core segment bounds its corresponding ambient walk count. |
+| [CoreForestLayers.lean](CoreForestLayers.lean) | Attached tree paths have their core depth. Each depth has at most a binary number of vertices. |
+| [LocalCore.lean](LocalCore.lean) | Connected subgraphs of low rank have proper cores and satisfy the original walk-entry bound. |
+| [BallWalkBounds.lean](BallWalkBounds.lean) | The local ball-entry estimate and the long-return estimate have checked proofs with the original constants. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -260,12 +265,14 @@ These counts give a checked lower bound for each buffer's number of vertices.
 The eigenvector mass bound in each buffer now has a checked proof.
 The proof permits positive and negative eigenvalues.
 Both short-cycle spectral sums now have checked proofs.
-The local ball walk estimates and weighted-kernel extraction still need proofs.
+The local ball-entry estimate and the long-return estimate now have checked proofs.
+The local second-moment estimate and weighted-kernel extraction still need proofs.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.
 The connected core construction now preserves rank and gives singly rooted attached trees.
-The walk decomposition through these trees still needs a proof.
+The walk decomposition through these trees now has a checked proof.
+Tree-only walks and core-using walks cannot have the same endpoint at the same length.
 The checked numerical comparisons do not establish these missing estimates.
 
 The graph for the buffer mass estimate is finite, simple, and cubic.
