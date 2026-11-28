@@ -35,3 +35,4 @@ import ErdosGyarfas.CoreWalkBounds
 import ErdosGyarfas.SubgraphRank
 import ErdosGyarfas.RootedTree
 import ErdosGyarfas.SparseWitness
+import ErdosGyarfas.CoreConstruction

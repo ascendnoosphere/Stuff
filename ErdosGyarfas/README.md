@@ -148,6 +148,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SubgraphRank.lean](SubgraphRank.lean) | Rank and edge counts under injective graph maps, and exact rank selection in a subgraph. |
 | [RootedTree.lean](RootedTree.lean) | Breadth-first spanning trees, their short root paths, and connectivity of induced balls. |
 | [SparseWitness.lean](SparseWitness.lean) | Small subgraphs of exact rank from short tree paths, and the ball-rank bound under the no-witness assumption. |
+| [CoreConstruction.lean](CoreConstruction.lean) | Rank monotonicity for connected subgraphs and existence of degree-two vertices under the core order and rank bounds. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
