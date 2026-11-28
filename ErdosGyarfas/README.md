@@ -146,12 +146,12 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SimpleCycleMarking.lean](SimpleCycleMarking.lean) | The refined collision count marks a simple cycle of at most half the total length. |
 | [Rank.lean](Rank.lean) | Cycle rank from non-tree edges, exact rank selection, and degree counts for connected graphs. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
-| [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, the core energy bound, matrix coercivity for both adjacency signs, and the inverse norm bound. |
+| [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
-| [IharaBass.lean](IharaBass.lean) | The cubic Ihara–Bass determinant identity for every real scalar, including 1 and −1. |
+| [IharaBass.lean](IharaBass.lean) | The Ihara–Bass determinant identity for every finite simple graph and every real scalar, including 1 and −1. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
 | [WalkMatrices.lean](WalkMatrices.lean) | The matrix recurrence and the equality between polynomial entries and walk counts. |
 | [ShortWalks.lean](ShortWalks.lean) | Short-walk uniqueness and the absence of positive-length returns below the girth. |

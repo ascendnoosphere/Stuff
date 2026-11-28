@@ -1,4 +1,5 @@
 import ErdosGyarfas.Rank
+import ErdosGyarfas.IharaBass
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 
 /-! The quantitative energy bound for a connected proper core. -/
@@ -413,5 +414,33 @@ theorem coreMatrix_inv_sq_le (hc : G.Connected)
         _ = c ^ 2 * (y ⬝ᵥ x) ^ 2 := mul_pow _ _ _
         _ ≤ _ := by convert hmult using 1; ring
     exact (mul_le_mul_left hpos).mp hb
+
+theorem bassMatrix_eq_coreMatrix (β : ℝ) (hβ : β ≠ 0) :
+    bassMatrix G β = β • coreMatrix G β := by
+  ext v w
+  by_cases h : v = w
+  · subst w
+    simp [bassMatrix, coreMatrix, Matrix.diagonal_apply, Matrix.one_apply, smul_eq_mul]
+    field_simp
+    ring
+  · simp [bassMatrix, coreMatrix, Matrix.diagonal_apply, Matrix.one_apply, h, smul_eq_mul]
+
+/-- No positive real directed-edge eigenvalue reaches the core cutoff. -/
+theorem core_nonbacktracking_det_pos (hc : G.Connected)
+    (hd : ∀ v, G.degree v = 2 ∨ G.degree v = 3) (hz : ∃ z, G.degree z = 2)
+    (R : ℕ) (hR : 3 ≤ R) (hr : cycleRank G ≤ R) (β : ℝ)
+    (hβ : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ β) :
+    0 < (β • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det := by
+  have hr2 : (2 : ℝ) ≤ (R - 1 : ℕ) := by exact_mod_cast (show 2 ≤ R - 1 by omega)
+  have hc64 : (64 : ℝ) ≤ 16 * ((R - 1 : ℕ) : ℝ) ^ 2 := by nlinarith
+  have hinv : 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ (1 / 64 : ℝ) := by gcongr
+  have hβ1 : 1 < β := by linarith
+  have hβp : 0 < β := by linarith
+  have hsq : 0 < β ^ 2 - 1 := by nlinarith
+  have hdet : 0 < (bassMatrix G β).det := by
+    rw [bassMatrix_eq_coreMatrix G β (ne_of_gt hβp), Matrix.det_smul]
+    exact mul_pos (pow_pos hβp _) (coreMatrix_det_pos G hc hd hz R hR hr β hβ)
+  rw [ihara_bass_reduction G β (by linarith : β ^ 2 ≠ 1)]
+  positivity
 
 end ErdosGyarfas

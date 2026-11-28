@@ -2,7 +2,7 @@ import ErdosGyarfas.NonbacktrackingMatrix
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Algebra.Module.Cardinality
 
-/-! The Ihara–Bass determinant identity for finite simple cubic graphs. -/
+/-! The Ihara–Bass determinant identity for finite simple graphs. -/
 
 namespace ErdosGyarfas
 
@@ -79,15 +79,21 @@ theorem cubic_bass_incidence (hc : G.IsRegularOfDegree 3) (z : ℝ) :
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_one,
     Matrix.smul_mul, tail_mul_head_transpose, cubic_tail_reversal_head_transpose G hc]
 
-/-- The determinant reduction away from the two exceptional scalar values. -/
-theorem ihara_bass_of_sq_ne_one (hc : G.IsRegularOfDegree 3) (z : ℝ) (hz : z ^ 2 ≠ 1) :
+def bassMatrix (z : ℝ) : Matrix V V ℝ :=
+  z ^ 2 • 1 - z • G.adjMatrix ℝ + Matrix.diagonal (fun v => (G.degree v : ℝ)) - 1
+
+theorem bass_incidence (z : ℝ) :
+    tailMatrix G * (z • 1 - reversalMatrix G) * (headMatrix G).transpose =
+      z • G.adjMatrix ℝ - Matrix.diagonal (fun v => (G.degree v : ℝ)) := by
+  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_one,
+    Matrix.smul_mul, tail_mul_head_transpose, tail_reversal_head_transpose]
+
+/-- The unreduced determinant formula also applies when there are more vertices than edges. -/
+theorem ihara_bass_reduction (z : ℝ) (hz : z ^ 2 ≠ 1) :
     (z • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det =
-      (z ^ 2 - 1) ^ (G.edgeFinset.card - Fintype.card V) *
-        (z ^ 2 • (1 : Matrix V V ℝ) - z • G.adjMatrix ℝ + (2 : ℝ) • 1).det := by
+      (z ^ 2 - 1) ^ G.edgeFinset.card * ((z ^ 2 - 1)⁻¹) ^ Fintype.card V *
+        (bassMatrix G z).det := by
   have hd : z ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr hz
-  have hm : Fintype.card V ≤ G.edgeFinset.card := by
-    have := cubic_degree_sum G hc
-    omega
   let M := z • (1 : Matrix G.Dart G.Dart ℝ) + reversalMatrix G
   have hM : IsUnit M.det := by
     apply isUnit_iff_ne_zero.mpr
@@ -95,20 +101,20 @@ theorem ihara_bass_of_sq_ne_one (hc : G.IsRegularOfDegree 3) (z : ℝ) (hz : z ^
     rw [det_scalar_add_reversal]
     exact pow_ne_zero _ hd
   have hinner : 1 + tailMatrix G * M⁻¹ * (-(headMatrix G).transpose) =
-      (z ^ 2 - 1)⁻¹ •
-        (z ^ 2 • (1 : Matrix V V ℝ) - z • G.adjMatrix ℝ + (2 : ℝ) • 1) := by
+      (z ^ 2 - 1)⁻¹ • bassMatrix G z := by
     dsimp [M]
     rw [scalar_add_reversal_inv G z hz, Matrix.mul_neg,
-      ← sub_eq_add_neg, Matrix.mul_smul, Matrix.smul_mul, cubic_bass_incidence G hc]
+      ← sub_eq_add_neg, Matrix.mul_smul, Matrix.smul_mul, bass_incidence]
+    unfold bassMatrix
     ext v w
     by_cases hvw : v = w
     · subst w
       simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq,
-        smul_eq_mul]
+        Matrix.diagonal_apply_eq, smul_eq_mul]
       field_simp [hd]
       ring
-    · simp [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, hvw,
-        smul_eq_mul]
+    · simp [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+        Matrix.diagonal_apply, hvw, smul_eq_mul]
   have hmatrix : z • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G =
       M + (-(headMatrix G).transpose) * tailMatrix G := by
     rw [nonbacktrackingMatrix_eq, Matrix.neg_mul]
@@ -117,8 +123,59 @@ theorem ihara_bass_of_sq_ne_one (hc : G.IsRegularOfDegree 3) (z : ℝ) (hz : z ^
   rw [hmatrix, Matrix.det_add_mul _ _ hM, hinner, Matrix.det_smul]
   dsimp [M]
   rw [det_scalar_add_reversal]
-  rw [pow_sub₀ _ hd hm, inv_pow]
   ring
+
+theorem bassMatrix_cubic (hc : G.IsRegularOfDegree 3) (z : ℝ) :
+    bassMatrix G z = z ^ 2 • (1 : Matrix V V ℝ) - z • G.adjMatrix ℝ + (2 : ℝ) • 1 := by
+  ext v w
+  by_cases h : v = w
+  · subst w
+    simp [bassMatrix, hc.degree_eq]
+    ring
+  · simp [bassMatrix, Matrix.diagonal_apply, Matrix.one_apply, h]
+
+/-- The determinant reduction away from the two exceptional scalar values. -/
+theorem ihara_bass_of_sq_ne_one (hc : G.IsRegularOfDegree 3) (z : ℝ) (hz : z ^ 2 ≠ 1) :
+    (z • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det =
+      (z ^ 2 - 1) ^ (G.edgeFinset.card - Fintype.card V) *
+        (z ^ 2 • (1 : Matrix V V ℝ) - z • G.adjMatrix ℝ + (2 : ℝ) • 1).det := by
+  have hm : Fintype.card V ≤ G.edgeFinset.card := by
+    have := cubic_degree_sum G hc
+    omega
+  rw [ihara_bass_reduction G z hz, bassMatrix_cubic G hc,
+    pow_sub₀ _ (sub_ne_zero.mpr hz) hm, inv_pow]
+
+/-- Clearing the factor gives a polynomial identity for every graph and every real scalar. -/
+theorem ihara_bass_cleared (z : ℝ) :
+    (z ^ 2 - 1) ^ Fintype.card V *
+      (z • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det =
+      (z ^ 2 - 1) ^ G.edgeFinset.card * (bassMatrix G z).det := by
+  have he (z : ℝ) (hz : z ^ 2 ≠ 1) :
+      (z ^ 2 - 1) ^ Fintype.card V *
+        (z • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det =
+        (z ^ 2 - 1) ^ G.edgeFinset.card * (bassMatrix G z).det := by
+    rw [ihara_bass_reduction G z hz, inv_pow]
+    calc
+      _ = ((z ^ 2 - 1) ^ Fintype.card V * ((z ^ 2 - 1) ^ Fintype.card V)⁻¹) *
+          ((z ^ 2 - 1) ^ G.edgeFinset.card * (bassMatrix G z).det) := by ring
+      _ = _ := by rw [mul_inv_cancel₀ (pow_ne_zero _ (sub_ne_zero.mpr hz)), one_mul]
+  have hs : Dense ({1, -1} : Set ℝ)ᶜ :=
+    ((Set.finite_singleton (-1 : ℝ)).insert 1).countable.dense_compl ℝ
+  have heq := Continuous.ext_on hs
+    (show Continuous (fun x : ℝ => (x ^ 2 - 1) ^ Fintype.card V *
+      (x • (1 : Matrix G.Dart G.Dart ℝ) - nonbacktrackingMatrix G).det) by fun_prop)
+    (show Continuous (fun x : ℝ =>
+      (x ^ 2 - 1) ^ G.edgeFinset.card * (bassMatrix G x).det) by
+        unfold bassMatrix
+        fun_prop)
+    (by
+      intro x hx
+      apply he x
+      intro h
+      have hroot := sq_eq_one_iff.mp h
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+      exact hroot.elim hx.1 hx.2)
+  exact congrFun heq z
 
 /-- The cubic Ihara–Bass identity, including `z = 1` and `z = -1`. -/
 theorem ihara_bass (hc : G.IsRegularOfDegree 3) (z : ℝ) :
