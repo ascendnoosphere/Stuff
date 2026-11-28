@@ -72,3 +72,4 @@ import ErdosGyarfas.SparseCollisionCertificate
 import ErdosGyarfas.SparseCutoffs
 import ErdosGyarfas.SparseErrorBounds
 import ErdosGyarfas.SparseDichotomy
+import ErdosGyarfas.FiniteMatrixResolvents

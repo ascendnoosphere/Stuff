@@ -179,6 +179,7 @@ Its proof uses the checked sparse-rank dichotomy.
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
 | [CoreSeries.lean](CoreSeries.lean) | The core walk series converges in operator norm. Its norm and finite squared row sums satisfy the original bounds. |
+| [FiniteMatrixResolvents.lean](FiniteMatrixResolvents.lean) | For every finite matrix, the resolvent series converges absolutely above the spectral radius and equals the inverse. |
 | [GraphCore.lean](GraphCore.lean) | A connected graph is a tree or has a core of equal rank with singly rooted attached trees. |
 | [CoreForestWalks.lean](CoreForestWalks.lean) | Each nonbacktracking walk splits into tree paths and one core segment. Tree-only walks have smaller lengths at shared endpoints. |
 | [CoreWalkPartition.lean](CoreWalkPartition.lean) | The finite walk partition has no squared cross terms. Each core segment bounds its corresponding ambient walk count. |
@@ -228,6 +229,7 @@ The matrix trace equals the number of rooted, oriented, cyclically nonbacktracki
 The Ihara–Bass determinant identity now has a checked proof.
 Its full description of the directed-edge matrix eigenvalues still needs a proof.
 The supplied general Perron–Frobenius statement still needs its full standalone proof.
+The finite matrix resolvent statement now has a checked proof for real and complex matrices.
 A nonnegative matrix has no negative entries.
 That statement gives a nonnegative eigenvector at the spectral radius.
 The spectral radius is the largest absolute value of the matrix eigenvalues.
