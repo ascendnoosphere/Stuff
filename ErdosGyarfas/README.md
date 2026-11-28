@@ -4,7 +4,8 @@ This folder contains Lean 4 proof work about cycle lengths in finite simple grap
 The formalization is incomplete.
 Both cycle interval results and the power-of-two corollary have checked Lean proofs.
 Both stated rank results also have checked Lean proofs.
-The weighted cubic kernel and some further source claims still need proofs.
+The weighted cubic kernel and its logarithmic witness corollary now have checked proofs.
+Some standalone source claims still need proofs.
 
 ## Problem statement
 
@@ -128,7 +129,13 @@ A loop contributes two to the degree.
 Each new edge retains its chain length as a positive weight.
 The weights preserve cycle lengths.
 The resulting graph is the weighted cubic kernel.
-This construction and its proof are not yet in Lean.
+The construction now has checked vertex counts, edge counts, degrees, connectivity, and positive integral lengths.
+Their total equals the number of core edges.
+Pruning preserves every simple cycle.
+Each original cycle uses complete chains and retains its length after suppression.
+The cycle correspondence is a bijection in both directions.
+It preserves lengths, including loops and pairs of parallel edges in the kernel.
+The logarithmic witness has total kernel length less than $t$ and no dyadic weighted cycle.
 
 ## Proof status
 
@@ -138,9 +145,10 @@ A definition with type `Prop` only specifies a statement.
 [PrescribedLengths.lean](PrescribedLengths.lean) proves `PrescribedEvenLengths` and `OriginalGirthCorollary`.
 [EvenInterval.lean](EvenInterval.lean) proves `EvenCycleInterval`.
 The rank statements have checked proofs in [SparseDichotomy.lean](SparseDichotomy.lean).
-The logarithmic witness statement covers the subgraph claim only.
+The logarithmic witness statement in that file covers the subgraph claim.
 Its numerical bounds have checked proofs.
 Its proof uses the checked sparse-rank dichotomy.
+[KernelExtraction.lean](KernelExtraction.lean) also proves the full weighted kernel claim and its logarithmic witness corollary.
 
 | File | Checked content |
 | --- | --- |
@@ -182,6 +190,12 @@ Its proof uses the checked sparse-rank dichotomy.
 | [FiniteMatrixResolvents.lean](FiniteMatrixResolvents.lean) | For every finite matrix, the resolvent series converges absolutely above the spectral radius and equals the inverse. |
 | [PerronFrobenius.lean](PerronFrobenius.lean) | Every nonnegative real matrix of positive order has a nonnegative unit eigenvector at its spectral radius. |
 | [GraphCore.lean](GraphCore.lean) | A connected graph is a tree or has a core of equal rank with singly rooted attached trees. |
+| [KernelChains.lean](KernelChains.lean) | Maximal degree-two chains form path components. Each component has exactly two branch endpoints. |
+| [WeightedKernel.lean](WeightedKernel.lean) | The connected cubic incidence multigraph has $2R$ vertices, $3R$ edges, and positive integral lengths with the original total. |
+| [KernelCore.lean](KernelCore.lean) | Pruning a connected subcubic graph preserves rank and every simple cycle. |
+| [KernelExpansion.lean](KernelExpansion.lean) | Expansion preserves the edge set of each original cycle. The sum of its chain lengths equals its cycle length. |
+| [KernelCycles.lean](KernelCycles.lean) | Suppression and expansion give a bijection between simple cycles and connected two-regular kernel edge sets. |
+| [KernelExtraction.lean](KernelExtraction.lean) | The complete weighted kernel extraction and logarithmic witness preserve cycle lengths and exclude dyadic weighted cycles. |
 | [CoreForestWalks.lean](CoreForestWalks.lean) | Each nonbacktracking walk splits into tree paths and one core segment. Tree-only walks have smaller lengths at shared endpoints. |
 | [CoreWalkPartition.lean](CoreWalkPartition.lean) | The finite walk partition has no squared cross terms. Each core segment bounds its corresponding ambient walk count. |
 | [CoreForestLayers.lean](CoreForestLayers.lean) | Attached tree paths have their core depth. Each depth has at most a binary number of vertices. |
@@ -235,6 +249,9 @@ The finite matrix resolvent statement now has a checked proof for real and compl
 A nonnegative matrix has no negative entries.
 That statement gives a nonnegative eigenvector at the spectral radius.
 The spectral radius is the largest absolute value of the matrix eigenvalues.
+The characteristic polynomial of a matrix $M$ is $\det(xI-M)$, where $I$ is the identity matrix.
+The algebraic multiplicity counts each occurrence of an eigenvalue among this polynomial's roots.
+The norm of a unit vector is one.
 An eigenvalue describes how a matrix scales an eigenvector.
 An eigenvector is a nonzero vector that a matrix scales by one number.
 An eigenbasis is a basis of eigenvectors.
@@ -295,7 +312,7 @@ The numerical lower bound for the number of undirected simple cycles also has a 
 The chosen cutoff inequalities and trace-error bound now have checked proofs.
 The final error bound now has a checked proof with the original constant $1/1024$.
 The sparse-rank dichotomy and logarithmic rank witness now have unconditional checked proofs.
-Weighted-kernel extraction still needs a proof.
+The full weighted kernel extraction and its cycle correspondence now have checked proofs.
 The core walk series now has a checked convergence proof in operator norm.
 Its operator norm is at most $3c/2$.
 Its finite normalized squared row sums are at most $(3c/2)^2$.
@@ -402,5 +419,9 @@ The test checks that the audit rejects each file.
 The source documents are *Prescribed even cycle lengths in cubic graphs*, *A cubic girth bound for even cycle intervals*,
 and *Sparse Rank Witnesses for Dyadic-Free Cubic Graphs*.
 Their full formalization remains incomplete.
+The spectral cycle estimate currently assumes that no small subgraph has the prescribed rank.
+Its standalone form under ball-rank and buffer assumptions still needs a checked proof.
+The subdivided complete graph on four vertices is not yet formalized.
+Some asymptotic claims and the general trace-of-powers identity still need a coverage check.
 
 The README uses short sentences and defined technical names for the mathematical terms.

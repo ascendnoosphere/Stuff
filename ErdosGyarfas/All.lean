@@ -75,3 +75,9 @@ import ErdosGyarfas.SparseDichotomy
 import ErdosGyarfas.FiniteMatrixResolvents
 import ErdosGyarfas.PerronFrobenius
 import ErdosGyarfas.NonbacktrackingSpectrum
+import ErdosGyarfas.KernelChains
+import ErdosGyarfas.WeightedKernel
+import ErdosGyarfas.KernelCore
+import ErdosGyarfas.KernelExpansion
+import ErdosGyarfas.KernelCycles
+import ErdosGyarfas.KernelExtraction

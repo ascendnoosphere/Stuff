@@ -7,6 +7,7 @@ Start with [Erdős–Gyárfás](ErdosGyarfas/README.md).
 The formalization is incomplete.
 Both cycle interval results and the power-of-two corollary have checked Lean proofs.
 Both stated rank results also have checked Lean proofs.
+The weighted cubic kernel and its logarithmic witness corollary now have checked proofs.
 Some source results still need formal proofs.
 
 ## Erdős–Gyárfás problem
@@ -62,7 +63,7 @@ These are the standard assumptions of Lean and mathlib.
 This project does not claim independence from those foundations.
 
 A successful check confirms the implemented proofs.
-It does not prove the remaining main statements.
+It does not prove source statements that have no implemented proof.
 See the [proof status](ErdosGyarfas/README.md#proof-status) before you use a result.
 
 The public root contains only `README.md` and problem folders.
