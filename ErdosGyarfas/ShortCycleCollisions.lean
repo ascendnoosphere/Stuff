@@ -92,16 +92,14 @@ theorem short_cycle_complement_spectral_le (h3 : G.IsRegularOfDegree 3)
   rw [hadd, hhigh, hlow] at he
   simpa only [mul_assoc] using he
 
-theorem short_cycle_high_spectral_mass_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
-    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
-    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
-      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+theorem short_cycle_high_spectral_mass_le_of_sums (h R : ℕ) (hR : 3 ≤ R)
+    (hsums : ShortCycleEstimates G h R)
     (q : ℕ) (α : ℝ) (hcut : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ α) :
     (∑ i ∈ spectralHigh G α, spectralRoot (adjacencyEigenvalues G i) ^ q *
       ∑ C ∈ shortCycleSubgraphs G (2 * h + 1), (spectralRoot (adjacencyEigenvalues G i))⁻¹ ^ Nat.card C.edgeSet *
         ∑ v : C.verts, spectralWeight G v.val i) ≤
       (3 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 3 * (2 / α ^ 2) ^ h * highSpectralTotal G α q := by
-  obtain ⟨hmass, _⟩ := short_cycle_sums_of_no_witness G hc h3 h R hh hR horder hno
+  obtain ⟨hmass, _⟩ := hsums
   have hαp : 0 < α := (by norm_num : (0 : ℝ) < 1).trans ((core_cutoff_gt_one R hR).trans_le hcut)
   have hpoint (i : V) (hi : i ∈ spectralHigh G α) :
       (∑ C ∈ shortCycleSubgraphs G (2 * h + 1), (spectralRoot (adjacencyEigenvalues G i))⁻¹ ^ Nat.card C.edgeSet *
@@ -126,10 +124,20 @@ theorem short_cycle_high_spectral_mass_le (hc : G.Connected) (h3 : G.IsRegularOf
       sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (hpoint i hi) (pow_nonneg (spectralRoot_nonneg _) _)
     _ = _ := by rw [← sum_mul]; exact mul_comm _ _
 
-theorem shortMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+theorem short_cycle_high_spectral_mass_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
     (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
     (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
       Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (q : ℕ) (α : ℝ) (hcut : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ α) :
+    (∑ i ∈ spectralHigh G α, spectralRoot (adjacencyEigenvalues G i) ^ q *
+      ∑ C ∈ shortCycleSubgraphs G (2 * h + 1), (spectralRoot (adjacencyEigenvalues G i))⁻¹ ^ Nat.card C.edgeSet *
+        ∑ v : C.verts, spectralWeight G v.val i) ≤
+      (3 / 4 : ℝ) * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 3 * (2 / α ^ 2) ^ h * highSpectralTotal G α q :=
+  short_cycle_high_spectral_mass_le_of_sums G h R hR (short_cycle_sums_of_no_witness G hc h3 h R hh hR horder hno) q α hcut
+
+theorem shortMarkedCollisions_le_of_sums (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hR : 3 ≤ R)
+    (hsums : ShortCycleEstimates G h R)
     (q : ℕ) (hq : 2 * h + 1 < q) (α : ℝ)
     (hcut : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ α) (hα2 : α ≤ 2) :
     shortMarkedCollisions G h q ≤
@@ -137,8 +145,8 @@ theorem shortMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
       3 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) * ((2 * R - 1 : ℕ) : ℝ) * (Fintype.card V : ℝ) * q *
         (2 : ℝ)⁻¹ ^ h * α ^ q := by
   have hαp : 0 < α := (by norm_num : (0 : ℝ) < 1).trans ((core_cutoff_gt_one R hR).trans_le hcut)
-  have hmass := short_cycle_high_spectral_mass_le G hc h3 h R hh hR horder hno q α hcut
-  have hlength := (short_cycle_sums_of_no_witness G hc h3 h R hh hR horder hno).2 α hcut hα2
+  have hmass := short_cycle_high_spectral_mass_le_of_sums G h R hR hsums q α hcut
+  have hlength := hsums.2 α hcut hα2
   calc
     _ ≤ 2 * (q : ℝ) * ∑ C ∈ shortCycleSubgraphs G (2 * h + 1), ∑ v : C.verts,
         ((nonbacktrackingWalks G (q - Nat.card C.edgeSet) v.val v.val).card : ℝ) :=
@@ -155,5 +163,17 @@ theorem shortMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
       mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hmass (by norm_num))
         (mul_le_mul_of_nonneg_left hlength (by positivity))) (by positivity)
     _ = _ := by ring
+
+theorem shortMarkedCollisions_le (hc : G.Connected) (h3 : G.IsRegularOfDegree 3)
+    (h R : ℕ) (hh : 0 < h) (hR : 3 ≤ R) (horder : 2 * (R - 1) < Fintype.card V)
+    (hno : ¬ ∃ K : G.Subgraph, K.coe.Connected ∧ cycleRank K.coe = R + 1 ∧
+      Nat.card K.edgeSet ≤ (4 * R - 1) * (2 * h + 1))
+    (q : ℕ) (hq : 2 * h + 1 < q) (α : ℝ)
+    (hcut : 2 - 1 / (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ≤ α) (hα2 : α ≤ 2) :
+    shortMarkedCollisions G h q ≤
+      3 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) ^ 3 * q * (2 / α ^ 2) ^ h * highSpectralTotal G α q +
+      3 * (16 * ((R - 1 : ℕ) : ℝ) ^ 2) * ((2 * R - 1 : ℕ) : ℝ) * (Fintype.card V : ℝ) * q *
+        (2 : ℝ)⁻¹ ^ h * α ^ q :=
+  shortMarkedCollisions_le_of_sums G h3 h R hR (short_cycle_sums_of_no_witness G hc h3 h R hh hR horder hno) q hq α hcut hα2
 
 end ErdosGyarfas

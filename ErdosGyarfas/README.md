@@ -207,6 +207,9 @@ Its proof uses the checked sparse-rank dichotomy.
 | [ShortCycleCollisions.lean](ShortCycleCollisions.lean) | The short marked-cycle collision bound follows from the cycle mass and length sums. |
 | [LongCycleCollisions.lean](LongCycleCollisions.lean) | Ball-rank, geometric, and cutoff estimates give the long marked-cycle bound with the original constants. |
 | [SparseCollisionCertificate.lean](SparseCollisionCertificate.lean) | The combined collision bound gives the normalized error estimate and the numerical lower bound for the cycle count. |
+| [ForestCounts.lean](ForestCounts.lean) | A finite forest has one fewer edge than vertices in each connected component. |
+| [BufferRank.lean](BufferRank.lean) | Singly rooted forest buffers preserve core rank. |
+| [SpectralCycleCriterion.lean](SpectralCycleCriterion.lean) | Ball-rank bounds and disjoint forest buffers give the standalone spectral cycle criterion. |
 | [SparseCutoffs.lean](SparseCutoffs.lean) | The chosen cutoff satisfies the reciprocal gap, finite-power bounds, and trace-error bound. Radius and length bounds also hold. |
 | [SparseErrorBounds.lean](SparseErrorBounds.lean) | The original radius and decay estimates give the strict error bound $E<1/1024$. |
 | [SparseDichotomy.lean](SparseDichotomy.lean) | The sparse-rank dichotomy, logarithmic rank witness, and numerical cycle-count bound have checked proofs. |
@@ -420,8 +423,7 @@ The test checks that the audit rejects each file.
 The source documents are *Prescribed even cycle lengths in cubic graphs*, *A cubic girth bound for even cycle intervals*,
 and *Sparse Rank Witnesses for Dyadic-Free Cubic Graphs*.
 Their full formalization remains incomplete.
-The spectral cycle estimate currently assumes that no small subgraph has the prescribed rank.
-Its standalone form under ball-rank and buffer assumptions still needs a checked proof.
+The standalone spectral cycle estimate has a checked proof under the original ball-rank and forest-buffer assumptions.
 The subdivided complete graph on four vertices is not yet formalized.
 Some asymptotic claims and the general trace-of-powers identity still need a coverage check.
 

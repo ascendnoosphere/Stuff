@@ -81,3 +81,6 @@ import ErdosGyarfas.KernelCore
 import ErdosGyarfas.KernelExpansion
 import ErdosGyarfas.KernelCycles
 import ErdosGyarfas.KernelExtraction
+import ErdosGyarfas.ForestCounts
+import ErdosGyarfas.BufferRank
+import ErdosGyarfas.SpectralCycleCriterion
