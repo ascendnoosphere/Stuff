@@ -146,6 +146,7 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SimpleCycleMarking.lean](SimpleCycleMarking.lean) | The refined collision count marks a simple cycle of at most half the total length. |
 | [Rank.lean](Rank.lean) | Cycle rank from non-tree edges, exact rank selection, and degree counts for connected graphs. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
+| [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, the core energy bound, matrix coercivity for both adjacency signs, and the inverse norm bound. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -207,7 +208,8 @@ The finite geometric error bound also has a checked proof.
 Its adaptive exponential bound has a checked proof with exact constants.
 The resulting smaller-girth cycle interval now has a checked proof.
 The refined collision count now permits a simple marked cycle of at most half the total length.
-The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
+The core matrix coercivity and inverse norm bound now have checked proofs.
+The short-cycle core construction, walk generating function, tree estimates, and weighted-kernel extraction still need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 
 ## Check the proofs
