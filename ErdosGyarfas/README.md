@@ -155,6 +155,10 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [SparseWitness.lean](SparseWitness.lean) | Small subgraphs of exact rank from short tree paths, and the ball-rank bound under the no-witness assumption. |
 | [CoreConstruction.lean](CoreConstruction.lean) | Rank monotonicity for connected subgraphs and existence of degree-two vertices under the core order and rank bounds. |
 | [CycleClusters.lean](CycleClusters.lean) | Strict rank growth from a new cycle, short-cycle cluster bounds, disjoint cluster supports, and coverage of every short cycle. |
+| [PathSubgraphs.lean](PathSubgraphs.lean) | Exact path counts, internal vertex degrees, and rank addition when connected subgraphs meet at one vertex. |
+| [CoreMerging.lean](CoreMerging.lean) | Shortest connectors avoid other cores. A merger preserves the rank and edge bounds. |
+| [CoreFamilies.lean](CoreFamilies.lean) | Core mergers preserve short-cycle coverage and increase edge support. A maximal family has no short connector. |
+| [CoreNeighborhood.lean](CoreNeighborhood.lean) | Maximal core families have disjoint neighborhoods. Each core has degrees two or three and a degree-two vertex. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |

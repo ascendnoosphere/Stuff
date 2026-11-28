@@ -37,3 +37,7 @@ import ErdosGyarfas.RootedTree
 import ErdosGyarfas.SparseWitness
 import ErdosGyarfas.CoreConstruction
 import ErdosGyarfas.CycleClusters
+import ErdosGyarfas.PathSubgraphs
+import ErdosGyarfas.CoreMerging
+import ErdosGyarfas.CoreFamilies
+import ErdosGyarfas.CoreNeighborhood

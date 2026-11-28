@@ -16,15 +16,27 @@ theorem subgraph_edge_card_sup_le (A B : G.Subgraph) :
   exact Set.ncard_union_le _ _
 
 omit [Fintype V] in
-theorem walk_subgraph_edge_card_le {u v : V} (p : G.Walk u v) :
-    Nat.card p.toSubgraph.edgeSet ≤ p.length := by
+theorem walk_subgraph_edge_card [DecidableEq V] {u v : V} (p : G.Walk u v) :
+    Nat.card p.toSubgraph.edgeSet = p.edges.toFinset.card := by
   classical
   have hs : p.toSubgraph.edgeSet = (p.edges.toFinset : Set (Sym2 V)) := by
     ext e
     simp [Walk.mem_edges_toSubgraph]
-  change p.toSubgraph.edgeSet.ncard ≤ p.length
+  change p.toSubgraph.edgeSet.ncard = _
   rw [hs, Set.ncard_coe_Finset]
+
+omit [Fintype V] in
+theorem walk_subgraph_edge_card_le {u v : V} (p : G.Walk u v) :
+    Nat.card p.toSubgraph.edgeSet ≤ p.length := by
+  classical
+  rw [walk_subgraph_edge_card]
   exact (List.toFinset_card_le p.edges).trans_eq p.length_edges
+
+omit [Fintype V] in
+theorem trail_subgraph_edge_card {u v : V} (p : G.Walk u v) (hp : p.IsTrail) :
+    Nat.card p.toSubgraph.edgeSet = p.length := by
+  classical
+  rw [walk_subgraph_edge_card, List.toFinset_card_of_nodup hp.edges_nodup, Walk.length_edges]
 
 omit [Fintype V] in
 /-- The tree paths for `k` edges use at most `2hk` edges. -/
