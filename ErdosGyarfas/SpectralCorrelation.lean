@@ -34,11 +34,12 @@ theorem sum_highSpectralSum (b : ℝ) (r : ℕ) :
   intro i _
   rw [← sum_mul, sum_vertex_spectralWeight, one_mul]
 
-theorem cubic_spectral_correlation_pointwise (hc : G.IsRegularOfDegree 3)
-    (b c : ℝ) (hbc : b ≤ c) (h r s : ℕ) (hpos : 0 < h) (hshort : 2 * h < G.girth)
-    (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) (u : V) :
+theorem spectral_correlation_pointwise_of_moment
+    (b c : ℝ) (hbc : b ≤ c) (h r s : ℕ)
+    (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) (u : V) (M : ℝ)
+    (hM : highSpectralSum G b (2 * h) u ≤ M) :
     highSpectralSum G b r u * highSpectralSum G c s u ≤
-      (2 / 3 : ℝ) * 2 ^ h * highSpectralSum G c (r + s - 2 * h) u := by
+      M * highSpectralSum G c (r + s - 2 * h) u := by
   classical
   have heq (k : ℕ) : (∑ i ∈ spectralHigh G b,
       if c < spectralRoot (adjacencyEigenvalues G i) then
@@ -51,7 +52,15 @@ theorem cubic_spectral_correlation_pointwise (hc : G.IsRegularOfDegree 3)
     (fun i _ => spectralWeight_nonneg G u i) (fun i _ => spectralRoot_nonneg _)
   rw [heq s, heq (r + s - 2 * h)] at he
   exact he.trans (mul_le_mul_of_nonneg_right
-    (cubic_weighted_spectral_moment G hc b h u hpos hshort) (highSpectralSum_nonneg G _ _ _))
+    hM (highSpectralSum_nonneg G _ _ _))
+
+theorem cubic_spectral_correlation_pointwise (hc : G.IsRegularOfDegree 3)
+    (b c : ℝ) (hbc : b ≤ c) (h r s : ℕ) (hpos : 0 < h) (hshort : 2 * h < G.girth)
+    (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) (u : V) :
+    highSpectralSum G b r u * highSpectralSum G c s u ≤
+      (2 / 3 : ℝ) * 2 ^ h * highSpectralSum G c (r + s - 2 * h) u :=
+  spectral_correlation_pointwise_of_moment G b c hbc h r s hr hs u _
+    (cubic_weighted_spectral_moment G hc b h u hpos hshort)
 
 theorem highSpectralTotal_sub_le (c : ℝ) (hc : 0 < c) (q d : ℕ) (hq : d ≤ q) :
     highSpectralTotal G c (q - d) ≤ highSpectralTotal G c q / c ^ d := by
@@ -71,6 +80,19 @@ theorem highSpectralTotal_sub_le (c : ℝ) (hc : 0 < c) (q d : ℕ) (hq : d ≤ 
     _ ≤ ∑ i ∈ spectralHigh G c, spectralRoot (adjacencyEigenvalues G i) ^ q / c ^ d :=
       sum_le_sum hpoint
     _ = _ := by rw [← sum_div]; rfl
+
+theorem spectral_correlation_of_moment (b c : ℝ) (hbc : b ≤ c) (hcpos : 0 < c)
+    (h r s : ℕ) (hr : 2 * h ≤ r) (hs : 2 * h ≤ s) (M : ℝ) (hM0 : 0 ≤ M)
+    (hM : ∀ u : V, highSpectralSum G b (2 * h) u ≤ M) :
+    (∑ u : V, highSpectralSum G b r u * highSpectralSum G c s u) ≤
+      (M / c ^ (2 * h)) * highSpectralTotal G c (r + s) := by
+  calc
+    _ ≤ ∑ u : V, M * highSpectralSum G c (r + s - 2 * h) u :=
+      sum_le_sum fun u _ => spectral_correlation_pointwise_of_moment G b c hbc h r s hr hs u M (hM u)
+    _ = M * highSpectralTotal G c (r + s - 2 * h) := by rw [← mul_sum, sum_highSpectralSum]
+    _ ≤ M * (highSpectralTotal G c (r + s) / c ^ (2 * h)) :=
+      mul_le_mul_of_nonneg_left (highSpectralTotal_sub_le G c hcpos _ (2 * h) (by omega)) hM0
+    _ = _ := by ring
 
 /-- This is the local spectral correlation estimate used in the cycle interval certificate. -/
 theorem cubic_spectral_correlation (hc : G.IsRegularOfDegree 3) (b c : ℝ) (hbc : b ≤ c)

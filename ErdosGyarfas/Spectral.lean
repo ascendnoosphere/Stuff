@@ -285,10 +285,10 @@ theorem cubic_return_spectral_bound (hc : G.IsRegularOfDegree 3) (b : ℝ) (hb :
         mul_ite, mul_zero, sum_ite_mem, mem_univ, true_and, filter_mem_eq_inter, inter_univ, univ_inter]
       rfl
 
-theorem cubic_weighted_spectral_moment (hc : G.IsRegularOfDegree 3) (b : ℝ) (h : ℕ)
-    (u : V) (hpos : 0 < h) (hshort : 2 * h < G.girth) :
+theorem cubic_weighted_spectral_moment_le_square (hc : G.IsRegularOfDegree 3) (b : ℝ) (h : ℕ)
+    (u : V) (hpos : 0 < h) :
     (∑ i ∈ spectralHigh G b, spectralWeight G u i * spectralRoot (adjacencyEigenvalues G i) ^ (2 * h)) ≤
-      (2 / 3 : ℝ) * 2 ^ h := by
+      (4 / 9 : ℝ) * (walkPolynomial (G.adjMatrix ℝ) h ^ 2) u u := by
   classical
   have hpoint (i : V) (hi : i ∈ spectralHigh G b) :
       spectralRoot (adjacencyEigenvalues G i) ^ (2 * h) ≤
@@ -313,13 +313,19 @@ theorem cubic_weighted_spectral_moment (hc : G.IsRegularOfDegree 3) (b : ℝ) (h
         ((4 / 9 : ℝ) * walkPolynomial (adjacencyEigenvalues G i) h ^ 2) :=
       sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun i _ _ =>
         mul_nonneg (spectralWeight_nonneg G u i) (mul_nonneg (by norm_num) (sq_nonneg _)))
-    _ = (4 / 9 : ℝ) * (3 * 2 ^ (h - 1)) := by
-      simp only [mul_left_comm (spectralWeight G u _) (4 / 9 : ℝ), ← mul_sum,
-        cubic_spectral_moment G hc h u hpos hshort]
     _ = _ := by
-      have he : (2 : ℝ) ^ h = 2 ^ (h - 1) * 2 := by
-        conv_lhs => rw [show h = (h - 1) + 1 by omega, pow_succ]
-      rw [he]
-      ring
+      simp only [mul_left_comm (spectralWeight G u _) (4 / 9 : ℝ), ← mul_sum,
+        walkPolynomial_square_spectral_diagonal]
+
+theorem cubic_weighted_spectral_moment (hc : G.IsRegularOfDegree 3) (b : ℝ) (h : ℕ)
+    (u : V) (hpos : 0 < h) (hshort : 2 * h < G.girth) :
+    (∑ i ∈ spectralHigh G b, spectralWeight G u i * spectralRoot (adjacencyEigenvalues G i) ^ (2 * h)) ≤
+      (2 / 3 : ℝ) * 2 ^ h := by
+  have he := cubic_weighted_spectral_moment_le_square G hc b h u hpos
+  rw [cubic_girth_moment G hc h u hpos hshort] at he
+  have hp : (2 : ℝ) ^ h = 2 ^ (h - 1) * 2 := by
+    conv_lhs => rw [show h = (h - 1) + 1 by omega, pow_succ]
+  rw [hp]
+  convert he using 1; ring
 
 end ErdosGyarfas
