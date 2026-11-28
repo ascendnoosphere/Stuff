@@ -74,6 +74,13 @@ section NormedField
 variable {𝕜 A : Type*} [NontriviallyNormedField 𝕜] [NormedRing A] [NormedAlgebra 𝕜 A] [CompleteSpace A]
 
 omit [CompleteSpace A] in
+theorem resolvent_isUnit_of_summable_scaled_powers (a : A) (z : 𝕜) (hz : z ≠ 0)
+    (ht : Summable (fun k : ℕ => (z⁻¹ • a) ^ k)) : IsUnit (z • (1 : A) - a) := by
+  have hu := (summableGeometricUnit (z⁻¹ • a) ht).isUnit.smul (Units.mk0 z hz)
+  simpa only [Units.smul_def, Units.val_mk0, summableGeometricUnit, smul_sub, smul_smul,
+    mul_inv_cancel₀ hz, one_smul] using hu
+
+omit [CompleteSpace A] in
 theorem resolvent_hasSum_of_summable_scaled_powers (a : A) (z : 𝕜) (hz : z ≠ 0)
     (ht : Summable (fun k : ℕ => (z⁻¹ • a) ^ k)) :
     HasSum (fun k : ℕ => z⁻¹ ^ (k + 1) • a ^ k) (Ring.inverse (z • (1 : A) - a)) := by

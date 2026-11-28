@@ -180,6 +180,7 @@ Its proof uses the checked sparse-rank dichotomy.
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
 | [CoreSeries.lean](CoreSeries.lean) | The core walk series converges in operator norm. Its norm and finite squared row sums satisfy the original bounds. |
 | [FiniteMatrixResolvents.lean](FiniteMatrixResolvents.lean) | For every finite matrix, the resolvent series converges absolutely above the spectral radius and equals the inverse. |
+| [PerronFrobenius.lean](PerronFrobenius.lean) | Every nonnegative real matrix of positive order has a nonnegative unit eigenvector at its spectral radius. |
 | [GraphCore.lean](GraphCore.lean) | A connected graph is a tree or has a core of equal rank with singly rooted attached trees. |
 | [CoreForestWalks.lean](CoreForestWalks.lean) | Each nonbacktracking walk splits into tree paths and one core segment. Tree-only walks have smaller lengths at shared endpoints. |
 | [CoreWalkPartition.lean](CoreWalkPartition.lean) | The finite walk partition has no squared cross terms. Each core segment bounds its corresponding ambient walk count. |
@@ -228,7 +229,7 @@ The matrix trace equals the number of rooted, oriented, cyclically nonbacktracki
 
 The Ihara–Bass determinant identity now has a checked proof.
 Its full description of the directed-edge matrix eigenvalues still needs a proof.
-The supplied general Perron–Frobenius statement still needs its full standalone proof.
+The supplied general Perron–Frobenius existence statement now has a checked proof.
 The finite matrix resolvent statement now has a checked proof for real and complex matrices.
 A nonnegative matrix has no negative entries.
 That statement gives a nonnegative eigenvector at the spectral radius.
@@ -328,7 +329,6 @@ The checked proof gives $\eta<1/8$, $E<1/1024$, and
 $$
 c_q\ge\frac{(1-\eta-E)2^q}{2q}>0.
 $$
-The checked numerical comparisons do not establish these missing estimates.
 
 The graph for the buffer mass estimate is finite, simple, and cubic.
 Let $K$ be a proper core with rank at most $R\ge3$.
