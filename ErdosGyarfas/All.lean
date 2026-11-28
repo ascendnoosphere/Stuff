@@ -54,3 +54,5 @@ import ErdosGyarfas.BufferMass
 import ErdosGyarfas.CycleSums
 import ErdosGyarfas.CycleTransport
 import ErdosGyarfas.ShortCycleSums
+import ErdosGyarfas.CoreSeries
+import ErdosGyarfas.GraphCore

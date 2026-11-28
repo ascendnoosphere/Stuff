@@ -175,6 +175,8 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
+| [CoreSeries.lean](CoreSeries.lean) | The core walk series converges in operator norm. Its norm and finite squared row sums satisfy the original bounds. |
+| [GraphCore.lean](GraphCore.lean) | A connected graph is a tree or has a core of equal rank with singly rooted attached trees. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -259,7 +261,11 @@ The eigenvector mass bound in each buffer now has a checked proof.
 The proof permits positive and negative eigenvalues.
 Both short-cycle spectral sums now have checked proofs.
 The local ball walk estimates and weighted-kernel extraction still need proofs.
-The full generating-series convergence proof is not in Lean.
+The core walk series now has a checked convergence proof in operator norm.
+Its operator norm is at most $3c/2$.
+Its finite normalized squared row sums are at most $(3c/2)^2$.
+The connected core construction now preserves rank and gives singly rooted attached trees.
+The walk decomposition through these trees still needs a proof.
 The checked numerical comparisons do not establish these missing estimates.
 
 The graph for the buffer mass estimate is finite, simple, and cubic.
