@@ -105,6 +105,25 @@ theorem cubic_trace_even_identity (hc : G.IsRegularOfDegree 3) (n : ℕ) :
     rw [hidx, hidx'] at ht hp
     linarith
 
+theorem cubic_trace_odd_identity (hc : G.IsRegularOfDegree 3) (n : ℕ) :
+    Matrix.trace (nonbacktrackingMatrix G ^ (2 * n + 1)) =
+      Matrix.trace (tracePolynomial (G.adjMatrix ℝ) (2 * n + 1)) := by
+  induction n with
+  | zero =>
+    simp [tracePolynomial, Matrix.trace, nonbacktrackingMatrix]
+  | succ n ih =>
+    have ht := cubic_trace_pow_step G hc (2 * n)
+    have hp := congrArg Matrix.trace (trace_walk_polynomial_step (G.adjMatrix ℝ) (2 * n))
+    simp only [Matrix.trace_sub] at hp
+    have hs : Matrix.trace (2 * walkPolynomial (G.adjMatrix ℝ) (2 * n + 1)) =
+        2 * Matrix.trace (walkPolynomial (G.adjMatrix ℝ) (2 * n + 1)) := by
+      rw [two_mul, Matrix.trace_add]
+      ring
+    rw [hs] at hp
+    have hidx : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
+    rw [hidx]
+    linarith
+
 theorem tracePolynomial_adjacency_transpose (n : ℕ) :
     (tracePolynomial (G.adjMatrix ℝ) n).transpose = tracePolynomial (G.adjMatrix ℝ) n := by
   induction n using Nat.twoStepInduction with

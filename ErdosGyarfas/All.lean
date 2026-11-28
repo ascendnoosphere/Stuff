@@ -84,3 +84,10 @@ import ErdosGyarfas.KernelExtraction
 import ErdosGyarfas.ForestCounts
 import ErdosGyarfas.BufferRank
 import ErdosGyarfas.SpectralCycleCriterion
+import ErdosGyarfas.TraceSpectrum
+import ErdosGyarfas.CoreSpectralRadius
+import ErdosGyarfas.SubdivisionGraph
+import ErdosGyarfas.SubdividedK4
+import ErdosGyarfas.SubdivisionKernel
+import ErdosGyarfas.SparseAsymptotics
+import ErdosGyarfas.MatrixTracePowers

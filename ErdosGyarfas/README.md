@@ -1,11 +1,11 @@
 # Erdős–Gyárfás
 
 This folder contains Lean 4 proof work about cycle lengths in finite simple graphs.
-The formalization is incomplete.
-Both cycle interval results and the power-of-two corollary have checked Lean proofs.
-Both stated rank results also have checked Lean proofs.
-The weighted cubic kernel and its logarithmic witness corollary now have checked proofs.
-Some standalone source claims still need proofs.
+The mathematical results in the three supplied documents have checked Lean proofs.
+These include both cycle intervals, the rank witnesses, the standalone spectral criterion, and the weighted cubic kernels.
+The native subdivision example and the asymptotic conclusions also have checked proofs.
+See the [source coverage](SourceCoverage.md) for the map from results to proofs.
+The general Erdős–Gyárfás conjecture remains open.
 
 ## Problem statement
 
@@ -218,6 +218,13 @@ Its proof uses the checked sparse-rank dichotomy.
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
 | [IharaBass.lean](IharaBass.lean) | The Ihara–Bass determinant identity for every finite simple graph and every real scalar, including 1 and −1. |
+| [MatrixTracePowers.lean](MatrixTracePowers.lean) | Every finite real or complex matrix has the trace-of-powers formula, including algebraic multiplicities. |
+| [TraceSpectrum.lean](TraceSpectrum.lean) | The cubic directed-edge trace formula holds at every natural-number power, including odd powers and repeated roots. |
+| [CoreSpectralRadius.lean](CoreSpectralRadius.lean) | The full complex spectral radius of a proper core is below the original cutoff. |
+| [SubdivisionGraph.lean](SubdivisionGraph.lean) | The native subdivision has 16 vertices, 18 edges, four branch vertices, and twelve vertices of degree two. |
+| [SubdividedK4.lean](SubdividedK4.lean) | The connected subdivision has rank three, four 9-cycles, three 12-cycles, and no dyadic cycle. |
+| [SubdivisionKernel.lean](SubdivisionKernel.lean) | The complete four-vertex kernel has length three on every edge and a length-preserving cycle bijection. |
+| [SparseAsymptotics.lean](SparseAsymptotics.lean) | The uniform budget bound and eventual logarithmic rank growth have checked proofs. |
 | [NonbacktrackingSpectrum.lean](NonbacktrackingSpectrum.lean) | The cubic characteristic polynomial and its full complex root multiset give every eigenvalue with its algebraic multiplicity. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
 | [WalkMatrices.lean](WalkMatrices.lean) | The matrix recurrence and the equality between polynomial entries and walk counts. |
@@ -413,18 +420,45 @@ The commands put the toolchain file, dependency lock file, and build output in `
 The proof audit checks actual transitive dependencies.
 It rejects proof gaps, project axioms, and compiler-based proof evaluation.
 It permits Lean's standard foundations: `propext`, `Classical.choice`, and `Quot.sound`.
-The full source formalization remains incomplete after a successful check.
+A successful check covers every imported proof and its transitive proof dependencies.
+The [source coverage](SourceCoverage.md) records the supplied mathematical results.
 
 The local audit test script stays in `Temp/` because the public repository permits only Lean and Markdown files.
 Run `python3 Temp/test-proof-audit.py` from the repository root if that local script is present.
 This test inserts a proof gap, an axiom, and compiler-based evaluation into separate temporary files.
 The test checks that the audit rejects each file.
 
-The source documents are *Prescribed even cycle lengths in cubic graphs*, *A cubic girth bound for even cycle intervals*,
-and *Sparse Rank Witnesses for Dyadic-Free Cubic Graphs*.
-Their full formalization remains incomplete.
-The standalone spectral cycle estimate has a checked proof under the original ball-rank and forest-buffer assumptions.
-The subdivided complete graph on four vertices is not yet formalized.
-Some asymptotic claims and the general trace-of-powers identity still need a coverage check.
+The source documents are:
+
+- *Prescribed even cycle lengths in cubic graphs*
+- *A cubic girth bound for even cycle intervals*
+- *Sparse Rank Witnesses for Dyadic-Free Cubic Graphs*
+
+Their mathematical results have checked Lean proofs.
+The standalone spectral criterion uses the original ball-rank and forest-buffer assumptions.
+The trace-of-powers identity applies to every finite real or complex square matrix.
+It counts roots with algebraic multiplicity and requires no diagonalization.
+The native subdivided complete graph has 16 vertices, 18 edges, and rank three.
+It has exactly four cycles of length nine and three cycles of length twelve.
+It has no other simple cycle.
+Its connected cubic kernel has four vertices and six edges, each with length three.
+The kernel cycle bijection preserves weighted lengths.
+The unweighted kernel has a cycle of length four.
+The budget bound holds uniformly for $n\ge4$ and $R\ge3$:
+
+$$
+W\le12312R^3\bigl(\log_2\log_2 n+\log_2R\bigr).
+$$
+
+For all sufficiently large orders, the logarithmic witness satisfies the stated parameter hypotheses automatically.
+One fixed positive constant bounds its rank below by a multiple of
+
+$$
+\left(\frac{\log_2 n}{\log_2\log_2 n}\right)^{1/3}.
+$$
+
+Its edge count is less than $\log_2 n$.
+These proofs establish the supplied conditional graph results.
+They do not establish the general conjecture.
 
 The README uses short sentences and defined technical names for the mathematical terms.

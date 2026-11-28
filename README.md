@@ -4,11 +4,10 @@ This repository contains Lean 4 proof work for mathematical problems.
 Each problem has a folder with its name.
 Start with [Erdős–Gyárfás](ErdosGyarfas/README.md).
 
-The formalization is incomplete.
-Both cycle interval results and the power-of-two corollary have checked Lean proofs.
-Both stated rank results also have checked Lean proofs.
-The weighted cubic kernel and its logarithmic witness corollary now have checked proofs.
-Some source results still need formal proofs.
+The mathematical results in the three supplied documents have checked Lean proofs.
+These include both cycle intervals, the rank witnesses, the standalone spectral criterion, and the weighted cubic kernels.
+See the [source coverage](ErdosGyarfas/SourceCoverage.md) for the map from results to proofs.
+The general Erdős–Gyárfás conjecture remains open.
 
 ## Erdős–Gyárfás problem
 
