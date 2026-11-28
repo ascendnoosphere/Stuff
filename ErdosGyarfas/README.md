@@ -141,6 +141,7 @@ The logarithmic witness statement covers the subgraph claim only.
 | [Counts.lean](Counts.lean) | A simple cycle exists if closed nonbacktracking walks outnumber the nonsimple ones. |
 | [CyclicTrace.lean](CyclicTrace.lean) | The trace counts rooted cyclically nonbacktracking returns. A strict count comparison gives a simple cycle. |
 | [RepeatedVertices.lean](RepeatedVertices.lean) | The count from cuts at repeated vertices and the uniform cubic bound for nonsimple cyclic returns. |
+| [SimpleCycleMarking.lean](SimpleCycleMarking.lean) | The refined collision count marks a simple cycle of at most half the total length. |
 | [TracePolynomials.lean](TracePolynomials.lean) | Root-power formulas, the doubling identity, and the scalar even-length lower bound. |
 | [TraceBounds.lean](TraceBounds.lean) | The exact even-trace identity and the trace lower bound from a sum of squares. |
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
@@ -201,6 +202,7 @@ Their cutoff bounds, exponential cancellation, and small trace error now have ch
 The finite geometric error bound also has a checked proof.
 Its adaptive exponential bound has a checked proof with exact constants.
 The resulting smaller-girth cycle interval now has a checked proof.
+The refined collision count now permits a simple marked cycle of at most half the total length.
 The short-cycle core construction, tree estimates, and weighted-kernel extraction also need proofs.
 The checked numerical comparisons do not establish these missing estimates.
 

@@ -97,11 +97,48 @@ theorem rootedReturn_darts_injective (q : ℕ) (hq : 0 < q) :
 
 variable [Fintype V] (G) [DecidableRel G.Adj]
 
-noncomputable def splitReturnWords (q : ℕ) : Finset (List G.Dart) := by
+noncomputable def markedReturnWords (q : ℕ) (I : Finset ℕ)
+    (first : ℕ → ∀ v : V, Finset (G.Walk v v)) : Finset (List G.Dart) := by
   classical
-  exact (Icc G.girth (q / 2)).biUnion fun r => univ.biUnion fun v : V =>
-    ((nonbacktrackingWalks G r v v) ×ˢ (nonbacktrackingWalks G (q - r) v v)).biUnion
+  exact I.biUnion fun r => univ.biUnion fun v : V =>
+    ((first r v) ×ˢ (nonbacktrackingWalks G (q - r) v v)).biUnion
       fun ab => (ab.1.append ab.2).darts.cyclicPermutations.toFinset
+
+theorem card_markedReturnWords_le (q : ℕ) (I : Finset ℕ)
+    (first : ℕ → ∀ v : V, Finset (G.Walk v v)) (hq : 0 < q)
+    (hI : ∀ r ∈ I, r ≤ q) (hfirst : ∀ r ∈ I, ∀ v, ∀ p ∈ first r v, p.length = r) :
+    (markedReturnWords G q I first).card ≤ q *
+      ∑ r ∈ I, ∑ v : V, (first r v).card * (nonbacktrackingWalks G (q - r) v v).card := by
+  classical
+  unfold markedReturnWords
+  calc
+    _ ≤ ∑ r ∈ I, (univ.biUnion fun v : V =>
+        ((first r v) ×ˢ (nonbacktrackingWalks G (q - r) v v)).biUnion
+          fun ab => (ab.1.append ab.2).darts.cyclicPermutations.toFinset).card := card_biUnion_le
+    _ ≤ ∑ r ∈ I, ∑ v : V, q * ((first r v).card * (nonbacktrackingWalks G (q - r) v v).card) := by
+      apply sum_le_sum
+      intro r hr
+      refine card_biUnion_le.trans ?_
+      apply sum_le_sum
+      intro v _
+      refine card_biUnion_le.trans ?_
+      calc
+        _ ≤ ∑ _ab ∈ (first r v) ×ˢ (nonbacktrackingWalks G (q - r) v v), q := by
+          apply sum_le_sum
+          rintro ⟨a, b⟩ hab
+          obtain ⟨ha, hb⟩ := mem_product.mp hab
+          have hla := hfirst r hr v a ha
+          simp only [nonbacktrackingWalks, mem_filter, SimpleGraph.mem_finsetWalkLength_iff] at hb
+          have hlen : (a.append b).darts.length = q := by
+            rw [Walk.length_darts, Walk.length_append, hla, hb.1, Nat.add_sub_of_le (hI r hr)]
+          have hne : (a.append b).darts ≠ [] := List.ne_nil_of_length_pos (hlen ▸ hq)
+          exact (List.toFinset_card_le _).trans_eq
+            ((List.length_cyclicPermutations_of_ne_nil _ hne).trans hlen)
+        _ = _ := by simp [card_product, Nat.mul_comm]
+    _ = _ := by simp only [← mul_sum]
+
+noncomputable def splitReturnWords (q : ℕ) : Finset (List G.Dart) :=
+  markedReturnWords G q (Icc G.girth (q / 2)) (fun r v => nonbacktrackingWalks G r v v)
 
 theorem nonsimple_darts_subset_splitReturnWords (q : ℕ) :
     (nonsimpleClosed G q).image (fun w => w.2.1.darts) ⊆ splitReturnWords G q := by
@@ -112,7 +149,7 @@ theorem nonsimple_darts_subset_splitReturnWords (q : ℕ) :
   obtain ⟨w, a, b, hna, hnb, hla, hlb, hle, he, hrot⟩ :=
     nonsimple_return_split p hm.1.1 hm.1.2.2 hm.2
   have hga := nonbacktracking_return_girth_le a hna hla
-  unfold splitReturnWords
+  unfold splitReturnWords markedReturnWords
   apply mem_biUnion.mpr
   refine ⟨a.length, mem_Icc.mpr ⟨hga, by omega⟩, mem_biUnion.mpr ?_⟩
   refine ⟨w, mem_univ _, mem_biUnion.mpr ?_⟩
@@ -127,42 +164,13 @@ theorem card_splitReturnWords_le (q : ℕ) (hq : 0 < q) :
       ∑ r ∈ Icc G.girth (q / 2), ∑ v : V,
         (nonbacktrackingWalks G r v v).card * (nonbacktrackingWalks G (q - r) v v).card := by
   classical
-  unfold splitReturnWords
-  calc
-    _ ≤ ∑ r ∈ Icc G.girth (q / 2), (univ.biUnion fun v : V =>
-        ((nonbacktrackingWalks G r v v) ×ˢ (nonbacktrackingWalks G (q - r) v v)).biUnion
-          fun ab => (ab.1.append ab.2).darts.cyclicPermutations.toFinset).card := card_biUnion_le
-    _ ≤ ∑ r ∈ Icc G.girth (q / 2), ∑ v : V, q *
-        ((nonbacktrackingWalks G r v v).card *
-          (nonbacktrackingWalks G (q - r) v v).card) := by
-      apply sum_le_sum
-      intro r hr
-      refine card_biUnion_le.trans ?_
-      apply sum_le_sum
-      intro v _
-      refine card_biUnion_le.trans ?_
-      calc
-        _ ≤ ∑ _ab ∈ (nonbacktrackingWalks G r v v) ×ˢ
-            (nonbacktrackingWalks G (q - r) v v), q := by
-          apply sum_le_sum
-          rintro ⟨a, b⟩ hab
-          obtain ⟨ha, hb⟩ := mem_product.mp hab
-          simp only [nonbacktrackingWalks, mem_filter,
-            SimpleGraph.mem_finsetWalkLength_iff] at ha hb
-          have hpos : 0 < (a.append b).darts.length := by
-            rw [Walk.length_darts, Walk.length_append, ha.1, hb.1]
-            have := (mem_Icc.mp hr).2
-            omega
-          have hne : (a.append b).darts ≠ [] := List.ne_nil_of_length_pos hpos
-          calc
-            _ ≤ (a.append b).darts.cyclicPermutations.length := List.toFinset_card_le _
-            _ = q := by
-              rw [List.length_cyclicPermutations_of_ne_nil _ hne,
-                Walk.length_darts, Walk.length_append, ha.1, hb.1]
-              have := (mem_Icc.mp hr).2
-              omega
-        _ = _ := by simp [card_product, Nat.mul_comm]
-    _ = _ := by simp only [← mul_sum]
+  apply card_markedReturnWords_le G q _ _ hq
+  · intro r hr
+    have := (mem_Icc.mp hr).2
+    omega
+  · intro r _ v p hp
+    simp only [nonbacktrackingWalks, mem_filter, SimpleGraph.mem_finsetWalkLength_iff] at hp
+    exact hp.1
 
 /-- Each pair has at most `q` numerical roots, even when the walk is periodic. -/
 theorem card_nonsimpleClosed_le (q : ℕ) :
