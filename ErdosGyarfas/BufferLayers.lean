@@ -37,10 +37,10 @@ theorem coreBufferForest_inner_degree [DecidableRel G.Adj] (h3 : G.IsRegularOfDe
   rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card] at hd
   exact hd
 
-theorem coreBufferForest_root_degree [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
-    (K : G.Subgraph) (h : ℕ) (hh : 0 < h) (v : V) (hv : v ∈ K.verts)
-    (hdegree : Nat.card (K.neighborSet v) = 2) :
-    Nat.card ((coreBufferForest G K h).neighborSet ⟨v, (le_coreNeighborhood G K h).1 hv⟩) = 1 := by
+theorem coreBufferForest_root_degree_eq [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
+    (K : G.Subgraph) (h : ℕ) (hh : 0 < h) (v : V) (hv : v ∈ K.verts) :
+    Nat.card ((coreBufferForest G K h).neighborSet ⟨v, (le_coreNeighborhood G K h).1 hv⟩) =
+      3 - Nat.card (K.neighborSet v) := by
   classical
   rw [coreBufferForest_neighbor_card,
     coreNeighborhood_neighborSet_eq G K h ((le_coreNeighborhood G K h).1 hv)
@@ -48,8 +48,14 @@ theorem coreBufferForest_root_degree [DecidableRel G.Adj] (h3 : G.IsRegularOfDeg
     Set.ncard_diff (K.neighborSet_subset v)]
   have hd := h3 v
   rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card] at hd
-  change Nat.card (G.neighborSet v) - Nat.card (K.neighborSet v) = 1
-  omega
+  change Nat.card (G.neighborSet v) - Nat.card (K.neighborSet v) = 3 - Nat.card (K.neighborSet v)
+  rw [hd]
+
+theorem coreBufferForest_root_degree [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
+    (K : G.Subgraph) (h : ℕ) (hh : 0 < h) (v : V) (hv : v ∈ K.verts)
+    (hdegree : Nat.card (K.neighborSet v) = 2) :
+    Nat.card ((coreBufferForest G K h).neighborSet ⟨v, (le_coreNeighborhood G K h).1 hv⟩) = 1 := by
+  rw [coreBufferForest_root_degree_eq G h3 K h hh v hv, hdegree]
 
 /-- Every attached tree has exactly `2^(j-1)` vertices at positive depth `j ≤ h`. -/
 theorem coreBufferForest_shell_card [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
@@ -70,6 +76,30 @@ theorem coreBufferForest_shell_card [DecidableRel G.Adj] (h3 : G.IsRegularOfDegr
     have hz := coreDistance_zero_of_mem G K hv
     omega
   · exact hj
+
+theorem coreBufferForest_shell_card_le [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)
+    (K : G.Subgraph) (hKc : K.coe.Connected) (h : ℕ)
+    (hrank : cycleRank (coreNeighborhood G K h).coe = cycleRank K.coe)
+    (hmin : ∀ v ∈ K.verts, 2 ≤ Nat.card (K.neighborSet v)) (z : K.verts)
+    (j : ℕ) (hj : j + 1 ≤ h) :
+    (levelShell (coreBufferForest G K h) (fun v => coreDistance G K v.val)
+      ⟨z.val, (le_coreNeighborhood G K h).1 z.property⟩ (j + 1)).card ≤ 2 ^ j := by
+  classical
+  obtain ⟨par, hparent, hedge⟩ := exists_coreBufferParents G K hKc h hrank
+  have hdegree : ∀ v, (coreBufferForest G K h).Reachable
+      ⟨z.val, (le_coreNeighborhood G K h).1 z.property⟩ v → 0 < coreDistance G K v.val →
+      coreDistance G K v.val < h → Nat.card ((coreBufferForest G K h).neighborSet v) = 3 := by
+    intro v _ hpos hinner
+    apply coreBufferForest_inner_degree G h3 K h v _ hinner
+    intro hvK
+    have hz := coreDistance_zero_of_mem G K hvK
+    omega
+  rw [levelShell_card_branching _ _ par hparent hedge _
+    (coreDistance_zero_of_mem G K z.property) h hdegree j hj,
+    coreBufferForest_root_degree_eq G h3 K h (by omega) z.val z.property]
+  have hh := hmin z.val z.property
+  have hcoef : 3 - Nat.card (K.neighborSet z.val) ≤ 1 := by omega
+  simpa only [one_mul] using Nat.mul_le_mul_right (2 ^ j) hcoef
 
 /-- Each degree-two core vertex roots a tree of exactly `2^h` vertices, including the root. -/
 theorem coreBufferForest_tree_card [DecidableRel G.Adj] (h3 : G.IsRegularOfDegree 3)

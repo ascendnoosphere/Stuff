@@ -164,6 +164,11 @@ Its checked implication requires the sparse-rank dichotomy as an explicit premis
 | [CoreBuffers.lean](CoreBuffers.lean) | Disjoint core buffers preserve rank. Removing core edges gives a forest with exactly one core vertex in each component. |
 | [TreeLayers.lean](TreeLayers.lean) | Exact layer counts and total vertex counts in finite rooted trees with binary branches. |
 | [BufferLayers.lean](BufferLayers.lean) | Cubic buffers have binary tree layers. Each attached tree has exactly $2^h$ vertices, including its core vertex. |
+| [ShellSums.lean](ShellSums.lean) | Exact sums over tree layers, the adjacency eigenvector recurrence, and the bound from the Cauchy–Schwarz inequality. |
+| [TreeTransfer.lean](TreeTransfer.lean) | The tree recurrence has checked growth and ratio bounds. Its finite geometric estimate retains the original constant. |
+| [BufferEigenSums.lean](BufferEigenSums.lean) | The ambient adjacency equation gives the first two layer sums and their recurrence, including negative eigenvalues. |
+| [ShellEnergy.lean](ShellEnergy.lean) | The layer matrices satisfy the energy and squared norm bounds for both signs of the adjacency term. |
+| [BufferMass.lean](BufferMass.lean) | The squared eigenvector mass in a core is bounded by its buffer mass, with the original constant. |
 | [RankParameters.lean](RankParameters.lean) | The logarithmic radius, edge budget, rank bound, and corollary conditional on the sparse-rank dichotomy. |
 | [CoreEnergy.lean](CoreEnergy.lean) | Short paths to degree-two vertices, matrix coercivity, the inverse norm bound, and exclusion of large positive real directed-edge eigenvalues. |
 | [CoreWalkBounds.lean](CoreWalkBounds.lean) | Positive core resolvents, finite sums of native walk counts, and the uniform walk count bound in a proper core. |
@@ -203,6 +208,7 @@ Its full description of the directed-edge matrix eigenvalues still needs a proof
 An eigenvalue describes how a matrix scales an eigenvector.
 An eigenvector is a nonzero vector that a matrix scales by one number.
 An eigenbasis is a basis of eigenvectors.
+An adjacency matrix has entry one for adjacent vertices and zero for all other vertex pairs.
 The adjacency eigenbasis now gives checked spectral weights and local moment estimates.
 The girth-dependent return bound and the local moment identity now have checked proofs.
 The repeated-vertex counting estimate now has a checked proof.
@@ -246,9 +252,29 @@ Each other vertex before the boundary has two children.
 Each attached tree has $2^{j-1}$ vertices at positive depth $j\le h$.
 It has $2^h$ vertices, including its degree-two core vertex.
 These counts give a checked lower bound for each buffer's number of vertices.
-The eigenvector bounds in attached trees, local ball walk estimates, and weighted-kernel extraction still need proofs.
+The eigenvector mass bound in each buffer now has a checked proof.
+The proof permits positive and negative eigenvalues.
+The short-cycle spectral sums, local ball walk estimates, and weighted-kernel extraction still need proofs.
 The full generating-series convergence proof is not in Lean.
 The checked numerical comparisons do not establish these missing estimates.
+
+The graph for the buffer mass estimate is finite, simple, and cubic.
+Let $K$ be a proper core with rank at most $R\ge3$.
+Let $N_h(K)$ be its induced buffer, with the same rank as $K$.
+An induced buffer includes all edges whose endpoints lie in the buffer.
+Let $A$ be the ambient adjacency matrix, and let $A\varphi=\lambda\varphi$.
+The squared mass on a vertex set $S$ is $\|\varphi_S\|^2=\sum_{v\in S}\varphi(v)^2$.
+Set
+
+$$
+c=16(R-1)^2,\qquad \beta=\frac{|\lambda|+\sqrt{\lambda^2-8}}2.
+$$
+
+If $|\lambda|>2\sqrt2$ and $\beta\ge2-1/c$, the checked proof gives
+
+$$
+\|\varphi_K\|^2\le c^2\left(\frac2{\beta^2}\right)^h\|\varphi_{N_h(K)}\|^2.
+$$
 
 ## Check the proofs
 

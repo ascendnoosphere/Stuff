@@ -132,32 +132,35 @@ theorem cubic_spectral_moment (hc : G.IsRegularOfDegree 3) (h : ℕ) (u : V)
       3 * (2 : ℝ) ^ (h - 1) := by
   rw [← walkPolynomial_square_spectral_diagonal, cubic_girth_moment G hc h u hpos hshort]
 
-theorem cubic_adjacency_eigenvalues_abs_le (hc : G.IsRegularOfDegree 3) (i : V) :
-    |adjacencyEigenvalues G i| ≤ 3 := by
+omit [DecidableEq V] in
+theorem cubic_eigenfunction_abs_le (hc : G.IsRegularOfDegree 3) (a : ℝ) (φ : V → ℝ)
+    (heigen : G.adjMatrix ℝ *ᵥ φ = a • φ) (hφ : φ ≠ 0) : |a| ≤ 3 := by
   classical
+  obtain ⟨w, hw⟩ := Function.ne_iff.mp hφ
+  have hw0 : φ w ≠ 0 := by simpa only [Pi.zero_apply] using hw
   obtain ⟨u, _, hmax⟩ := exists_max_image (univ : Finset V)
-    (fun u => |adjacencyEigenvectors G u i|) ⟨i, mem_univ i⟩
-  have hpos : 0 < |adjacencyEigenvectors G u i| := by
-    by_contra hn
-    have hzero (v : V) : adjacencyEigenvectors G v i = 0 := by
-      have hh := hmax v (mem_univ v)
-      apply abs_eq_zero.mp
-      exact le_antisymm (by linarith) (abs_nonneg _)
-    have he := sum_vertex_spectralWeight G i
-    simp only [spectralWeight, hzero, zero_pow (by decide : 2 ≠ 0), sum_const_zero] at he
-    norm_num at he
-  have he := congrFun (adjacency_eigenvector G i) u
-  have hbound : |adjacencyEigenvalues G i| * |adjacencyEigenvectors G u i| ≤
-      3 * |adjacencyEigenvectors G u i| := by
+    (fun v => |φ v|) ⟨w, mem_univ w⟩
+  have hpos : 0 < |φ u| := (abs_pos.mpr hw0).trans_le (hmax w (mem_univ w))
+  have he := congrFun heigen u
+  have hbound : |a| * |φ u| ≤ 3 * |φ u| := by
     rw [← abs_mul]
-    change |(adjacencyEigenvalues G i • (fun v => adjacencyEigenvectors G v i)) u| ≤ _
+    change |(a • φ) u| ≤ _
     rw [← he, SimpleGraph.adjMatrix_mulVec_apply]
     calc
-      _ ≤ ∑ v ∈ G.neighborFinset u, |adjacencyEigenvectors G v i| := abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _v ∈ G.neighborFinset u, |adjacencyEigenvectors G u i| :=
-        sum_le_sum fun v _ => hmax v (mem_univ v)
+      _ ≤ ∑ v ∈ G.neighborFinset u, |φ v| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _v ∈ G.neighborFinset u, |φ u| := sum_le_sum fun v _ => hmax v (mem_univ v)
       _ = _ := by simp [G.card_neighborFinset_eq_degree, hc.degree_eq]
   exact (mul_le_mul_right hpos).mp hbound
+
+theorem cubic_adjacency_eigenvalues_abs_le (hc : G.IsRegularOfDegree 3) (i : V) :
+    |adjacencyEigenvalues G i| ≤ 3 := by
+  apply cubic_eigenfunction_abs_le G hc (adjacencyEigenvalues G i)
+    (fun u => adjacencyEigenvectors G u i) (adjacency_eigenvector G i)
+  intro hz
+  have hzero (u : V) : adjacencyEigenvectors G u i = 0 := congrFun hz u
+  have he := sum_vertex_spectralWeight G i
+  simp only [spectralWeight, hzero, zero_pow (by decide : 2 ≠ 0), sum_const_zero] at he
+  norm_num at he
 
 theorem cubic_exists_eigenvalue_three [Nonempty V] (hc : G.IsRegularOfDegree 3) :
     ∃ i, adjacencyEigenvalues G i = 3 := by

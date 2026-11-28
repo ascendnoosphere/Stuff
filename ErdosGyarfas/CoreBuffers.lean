@@ -200,6 +200,21 @@ theorem coreBufferForest_of_rank_eq (K : G.Subgraph) (hKc : K.coe.Connected) (h 
   intro c
   simpa only [hzero] using parent_levels_unique_root (coreBufferForest G K h) level par hstep hedge c
 
+theorem coreBufferForest_core_roots_eq (K : G.Subgraph) (hKc : K.coe.Connected) (h : ℕ)
+    (hrank : cycleRank (coreNeighborhood G K h).coe = cycleRank K.coe)
+    (z w : K.verts) (v : (coreNeighborhood G K h).verts)
+    (hz : (coreBufferForest G K h).Reachable ⟨z.val, (le_coreNeighborhood G K h).1 z.property⟩ v)
+    (hw : (coreBufferForest G K h).Reachable ⟨w.val, (le_coreNeighborhood G K h).1 w.property⟩ v) : z = w := by
+  let H := coreBufferForest G K h
+  let rz : (coreNeighborhood G K h).verts := ⟨z.val, (le_coreNeighborhood G K h).1 z.property⟩
+  let rw : (coreNeighborhood G K h).verts := ⟨w.val, (le_coreNeighborhood G K h).1 w.property⟩
+  let c := H.connectedComponentMk rz
+  obtain ⟨r, _, huniq⟩ := (coreBufferForest_of_rank_eq G K hKc h hrank).2 c
+  have hzc : rz ∈ c.supp := (c.mem_supp_iff rz).mpr rfl
+  have hwc : rw ∈ c.supp := (c.mem_supp_iff rw).mpr (ConnectedComponent.sound (hz.trans hw.symm)).symm
+  have he : rz = rw := (huniq rz ⟨hzc, z.property⟩).trans (huniq rw ⟨hwc, w.property⟩).symm
+  exact Subtype.ext (congrArg (fun v : (coreNeighborhood G K h).verts => v.val) he)
+
 /-- Disjoint proper cores cover all short cycles and have singly rooted forest buffers. -/
 theorem exists_disjoint_core_buffers [DecidableRel G.Adj] (hc : G.Connected)
     (h3 : G.IsRegularOfDegree 3) (h R : ℕ) (hR : 1 ≤ R)

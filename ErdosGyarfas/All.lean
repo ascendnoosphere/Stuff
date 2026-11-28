@@ -46,3 +46,8 @@ import ErdosGyarfas.CoreExpansion
 import ErdosGyarfas.CoreBuffers
 import ErdosGyarfas.TreeLayers
 import ErdosGyarfas.BufferLayers
+import ErdosGyarfas.ShellSums
+import ErdosGyarfas.TreeTransfer
+import ErdosGyarfas.BufferEigenSums
+import ErdosGyarfas.ShellEnergy
+import ErdosGyarfas.BufferMass

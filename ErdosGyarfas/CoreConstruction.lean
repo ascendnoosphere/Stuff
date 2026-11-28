@@ -5,8 +5,16 @@ import ErdosGyarfas.SparseWitness
 namespace ErdosGyarfas
 
 open SimpleGraph Finset
+open scoped Classical
 
 variable {V : Type*} [Fintype V] (G : SimpleGraph V)
+
+attribute [-instance] SimpleGraph.Subgraph.coeFiniteAt in
+theorem subgraph_coe_degree_eq_neighbor_card (K : G.Subgraph) (v : K.verts) :
+    K.coe.degree v = Nat.card (K.neighborSet v.val) := by
+  classical
+  rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+  exact Nat.card_congr (Subgraph.coeNeighborSetEquiv v)
 
 /-- Equal neighbor counts close a nonempty subgraph under all edges of a connected graph. -/
 theorem subgraph_eq_of_neighbor_card (A B : G.Subgraph) (hAB : A ≤ B)
