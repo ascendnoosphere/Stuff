@@ -4,7 +4,7 @@ This folder contains Lean 4 proof work about cycle lengths in finite simple grap
 The formalization is incomplete.
 Both cycle interval results and the power-of-two corollary have checked Lean proofs.
 Both stated rank results also have checked Lean proofs.
-The weighted cubic kernel and some standalone matrix statements still need proofs.
+The weighted cubic kernel and some further source claims still need proofs.
 
 ## Problem statement
 
@@ -201,6 +201,7 @@ Its proof uses the checked sparse-rank dichotomy.
 | [PrescribedLengths.lean](PrescribedLengths.lean) | Prescribed even cycle lengths, the interval endpoint, the corollary, and its power-of-two cycle. |
 | [NonbacktrackingMatrix.lean](NonbacktrackingMatrix.lean) | Directed-edge matrices and their incidence equations. |
 | [IharaBass.lean](IharaBass.lean) | The Ihara–Bass determinant identity for every finite simple graph and every real scalar, including 1 and −1. |
+| [NonbacktrackingSpectrum.lean](NonbacktrackingSpectrum.lean) | The cubic characteristic polynomial and its full complex root multiset give every eigenvalue with its algebraic multiplicity. |
 | [WalkCounting.lean](WalkCounting.lean) | Directed-edge matrix powers count the native nonbacktracking graph walks. |
 | [WalkMatrices.lean](WalkMatrices.lean) | The matrix recurrence and the equality between polynomial entries and walk counts. |
 | [ShortWalks.lean](ShortWalks.lean) | Short-walk uniqueness and the absence of positive-length returns below the girth. |
@@ -228,7 +229,7 @@ The polynomial matrix entries equal the counts of internally nonbacktracking gra
 The matrix trace equals the number of rooted, oriented, cyclically nonbacktracking returns of each length at least three.
 
 The Ihara–Bass determinant identity now has a checked proof.
-Its full description of the directed-edge matrix eigenvalues still needs a proof.
+Its full description of the cubic directed-edge eigenvalues now has a checked proof, including algebraic multiplicities.
 The supplied general Perron–Frobenius existence statement now has a checked proof.
 The finite matrix resolvent statement now has a checked proof for real and complex matrices.
 A nonnegative matrix has no negative entries.

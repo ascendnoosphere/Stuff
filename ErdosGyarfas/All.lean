@@ -74,3 +74,4 @@ import ErdosGyarfas.SparseErrorBounds
 import ErdosGyarfas.SparseDichotomy
 import ErdosGyarfas.FiniteMatrixResolvents
 import ErdosGyarfas.PerronFrobenius
+import ErdosGyarfas.NonbacktrackingSpectrum
