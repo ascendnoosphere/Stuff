@@ -1,0 +1,909 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Logistic Geometry and Large Primitive Sums}
+\newcommand{\PaperShortTitle}{Logistic Geometry and Primitive Sums}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathcal{X}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For primitive positive $a+b=c$ and $R=\operatorname{rad}(abc)$, we
+construct infinitely many triples with
+$c>R\exp(\kappa\sqrt{\log c}/\log\log c)$ for every $\kappa<4\sqrt e$.
+The same constant permits simultaneous real proximity and prescribed
+prime-adic divisibility. The optimal $abc$ constants satisfy
+$\liminf_{\epsilon\downarrow0}\allowbreak
+\epsilon\log^2(1/\epsilon)\allowbreak\log C_\epsilon\ge e$.
+The associated semistable elliptic curves have full rational two-torsion,
+prescribed bad primes, and
+$\log(|\Delta_E|/N_E^6)\ge(24\sqrt e-o(1))
+\sqrt{\log N_E}/\log\log N_E$ along an infinite sequence.
+For $\ell_1$ balls in subspaces of codimension $o(d)$, translative
+packing density is at most $(2/e)^d e^{o(d)}$.
+A logistic potential, a sharp entropy inequality, and central-section
+volume estimates give short congruence-lattice differences.
+\end{abstract}
+
+\maketitle
+
+\section{Primitive sums and packing}\label{sec:s03}
+
+Write $\operatorname{rad}(m)=\prod_{p\mid m}p$,
+$\mathcal P=\{(a,b,c)\in\Z_{>0}^3:a+b=c,\ \gcd(a,b)=1\}$, and
+$R(a,b,c)=\operatorname{rad}(abc)$. Logarithms are natural.
+For $\epsilon>0$, set
+$C_\epsilon=\sup_{\mathcal P}c/R^{1+\epsilon}\in(0,\infty]$.
+The $abc$ conjecture is $\forall\epsilon>0:\ C_\epsilon<\infty$.
+We seek lower bounds with prescribed divisibility.
+Logistic entropy gives a convex body, a short congruence vector,
+and then a primitive sum; the body also bounds translative packings.
+
+\begin{theorem}\label{s03:abc}
+Fix $M\in\Z_{>0}$ and a prime $q$. Then
+\[
+ \exists H_0\ \forall H\ge H_0\ \exists(a,b,c)\in\mathcal P:
+ \quad M\mid b,\quad \gcd(ac,Mq)=1,\quad \log c\le H,
+\]
+and
+\begin{equation}\label{s03:quality}
+ \log\frac c{R(a,b,c)}
+ \ge(4\sqrt e-o_{M,q}(1))\frac{\sqrt H}{\log H}.
+\end{equation}
+Consequently, $\forall\kappa<4\sqrt e$, infinitely many such triples satisfy
+$c>R\exp(\kappa\sqrt{\log c}/\log\log c)$. Moreover,
+\begin{equation}\label{s03:abc-constant}
+ \liminf_{\epsilon\downarrow0}
+ \epsilon\log^2(1/\epsilon)\log C_\epsilon\ge e.
+\end{equation}
+\end{theorem}
+
+Earlier lattice constructions give the constants $6.068$
+\cite{Frankenhuysen2000} and $6.56338\ldots$ \cite{Bright2024}.
+Here the constant is $4\sqrt e=6.59488\ldots$. This is a lower construction;
+it does not imply that $C_\epsilon$ is finite. We also retain this
+constant while imposing simultaneous real and finite-prime proximity
+in \cref{s03:near-collision}, and obtain a semistable discriminant
+bound in \cref{s03:szpiro}.
+For $W\le\R^n$, $\dim W=d$, put $U_W=\{x\in W:\|x\|_1\le1\}$.
+For a translative packing $\mathscr P=\bigcup_{c\in\mathcal C}(c+U_W)$,
+the interiors of distinct translates are disjoint. Define
+\[
+ \overline\delta(\mathscr P)=
+ \limsup_{L\to\infty}\sup_{x\in W}
+ \frac{\operatorname{vol}_d(\mathscr P\cap(x+[-L,L]^d))}{(2L)^d},
+\]
+using orthonormal coordinates on $W$.
+
+\begin{theorem}\label{s03:packing}
+Let $W\le\R^n$, $\dim W=d$, and $k=n-d=o(n)$. Uniformly in $W$,
+\begin{equation}\label{s03:packing-bound}
+ \sup_{\mathscr P\text{ translative }U_W\text{-packing}}
+ \overline\delta(\mathscr P)\le(2/e)^d\exp(o(d)).
+\end{equation}
+For $Z,Z'\overset{\mathrm{iid}}{\sim}\operatorname{Unif}(K)$,
+\begin{equation}\label{s03:volume-optimum}
+ \sup_{\substack{K\subset W\text{ bounded, measurable}\\
+                 \mathbb E\norm{Z-Z'}_1\le2H}}
+ \operatorname{vol}_dK=(e^2H/d)^d\exp(o(d)).
+\end{equation}
+The error is uniform in $H>0$; symmetric convex $K$ attain this rate.
+\end{theorem}
+
+For earlier packing bounds, see \cite{SahEtAl2020}.
+
+\section{Logistic potential and entropy}
+
+Put $F(t)=(1+e^{-t})^{-1}$, $f=F(1-F)$, and
+$V(t)=2\log(2\cosh(t/2))$. Then $f=e^{-V}$, $\int f=1$,
+$V(-t)=V(t)$, $V''>0$, and $|t|\le V(t)\le|t|+2\log2$.
+In fact $F'=f$, $V'=2F-1$, and $V''=2f$.
+Thus the logistic density is half the second derivative of $V$;
+\cref{s03:logistic-figure} illustrates its shape.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.52cm,y=1.1cm]
+\draw[->] (-5.8,0)--(5.9,0) node[right] {$t$};
+\draw[->] (0,-.12)--(0,3.02);
+\draw[black!35,densely dashed] (-5.4,2.5)--(5.4,2.5);
+\draw[black!35,densely dashed] (-5.4,.625)--(5.4,.625);
+\draw[thick] plot[domain=-5.4:5.4,samples=100] (\x,{2.5/(1+exp(-\x))});
+\draw[thick,dashed] plot[domain=-5.4:5.4,samples=100] (\x,{2.5*exp(-abs(\x))/(1+exp(-abs(\x)))^2});
+\node[above left] at (0,2.5) {$1$};
+\node[above left] at (-4.6,.625) {$1/4$};
+\node[anchor=west] at (3,2.18) {$F$};
+\node[anchor=west] at (2.4,.48) {$f$};
+\end{tikzpicture}
+\caption{Logistic distribution $F$ (solid) and density $f=F'$ (dashed).
+The density is symmetric and has maximum $f(0)=1/4$. The second derivative
+$V''=2f$ decays as $|t|\to\infty$.}
+\label{s03:logistic-figure}
+\end{figure}
+
+\begin{lemma}\label{s03:energy}
+For $Y,Y'\overset{\mathrm{iid}}{\sim}f$,
+$\mathbb E|t-Y|=V(t)$ and $\mathbb E|Y-Y'|=2$.
+For $\mathbb E|X|<\infty$ and $X'\overset{\mathrm{iid}}{\sim}X$,
+\begin{equation}\label{s03:energy-ineq}
+ \mathbb E|X-X'|\le2\mathbb EV(X)-2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Exponential tails justify differentiation and dominated convergence:
+\[
+ (\mathbb E|t-Y|)'=2F(t)-1=V'(t),\qquad
+ \mathbb E|t-Y|-t,\ V(t)-t\longrightarrow0\quad(t\to\infty).
+\]
+Thus $\mathbb E|t-Y|=V(t)$. For $G(t)=\Pr(X\le t)$, Tonelli gives
+\begin{align*}
+ |u-v|&=\int_\R
+ |\mathbf1_{\{u\le t\}}-\mathbf1_{\{v\le t\}}|\,dt,\\
+ \mathbb E|Y-Y'|&=2\int F(1-F)=2,\\
+ \mathbb E|X-X'|&=2\int G(1-G),\\
+ \mathbb E|X-Y|&=\int\{G(1-F)+F(1-G)\}.
+\end{align*}
+Hence $2\mathbb EV(X)-\mathbb E|X-X'|-2=2\int(G-F)^2\ge0$.
+All terms are finite: $V(t)\le |t|+2\log2$ and the first absolute
+moments of $X,Y$ are finite. Thus the subtraction of the three
+integrals is valid. This also proves the exact identity underlying
+\cref{s03:energy-ineq}.
+\end{proof}
+
+\begin{lemma}\label{s03:entropy}
+Let $X$ have quantile $u\in C^1(0,1)$, $u'>0$,
+$\mathbb E|X|<\infty$, density $\rho$, and finite entropy
+$h(X)=-\int\rho\log\rho$.
+For $g=\mathbb E|X-X'|$,
+\begin{equation}\label{s03:entropy-bound}
+ h(X)\le2+\log(g/2),
+\end{equation}
+with equality $\iff u(s)=a+b\log(s/(1-s))$, $b>0$.
+The inequality also holds for bounded densities of bounded support.
+\end{lemma}
+\begin{proof}
+Since the quantile is strictly increasing and differentiable with
+$u'>0$, the substitution $t=u(s)$ gives $\rho(u(s))u'(s)=1$.
+The threshold identity gives $g=2\int_\R G(t)(1-G(t))\,dt$,
+where $G$ is the distribution function of $X$.
+Under the same substitution $G(u(s))=s$. Consequently
+$\int_0^1\log(s(1-s))\,ds=-2$ and Jensen give
+\begin{align*}
+ h(X)&=\int_0^1\log u'(s)\,ds,\qquad
+ g=2\int_0^1s(1-s)u'(s)\,ds,\\
+ h(X)&=2+\int_0^1\log(s(1-s)u'(s))\,ds
+ \le2+\log(g/2).
+\end{align*}
+Equality $\iff s(1-s)u'(s)=b$ almost everywhere, yielding the stated $u$.
+More explicitly, strict concavity of $\log$ makes its argument
+constant in the equality case. Hence
+$u'(s)=b(s^{-1}+(1-s)^{-1})$; integration gives
+$u(s)=a+b\log(s/(1-s))$. Conversely, this quantile has $g=2b$
+and $h=2+\log b$, so equality holds.
+
+For bounded compactly supported density $\rho$, take
+$Z\sim N(0,1)$ independent of $X$ and $X_\delta=X+\delta Z$.
+Convexity of $x\log x$ gives
+$\int\rho_\delta\log\rho_\delta\le\int\rho\log\rho$; all integrals
+are finite. Thus
+\[
+ h(X)\le h(X_\delta)\le2+\log\frac{\mathbb E|X_\delta-X_\delta'|}{2},
+ \qquad
+ |\mathbb E|X_\delta-X_\delta'|-g|
+ \le\delta\mathbb E|Z-Z'|\longrightarrow0.
+\]
+\end{proof}
+
+\section{Separation and central sections}
+
+Set $r=n-1$, $W_n=\{z\in\R^n:\sum_i z_i=0\}$, and, for $0<\tau<1$,
+\begin{align}
+ K_n(\tau)&=\{z:\textstyle\sum_iV(z_i)\le n(2+\tau)\},\label{s03:Kn}\\
+ B_n(H,\tau)&=\frac{(1-\tau)H}{(1+\tau)n}
+                  (K_n(\tau)\cap W_n).\label{s03:Bn}
+\end{align}
+Volumes on subspaces are Euclidean.
+
+\begin{lemma}\label{s03:list}
+For every law supported on $B_n(H,\tau)$,
+$\mathbb E\norm{Z-Z'}_1\le2H(1-\tau)$.
+If $D\subset W_n$ and
+$\norm{x-y}_1>2H$ for $x\ne y\in D$, then
+$\#(D\cap(t+B_n))\le1/\tau$ for $t\in W_n$.
+For a full lattice $\Lambda\le W_n$,
+\begin{equation}\label{s03:lattice}
+ \det\Lambda<\tau\operatorname{vol}_rB_n(H,\tau)
+ \ \Longrightarrow\
+ \exists x\in\Lambda\setminus\{0\}:\norm x_1\le2H.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Before rescaling, \cref{s03:energy} gives
+$\mathbb E\norm{Z-Z'}_1\le2\sum_i\mathbb EV(Z_i)-2n\le2n(1+\tau)$.
+For the uniform law on $m\ge2$ separated points,
+\[
+ 2H(1-1/m)<\mathbb E\norm{Z-Z'}_1\le2H(1-\tau)
+ \ \Longrightarrow\ m<1/\tau.
+\]
+The cases $m\le1$ are immediate.
+The same bound applies to an infinite separated set: if a translate
+contained more than $1/\tau$ points, a finite subset of that size
+would contradict the preceding inequality.
+If $\Lambda\cap\{0<\norm x_1\le2H\}=\varnothing$, a fundamental
+domain $D_\Lambda$ satisfies
+\[
+ \operatorname{vol}_rB_n
+ =\int_{D_\Lambda}\sum_{\lambda\in\Lambda}
+       \mathbf1_{B_n}(\lambda-t)\,dt
+ \le\det\Lambda/\tau,
+\]
+contradicting \cref{s03:lattice}.
+\end{proof}
+
+\begin{lemma}\label{s03:central-volume}
+For $\tau=n^{-1/4}$,
+\begin{align}
+ \log\operatorname{vol}_r(K_n(\tau)\cap W_n)&=2r+o(r),\label{s03:central-law}\\
+ \log\operatorname{vol}_rB_n(H,\tau)
+ &=r(2+\log H-\log r+o(1)).\label{s03:scaled-law}
+\end{align}
+The latter error is independent of $H>0$.
+\end{lemma}
+\begin{proof}
+For independent logistic $Y_i$, $\mathbb EV(Y_i)=2$ and
+$\operatorname{Var}V(Y_i)<\infty$. Chebyshev gives
+\[
+ \Pr\left(n(2-\tau)\le\sum_iV(Y_i)\le n(2+\tau)\right)
+ =1-O((n\tau^2)^{-1})=1-o(1).
+\]
+The density there is $\le e^{-n(2-\tau)}$, whence
+$\operatorname{vol}_nK_n\ge(1-o(1))e^{n(2-\tau)}$.
+Here $\mathbb EV(Y_i)=\mathbb E|Y_i-Y_i'|=2$ by
+\cref{s03:energy}; the bound $V(t)\le|t|+2\log2$ and exponential
+tails give the finite variance used in Chebyshev's inequality.
+
+For $v=\mathbf1/\sqrt n$ and $A_s=\{z\in W_n:z+sv\in K_n\}$,
+\[
+ A_{-s}=-A_s,\qquad (A_s-A_s)/2\subset A_0
+ \ \Longrightarrow\ \operatorname{vol}_rA_s\le\operatorname{vol}_rA_0
+\]
+by Brunn--Minkowski \cite[Chapter 7]{Schneider2014}.
+Since $V(t)\ge|t|$, the projection length is $\le2(2+\tau)\sqrt n$.
+Hence $\log\operatorname{vol}_rA_0\ge2r-o(r)$.
+Indeed, Fubini gives
+$\operatorname{vol}_nK_n\le2(2+\tau)\sqrt n\,
+\operatorname{vol}_rA_0$, and
+$n\tau+\log n=o(n)=o(r)$.
+Coarea and $\|f^{*n}\|_\infty\le\|f\|_\infty=1/4$ give
+\[
+ e^{-n(2+\tau)}\operatorname{vol}_rA_0
+ \le\int_{W_n}\prod_i f(z_i)\,dz
+ =\sqrt n\,f^{*n}(0)\le\sqrt n/4.
+\]
+This proves \cref{s03:central-law}; scaling gives \cref{s03:scaled-law}.
+\end{proof}
+
+\section{Arithmetic transfer}
+
+For distinct primes $S=\{p_1,\ldots,p_r\}$, set $A=\prod_i p_i$.
+Choose $Q\ge2$, $\gcd(Q,A)=1$, and define
+\[
+ \psi:\Z^r\to(\Z/Q\Z)^\times,\quad
+ m\mapsto\prod_i p_i^{m_i},\qquad L=\ker\psi,\quad G_Q=\im\psi,
+\]
+\[
+ \iota(m)=(m_1\log p_1,\ldots,m_r\log p_r,-\sum_i m_i\log p_i)\in W_{r+1}.
+\]
+Thus $[\Z^r:L]\le\varphi(Q)$, with the logarithmic realization
+in \cref{s03:transfer-diagram}:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ 0\arrow[r]&L\arrow[r,hook]\arrow[d,"\iota"']&
+ \Z^r\arrow[r]\arrow[d,"\iota"]&G_Q\arrow[r]&0\\
+ &\iota(L)\arrow[r,hook]&\iota(\Z^r)\arrow[r]&
+ \iota(\Z^r)/\iota(L)\arrow[u,"\sim"']&
+\end{tikzcd}
+\)
+\caption{The logarithmic embedding of the congruence lattice.}
+\label{s03:transfer-diagram}
+\end{figure}
+
+\begin{lemma}\label{s03:transfer}
+If
+\begin{equation}\label{s03:threshold}
+ \varphi(Q)<
+ \frac{\tau\operatorname{vol}_rB_{r+1}(H,\tau)}
+ {\sqrt{r+1}\prod_{p\in S}\log p},
+\end{equation}
+then $\exists(a,b,c)\in\mathcal P$ with
+$Q\mid b$, $\gcd(ac,Q)=1$, $\log c\le H$, and
+\begin{equation}\label{s03:radical}
+ \frac c{R(a,b,c)}\ge\frac Q{A\operatorname{rad}(Q)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The Gram matrix of $(e_i-e_{r+1})_{i=1}^r$ is
+$I_r+\mathbf1\mathbf1^{\mathsf T}$, of determinant $r+1$. Thus
+$\det\iota(L)=[\Z^r:L]\sqrt{r+1}\prod_i\log p_i$.
+By \cref{s03:lattice}, $\exists m\in L\setminus\{0\}$ with
+$\|\iota(m)\|_1\le2H$. Put
+$u=\prod_{m_i>0}p_i^{m_i}$, $v=\prod_{m_i<0}p_i^{-m_i}$.
+Then
+\[
+ \gcd(u,v)=1,\quad u\ne v,\quad u\equiv v\pmod Q.
+\]
+Also $\|\iota(m)\|_1=\log u+\log v+|\log u-\log v|
+=2\log\max(u,v)$.
+Set $(a,b,c)=(\min(u,v),|u-v|,\max(u,v))$. Since
+\[
+ \operatorname{rad}(ac)\le A,\qquad
+ \frac b{\operatorname{rad}(b)}\ge
+ \frac Q{\operatorname{rad}(Q)},\qquad c>b,
+\]
+pairwise coprimality gives \cref{s03:radical}.
+For later use, keep the factor $c/b$ in this argument:
+\begin{equation}\label{s03:radical-refined}
+ \frac c{R(a,b,c)}\ge
+ \frac Q{A\operatorname{rad}(Q)}\frac cb.
+\end{equation}
+Indeed $R\le A\operatorname{rad}(b)\le
+Ab\operatorname{rad}(Q)/Q$. The point $m\in L$ ensures
+$Q\mid b$, whereas every prime of $ac=uv$ belongs to $S$ and
+therefore is prime to $Q$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s03:abc}]
+Write $M=q^jM_0$, $q\nmid M_0$. Put $y=\sqrt{eH}$,
+$S=\{p\le y:p\nmid Mq\}$, $r=|S|$, $\tau=(r+1)^{-1/4}$, and
+$T=$ the right side of \cref{s03:threshold}. By \cref{s03:scaled-law},
+\begin{equation}\label{s03:prime-objective}
+ \log T-\log A
+ =r(2+\log H-\log r)
+ -\sum_{p\in S}\log\log p-\sum_{p\in S}\log p+o(r).
+\end{equation}
+The prime number theorem and partial summation give
+\begin{align}
+ r&\sim y/\log y,\label{s03:pnt1}\\
+ \sum_{p\in S}\log p&=r\log y-r+o(r),\label{s03:pnt2}\\
+ \sum_{p\in S}\log\log p&=r\log\log y+o(r).\label{s03:pnt3}
+\end{align}
+Indeed, for $\pi_S(t)=\#\{p\in S:p\le t\}$,
+$\sum_{p\in S}\log(y/p)=\int_2^y\pi_S(t)\,dt/t\sim r$.
+The error in \cref{s03:pnt3} is bounded by
+\[
+ O(\sqrt y\log\log y)+
+ \frac2{\log y}\sum_{\sqrt y<p\le y}\log(y/p)=o(r).
+\]
+Hence $\log r+\log\log y=\log y+o(1)$ and
+\[
+ \log T-\log A=r(3+\log(H/y^2))+o(r)=2r+o(r).
+\]
+Choose $k=\max\{h\ge\max(j,1):\varphi(M_0q^h)<T\}$ and $Q=M_0q^k$.
+The estimate just proved implies $T\to\infty$, so the set is
+nonempty for all sufficiently large $H$. It is finite because
+$\varphi(M_0q^h)=\varphi(M_0)(q-1)q^{h-1}\to\infty$.
+Then $\varphi(Q)\ge T/q$ and
+\[
+ \frac Q{\operatorname{rad}(Q)}
+ =\varphi(Q)\frac{M_0}{(q-1)\operatorname{rad}(M_0)\varphi(M_0)}.
+\]
+By \cref{s03:transfer},
+\[
+ \log(c/R)\ge\log T-\log A+O_{M,q}(1)
+ =2r+o(r)\sim4\sqrt e\,\frac{\sqrt H}{\log H}.
+\]
+This implies $c\to\infty$ along a subsequence.
+Since $(\sqrt t/\log t)'>0$ for $t>e^2$ and $\log c\le H$,
+the assertion for $\kappa<4\sqrt e$ follows.
+
+Finally, $t=\log(1/\epsilon)$, $H=e/(\epsilon^2t^2)$, and
+$\log H\sim2t$ yield
+\[
+ \log\frac c{R^{1+\epsilon}}
+ =(1+\epsilon)\log(c/R)-\epsilon\log c
+ \ge\frac{e-o(1)}{\epsilon t^2}.
+\]
+Taking $\sup_{\mathcal P}$ proves \cref{s03:abc-constant}.
+\end{proof}
+
+\section{Simultaneous local proximity}
+
+The last coordinate of $\iota(m)$ equals $\log(v/u)$. A thin section
+therefore controls the real ratio without changing the finite congruences.
+The loss of section volume is recovered by the factor $c/b$ in
+\cref{s03:radical-refined}.
+
+\begin{theorem}\label{s03:near-collision}
+Fix a nonempty finite set $S_0$ of primes, real numbers
+$\alpha_p>0$ with $\sum_{p\in S_0}\alpha_p=1$, and $t>\lambda\ge0$.
+For every sufficiently large $H$ there is $(a,b,c)\in\mathcal P$ such that
+\begin{align}
+ \log c&\le H,&\gcd\left(ac,\prod_{p\in S_0}p\right)&=1,
+ &\frac bc&\le e^{-\lambda\sqrt H},\label{s03:near-real}\\
+ v_p(b)\log p&\ge((t-\lambda)\alpha_p-o(1))\sqrt H
+ &&(p\in S_0),\label{s03:near-padics}\\
+ \log(c/R)&\ge\left(2t(3-2\log t)-o(1)\right)
+                  \frac{\sqrt H}{\log H}.\label{s03:near-quality}
+\end{align}
+In particular, $t=\sqrt e$ preserves $4\sqrt e$ for every fixed
+$0\le\lambda<\sqrt e$.
+\end{theorem}
+\begin{proof}
+\emph{Section volume.}
+Use $S=\{p\le t\sqrt H:p\notin S_0\}$, $r=|S|$, $n=r+1$,
+$\tau=n^{-1/4}$, and $B=B_n(H,\tau)$. Set
+$\eta=e^{-\lambda\sqrt H}$ and
+$B_\eta=B\cap\{|z_n|\le\eta/2\}$.
+Let $h(s)$ denote the $(r-1)$-dimensional volume of the section of
+$B$ at $z_n=s$. For large $H$, $r\ge2$. Brunn--Minkowski gives
+concavity of $h^{1/(r-1)}$ on its support. Central symmetry makes it
+even, hence $h(s)$ is nonincreasing for $s\ge0$.
+Since $\sum_i|z_i|\le n(2+\tau)$ on $K_n(\tau)$, the rescaled body
+lies in $\{|z_n|\le3H\}$. Comparing averages on the centered intervals
+$[-\eta/2,\eta/2]\subset[-3H,3H]$ gives
+\begin{equation}\label{s03:slab-volume}
+ \operatorname{vol}_rB_\eta\ge
+ \frac{\eta}{6H}\operatorname{vol}_rB.
+\end{equation}
+The coarea factor of $z\mapsto z_n$ on $W_n$ is constant, so it
+cancels from this comparison.
+
+\emph{Modulus.}
+Let $A=\prod_{p\in S}p$ and
+$T=\tau\operatorname{vol}_rB/(\sqrt n\prod_{p\in S}\log p)$.
+The prime sums in \cref{s03:pnt1,s03:pnt2,s03:pnt3}, now with
+$y=t\sqrt H$, give
+\begin{align*}
+ \log T-\log A
+ &=r(3-2\log t+o(1))
+  =\left(2t(3-2\log t)+o(1)\right)\frac{\sqrt H}{\log H},\\
+ \log T&=t\sqrt H+o(\sqrt H).
+\end{align*}
+Put $L_H=\log(T\eta/(12H))$. Because $t>\lambda$,
+$L_H=(t-\lambda)\sqrt H+o(\sqrt H)\to\infty$.
+Define $k_p=\lfloor\alpha_pL_H/\log p\rfloor$ and
+$Q=\prod_{p\in S_0}p^{k_p}$. Every $k_p$ is positive for large $H$, and
+\[
+ \log Q=L_H+O_{S_0}(1),\qquad
+ \varphi(Q)\le Q\le\frac{T\eta}{12H}<\frac{T\eta}{6H}.
+\]
+Consequently $\det\iota(\ker\psi)<\tau\operatorname{vol}_rB_\eta$.
+
+\emph{Two points and their difference.}
+Averaging over a lattice fundamental domain gives a translate of
+$B_\eta$ containing more than $1/\tau$ lattice points. If all
+pairwise distances were greater than $2H$, \cref{s03:list} would
+bound their number by $1/\tau$, since $B_\eta\subset B$.
+Thus distinct points have difference $z=\iota(m)$ with
+$\|z\|_1\le2H$ and $|z_n|\le\eta$.
+Apply the construction in \cref{s03:transfer} to $m$. It gives
+$Q\mid b$, $\log c\le H$, and
+\[
+ 0<\log(c/a)=|z_n|\le\eta,
+ \qquad \frac bc=1-e^{-\log(c/a)}\le\eta.
+\]
+Here $\log(c/a)>0$ follows from unique factorization and $m\ne0$.
+Moreover $v_p(b)\log p\ge k_p\log p
+\ge\alpha_pL_H-\log p$, proving \cref{s03:near-padics}.
+
+Finally $\operatorname{rad}(Q)=\prod_{p\in S_0}p$ is fixed.
+By \cref{s03:radical-refined} and $b/c\le\eta$,
+\[
+ \log(c/R)\ge\log Q-\log A-\log\operatorname{rad}(Q)-\log\eta
+ =\log T-\log A-O_{S_0}(\log H).
+\]
+Since $\log H=o(\sqrt H/\log H)$, this proves
+\cref{s03:near-quality}. Substitution of $t=\sqrt e$ gives the last assertion.
+\end{proof}
+
+\section{Semistable discriminant bounds}
+
+For an elliptic curve $E/\Q$, write $N_E$ for its conductor and
+$\Delta_E$ for the discriminant of a global minimal Weierstrass equation.
+A curve is semistable if each finite prime has good or multiplicative
+reduction. These notions and the reduction criterion used below are
+as in \cite[Proposition~VII.5.1]{SilvermanAEC}.
+
+\begin{corollary}\label{s03:szpiro}
+Fix $M\in\Z_{>0}$. For every sufficiently large $H$ there exists a semistable
+$E/\Q$ with full rational two-torsion such that
+\begin{equation}\label{s03:szpiro-bound}
+ \operatorname{rad}(M)\mid N_E,\quad \log N_E\le H,\quad
+ \log\frac{|\Delta_E|}{N_E^6}\ge
+ (24\sqrt e-o(1))\frac{\sqrt H}{\log H}.
+\end{equation}
+These curves contain infinitely many isomorphism classes.
+Write $S_\epsilon=\sup_E |\Delta_E|/N_E^{6+\epsilon}$, where $E/\Q$
+ranges over all semistable curves with full rational two-torsion and
+$\operatorname{rad}(M)\mid N_E$; allow $S_\epsilon=+\infty$. Then
+\begin{equation}\label{s03:szpiro-constant}
+ \liminf_{\epsilon\downarrow0}
+ \epsilon\log^2(1/\epsilon)\log S_\epsilon\ge36e.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Take $S_0$ to be the primes dividing $2M$, any positive weights of sum
+one, and $(t,\lambda)=(\sqrt e,0)$ in the proof of
+\cref{s03:near-collision}. Retain its modulus $Q$ and prime product $A$.
+For large $H$, $32M\mid Q$, $\log(c/a)\le1$, and
+\begin{equation}\label{s03:quality-certificate}
+ G:=\frac Q{A\operatorname{rad}(Q)},\qquad
+ \log G\ge(4\sqrt e-o(1))\frac{\sqrt H}{\log H},\qquad
+ \frac cR\ge G\frac cb.
+\end{equation}
+The last estimate is \cref{s03:radical-refined}; the estimate for
+$G$ follows from $\eta=1$ and $\log Q=\log T-O(\log H)$.
+
+Set $U=b$. Since $32\mid b$, the integers $a,c$ are odd and
+$a\equiv c\pmod4$. Take $V=a$ if $a\equiv1\pmod4$, and $V=-c$
+otherwise. Thus $V\equiv1\pmod4$, and the absolute values of
+$U,V,U+V$ are $a,b,c$. The nonsingular curve
+$y^2=x(x-U)(x+V)$ has three rational points of order two.
+Under $x=4X$, $y=8Y+4X$, its equation becomes
+\begin{equation}\label{s03:integral-frey}
+ Y^2+XY=X^3+\frac{V-U-1}{4}X^2-\frac{UV}{16}X.
+\end{equation}
+Both coefficients are integral. Its invariants are
+$c_4=U^2+UV+V^2$ and $\Delta=(UV(U+V))^2/256$.
+If a prime divides exactly one of $U,V,U+V$, reduction of $c_4$
+modulo that prime gives the square of one of the other, nonzero,
+terms. Pairwise coprimality ensures that this applies at every prime
+of $abc$, including $2$. Hence $c_4$ is a unit at these primes.
+Also $v_2(\Delta)=2v_2(b)-8\ge2$, and at every odd prime of $abc$
+one has $v_p(\Delta)>0$. The integral equation is therefore minimal
+with multiplicative reduction at precisely these primes. At all other
+primes $\Delta$ is a unit, so reduction is good. Consequently
+\begin{equation}\label{s03:frey-invariants}
+ N_E=R,\qquad |\Delta_E|=(abc)^2/256.
+\end{equation}
+The local conclusions are summarized in \cref{s03:reduction-table}.
+
+\begin{table}[htbp]
+\centering
+\caption{Reduction of the integral equation \eqref{s03:integral-frey}.}
+\label{s03:reduction-table}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Prime & Invariants & Reduction and conductor exponent\\
+\midrule
+$p\nmid abc$ & $v_p(\Delta)=0$ & Good, $0$\\
+$p\mid abc$, $p>2$ & $v_p(c_4)=0$, $v_p(\Delta)>0$ & Multiplicative, $1$\\
+$p=2$ & $v_2(c_4)=0$, $v_2(\Delta)\ge2$ & Multiplicative, $1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using \cref{s03:quality-certificate,s03:frey-invariants},
+\begin{align*}
+ \log(|\Delta_E|/N_E^6)
+ &=6\log(c/R)+2\log(a/c)+2\log(b/c)-\log256\\
+ &\ge6\log G+4\log(c/b)-2-\log256\ge6\log G-O(1).
+\end{align*}
+Since $G\to\infty$, $R<c$ for large $H$. Thus
+$\log N_E\le\log c\le H$, and $M\mid b$ gives
+$\operatorname{rad}(M)\mid N_E$. This proves \cref{s03:szpiro-bound}.
+If the conductors stayed bounded, their prime divisors would belong
+to one finite set. Shafarevich's finiteness theorem
+\cite[Theorem~IX.6.1]{SilvermanAEC} would then leave only finitely many
+$E/\Q$, contrary to the divergence in \cref{s03:szpiro-bound}.
+Along a subsequence $N_E\to\infty$. Since $\sqrt u/\log u$ is
+increasing for $u>e^2$, the bound also holds with $H$ replaced by
+$\log N_E$ along this subsequence.
+
+Finally put $h=\log(1/\epsilon)$ and
+$H=36e/(\epsilon^2h^2)$. Then $\log H\sim2h$, and
+\[
+ \log(|\Delta_E|/N_E^{6+\epsilon})
+ \ge(24\sqrt e-o(1))\frac{\sqrt H}{\log H}-\epsilon H
+ =\frac{36e-o(1)}{\epsilon h^2}.
+\]
+Taking the supremum proves \cref{s03:szpiro-constant}.
+\end{proof}
+
+\section{Optimal volume and packing}
+
+\begin{lemma}\label{s03:entropy-body}
+For $Z,Z'\overset{\mathrm{iid}}{\sim}\operatorname{Unif}(K)$,
+with measurable $K\subset W_n$ of finite positive volume and finite first moment,
+\begin{equation}\label{s03:entropy-body-bound}
+ \mathbb E\|Z-Z'\|_1\le2H
+ \ \Longrightarrow\
+ \operatorname{vol}_{n-1}K\le\sqrt n\,(e^2H/n)^{n-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $n=1$, $K=\{0\}$ has zero-dimensional volume one, giving the
+assertion. Assume $n\ge2$ and first suppose $K$ bounded.
+Set $g_i=\mathbb E|Z_i-Z_i'|$ and
+$i\in\argmax_jg_j$. Then $\sum_{j\ne i}g_j\le2H(n-1)/n$.
+Deleting coordinate $i$ has Jacobian $1/\sqrt n$. Therefore,
+by entropy subadditivity, \cref{s03:entropy}, and AM--GM,
+\[
+ \log\frac{\operatorname{vol}_{n-1}K}{\sqrt n}
+ \le\sum_{j\ne i}\left(2+\log\frac{g_j}2\right)
+ \le(n-1)(2+\log(H/n)).
+\]
+For the projected joint density $\rho$ and its marginals $\rho_j$,
+$\log x\le x-1$ gives
+$\int\rho\log(\prod_j\rho_j/\rho)
+\le\int(\prod_j\rho_j-\rho)=0$, proving subadditivity.
+The marginals are bounded with compact support.
+For unbounded $K$, put $K_R=K\cap B_2(0,R)$,
+$Z_R,Z_R'\overset{\mathrm{iid}}{\sim}\operatorname{Unif}(K_R)$, and
+$g_R=\mathbb E\|Z_R-Z_R'\|_1$.
+The bounded case gives
+$\operatorname{vol}_{n-1}K_R\le\sqrt n\,(e^2g_R/(2n))^{n-1}$.
+Since $\|z-z'\|_1\le\|z\|_1+\|z'\|_1$,
+monotone and dominated convergence give
+$\operatorname{vol}K_R\to\operatorname{vol}K$ and
+$g_R\to\mathbb E\|Z-Z'\|_1\le2H$.
+Taking limits proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s03:packing}]
+Let $P$ project orthogonally onto $W^\perp$, $\tau=n^{-1/4}$, and
+$\sigma^2=\mathbb EY_1^2$. Then
+$\mathbb E\|PY\|_2^2=\sigma^2\tr P=\sigma^2k$.
+Markov and the preceding Chebyshev estimate give
+\[
+ \Pr\left(n(2-\tau)\le\sum_iV(Y_i)\le n(2+\tau),\
+       \|PY\|_2\le2\sigma\sqrt k\right)\ge\tfrac12
+\]
+for large $n$; the second condition is automatic when $k=0$.
+Thus, for $D=K_n(\tau)\cap\{\|Pz\|_2\le2\sigma\sqrt k\}$,
+\[
+ \operatorname{vol}_nD\ge\tfrac12e^{n(2-\tau)},\qquad
+ \operatorname{vol}_kP(D)
+ \le\frac{\pi^{k/2}(2\sigma\sqrt k)^k}{\Gamma(k/2+1)}
+ \le C^k.
+\]
+The $k=0$ volume is one. Brunn--Minkowski gives maximal central
+sections, hence
+$\operatorname{vol}_d(K_n\cap W)\ge e^{2d-o(d)}$.
+For $B=((1-\tau)H/((1+\tau)n))(K_n\cap W)$,
+\begin{equation}\label{s03:W-lower}
+ \operatorname{vol}_dB\ge(e^2H/d)^d e^{-o(d)},\qquad
+ \mathbb E\|Z-Z'\|_1\le2H(1-\tau)
+\end{equation}
+for every law on $B$, by \cref{s03:energy}.
+
+Choose $F\in\R^{n\times d}$ with $F^{\mathsf T}F=I_d$ and $\im F=W$.
+Cauchy--Binet gives $\sum_{|J|=d}(\det F_J)^2=1$; choose $J$ with
+$|\det F_J|\ge\binom nd^{-1/2}$. Since
+$\pi_J(U_W)\subset\{x\in\R^d:\|x\|_1\le1\}$,
+\begin{equation}\label{s03:unit-volume}
+ \operatorname{vol}_dU_W
+ \le\binom nd^{1/2}\frac{2^d}{d!}
+ =(2e/d)^d e^{o(d)},
+\end{equation}
+using $\log\binom nk\le k\log(en/k)=o(d)$ and Stirling.
+
+Packing centers $\mathcal C$ satisfy $\|c-c'\|_1\ge2$:
+otherwise their midpoint belongs to both interiors.
+Take $H=1$. For $m=\#(\mathcal C\cap(t+B))\ge1$,
+$2(1-1/m)\le2(1-\tau)$, hence $m\le1/\tau$.
+The bound also holds for $m=0$.
+Choose $B\subset[-a,a]^d$. Tonelli gives, uniformly in $x$,
+\[
+ \#(\mathcal C\cap(x+[-L,L]^d))\operatorname{vol}_dB
+ \le\frac{(2L+2a)^d}{\tau}.
+\]
+Enlarging or reducing the cubes by a fixed radius of $U_W$ gives
+$\overline\delta(\mathscr P)
+\le\operatorname{vol}_dU_W/(\tau\operatorname{vol}_dB)
+\le(2/e)^d e^{o(d)}$.
+
+For bounded $K$ and uniform $Z,Z'$, put $g_j=\mathbb E|Z_j-Z_j'|$.
+Entropy subadditivity gives
+\[
+ \log(\operatorname{vol}_dK\,|\det F_J|)
+ \le\sum_{j\in J}(2+\log(g_j/2))
+ \le d(2+\log(H/d)).
+\]
+Thus $\operatorname{vol}_dK\le(e^2H/d)^d\binom nd^{1/2}$;
+\cref{s03:W-lower} supplies the reverse exponential bound.
+All errors depend only on $(n,k)$.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Frankenhuysen2000}
+M.~van Frankenhuysen, \emph{A lower bound in the $abc$ conjecture},
+J. Number Theory \textbf{82} (2000), no.~1, 91--95.
+\url{https://doi.org/10.1006/jnth.1999.2484}.
+
+\bibitem{SilvermanAEC}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol.~106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+
+\bibitem{Bright2024}
+C.~Bright, \emph{A new lower bound in the $abc$ conjecture},
+Canad. Math. Bull. \textbf{67} (2024), 369--378.
+\url{https://doi.org/10.4153/S0008439523000784}.
+
+\bibitem{SahEtAl2020}
+A.~Sah, M.~Sawhney, D.~Stoner, and Y.~Zhao,
+\emph{Exponential improvements for superball packing upper bounds},
+Adv. Math. \textbf{365} (2020), article 107056.
+\url{https://doi.org/10.1016/j.aim.2020.107056}.
+
+\bibitem{Schneider2014}
+R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory},
+second ed., Encyclopedia of Mathematics and its Applications, vol.~151,
+Cambridge University Press, Cambridge, 2014.
+\end{thebibliography}
+\end{document}

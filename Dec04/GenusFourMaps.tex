@@ -1,0 +1,722 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{A Genus-Four Isogeny of Degree 48}
+\newcommand{\PaperShortTitle}{A Genus-Four Isogeny of Degree 48}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $R(S^3-27R^2)\ne0$ and characteristic different from $2$, the genus-four curve $U^2+V^2+W^2=SZ^2$, $UVW=RZ^3$ admits explicit quotient maps inducing a separable isogeny $J(C)\to E_1\times E_2^3$ of degree $48$. We compute its integral trace matrix; its rank-three form is the even-coordinate-sum lattice and has no integral orthogonal basis. Over finite fields, elliptic Frobenius valuations and Tate's homomorphism theorem prove the full rational Tate assertion for products of these curves, their Jacobians, and elliptic curves, and for their smooth projective dominant images.
+\end{abstract}
+
+\maketitle
+
+\section{The curve and the isogeny}\label{sec:s22}
+
+Let $\operatorname{char}k\ne2$ and
+$S,R\in k$ with $R(S^3-27R^2)\ne0$. Define
+\begin{equation}\label{s22:curve}
+ C:\ U^2+V^2+W^2=SZ^2,\qquad UVW=RZ^3\qquad(\subset\mathbb P^3_k),
+\end{equation}
+and elliptic curves, with infinity as origin,
+\begin{align}
+ E_1:\ h^2&=-4\lambda^3+S^2\lambda^2+18SR^2\lambda-4S^3R^2-27R^4,
+ \label{s22:eone}\\
+ E_2:\ y^2&=x^3+Sx^2-4R^2.\label{s22:etwo}
+\end{align}
+For $T^4+aT^2+bT-t=\prod_{i=1}^4(T-r_i)$,
+$(u,v,w)=(r_1+r_2,r_1+r_3,r_1+r_4)$ gives $(S,R)=(-2a,-b)$.
+Thus $C$ describes quartic Galois closures; their elliptic decomposition
+appears in \cite{Naccarato2026}. We compute the quotient maps and their
+trace pairings. Differential pullbacks identify the factors; the pairings
+give the degree and the obstruction to an integral orthogonal basis.
+
+\begin{theorem}\label{s22:main}
+The curve $C$ is smooth and geometrically connected, $g(C)=4$, and
+there is an explicit separable isogeny
+\begin{equation}\label{s22:isogeny}
+ \Phi:J(C)\longrightarrow E_1\times E_2^3,\qquad\deg\Phi=48.
+\end{equation}
+For the canonical principal polarizations,
+\begin{equation}\label{s22:trace}
+ \Phi\Phi^\vee=\operatorname{diag}([12],G),\qquad
+ G=\begin{pmatrix}2&0&-1\\0&2&-1\\-1&-1&2\end{pmatrix},
+\end{equation}
+where $G$ acts on $E_2^3$ by integer multiplication maps.
+\end{theorem}
+
+\subsection{Smoothness and quotients}
+
+\begin{lemma}\label{s22:smooth}
+The curves $C,E_1,E_2$ are smooth and geometrically integral;
+$g(C)=4$.
+\end{lemma}
+\begin{proof}
+Work over $\bar k$. On $Z=1$, write $(u,v,w)=(U,V,W)$.
+Since $uvw=R\ne0$,
+\[
+ (2u,2v,2w)\parallel(vw,uw,uv)
+ \Longrightarrow u^2=v^2=w^2\Longrightarrow S^3=27R^2,
+\]
+a contradiction. At $Z=0$, cyclic symmetry reduces to
+$P=(0:v:w:0)$, $vw\ne0$, $v^2+w^2=0$. For the defining forms $F_2,F_3$,
+\[
+ (dF_2)_P=(0,2v,2w,0),\quad(dF_3)_P=(vw,0,0,0),
+ \quad\rank(dF_2,dF_3)_P=2.
+\]
+The Koszul resolution
+\[
+ 0\to\mathcal O_{\mathbb P^3}(-5)\to
+ \mathcal O_{\mathbb P^3}(-2)\oplus\mathcal O_{\mathbb P^3}(-3)
+ \to\mathcal O_{\mathbb P^3}\to\mathcal O_C\to0
+\]
+and $H^1(\mathbb P^3,\mathcal O(n))=H^2(\mathbb P^3,\mathcal O(n))=0$
+give $H^0(C,\mathcal O_C)=\bar k$, hence $\#\pi_0(C)=1$.
+Smooth components are disjoint; thus $\#\operatorname{Irr}(C)=\#\pi_0(C)=1$.
+By adjunction \cite[Chapters II and III]{Hartshorne1977},
+$\omega_C=\mathcal O_C(1)$ and $2g(C)-2=\deg C=6$.
+
+Suppose first that $\operatorname{char}k=3$. The hypothesis gives
+$S\ne0$ and $R\ne0$. For the cubics $F_2(x)$ and $F_1(\lambda)$
+on the right of \cref{s22:etwo,s22:eone}, respectively,
+\[
+ F_2'(x)=2Sx,\quad F_2(0)=-R^2\ne0,\qquad
+ F_1'(\lambda)=2S^2\lambda,\quad F_1(0)=-S^3R^2\ne0.
+\]
+Their derivatives have only the root zero, which is not a root of
+either cubic. Thus both cubics are squarefree in characteristic three.
+Now suppose $\operatorname{char}k\ne3$. For
+$F(x)=x^3+Sx^2-4R^2$, one has $F'(x)=x(3x+2S)$,
+$F(0)=-4R^2\ne0$, and
+$F(-2S/3)=4(S^3-27R^2)/27\ne0$. Thus $F$ is squarefree.
+The cubic in \cref{s22:eone} is
+$\operatorname{disc}_T(T^3-ST^2+\lambda T-R^2)$.
+Its zeros correspond to
+\[
+ \lambda(t)=2St-3t^2,\qquad t^2(S-2t)=R^2.
+\]
+For $P(t)=t^2(S-2t)-R^2$,
+\[
+ P'(t)=2t(S-3t),\quad P(0)=-R^2\ne0,\quad
+ P(S/3)=S^3/27-R^2\ne0\Longrightarrow\gcd(P,P')=1.
+\]
+For distinct roots $t,t'$ of $P$,
+\[
+ \lambda(t)=\lambda(t')\Longrightarrow
+ (T-t)^2(T-t')^2\mid T^3-ST^2+\lambda T-R^2,
+\]
+contradicting degrees. Thus the cubic discriminant is squarefree,
+with leading coefficient $-4$; $E_1,E_2$ are smooth at $[0:1:0]$ as well.
+\end{proof}
+
+Set
+\begin{equation}\label{s22:q-formula}
+ \lambda=u^2v^2+v^2w^2+w^2u^2,\qquad
+ h=(u^2-v^2)(u^2-w^2)(v^2-w^2).
+\end{equation}
+The roots $u^2,v^2,w^2$ of $T^3-ST^2+\lambda T-R^2$ give
+\cref{s22:eone}. The valuative criterion extends this rational map
+to $q:C\to E_1$.
+
+\begin{lemma}\label{s22:quotients}
+The maps $q$ and
+\begin{equation}\label{s22:f-formula}
+ f:C\to E_2,\qquad (x,y)=\left(\frac{2R}{u},\frac{2R(v+w)}u\right)
+\end{equation}
+are separable quotients of degrees $12$ and $2$. Put
+\[
+ a(U,V,W,Z)=(-U,-V,W,Z),\qquad b(U,V,W,Z)=(V,U,W,Z).
+\]
+Then $f_1=f$, $f_2=f\circ a$, $f_3=f\circ b$ are degree-two quotients.
+\end{lemma}
+\begin{proof}
+Put $W=\{(\varepsilon_1,\varepsilon_2,\varepsilon_3;\pi)
+\in\{\pm1\}^3\rtimes S_3:\prod_i\varepsilon_i=1\}$, acting by signed permutations.
+$\#\lambda^{-1}(a)\le3!\cdot2^2=24$ for $a\in\bar k$;
+hence $\lambda\notin\bar k$. Put
+$K_0=k(\lambda)$, $K_1=K_0(u^2,v^2,w^2)$. The cubic root equation
+and $w=R/(uv)$ give
+\[
+ [K_1:K_0]\le6,\qquad k(C)=K_1(u,v),\qquad[k(C):K_1]\le4.
+\]
+Generically $u^2,v^2,w^2$ are distinct and nonzero, so the $W$-action
+is faithful. Hence
+\[
+ 24=|W|\le[k(C):k(\lambda)]\le24,
+ \qquad\operatorname{Gal}(k(C)/k(\lambda))=W.
+\]
+Moreover $\gamma^*h=\operatorname{sgn}(\pi)h$ and $h\ne0$.
+For $H=\ker(W\to\{\pm1\},\gamma\mapsto\operatorname{sgn}\pi)$,
+$|H|=12$, $k(C)^H=k(\lambda,h)$, and $\deg q=12$.
+
+For $f$, the identity $(v+w)^2=S-u^2+2R/u$ gives
+$y^2=x^3+Sx^2-4R^2$.
+Conversely,
+$u=2R/x$, $v+w=y/x$, $vw=R/u$, and
+$\{v,w\}=\{T:T^2-(y/x)T+R/u=0\}$.
+The nontrivial swap $\tau=(V,W)$ fixes $(x,y)$; hence
+$2\le[k(C):k(x,y)]\le2$, $k(C)^\tau=k(x,y)$.
+Both $a,b$ preserve \cref{s22:curve}.
+\end{proof}
+
+Define $\Phi=(q_*,(f_1)_*,(f_2)_*,(f_3)_*)$ by Jacobian
+pushforwards. With $A=E_1\times E_2^3$, $F=(q,f_1,f_2,f_3)$, and
+$\iota_{P_0}(P)=[P-P_0]$ for $P_0\in C(\bar k)$,
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ C_{\bar k}\arrow[r,"\iota_{P_0}"]\arrow[dr,"F-F(P_0)"']&
+ J(C)_{\bar k}\arrow[d,"\Phi"]\\
+ &A_{\bar k}.
+\end{tikzcd}
+\)
+\caption{The map to the product of elliptic curves factors through the Jacobian.}
+\label{s22:abel-jacobi-diagram}
+\end{figure}
+For $h\in\{q,f_1,f_2,f_3\}$,
+$h_*[P-P_0]=[h(P)-h(P_0)]$, proving \cref{s22:abel-jacobi-diagram}.
+The pushforwards are defined over $k$, independently of $P_0$.
+
+\subsection{Differentials and traces}
+
+Adjunction identifies $H^0(C,\omega_C)$ with the linear forms in
+$U,V,W,Z$; write $L\mapsto\omega_L$. For a signed permutation $A$,
+\begin{equation}\label{s22:residue-action}
+ A^*\omega_L=\det(A)\omega_{L\circ A}.
+\end{equation}
+For $(X_0,X_1,X_2,X_3)=(U,V,W,Z)$, put
+\[
+ \Omega=\sum_{j=0}^3(-1)^jX_j\,
+ dX_0\wedge\cdots\wedge\widehat{dX_j}\wedge\cdots\wedge dX_3,
+ \qquad\omega_L=\operatorname{Res}_C\frac{L\Omega}{F_2F_3}.
+\]
+Since $A^*F_i=F_i$ and $A^*\Omega=\det(A)\Omega$, residue functoriality gives
+\cref{s22:residue-action}.
+
+\begin{lemma}\label{s22:differentials}
+The four differential pullback lines are
+\begin{equation}\label{s22:forms}
+ k\omega_Z,\quad k\omega_{w_1},\quad k\omega_{w_2},\quad k\omega_{w_3},
+ \qquad(w_1,w_2,w_3)=(V-W,-V-W,-U+W).
+\end{equation}
+For invariant $\eta\ne0$ on $E_2$, $f_i^*\eta=\kappa\omega_{w_i}$
+with one $\kappa\in k^\times$. These lines are independent;
+$\Phi$ is a separable isogeny.
+\end{lemma}
+\begin{proof}
+Let $\mathcal V=H^0(C,\omega_C)$ and $N=\ker(W\to S_3)$.
+\Cref{s22:residue-action} gives
+\[
+ \begin{gathered}
+ \mathcal V^N=\mathcal V^H=k\omega_Z,\qquad
+ \mathcal V^{\langle(V,W)\rangle}=k\omega_{V-W},\\
+ a^*\omega_{V-W}=\omega_{-V-W},\qquad
+ b^*\omega_{V-W}=\omega_{-U+W}.
+ \end{gathered}
+\]
+Separability gives $q^*\ne0$, $f^*\ne0$; hence
+$f_i^*\eta=\kappa\omega_{w_i}$ with the same $\kappa\ne0$.
+Since $\det(w_1,w_2,w_3)=\pm2$, one has
+$\rank d_0\Phi=4$, $\operatorname{Lie}(\ker\Phi)=0$,
+and $\dim\im\Phi=4=\dim A$.
+Properness gives finite étale $\ker\Phi$ and closed $\im\Phi=A$;
+hence $\Phi$ is a separable isogeny.
+\end{proof}
+
+First assume $\operatorname{char}k=0$. Put $n_i=(f_i)_*$,
+$e_i=f_i^*$; these are polarization adjoints. For the deck involution
+$g_i$, the divisor orbit-sum identity gives
+\begin{equation}\label{s22:deck-trace}
+ e_in_i=1+g_i.
+\end{equation}
+On the coefficient space with its standard dot product,
+$g_i^*$ is orthogonal with eigenspaces $kw_i$ and $w_i^\perp$.
+Since $w_i^2=2$,
+\begin{equation}\label{s22:projection}
+ (1+g_i^*)\omega_L=(L\cdot w_i)\omega_{w_i}.
+\end{equation}
+Therefore
+\[
+ n_j^*(n_ie_j)^*\eta=(e_jn_j)^*n_i^*\eta
+ =(1+g_j^*)\kappa\omega_{w_i}
+ =(w_i\cdot w_j)n_j^*\eta.
+\]
+Injectivity of $n_j^*$ gives the scalar $w_i\cdot w_j$.
+For elliptic curves in characteristic zero,
+\[
+ 0\ne\psi\in\Hom(E,E')\Longrightarrow
+ \psi\text{ is a separable isogeny}\Longrightarrow d\psi\ne0.
+\]
+Subtracting $[w_i\cdot w_j]$ therefore gives
+\begin{equation}\label{s22:integer-pairings}
+ n_ie_j=[w_i\cdot w_j],\quad
+ w_i^2=2,\quad w_1\cdot w_2=0,\quad
+ w_1\cdot w_3=w_2\cdot w_3=-1.
+\end{equation}
+Likewise, on $H^0(C,\omega_C)$,
+\[
+ \begin{gathered}
+ \sum_{\gamma\in H}\gamma^*=12\operatorname{pr}_{k\omega_Z},
+ \qquad q_*q^*=[12],\\
+ d(q_*e_i)=d(n_iq^*)=0\Longrightarrow q_*e_i=n_iq^*=0.
+ \end{gathered}
+\]
+The same differential injectivity gives the mixed equalities, hence \cref{s22:trace}.
+
+\subsection{Specialization and degree}
+
+\begin{lemma}\label{s22:all-characteristics}
+\Cref{s22:trace} holds for $\operatorname{char}k\ne2$.
+\end{lemma}
+\begin{proof}
+Over regular integral
+$B=\Spec\Z[1/2,S,R,R^{-1},(S^3-27R^2)^{-1}]$,
+\cref{s22:smooth} gives smooth proper families. Put
+$L=U^2V^2+V^2W^2+W^2U^2$, $H=(U^2-V^2)(U^2-W^2)(V^2-W^2)$.
+Then
+\[
+ q=[LZ^2:H:Z^6],\qquad
+ f=\begin{cases}
+ [2RZ:2R(V+W):U],&U\ne0,\\
+ [2VWZ:2VW(V+W):Z^3],&\text{near }U=0.
+ \end{cases}
+\]
+At the boundary,
+\[
+ \begin{aligned}
+ Z=0&\Longrightarrow\{U^2,V^2,W^2\}=\{0,a,-a\},\ a\ne0
+ \Longrightarrow H\ne0,\\
+ U=0&\Longrightarrow Z=0,\ VW(V+W)\ne0.
+ \end{aligned}
+\]
+The identity $UVW=RZ^3$ makes the overlap triples proportional.
+Thus $q,f_i$ are defined over $B$, proper with finite fibres, hence finite.
+Regularity, equal dimensions, and Cohen--Macaulay flatness give flatness.
+Relative Jacobian pullbacks, norms, and polarizations commute with fibres.
+Thus both sides of \cref{s22:trace} lie in $\End_B(A)$.
+Source flatness and target separatedness give
+$\End_B(A)\hookrightarrow\End_{\operatorname{Frac}B}(A_{\operatorname{Frac}B})$;
+the generic identity therefore holds over $B$ and every $k$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s22:main}]
+Apply \cref{s22:smooth,s22:differentials,s22:all-characteristics}.
+Choose $U,V\in\operatorname{GL}_3(\Z)$ with
+$UGV=\operatorname{diag}(d_1,d_2,d_3)$ in Smith normal form.
+Their inverses have integer entries, so $U,V$ act as automorphisms
+of the product of three copies of the elliptic curve. Each $[d_i]$
+has degree $d_i^2$, including in positive characteristic. Multiplicativity
+of degree, and $|\det U|=|\det V|=1$, give
+$\deg G=\prod_i d_i^2=(\det G)^2=4^2$.
+Dual degrees agree \cite{Mumford1970}, so
+\[
+ (\deg\Phi)^2=\deg[12]\deg G=12^2\cdot4^2,
+ \qquad\deg\Phi=48.
+\]
+\end{proof}
+
+\begin{proposition}\label{s22:lattice}
+No $A\in\operatorname{GL}_3(\Z)$ makes $A^{\mathsf T}GA$ diagonal.
+\end{proposition}
+\begin{proof}
+Put $D_3=\{(a,b,c)\in\Z^3:a+b+c\equiv0\pmod2\}$.
+Since $w_i\in D_3$,
+\[
+ |\det(w_1,w_2,w_3)|=2=[\Z^3:D_3]
+ \Longrightarrow D_3=\bigoplus_{i=1}^3\Z w_i.
+\]
+Moreover,
+\[
+ 0\ne v=(a,b,c)\in D_3\Longrightarrow
+ v^2=a^2+b^2+c^2\equiv a+b+c\equiv0\pmod2
+ \Longrightarrow v^2\ge2.
+\]
+Thus $A^{\mathsf T}GA=\operatorname{diag}(a_1,a_2,a_3)$ implies
+$4=\det G=\prod_i a_i\ge2^3=8$, a contradiction.
+\end{proof}
+
+\subsection{Tate classes}
+
+Now let $k=\F_q$, $p=\operatorname{char}k$.
+Write $H^i(X)=H^i(X_{\bar k},\Q_\ell)$, $\ell\ne p$, and
+$F=\operatorname{Fr}_q$. Chow groups have rational coefficients; put
+\[
+ \begin{aligned}
+ z\sim_\ell0&\iff\operatorname{cl}(z)=0,\\
+ z\sim_{\rm num}0&\iff\deg(z\cdot w)=0
+       \quad(\forall w\in\operatorname{CH}^{\dim X-r}(X)),
+ \qquad \operatorname{CH}^r(X)_{\rm num}
+       =\operatorname{CH}^r(X)/{\sim_{\rm num}}.
+ \end{aligned}
+\]
+The full rational Tate assertion is
+\[
+ \operatorname{CH}^r(X)\otimes\Q_\ell\twoheadrightarrow H^{2r}(X)(r)^F,
+ \qquad\sim_{\rm num}=\sim_{\ell},\qquad
+ -\operatorname{ord}_{t=q^{-r}}Z(X,t)=\dim_\Q\operatorname{CH}^r(X)_{\rm num}.
+\]
+
+\begin{lemma}\label{s22:elliptic-tate}
+For elliptic $E_1,\ldots,E_n/\F_q$, $X=\prod_iE_i$ satisfies the full
+rational Tate assertion over $\F_{q^a}$ $(\forall a\ge1,\ r\ge0)$;
+$F|_{H^*(X)}$ is semisimple.
+\end{lemma}
+\begin{proof}
+Let $\pi_E:E\to E$ be the $q$-power Frobenius, so $\pi_E^*=F$.
+Elliptic Frobenius theory \cite[Chapter V]{SilvermanAEC} gives
+$\det(T-F\mid H^1(E))=T^2-tT+q$, with roots
+$\alpha,q/\alpha$ and $|\sigma\alpha|=\sqrt q$.
+For $P(T)=T^2-tT+q$,
+\[
+ \begin{aligned}
+ t^2\ne4q&\Longrightarrow\gcd(P,P')=1,\\
+ t^2=4q&\Longrightarrow t=2a,\ q=a^2\\
+ &\Longrightarrow\deg(\pi_E-[a])=a^2-ta+q=0
+ \Longrightarrow\pi_E=[a]\Longrightarrow F=a\,1.
+ \end{aligned}
+\]
+Hence $F$ is semisimple. Normalize $v(q)=1$.
+For $v\nmid p$, $v(\alpha)=0$; for $v\mid p$,
+\begin{equation}\label{s22:elliptic-slopes}
+ \begin{array}{c|c|c}
+ E&\Q(\alpha)&v(\alpha)\\\hline
+ \text{ordinary}&\text{imaginary quadratic, }p\text{ split}&0,1\\
+ \text{supersingular}&&1/2
+ \end{array}
+\end{equation}
+For an even K\"unneth tensor, let $I$ index its $H^1$-factors, $|I|=2a$.
+Choose eigenvalues $\alpha_i$ and Galois $L/\Q$ with
+$\Q(\{\alpha_i\}_{i\in I},\sqrt q)\subset L$.
+For $v_0\mid p$, put $G_L=\operatorname{Gal}(L/\Q)$,
+$\beta_i=\alpha_i/\sqrt q$, $f_i(g)=2v_0(g\beta_i)$.
+By \cref{s22:elliptic-slopes},
+\[
+ \begin{gathered}
+ f_i=\begin{cases}\varepsilon_i\chi_i,&E_i\text{ ordinary},\\
+ 0,&E_i\text{ supersingular},\end{cases}
+ \qquad\varepsilon_i\in\{\pm1\},\\
+ \chi_i:G_L\twoheadrightarrow\operatorname{Gal}(\Q(\alpha_i)/\Q)
+ \simeq\{\pm1\}\quad(E_i\text{ ordinary}).
+ \end{gathered}
+\]
+Quadratic-character orthogonality gives
+$|G_L|^{-1}\sum_g\chi(g)\chi'(g)=\delta_{\chi,\chi'}$.
+With
+$n_\chi^\pm=\#\{i\in I:E_i\text{ ordinary},\ \chi_i=\chi,\ \varepsilon_i=\pm1\}$,
+\[
+ \prod_{i\in I}\beta_i\in\mu_\infty
+ \Longrightarrow\sum_i f_i=\sum_\chi(n_\chi^+-n_\chi^-)\chi=0
+ \Longrightarrow n_\chi^+=n_\chi^-\quad(\forall\chi).
+\]
+Thus $I=\bigsqcup_{\nu=1}^a\{i_\nu,j_\nu\}$ with
+$f_{i_\nu}+f_{j_\nu}=0$: pair opposite signs of each $\chi$, then the
+even number of supersingular factors. For
+$\gamma_\nu=\beta_{i_\nu}\beta_{j_\nu}$, Kronecker gives
+\[
+ v(\gamma_\nu)=0\ (\forall v\text{ finite}),\quad
+ |\sigma\gamma_\nu|=1\ (\forall\sigma:L\hookrightarrow\C)
+ \Longrightarrow\gamma_\nu\in\mu_\infty.
+\]
+Choose $N\ge1$ with $\gamma_\nu^N=1$ $(\forall\nu)$. Polarization and
+Tate's homomorphism theorem \cite{Tate1966} give
+\[
+ \pi_{11}\operatorname{cl}\bigl(\operatorname{CH}^1((E_i\times E_j)_{\F_{q^N}})
+ \otimes\Q_\ell\bigr)
+ =(H^1(E_i)\otimes H^1(E_j)(1))^{F^N},
+\]
+where $\pi_{11}=\pi_1^i\boxtimes\pi_1^j$ and
+$\pi_1^i=\Delta_{E_i}-O_i\times E_i-E_i\times O_i$ are algebraic.
+External products give the corresponding tensor eigenvectors. K\"unneth and
+$H^0(E_i)=\Q_\ell$, $H^2(E_i)=\Q_\ell(-1)$ give all even fixed classes.
+For $Q=\operatorname{coker}(\operatorname{cl})$,
+$Q\otimes\bar\Q_\ell=0\Rightarrow Q=0$.
+For $F\alpha=\alpha$ and
+$z\in\operatorname{CH}^r(X_{\F_{q^N}})\otimes\Q_\ell$ with $\operatorname{cl}(z)=\alpha$,
+\[
+ \operatorname{cl}(N^{-1}\operatorname{Nm}z)
+ =N^{-1}\sum_{j=0}^{N-1}F^j\alpha=\alpha.
+\]
+
+Tensor products preserve semisimplicity. Put
+$V_r=H^{2r}(X)(r)^F$, $d=\dim X$.
+Poincar\'e duality pairs inverse eigenvalues, so
+$V_r\times V_{d-r}\to\Q_\ell$ is perfect. Both spaces are algebraic; hence
+\[
+ z\sim_{\rm num}0\Longrightarrow
+ \langle\operatorname{cl}(z),V_{d-r}\rangle=0
+ \Longrightarrow\operatorname{cl}(z)=0.
+\]
+Conversely, $\operatorname{cl}(z)=0\Rightarrow\deg(z\cdot w)=0$ $(\forall w)$.
+Choose rational cycles $z_i,w_j$ giving bases of $V_r,V_{d-r}$.
+For $n=\dim V_r$ and $M=(\deg(z_i\cdot w_j))\in\operatorname{GL}_n(\Q)$,
+\[
+ \begin{gathered}
+ \boldsymbol c=(\deg(z\cdot w_j))_jM^{-1}\in\Q^n,\qquad
+ \left\langle\operatorname{cl}(z)-\sum_i c_i\operatorname{cl}(z_i),V_{d-r}\right\rangle=0,\\
+ \operatorname{CH}^r(X)_{\rm num}=\bigoplus_{i=1}^n\Q[z_i],
+ \qquad\dim_\Q\operatorname{CH}^r(X)_{\rm num}=\dim_{\Q_\ell}V_r.
+ \end{gathered}
+\]
+Finally,
+\[
+ Z(X,t)=\prod_i\det(1-tF\mid H^i(X))^{(-1)^{i+1}},\qquad
+ |\sigma\lambda|=q^{i/2}\quad(\lambda\in\operatorname{Spec}(F\mid H^i(X))).
+\]
+Thus $\lambda=q^r\Rightarrow i=2r$; semisimplicity gives
+$-\operatorname{ord}_{t=q^{-r}}Z(X,t)=\dim V_r$.
+\end{proof}
+
+\begin{theorem}\label{s22:tate-consequence}
+Let $C_j$ satisfy \cref{s22:curve} and $E_j/\F_q$ be elliptic. If
+\[
+ Y=\prod_jY_j,\quad Y_j\in\{C_j,J(C_j),E_j\},\qquad
+ f:Y\twoheadrightarrow X\quad\text{a proper dominant morphism},
+\]
+with $X$ smooth projective, then $X_{\F_{q^a}}$ satisfies full rational
+Tate and has semisimple Frobenius $(\forall a\ge1)$.
+\end{theorem}
+\begin{proof}
+For an isogeny $\psi$, $(\psi^*)^{-1}=(\deg\psi)^{-1}\psi_*$.
+Thus \cref{s22:main,s22:elliptic-tate} apply to Jacobian factors.
+For a curve choose $z=P/\deg P$; the algebraic projectors
+\[
+ z\times C,\quad C\times z,\quad
+ \Delta_C-z\times C-C\times z
+\]
+separate $H^0,H^2,H^1$. On $H^1$, put $P=\sum f_i^*+q^*$ and
+$Q=(q_*,(f_i)_*)$. \Cref{s22:trace} gives
+$QP=D=\operatorname{diag}(12,G)$, $P^{-1}=D^{-1}Q$.
+Tensoring these algebraic splittings gives direct sums of elliptic
+tensors and Tate factors. Fixed classes and semisimplicity
+transfer; \cref{s22:elliptic-tate} supplies algebraicity, duality,
+and the pole formula.
+
+Put $e=\dim Y-\dim X\ge0$. Choose an ample divisor $H$ on $Y$
+defined over the ground field, and put $h=\operatorname{cl}(H)$.
+The degree $n=\deg(H^e|_{Y_\eta})$ on the generic fibre is positive.
+The proper pushforward of the cycle $H^e\cap[Y]$ is $n[X]$.
+The projection formula therefore gives
+\[
+ r_i=n^{-1}f_*(h^e\cup-):H^i(Y)\longrightarrow H^i(X),
+ \qquad r_if^*=n^{-1}(f_*h^e)\cup-=1.
+\]
+Thus $f^*$ is injective and
+$H^i(Y)=f^*H^i(X)\oplus\ker r_i$ as Frobenius modules.
+Every direct summand of a semisimple Frobenius module is semisimple.
+If $\alpha\in H^{2a}(X)(a)^F$, then $f^*\alpha$ is invariant.
+The result for $Y$ supplies
+$z\in\operatorname{CH}^a(Y)\otimes\Q_\ell$ with
+$\operatorname{cl}(z)=f^*\alpha$. Compatibility with intersection and
+proper pushforward gives
+\[
+ \operatorname{cl}\bigl(n^{-1}f_*(H^e\cdot z)\bigr)
+ =n^{-1}f_*(h^e\cup f^*\alpha)=\alpha.
+\]
+This proves cycle surjectivity in every codimension. Apply the perfect
+pairing of complementary invariant spaces and the weight argument from
+\cref{s22:elliptic-tate} to obtain numerical--homological equality and
+the zeta-pole formula. These operations commute with finite extension,
+so the assertion holds over every $\F_{q^a}$.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry},
+Graduate Texts in Mathematics, vol.~52,
+Springer-Verlag, New York, 1977.
+
+\bibitem{Mumford1970}
+D.~Mumford, \emph{Abelian Varieties},
+Tata Institute of Fundamental Research Studies in Mathematics,
+vol.~5, Oxford University Press, London, 1970.
+
+\bibitem{Naccarato2026}
+F.~Naccarato, \emph{The arithmetic of critical values II:
+critical elliptic curves}, preprint, 2026.
+\href{https://arxiv.org/abs/2608.29836v3}{arXiv:2608.29836v3}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+
+\bibitem{Tate1966}
+J.~Tate, \emph{Endomorphisms of abelian varieties over finite fields},
+Invent. Math. \textbf{2} (1966), 134--144.
+\url{https://doi.org/10.1007/BF01404549}.
+\end{thebibliography}
+\end{document}

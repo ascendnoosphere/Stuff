@@ -1,0 +1,726 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{A Height Law for Rational Points}
+\newcommand{\PaperShortTitle}{A Height Law for Rational Points}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For short-minimal $y^2=x^3+Ax+B$, set $H=\max(4|A|^3,27B^2)$, $H_x=\max(|a|,b^2)$ when $x(P)=a/b^2$. For $1/6<\alpha<1/2$, nontorsion marks with $H\le X$, $H_x\le X^\alpha$ number $\sim C_\alpha X^{3/4}\log X$, with explicit $C_\alpha>0$. We determine their independent real, denominator, and finite-prime laws. A collision bound gives an unmarked asymptotic for sufficiently small denominator cutoffs; the endpoint family contributes $O(X^{-1/12}\log^2X)$ to mean rank. Periodic root averages, coefficient progressions, and uniform minimality and tail estimates prove the formulas.
+\end{abstract}
+
+\maketitle
+
+\section{Height and shape}\label{sec:s12}
+
+Small-point statistics concern both curves and their rational marks;
+see \cite{LeBoudec2019} for statistical canonical-height bounds.
+We count marks by denominator, obtain their joint limiting law, and
+control repeated marks to count curves.
+
+For \(E/\Q\), use the unique integral short-minimal model
+\(y^2=x^3+Ax+B\), \(4A^3+27B^2\ne0\):
+\(\nexists p\) with \(p^4\mid A,p^6\mid B\).
+Under \((x,y)\mapsto(u^2x,u^3y)\), minimality gives
+\(\forall p,\ v_p(u)=0\), hence \(u=\pm1\) and uniqueness. Put
+\[
+\begin{gathered}
+H(E)=\max(4|A|^3,27B^2),\qquad H_x(P)=\max(|a|,b^2),\\
+(x(P),y(P))=(a/b^2,c/b^3),\qquad b>0,\quad(a,b)=1.
+\end{gathered}
+\]
+A mark is an affine point; \(P\ne-P\) when \(c\ne0\).
+For \(A_0=4^{-1/3}\), \(B_0=27^{-1/2}\), define
+\begin{equation}\label{s12:shape}
+\Omega=\{(u,t,s):|u|\le A_0,\ |s^2-t^3-ut|\le B_0\},\qquad
+I=\operatorname{vol}(\Omega)\in(0,\infty).
+\end{equation}
+Here \(u=A/X^{1/3}\), \(t=a/(b^2X^{1/6})\), and
+\(s=c/(b^3X^{1/4})\). The relation \(B/X^{1/2}=s^2-t^3-ut\)
+explains the coefficient constraint (\cref{s12:shape-map}).
+For bounded \(t\), \(|s|^2\le |t|^3+A_0|t|+B_0\) is bounded.
+For sufficiently negative \(t\), \(t^3+ut+B_0<0\), so the fiber is empty.
+For large positive \(t\), write \(D=t^3+ut\); then \(D\ge t^3/2>B_0\), and
+\[
+\operatorname{vol}_s\Omega_{u,t}
+=2(\sqrt{D+B_0}-\sqrt{D-B_0})
+=\frac{4B_0}{\sqrt{D+B_0}+\sqrt{D-B_0}}=O(t^{-3/2}).
+\]
+Integration in \(u,t\) proves finiteness, and \(0\in\operatorname{int}\Omega\)
+proves positivity. \Cref{s12:shape-section} shows the section \(u=0\).
+
+\begin{figure}[htbp]
+\centering
+\(\begin{tikzcd}[column sep=large,row sep=large]
+(a,b,c,A)\arrow[r,mapsto]\arrow[d,mapsto]&
+(A,a/b^2,c/b^3)\arrow[d,mapsto]\\
+(u,t,s)\arrow[r,mapsto]& (u,s^2-t^3-ut)
+\end{tikzcd}\)
+\caption{From integral coordinates to scaled coordinates and coefficients.
+The right vertical map sends $(A,x,y)$ to $(A/X^{1/3},(y^2-x^3-Ax)/X^{1/2})$.}
+\label{s12:shape-map}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.4cm,y=.95cm]
+\pgfmathsetmacro{\bb}{1/sqrt(27)}
+\pgfmathsetmacro{\tt}{pow(\bb,1/3)}
+\fill[black!13] plot[domain=-\tt:\tt,samples=65] (\x,{sqrt(max(0,\x^3+\bb))})
+ -- plot[domain=\tt:-\tt,samples=65] (\x,{-sqrt(max(0,\x^3+\bb))}) -- cycle;
+\foreach \sgn in {1,-1}{
+\fill[black!13] plot[domain=\tt:1.45,samples=70] (\x,{\sgn*sqrt(\x^3+\bb)})
+ -- plot[domain=1.45:\tt,samples=70] (\x,{\sgn*sqrt(max(0,\x^3-\bb))}) -- cycle;
+\draw[thick] plot[domain=-\tt:1.45,samples=100] (\x,{\sgn*sqrt(max(0,\x^3+\bb))});
+\draw[thick,dashed] plot[domain=\tt:1.45,samples=75] (\x,{\sgn*sqrt(max(0,\x^3-\bb))});
+}
+\draw[->] (-.76,0)--(1.59,0) node[right] {$t$};
+\draw[->] (0,-1.95)--(0,2.05) node[above] {$s$};
+\draw (-\tt,.07)--(-\tt,-.07) node[below left] {$-B_0^{1/3}$};
+\draw (\tt,.07)--(\tt,-.07) node[below left,inner sep=0pt,font=\scriptsize] {$B_0^{1/3}$};
+\end{tikzpicture}
+\caption{Section of $\Omega$ at $u=0$. Shading denotes $|s^2-t^3|\le B_0$;
+solid and dashed curves are its upper and lower squared-coordinate bounds.
+The two unbounded branches continue to the right.}
+\label{s12:shape-section}
+\end{figure}
+
+\begin{theorem}\label{s12:main}
+Let \(1/6<\alpha<1/2\), \(\beta=\alpha/2-1/12\). Then
+\begin{equation}\label{s12:main-count}
+N_\alpha(X):=\#\{(E,P):P\notin E(\Q)_{\mathrm{tors}},\
+H(E)\le X,\ H_x(P)\le X^\alpha\}
+\sim\frac{I\beta}{\zeta(2)\zeta(9)}X^{3/4}\log X.
+\end{equation}
+With uniform probability on these marks,
+\[
+\left(\frac A{X^{1/3}},\frac a{b^2X^{1/6}},\frac c{b^3X^{1/4}},
+\frac{\log b}{\log X}\right)
+\Longrightarrow I^{-1}1_\Omega\,du\,dt\,ds\ \otimes\
+\beta^{-1}1_{[0,\beta]}\,dz.
+\]
+For \(\alpha=1/2\), the same holds with \(b\le X^{1/6}\),
+\(\beta=1/6\). Without that denominator restriction,
+\(N_{1/2}(X)\asymp X^{3/4}\log X\).
+\end{theorem}
+
+\begin{theorem}\label{s12:curves}
+For \(1/6<\alpha\le1/2\), the proportion of \(H(E)\le X\) curves
+with a nontorsion \(P\), \(H_x(P)\le X^\alpha\), is
+\(\asymp X^{-1/12}\log X\). If
+\(0<\gamma<\min(\alpha/2-1/12,1/216)\), imposing \(b\le X^\gamma\)
+gives the curve count
+\begin{equation}\label{s12:curve-count}
+\sim\frac{I\gamma}{2\zeta(2)\zeta(9)}X^{3/4}\log X.
+\end{equation}
+Curves with an affine mark satisfying \(H_x\le X^{1/2}\) contribute
+\(O(X^{-1/12}\log^2X)\) to mean rank.
+\end{theorem}
+
+Theorem~\ref{s12:local-laws} gives independent local laws.
+Rational short-model automorphisms have scaling \(\pm1\); thus pointed
+isomorphism classes are \(\{P,-P\}\), and their nontorsion counts are \(N_\alpha(X)/2\).
+
+\section{Primitive coordinates}
+
+Since \(v_p(x)=-k<0\Rightarrow2v_p(y)=-3k\Rightarrow2\mid k\),
+and \(v_p(x)\ge0\Rightarrow v_p(y)\ge0\),
+\begin{equation}\label{s12:integral}
+c^2=a^3+Aab^4+Bb^6.
+\end{equation}
+For \((a,b)=1\), this is equivalent to
+\begin{equation}\label{s12:A-progression}
+c^2\equiv a^3\pmod{b^4},\qquad
+A\equiv a^{-1}(c^2-a^3)/b^4\pmod{b^2},
+\end{equation}
+with \(B=(c^2-a^3-Aab^4)/b^6\); division precedes reduction.
+For \(b=1\), the conditions are vacuous, including \(a=0\).
+
+Set \(R(a,b)=1_{(a,b)=1}\#\{c\bmod b^4:c^2\equiv a^3\}\), \(R(a,1)=1\).
+Hensel gives \(R(a,p^k)=2\,1_{(a/p)=1}\) for odd \(p\), and
+\(R(a,2^k)=4\,1_{a\equiv1\ (8)}\) for \(k\ge1\).
+For the latter, odd squares are \(1\pmod8\), and lift successively;
+the kernel of squaring has four elements since
+\(\min(v_2(u-1),v_2(u+1))=1,\ \max(v_2(u-1),v_2(u+1))\ge j-1\) for \(u^2\equiv1\pmod{2^j}\), \(j\ge3\).
+Thus, for \(q_b=\prod_{p\mid b,\,p>2}p\), multiplied by \(8\) if \(2\mid b\),
+\begin{equation}\label{s12:root-mean}
+q_b\le8b,\qquad R(a+q_b,b)=R(a,b),\qquad
+\frac1{q_b}\sum_{a\bmod q_b}R(a,b)=\frac{\varphi(b)}b.
+\end{equation}
+Consequently \(\sum_{a\in J}R(a,b)\le(|J|/q_b+2)q_b\varphi(b)/b\)
+for every interval \(J\).
+
+\section{Compact counting and minimality}
+
+\begin{lemma}\label{s12:compact}
+For a bounded box \(\mathcal Q=J_u\times J_t\times J_s\),
+\(J_u\subset[-A_0,A_0]\), \(0<\gamma<1/6\), and \(L>0\),
+the nonsingular short-minimal marked count with shape in
+\(\mathcal Q\), \(H\le X\), \(b\le LX^\gamma\), is
+\begin{equation}\label{s12:compact-asymptotic}
+\frac{\gamma\operatorname{vol}(\Omega\cap\mathcal Q)}
+{\zeta(2)\zeta(9)}X^{3/4}\log X+o_{\mathcal Q,L,\gamma}(X^{3/4}\log X).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Initially omit minimality. Define
+\(F(t,s)=1_{J_s}(s)\int_{J_u}1_{\{|s^2-t^3-ut|\le B_0\}}\,du\),
+\(G(t)=\int F(t,s)\,ds\).
+Each integrand in \(s\) has at most two intervals; hence
+\(\operatorname{Var}_sF\ll_{\mathcal Q}1\).
+Polynomial boundaries have measure zero; dominated convergence gives
+\(G\in C(\R)\).
+For fixed $t$, the boundary equations
+$s^2-t^3-ut=\pm B_0$ define null sets in $J_u\times J_s$.
+The integrands are bounded by one on this fixed rectangle.
+Dominated convergence therefore applies to every convergent sequence
+of $t$-values. In particular $G$ is uniformly continuous on the compact
+interval needed below.
+Equation \eqref{s12:A-progression} counts
+\(X^{1/3}F(t,s)/b^2+O(1)\) coefficients.
+The ordinate mesh is \(bX^{-1/4}\); the bounded-variation mesh estimate
+\(|h\sum f(a+nh)-\int f|\le h\operatorname{Var}f\) gives, at \((a,b)\),
+\begin{equation}\label{s12:ab-count}
+R(a,b)\left\{\frac{X^{7/12}}{b^3}G(t)
++O_{\mathcal Q}\left(\frac{X^{1/3}}{b^2}+1+\frac{X^{1/4}}b\right)\right\}.
+\end{equation}
+The \(a\)-mesh is \(q_b/(b^2X^{1/6})\le8X^{-1/6}\).
+Uniform continuity and \eqref{s12:root-mean} give, uniformly in \(b\),
+\[
+\sum_{a:\,t\in J_t}R(a,b)G(t)
+=b^2X^{1/6}\frac{\varphi(b)}b
+\left(\int_{J_t}G+o(1)\right),\qquad
+\sum_{a:\,t\in J_t}R(a,b)\ll_{\mathcal Q}b^2X^{1/6}\frac{\varphi(b)}b.
+\]
+For \(b\le W=LX^\gamma\), the relative error is
+\(O_{\mathcal Q}(bX^{-1/4}+b^3X^{-7/12}+b^2X^{-1/3})=o(1)\).
+Indeed $\gamma-1/4<0$, $3\gamma-7/12<0$, and
+$2\gamma-1/3<0$. The Riemann-sum error is uniform as well:
+the mesh is at most $8X^{-1/6}$ and the modulus of continuity of
+$G$ is fixed. Thus every denominator can be included in the sum.
+Thus the denominator-\(b\) count equals
+\(X^{3/4}\varphi(b)b^{-2}(\operatorname{vol}(\Omega\cap\mathcal Q)+o(1))\).
+Since \(\varphi(b)/b=\sum_{d\mid b}\mu(d)/d\) and
+\(\sum_d(1+\log d)d^{-2}<\infty\),
+\begin{equation}\label{s12:harmonic}
+\sum_{b\le W}\frac{\varphi(b)}{b^2}
+=\frac{\log W}{\zeta(2)}+O(1).
+\end{equation}
+
+Singularity gives \(y^2=(x-j)^2(x+2j)\), \(|j|\ll X^{1/6}\);
+the derivative gives \(j\in\Q\), monicity gives \(j\in\Z\).
+For \(x\ne j\), \(x+2j=(m/b)^2\), hence
+\(|m^2-2jb^2|\le Y\) when \(|a|\le Y\), with \(O(1+\sqrt Y)\) values of \(m\).
+Taking \(Y\ll_{\mathcal Q}W^2X^{1/6}\), the singular contribution is
+\(O_{\mathcal Q}(X^{1/6}W(1+WX^{1/12})+X^{1/6})=o(X^{3/4})\).
+Under \(H_x\le Y\), the same argument gives \(O(X^{1/6}Y)\).
+
+Let \(M_k\) count the nonsingular marks with \(k^4\mid A,k^6\mid B\).
+Scale \(A=k^4A'\), \(B=k^6B'\), \(x=k^2x'\), \(y=k^3y'\),
+\(X'=X/k^{12}\). Shape is unchanged. Reduced denominators satisfy \(b=b'/\gcd(k,b')\), so
+\(\{b'\le W\}\subset\{b\le W\}\subset\{b'\le kW\}\). Hence
+\[
+\frac{M_k}{X^{3/4}\log X}\longrightarrow
+\frac{\gamma\operatorname{vol}(\Omega\cap\mathcal Q)}{\zeta(2)}k^{-9}
+\qquad(k\text{ fixed}).
+\]
+For fixed $k$, multiplying a denominator cutoff by $k$ changes its
+logarithm by $O_k(1)$. Both bounds therefore have coefficient
+$\gamma\log X$. The scaling contributes
+$X'^{3/4}=k^{-9}X^{3/4}$ and leaves the shape unchanged; this is
+the source of the exponent $9$.
+For uniform summation, \(k\le X^{1/12}\) and \(b'=wb\), \(w\mid k\).
+The respective bounds for \(a\)-roots, \(c\), and \(A\) are
+\(O_{\mathcal Q}(b'^2X'^{1/6})\),
+\(O_{\mathcal Q}(1+X'^{1/4}/b')\),
+\(O_{\mathcal Q}(1+X'^{1/3}/b'^2)\).
+Their product summed over \(b\le W\) is
+\begin{equation}\label{s12:minimality-bound}
+\ll_{\mathcal Q}
+\frac{X'^{3/4}\log(2W)}w+X'^{1/2}W
++X'^{5/12}wW^2+X'^{1/6}w^2W^3.
+\end{equation}
+Summing \(k\le X^{1/12}\), \(w\mid k\), the last three terms give
+\(O_{\mathcal Q}(X^{1/2}W+X^{5/12}W^2+X^{1/4}W^3)
+=o(X^{3/4}\log X)\), using
+\[
+\sum_{k\le X^{1/12}}\sum_{w\mid k}(w/k)^2
+=\sum_{v\le X^{1/12}}v^{-2}\lfloor X^{1/12}/v\rfloor\ll X^{1/12}.
+\]
+The remaining \(k>K\) contribution is
+controlled separately from these errors. For the first two error
+terms the sums $\sum_k k^{-6}\sum_{w\mid k}1$ and
+$\sum_k k^{-5}\sum_{w\mid k}w$ converge. For the third, the
+displayed bound contributes $X^{1/12}$ in addition to
+$X^{1/6}W^3$. All three resulting exponents are below $3/4$
+because $\gamma<1/6$. The remaining main-term tail is
+\begin{equation}\label{s12:minimality-tail}
+\ll_{\mathcal Q}X^{3/4}\log(2W)
+\sum_{k>K}k^{-9}\sum_{w\mid k}w^{-1}=o_K(X^{3/4}\log X).
+\end{equation}
+Insert \(1_{\mathrm{minimal}}=\sum_{k^4\mid A,\,k^6\mid B}\mu(k)\).
+Truncate at \(k\le K\), then let \(K\to\infty\), obtaining
+\(\sum_k\mu(k)k^{-9}=\zeta(9)^{-1}\).
+\end{proof}
+
+\section{Tails and limiting laws}
+
+Put \(Y=X^\alpha\), \(D=(Y/X^{1/6})^{1/2}=X^\beta\).
+Allow all integral short models.
+
+\begin{lemma}\label{s12:tails}
+For fixed sufficiently large \(T\), the count with
+\(H\le X,H_x\le Y,|t|>T\) is
+\begin{equation}\label{s12:t-tail}
+O\left(X^{1/2}D/\sqrt T+T^{-1/2}X^{3/4}\log(2X)\right).
+\end{equation}
+Within \(|t|\le T\), the denominator-\(b\) count is
+\(O_T(X^{3/4}/b)\) for \(b\le D\); for \(D<b\le\sqrt Y\), its sum is
+\begin{equation}\label{s12:denominator-tail}
+O_T\left(Y^{3/2}+X^{1/4}Y\log(2Y)+X^{1/3}Y/D+X^{7/12}Y/D^2\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(T\gg1\), \(a<-Tb^2X^{1/6}\) is impossible. For
+\(a>Tb^2X^{1/6}\), \(c^2\ge a^3/2\) and its interval width is
+\(O(X^{1/3}ab^4+X^{1/2}b^6)\).
+The interval lengths satisfy
+\(\ell_c\ll X^{1/3}b^4a^{-1/2}\), \(\ell_A\ll X^{1/2}b^2/a\) at fixed \(c\).
+The first bound divides the interval length for $c^2$ by a quantity
+$\gg a^{3/2}$; $a>Tb^2X^{1/6}$ absorbs the term $X^{1/2}b^6$.
+For the second, solve for $A$ and vary $B$ over an interval of length
+$O(X^{1/2})$.
+Equation \eqref{s12:A-progression}, with \(a\le Y\le X^{1/2}\), gives
+\(O(R(a,b)(X^{1/2}/a+X^{5/6}/a^{3/2}))\).
+The complete progression estimate is
+$R(a,b)(1+\ell_c/b^4)(1+\ell_A/b^2)$.
+Here $X^{1/2}/a\ge1$ and $X^{1/3}/\sqrt a\ge1$ because
+$a\le X^{1/2}$. Expanding the product gives the stated bound,
+including its endpoint errors.
+Since \(Tb^2X^{1/6}\gg q_b\), periodic summation by parts gives
+\[
+\sum_a\frac{R(a,b)}a\ll1+\log\frac Y{Tb^2X^{1/6}},\qquad
+\sum_a\frac{R(a,b)}{a^{3/2}}\ll(Tb^2X^{1/6})^{-1/2}.
+\]
+Summing \(b\le D/\sqrt T\), use
+\(\sum_{b\le J}\log(J/b)\ll J\) and \(\sum_{b\le J}b^{-1}\ll\log(2J)\),
+proving \eqref{s12:t-tail}.
+
+For \(|t|\le T\), \(|s|\ll_T1\).
+If \(b\le D\le X^{1/6}\), the root mean gives
+\(b^2X^{1/6}(1+X^{1/4}/b)(1+X^{1/3}/b^2)\ll X^{3/4}/b\).
+For \(b>D\), \(q_b\le8b\le8\sqrt Y\) gives
+\(\sum_{|a|\le Y}R(a,b)=O(Y)\).
+Sum \(Y(1+X^{1/4}/b)(1+X^{1/3}/b^2)\) over \(D<b\le\sqrt Y\)
+to obtain the four terms in \eqref{s12:denominator-tail}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s12:main}]
+For \(\alpha<1/2\), \eqref{s12:denominator-tail} is
+\(o(X^{3/4}\log X)\); its last term is \(X^{3/4}\).
+For \(\alpha=1/2\), it is \(O(X^{3/4}\log X)\), and vanishes under
+\(b\le D\). Fix \(0<\varepsilon<\beta\), \(T\gg1\).
+On \(|t|\le T,b\le X^{\beta-\varepsilon}\),
+\[
+|a|\le TX^{\alpha-2\varepsilon}\le X^\alpha,\qquad
+b^2\le X^{\alpha-1/6-2\varepsilon}\le X^\alpha
+\quad(X\gg1).
+\]
+Lemma~\ref{s12:compact} applies; the omitted interval
+\(X^{\beta-\varepsilon}<b\le D\) contributes
+\(O_T(\varepsilon X^{3/4}\log X+X^{3/4})\).
+Apply Lemma~\ref{s12:tails}, then the successive limits
+\(X\to\infty,\varepsilon\downarrow0,T\to\infty\).
+Then \(\operatorname{vol}(\Omega\cap\{|t|\le T\})\to I\), and the
+normalized tail is \(O(T^{-1/2})\to0\), proving the claims.
+For fixed $T,\varepsilon$, the compact asymptotic applies first.
+After normalization, the omitted denominator strip is $O_T(\varepsilon)$.
+Only after sending $\varepsilon$ to zero is $T$ increased. Thus this
+argument does not assume a uniform compact estimate on expanding boxes.
+
+Lutz--Nagell \cite[Chapter~VIII]{SilvermanAEC} gives \(b=1\) for torsion.
+The compact and fixed-denominator tail estimates give
+\(O(X^{3/4})\) such marks, negligible after normalization.
+For bounded \(\mathcal Q\) and \(0<z<\beta\), Lemma~\ref{s12:compact} gives
+\[
+\Pr\left(\text{shape}\in\mathcal Q,\frac{\log b}{\log X}\le z\right)
+\longrightarrow\frac{z\operatorname{vol}(\Omega\cap\mathcal Q)}{\beta I}.
+\]
+Approximate on compact boxes by step functions.
+Lemma~\ref{s12:tails} controls the tails; rectangle boundaries have measure zero.
+Thus convergence holds against \(C_b(\R^4)\), giving the product law.
+\end{proof}
+
+\section{Curves and mean rank}
+
+\begin{lemma}\label{s12:ambient-curves}
+For \(\mathcal E(X)=\#\{E/\Q\text{ up to isomorphism}:H(E)\le X\}\),
+\begin{equation}\label{s12:ambient-count}
+\mathcal E(X)\sim4A_0B_0\zeta(10)^{-1}X^{5/6}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(AB\ne0\), insert \(\sum_{k^4\mid A,\,k^6\mid B}\mu(k)\).
+The normalized \(k\)-term is \(O(k^{-10})\) and tends to
+\(4A_0B_0k^{-10}\); use dominated convergence.
+The contributions from \(AB=0\) and \(4A^3+27B^2=0\) are
+\(O(X^{1/2})\), \(O(X^{1/6})\).
+For $AB\ne0$, a nonzero $k$-term requires $|A|\ge k^4$ and
+$|B|\ge k^6$. Its size is therefore at most a fixed multiple of
+$(X^{1/3}/k^4)(X^{1/2}/k^6)=X^{5/6}k^{-10}$.
+This gives the summable majorant. Summing the limiting coefficients
+uses $\sum_k\mu(k)k^{-10}=1/\zeta(10)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s12:curves}]
+Theorem~\ref{s12:main} and \eqref{s12:ambient-count} give the upper
+proportion \(O(X^{-1/12}\log X)\), including torsion witnesses.
+Fix the stated \(\gamma\), first with \(|t|\le T\).
+Lemma~\ref{s12:compact} gives the marked coefficient
+\(\gamma\operatorname{vol}(\Omega\cap\{|t|\le T\})/(\zeta(2)\zeta(9))\).
+For two distinct abscissae, put
+\(d=\operatorname{lcm}(b_1,b_2)\), \(u_i=d^2x_i\), \(v_i=d^3y_i\).
+Then
+\[
+v_i^2=u_i^3+d^4Au_i+d^6B,\quad
+h=|u_1-u_2|>0,\quad v_1^2\equiv v_2^2\pmod h.
+\]
+The quadruple determines at most one \((A,B)\).
+Choose \(|u_i|\le U\ll_Td^2X^{1/6}\),
+\(|v_i|\le V\ll_Td^3X^{1/4}\), with \(2U\le V\).
+The map \((v_1,v_2)\mapsto(v_1-v_2,v_1+v_2)\pmod h\) has kernel
+at most \(2\), and
+\(\#\{(z,w)\bmod h:zw=0\}=\sum_z\gcd(z,h)\le h\tau(h)\).
+Hence each \(h\) gives \(O(UV^2\tau(h)/h)\) quadruples. Since
+\(\sum_{h\le2U}\tau(h)/h\ll\log^2(2U)\), the fixed-denominator count is
+\(O_T(d^8X^{2/3}\log^2X)\). Summing \(b_1,b_2\le X^\gamma\),
+\begin{equation}\label{s12:collision}
+\#\text{collisions}\ll_TX^{2/3+18\gamma}\log^2X
+=o(X^{3/4}\log X).
+\end{equation}
+The residue count is $O(h\tau(h))$. Since $h\le2U\le V$,
+each residue pair has $O((V/h)^2)$ lifts, and there are $O(U)$
+abscissa pairs with difference $h$. This gives the preceding
+$O(UV^2\tau(h)/h)$ estimate. Finally $d\le b_1b_2\le X^{2\gamma}$,
+and there are $O(X^{2\gamma})$ denominator pairs, so the total
+cost is $X^{18\gamma}$. The strict bound $\gamma<1/216$ gives
+$2/3+18\gamma<3/4$.
+Writing \(m_E\) for eligible nontorsion abscissae, the marked count is
+\(2\sum_E m_E\), whereas
+\(0\le\sum_E(m_E-1_{m_E>0})\le\sum_Em_E(m_E-1)\).
+Equation \eqref{s12:collision} therefore gives half the marked asymptotic.
+Equation \eqref{s12:t-tail}, followed by \(T\to\infty\), gives
+\eqref{s12:curve-count} and the lower proportion bound.
+
+Let \(U_X=\{E:\exists P\text{ affine},H_x(P)\le X^{1/2}\}\), with
+\(\eta_X=\Pr_X(U_X)=O(X^{-1/12}\log X)\) under uniform probability on
+\(\mathcal E(X)\). Kummer and Bhargava--Shankar
+\cite{BhargavaShankar2013} give
+\(5^{r(E)}\le\#\mathrm{Sel}_5(E/\Q)\),
+\(\mathbb E_X\#\mathrm{Sel}_5\to6\).
+For \(\eta_X>0\), conditional Jensen gives
+\[
+\mathbb E_X[r1_{U_X}]\le
+\frac{\eta_X}{\log5}\log\frac C{\eta_X}
+=O(X^{-1/12}\log^2X);
+\]
+For \(\eta_X=0\), \(\mathbb E_X[r1_{U_X}]=0\).
+When $\eta_X>0$, the conditional mean of $5^{r(E)}$ is at most
+$C/\eta_X$. Concavity of $\log$ gives
+$\mathbb E_X[r\mid U_X]\le\log(C/\eta_X)/\log5$.
+Multiplication by $\eta_X$ proves the displayed inequality.
+\end{proof}
+
+\section{Finite-prime laws}
+
+All Haar measures are normalized additive measures on \(\Z_p\).
+
+\begin{theorem}\label{s12:local-laws}
+In every exact regime of Theorem~\ref{s12:main}, before short minimality,
+\begin{equation}\label{s12:local-k}
+\Pr(v_p(b)=0)=\frac p{p+1},\qquad
+\Pr(v_p(b)=j)=\frac{p-1}{p+1}p^{-j}\quad(j\ge1).
+\end{equation}
+Conditional on \(v_p(b)=0\), \((A,x,y)\) is Haar on \(\Z_p^3\),
+\(B=y^2-x^3-Ax\). Conditional on \(v_p(b)\ge1\), \((A,B)\) is Haar
+on \(\Z_p^2\), and smooth reduction gives \(P\mapsto O\).
+Short minimality conditions this law on
+\(D_p^c\), where \(D_p=\{p^4\mid A,p^6\mid B\}\), \(\Pr(D_p)=p^{-9}\).
+The laws at finitely many primes, real shape, and denominator exponent
+are mutually independent. For smooth
+\(E_0:y^2=x^3+a_0x+b_0\) over \(\F_p\), \(p\ge5\), and \(Q\in E_0(\F_p)\),
+\begin{equation}\label{s12:fiber-mass}
+\Pr((A,B)\bmod p=(a_0,b_0),P\bmod p=Q)
+=\frac1{p^2(p+1)(1-p^{-9})}.
+\end{equation}
+Thus \(\Pr(\text{smooth at }p)=(1-p^{-1})/(1-p^{-9})\).
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{s12:compact}, omit minimality and fix finitely many
+\(v_p(b)=k_p\). For \(k_p=0\), residues \((A,x,y)\pmod{p^j}\)
+fix \((A,a,c)\pmod{p^j}\), giving density \(p^{-3j}\);
+\eqref{s12:integral} determines \(B\).
+For \(k_p=k\ge1\), write \(b=p^kb_0\), and prescribe \(A,B\pmod{p^j}\).
+There are \(p^{2k}\) extensions of the \(A\)-class modulo \(p^{2k+j}\), with
+\begin{equation}\label{s12:local-lift}
+c^2\equiv a^3+Aab^4+Bb^6\pmod{p^{6k+j}}.
+\end{equation}
+For \(p\nmid a\), \(Aab^4+Bb^6\equiv0\pmod p\), and modulo \(8\)
+if \(p=2\); Hensel and the dyadic formula preserve root counts.
+At fixed \((a,c)\), \(ab^4/p^{4k}\in\Z_p^\times\) determines
+\(A\pmod{p^{2k+j}}\).
+The ordinate and coefficient moduli grow by \(p^{2k+j}\), \(p^j\), so
+the relative factor is \(p^{2k}p^{-2k-j}p^{-j}=p^{-2j}\).
+Also \([ab:c:b^3]\equiv[0:1:0]\pmod p\).
+CRT multiplies the densities; fixed mesh factors preserve the Riemann sums.
+All residue moduli are fixed before $X\to\infty$. Multiplication
+of a mesh by any of these fixed factors preserves its convergence
+to zero in the compact regime. Thus this argument gives the joint
+law at the chosen primes, rather than only separate marginal laws.
+
+For the product \(M\) of the selected primes, multiplicativity and a
+harmonic sum give
+\[
+\sum_{\substack{n\le W\\(n,M)=1}}\frac{\varphi(n)}{n^2}
+=\frac{\log W}{\zeta(2)}\prod_{p\mid M}(1+1/p)^{-1}+O_M(1).
+\]
+Writing \(b=(\prod p^{k_p})n\) gives the product weights
+\(\varphi(p^{k_p})p^{-2k_p}/(1+1/p)\), exactly \eqref{s12:local-k}.
+The bound
+\(\sum_{b\le W,\,p^K\mid b}b^{-1}\ll p^{-K}\log(2W)\)
+gives normalized tails \(O(p^{-K})\). Finite-precision approximation
+therefore proves the full local law.
+
+At finitely many primes, independent conditioning gives minimality.
+The \(k=p\) scaling gives \(\Pr(D_p)=p^{-9}\), uniformly on compact
+boxes of positive volume.
+Equations \eqref{s12:minimality-bound}--\eqref{s12:minimality-tail}
+make the difference from global minimality tend to zero.
+Residue densities multiply the unchanged real-box and \(b\le X^z\)
+factors. Lemma~\ref{s12:tails} and \(\#\text{torsion}=O(X^{3/4})\)
+justify the limits, hence independence.
+
+Before conditioning, the mass at affine \(Q\) is
+\(\frac p{p+1}p^{-3}\); at \(O\), it is
+\(\frac1{p+1}p^{-2}\). These agree, and smooth coefficients lie in
+\(D_p^c\), proving \eqref{s12:fiber-mass}.
+Finally, \(\sum_{A,B}\#E_{A,B}(\F_p)=p^3+p^2\):
+\((A,x,y)\mapsto B=y^2-x^3-Ax\), and each \((A,B)\) contributes \(O\).
+The singular cubics are \((A,B)=(-3j^2,2j^3)\), with point count
+\(p+1-\chi(3j)\) from the normalization \(y/(x-j)\), also at the cusp
+\(j=0\). Since \(\sum_j\chi(3j)=0\), their sum is \(p(p+1)\);
+thus \(\sum_{\Delta\ne0}\#E_{A,B}(\F_p)=p^3-p\).
+Multiply by \eqref{s12:fiber-mass}.
+\end{proof}
+
+\begin{corollary}\label{s12:denominator-local}
+After short minimality, for \(j\ge1\),
+\[
+\Pr(v_p(b)=j)=\frac{1-p^{-10}}{1-p^{-9}}
+\frac{p-1}{p+1}p^{-j};
+\]
+the mass at \(0\) is the complementary probability.
+\end{corollary}
+\begin{proof}
+For \(j\ge1\), Haar coefficients give
+\(\Pr(D_p\mid v_p(b)=j)=p^{-4}p^{-6}=p^{-10}\).
+Condition \eqref{s12:local-k} on \(D_p^c\).
+The joint probability of $v_p(b)=j$ and $D_p^c$ is
+$(1-p^{-10})(p-1)p^{-j}/(p+1)$. Division by
+$\Pr(D_p^c)=1-p^{-9}$ gives the formula. The complementary mass
+at zero is obtained by summing this geometric series and subtracting
+from one.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{BhargavaShankar2013}
+M.~Bhargava and A.~Shankar,
+\emph{The average size of the \(5\)-Selmer group of elliptic curves is \(6\), and the average rank is less than \(1\)},
+preprint, 2013, arXiv:1312.7859.
+\url{https://arxiv.org/abs/1312.7859}.
+
+\bibitem{LeBoudec2019}
+P.~Le Boudec, \emph{A statistical view on the conjecture of Lang about
+the canonical height on elliptic curves}, Trans. Amer. Math. Soc.
+\textbf{372} (2019), no.~12, 8347--8361.
+\url{https://doi.org/10.1090/tran/7912}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\end{thebibliography}
+\end{document}

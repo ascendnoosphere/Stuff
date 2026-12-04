@@ -1,0 +1,692 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Exact Selmer Spectra}
+\newcommand{\PaperShortTitle}{Exact Selmer Spectra}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $E_n:y^2=x^3-n^2x$, let $n>0$ be squarefree with $k\in2\Z_{\ge0}$ prime factors, all $3\pmod8$, and put $h=h(n)$, $2h(n)=\dim\mathrm{Sel}_2(E_n/\Q)-2$. Adjoining $r\in2\Z_{\ge1}$ such primes, subject to prescribed local squareness and congruences, gives exactly $\max(0,h-r+2)\le h(n^\prime)\le\min(h+r-2,(k+r-2)/2)$. Every integer occurs infinitely often. Full $2$-descent, symplectic extensions over $\F_2$, and a Hermitian endpoint construction over $\F_4$ determine the spectrum.
+\end{abstract}
+
+\maketitle
+
+\section{Exact Selmer spectra}\label{sec:s08}
+
+We determine every possible \(2\)-Selmer dimension after adjoining a fixed
+number of primes. Full descent gives a matrix over \(\F_2\); symplectic
+extensions give the interval, and a Hermitian construction gives its endpoint.
+Local squareness fixes the old block of the matrix. The remaining
+blocks describe which old Selmer classes can disappear and which
+new classes can occur.
+For congruent-number descent, see \cite{Monsky1990}; the required local calculation is proved below.
+
+Fix \(n=\prod_{i=1}^k p_i\), \(k\in2\Z_{\ge0}\), with distinct primes
+\(p_i\equiv3\pmod8\); \(k=0\) means \(n=1\). Put
+\(E_n:y^2=x^3-n^2x\) and
+\(\operatorname{Sha}_n=\ker(H^1(\Q,E_n)\to\prod_vH^1(\Q_v,E_n))\).
+The Kummer sequence is
+\begin{equation}\label{s08:kummer-exact}
+0\longrightarrow E_n(\Q)/2E_n(\Q)
+\longrightarrow\mathrm{Sel}_2(E_n/\Q)
+\longrightarrow\operatorname{Sha}_n[2]\longrightarrow0.
+\end{equation}
+Write \(h(n)=(\rank E_n(\Q)+\dim_{\F_2}\operatorname{Sha}_n[2])/2\).
+Its integrality follows below. With \(\delta_v\) the local Kummer injection,
+the defining local conditions form the Cartesian square
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+\mathrm{Sel}_2(E_n/\Q) \arrow[r,hook]\arrow[d]
+ &H^1(\Q,E_n[2])\arrow[d,"\mathrm{loc}"]\\
+\displaystyle\prod_v E_n(\Q_v)/2E_n(\Q_v)
+ \arrow[r,hook,"\prod_v\delta_v"']
+ &\displaystyle\prod_v H^1(\Q_v,E_n[2]).
+\end{tikzcd}
+\)
+\caption{The Selmer group is the inverse image of the product of local Kummer images.}
+\label{s08:local-square}
+\end{figure}
+In \cref{s08:local-square}, the left map is
+\(c\mapsto(\delta_v^{-1}(\operatorname{res}_vc))_v\).
+
+\begin{definition}\label{s08:admissible}
+Fix \(S\subset\operatorname{Pl}(\Q)\) finite, \(M\ge1\), \(B\in\R\),
+and \(r\in2\Z_{\ge1}\). Put
+\(S_n=S\cup\{2\}\cup\{p:p\mid n\}\).
+An extension \(n'=n\prod_{j=1}^rq_j\) is \emph{admissible} if
+\[
+\begin{gathered}
+q_j>B\text{ prime},\quad q_j\equiv3\pmod8,\quad q_j\nmid n,
+\quad q_i\ne q_j\ (i\ne j),\\
+n'\equiv n\pmod M,\qquad n'/n\in\bigcap_{v\in S_n}\Q_v^{\times2}.
+\end{gathered}
+\]
+\end{definition}
+
+\begin{theorem}\label{s08:spectrum}
+For admissible \(n'\),
+\begin{equation}\label{s08:interval}
+\{h(n')\}=I_{k,r}(h(n)):=\Z\cap
+\left[\max\{0,h(n)-r+2\},\,
+\min\left\{h(n)+r-2,\frac{k+r-2}{2}\right\}\right].
+\end{equation}
+Each value occurs infinitely often with \((q_j)_{j<r}\) fixed;
+\(\{\dim\mathrm{Sel}_2(E_{n'}/\Q)\}=2+2I_{k,r}(h(n))\).
+\end{theorem}
+
+\subsection{Descent}
+
+Define \((-1)^{L_{ij}}=(p_j/p_i)\) for \(i\ne j\), and
+\(L_{ii}=\sum_{j\ne i}L_{ij}\in\F_2\). Write \(\mathbf1\) for the
+constant-one vector, \(J\) for the all-ones matrix, and
+\(f(T)=T^2+T+I\). Reciprocity gives
+\begin{equation}\label{s08:reciprocity}
+L\mathbf1=0,\qquad L+L^t=I+J,\qquad \mathbf1^tL=\mathbf1^t.
+\end{equation}
+
+\begin{lemma}\label{s08:descent}
+For \(\alpha\in\F_4\), \(\alpha^2+\alpha+1=0\),
+\begin{align}
+\dim_{\F_2}\mathrm{Sel}_2(E_n/\Q)
+ &=2+\dim_{\F_2}\ker f(L),\label{s08:descent-formula}\\
+h(n)&=\dim_{\F_4}\ker(L+\alpha I).\label{s08:alpha-nullity}
+\end{align}
+\end{lemma}
+\begin{proof}
+Full \(2\)-descent \cite[Chapter~X]{SilvermanAEC} gives, for
+\(\operatorname{char}F=0\),
+\[
+H^1(F,E_n[2])\simeq
+\{(c_1,c_2,c_3)\in(F^\times/F^{\times2})^3:c_1c_2c_3=1\},
+\quad\delta(x,y)=(x+n,x,x-n).
+\]
+Indeed, \(\operatorname{div}(x-e)=2(e,0)-2O\); the three Weil-pairing
+characters have the single product relation. At \(x=e\), replace its zero
+factor by the product of the other two; \(\delta(O)=(1,1,1)\).
+
+At odd \(p\), choose an open formal subgroup \(U\) on which
+multiplication by \(2\) is an automorphism. The finite group
+\(E_n(\Q_p)/U\) has kernel and cokernel of equal order under
+multiplication by \(2\). The multiplication diagram for
+\(0\to U\to E_n(\Q_p)\to E_n(\Q_p)/U\to0\) therefore gives
+\([E_n(\Q_p):2E_n(\Q_p)]=\#E_n(\Q_p)[2]=4\).
+For \(p\nmid2n\),
+\[
+\begin{aligned}
+v_p(x)\ge0&\Longrightarrow
+\#\{e\in\{-n,0,n\}:v_p(x-e)>0\}\le1,\\
+v_p(x)<0&\Longrightarrow v_p(x-e)=v_p(x)\quad(e=-n,0,n).
+\end{aligned}
+\]
+Thus \(\prod_e(x-e)=y^2\Rightarrow v_p(x-e)\in2\Z\) for all \(e\).
+The four unramified product-one triples exhaust the local image.
+At infinity the equation permits \(x\in[-n,0]\cup[n,\infty)\),
+so \(x+n\ge0\), with the value at \(x=-n\) defined by the
+nonzero-factor rule. Thus \(c_1>0\). The two possible signs of
+\(c_2\) occur on the rational two-torsion, so they give the full
+real condition. Removing square factors outside \(2n\) now gives
+\[
+c_1=2^a\prod_i p_i^{b_i},\qquad
+c_2=(-1)^s2^A\prod_i p_i^{B_i},\qquad a,A,s,b_i,B_i\in\F_2.
+\]
+At \(p_i\), the torsion triples
+\(\tau_1=(2,-n,-2n)\), \(\tau_2=(n,-1,-n)\)
+have valuation pairs \((0,1)\), \((1,0)\), and generate the local image.
+At \(2\), the formal logarithm gives index \(2\) on an open subgroup;
+the kernel--cokernel sequence gives total index \(2\#E_n[2]=8\).
+The generators are \(\tau_1,\tau_2,(5,1,5)\): the last comes from
+\(x=1/4\), since \(1-16n^2\in\Q_2^{\times2}\).
+Their successive detecting coordinates are \(v_2(c_1)\),
+\([c_2]_{\Z_2^\times/\Z_2^{\times2}}\),
+\([c_1]_{\Z_2^\times/\Z_2^{\times2}}\).
+More explicitly, the first generator is the only one with odd
+\(v_2(c_1)\); after removing it, the second is detected by the
+unit class \(-1\) in \(c_2\); after removing both, the last is
+detected by the nonsquare unit \(5\) in \(c_1\).
+Thus the three classes are independent and, since the local image
+has order eight, they generate it.
+Since \(n\equiv1\pmod8\),
+\begin{equation}\label{s08:dyadic}
+A=0,\qquad\mathbf1^tb=\mathbf1^tB=0.
+\end{equation}
+Indeed, the odd parts satisfy \(c_1^{\mathrm{odd}}\equiv1,5\pmod8\),
+\(c_2^{\mathrm{odd}}\equiv\pm1\pmod8\); the generators give sufficiency.
+
+Put \(\varepsilon_i=L_{ii}\). The unit-symbol pairs of
+\(\tau_1,\tau_2\) at \(p_i\) are
+\((1,1+\varepsilon_i)\), \((\varepsilon_i,1)\).
+The combination with valuation pair \((b_i,B_i)\) gives
+\begin{equation}\label{s08:linear-descent}
+B=a\mathbf1+Lb,\qquad b=s\mathbf1+(I+L)B.
+\end{equation}
+The unit comparisons are
+\(a+\sum_{j\ne i}L_{ij}b_j=B_i+\varepsilon_i b_i\),
+\(s+\sum_{j\ne i}L_{ij}B_j=b_i+(1+\varepsilon_i)B_i\). Hence
+\[
+b=(s+a)\mathbf1+z,\quad B=a\mathbf1+Lz,\quad f(L)z=0.
+\]
+Since \(\mathbf1^tf(L)=\mathbf1^t\),
+\(\mathbf1^tz=\mathbf1^tLz=0\); hence \eqref{s08:dyadic} and
+\(\mathrm{Sel}_2\simeq\F_2^2\oplus\ker f(L)\), via \((a,s,z)\).
+For \(k=0\), the real and dyadic images give \(\mathrm{Sel}_2\simeq\F_2^2\).
+
+The two independent rational points of order two generate
+\(E_n(\Q)[2]\simeq\F_2^2\). Mordell--Weil therefore gives
+\(\dim_{\F_2} E_n(\Q)/2E_n(\Q)=2+\rank E_n(\Q)\).
+Taking dimensions in \eqref{s08:kummer-exact} gives
+\(\dim\mathrm{Sel}_2=2+\rank E_n(\Q)+\dim\operatorname{Sha}_n[2]\).
+Over \(\F_4\), put \(A=L+\alpha I\), \(B=L+\alpha^2 I\).
+Then \(AB=BA=f(L)\), \(A+B=I\). If \(f(L)z=0\), then
+\(z=Bz+Az\), with \(Bz\in\ker A\), \(Az\in\ker B\).
+Conversely, both kernels lie in \(\ker f(L)\); their intersection is zero
+since \(A+B=I\). Extension of scalars preserves kernels, and conjugation
+exchanges \(\alpha\) and \(\alpha^2\). Hence
+\[
+\ker f(L)\otimes\F_4
+=\ker(L+\alpha I)\oplus\ker(L+\alpha^2I),\qquad
+\overline{\ker(L+\alpha I)}=\ker(L+\alpha^2I).
+\]
+Thus \(\dim_{\F_2}\ker f(L)=2\dim_{\F_4}\ker(L+\alpha I)\).
+\end{proof}
+
+\subsection{Necessary bounds}
+
+An admissible extension has matrix
+\begin{equation}\label{s08:block}
+L'=\begin{pmatrix}L&K\\J+K^t&D\end{pmatrix},\qquad
+K\mathbf1=0,\quad D\mathbf1=K^t\mathbf1,\quad D+D^t=I+J.
+\end{equation}
+Local squareness gives \(K\mathbf1=0\), hence \(L'_{ii}=L_{ii}\) for
+\(i\le k\); reciprocity and \(L'\mathbf1=0\) give the remaining identities.
+
+\begin{lemma}\label{s08:necessary}
+Every matrix \eqref{s08:block} satisfies \eqref{s08:interval}.
+\end{lemma}
+\begin{proof}
+Over \(\F_4\), put \(R=\ker(L+\alpha I)\), \(h=\dim R\),
+\(T=K^t|_R\), \(c=K^t\mathbf1\). Then
+\(R\subset\mathbf1^\perp\), \(\im T\subset\mathbf1^\perp\subset\F_4^r\).
+If \(\rank T\le r-2\),
+\[
+(\ker T,0)\subset\ker(L'+\alpha I)
+\quad\Longrightarrow\quad h(n')\ge h-r+2.
+\]
+Otherwise \(\rank T=r-1\), so \(\im T=\mathbf1^\perp\).
+Moreover \(\mathbf1^tc=\mathbf1^tK^t\mathbf1=0\), and \(r\)
+is even; hence \(c+\alpha\mathbf1\in\mathbf1^\perp\).
+Choose \(x\in R\) with \(Tx=c+\alpha\mathbf1\).
+The upper block applied to \((x,\mathbf1)\) is zero since
+\((L+\alpha I)x=0\) and \(K\mathbf1=0\).
+The lower block is
+\(Tx+D\mathbf1+\alpha\mathbf1=0\), because
+\(Jx=0\) and \(D\mathbf1=c\).
+Thus \((x,\mathbf1)\) is a kernel vector outside \((\ker T,0)\).
+The latter space has dimension \(h-r+1\), so the full kernel
+has dimension at least \(h-r+2\).
+
+Let \(U\) span the old columns of \(L'+\alpha I\), and
+\(\lambda=(0,\mathbf1^t)\). Then
+\[
+\dim U=\rank(L+\alpha I)+\rank T,\quad
+\lambda|_U=0,\quad
+\lambda(\text{new columns})=c^t+(1+\alpha)\mathbf1^t\ne0.
+\]
+Here \(c\in\F_2^r\), \(\alpha\notin\F_2\). A new column on which \(\lambda\ne0\) does not belong to \(U\).
+If \(\rank T\ge1\), the displayed dimension of \(U\) is already
+at least \(\rank(L+\alpha I)+1\). Adding this new column proves
+\(\rank(L'+\alpha I)\ge\rank(L+\alpha I)+2\).
+If \(T=0\), the sum of the new columns is
+\(e=(0,c+\alpha\mathbf1)\ne0\), with \(\lambda(e)=0\).
+Since \(U\cap(0\oplus\F_4^r)=0\oplus\im T=0\),
+\(e\notin U\). Choose a new column \(w\) with \(\lambda(w)\ne0\).
+Then \(U\oplus\F_4e\oplus\F_4w\subset\im(L'+\alpha I)\), so
+\(h(n')\le h+r-2\).
+
+For even \(m\ge2\), put \(W_m=\mathbf1^\perp\),
+\(V_m=W_m/\langle\mathbf1\rangle\).
+On \(0\subset\langle\mathbf1\rangle\subset W_m\subset\F_2^m\),
+the first line \(\langle\mathbf1\rangle\) has eigenvalue \(0\),
+and the quotient \(\F_2^m/W_m\) has eigenvalue \(1\), by
+\eqref{s08:reciprocity}. The middle space \(W_m\) is stable.
+Since \(\alpha,\alpha^2\notin\{0,1\}\), restriction followed by
+quotient is injective on the sum of those two eigenspaces. Thus
+\(\ker(L'+\alpha I)\oplus\ker(L'+\alpha^2I)\hookrightarrow V_m\otimes\F_4\),
+so \(2h(n')\le\dim V_{k+r}=k+r-2\).
+\end{proof}
+
+\subsection{Balanced extensions}
+
+The dot product induces a symplectic form \(\beta_m\) on \(V_m\).
+Adjoints satisfy \(\beta_m(Ax,y)=\beta_m(x,A^*y)\);
+on \(\F_4\), \(\bar a=a^2\).
+For \(k\ge2\), let \(A=L|_{V_k}\). Then
+\begin{equation}\label{s08:adjoint}
+A^*=A+I,\qquad\dim\ker(A+\alpha I)=h.
+\end{equation}
+Impose \(K\mathbf1=K^t\mathbf1=D\mathbf1=0\). The induced operator is
+\begin{equation}\label{s08:symplectic-block}
+\mathcal A=\begin{pmatrix}A&C\\C^*&A_D\end{pmatrix}
+\quad\text{on }V_k\oplus V_r,\qquad A_D^*=A_D+I.
+\end{equation}
+Every such \(C,A_D\) lifts. Choose \(W_i=\langle\mathbf1\rangle\oplus U_i\),
+\(\operatorname{rad}(U_i)=0\), \(i=k,r\). Lift \(C:U_r\to U_k\),
+set \(K|_{U_r^\perp}=0\); then \(K\mathbf1=K^t\mathbf1=0\).
+Let \((D_0)_{ij}=1\) for \(i>j\), \(0\) for \(i<j\), with diagonal
+chosen for \(D_0\mathbf1=0\). Then \(D_0+D_0^t=I+J\).
+The correction \(B=A_D-(D_0|_{V_r})\) satisfies \(B^*=B\).
+Extend it by zero on \(U_r^\perp\): \(\widetilde B^t=\widetilde B\),
+\(\widetilde B\mathbf1=0\). Set \(D=D_0+\widetilde B\).
+The class of the old constant vector in \(V_{k+r}\) is an invariant
+line of eigenvalue zero. Its symplectic orthogonal quotient is
+\(V_k\oplus V_r\); the remaining one-dimensional quotient has
+eigenvalue one, by the adjoint identity. Neither line contributes
+to the \(\alpha\)-eigenspace. Solving on a complementary lift is
+unique on these lines because \(\alpha\) and \(1+\alpha\) are
+nonzero. Therefore
+\(\dim\ker(L'+\alpha I)=\dim\ker(\mathcal A+\alpha I)\).
+
+\begin{lemma}\label{s08:downward}
+Balanced extensions realize \(h-t\) for
+\(0\le t\le\min(h,r-2)\).
+\end{lemma}
+\begin{proof}
+Put \(R_0=\ker(A+\alpha I)\). Choose binary \(x_1,\ldots,x_t\in V_k\)
+with independent restrictions \(\beta_k(x_i,\cdot)|_{R_0}\): the forms
+from a binary basis span \(R_0^\vee\). Choose
+\(V_r=\langle y_1,\ldots,y_t\rangle\oplus Z\),
+\(Cy_i=x_i\), \(C|_Z=0\).
+
+We require \(\beta_r(z,(A_D+\alpha I)z')|_Z\) nondegenerate.
+For a binary basis \((z_i)_{i=1}^s\), choose \(v_j\) with
+\(\beta_r(z_i,v_j)=\delta_{ij}\). The self-adjoint correction
+\(w\mapsto\sum_j b_jv_j\beta_r(v_j,w)\), \(b_j\in\F_2\), adds
+\(\operatorname{diag}(b_1,\ldots,b_s)\) to that form. Its determinant \(p(b)\) is multilinear, \([b_1\cdots b_s]p=1\).
+To justify the last choice, a multilinear polynomial in one variable
+is determined by its values at zero and one. Inductively, write
+\(p(b',b_s)=u(b')+b_sv(b')\). If it vanishes on every binary tuple,
+then both \(u\) and \(u+v\) vanish there, so the induction hypothesis
+gives \(u=v=0\). This contradicts the coefficient one of
+\(b_1\cdots b_s\). Hence some binary \(b\) has \(p(b)\ne0\).
+
+For \(H_k(x,y)=\beta_k(\bar x,y)\),
+\((A+\alpha I)^{*_{H_k}}=A+\alpha I\) by \eqref{s08:adjoint}.
+If \((x,y)\in\ker(\mathcal A+\alpha I)\), pairing with \(R_0\) gives
+\[
+(A+\alpha I)x+Cy=0
+\Longrightarrow y\in Z\otimes\F_4
+\Longrightarrow Cy=0,\quad x\in R_0.
+\]
+For \(z\in Z\), adjunction gives
+\(\beta_r(z,C^*x)=\beta_k(Cz,x)=0\).
+Thus the second block equation makes \(y\in Z\otimes\F_4\)
+orthogonal to every element of \(Z\) under the chosen nondegenerate
+form \(\beta_r(\cdot,(A_D+\alpha I)\cdot)\). It follows that \(y=0\).
+Consequently
+\[
+\ker(\mathcal A+\alpha I)
+=\{(x,0):x\in R_0,\ \beta_k(x_i,x)=0\ (1\le i\le t)\},
+\]
+of dimension \(h-t\).
+\end{proof}
+
+\begin{lemma}\label{s08:upward}
+For \(k\ge2\), balanced extensions realize
+\begin{equation}\label{s08:balanced-upper}
+\Z\cap\left[h,\min\left\{h+r-2,\frac{k+r-4}{2}\right\}\right].
+\end{equation}
+For \(k=0\), they realize \(0,\ldots,(r-2)/2\).
+\end{lemma}
+\begin{proof}
+Suppose \(k\ge2\). Put \(F=A^2+A+I\), \(P=\im F\).
+Then \(F^*=F\), \(P=(\ker F)^\perp\). Define
+\begin{equation}\label{s08:betaP}
+\beta_P(a,Fz)=\beta_k(a,z),\qquad a\in P.
+\end{equation}
+If \(Fz=Fz'\), then \(z-z'\in\ker F\), and
+\(\beta_k(a,z-z')=0\) because \(a\in P=(\ker F)^\perp\).
+This proves independence of the representative. If
+\(\beta_P(a,Fz)=0\) for every \(z\), then \(\beta_k(a,z)=0\)
+for every \(z\), and nondegeneracy of \(\beta_k\) gives \(a=0\).
+Moreover,
+\(\beta_k(z,A^2z)=\beta_k((A+I)z,Az)=\beta_k(z,Az)\), so
+\(\beta_k(Fz,z)=0\). Thus \(\beta_P\) is symplectic, with
+\(\dim P=k-2-2h\).
+
+Choose even \(s\le\min(k-2-2h,r-2)\), a symplectic decomposition
+\(V_r=Y\perp Z\), \(\dim Y=s\), and an isometry
+\(C:Y\hookrightarrow P\); extend \(C|_Z=0\).
+Choose binary \(Q:Y\to V_k\) with \(FQ=C\), and set
+\(A_D|_Y=C^*(A+I)Q\).
+Since \(A\ker F\subset\ker F\) and \(C(Y)\perp\ker F\), this is
+independent of \(Q\). Also
+\[
+\beta_k(Ca,Qb)=\beta_r(a,b),\qquad
+\beta_r(a,A_Db)+\beta_r(A_Da,b)
+=\beta_k(Ca,Qb)=\beta_r(a,b),
+\]
+using \(A^*=A+I\) and \(AF=FA\); hence \(A_D^*=A_D+I\).
+On each symplectic plane of \(Z\), choose respectively
+\[
+\begin{pmatrix}0&1\\1&1\end{pmatrix}
+\quad\text{or}\quad
+\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+Both satisfy the adjoint identity, with \(\alpha\)-nullities \(1,0\).
+Thus \(v=\dim\ker(A_Z+\alpha I)\) ranges over
+\(0,\ldots,\dim Z/2\).
+
+Writing the new vector as \(y+z\in Y_{\F_4}\oplus Z_{\F_4}\),
+\[
+(A+\alpha I)x+Cy=0
+\iff x=(A+\alpha^2I)Qy+x_0,\quad x_0\in R_0.
+\]
+Here \(C^*x_0=0\), \(C^*Q=I_Y\), and
+\(C^*(A+\alpha^2I)Q=A_D+\alpha I\).
+The second block equation therefore reduces to
+\((A_Z+\alpha I)z=0\). Its total nullity is \(h+s+v\).
+The resulting increment intervals are
+\([s,(r-2+s)/2]\cap\Z\). They meet or are adjacent:
+\(s+2\le r-2\Rightarrow(r-2+s)/2\ge s+1\).
+Their maximum is \((r-2+\min(k-2-2h,r-2))/2\), giving
+\eqref{s08:balanced-upper}. For \(k=0\), use the same two plane
+operators directly on \(V_r\).
+\end{proof}
+
+\subsection{The final endpoint}
+
+Only \(N=(k+r-2)/2\) can remain. For \(k\ge2\),
+\begin{equation}\label{s08:endpoint-condition}
+N\in I_{k,r}(h)\quad\Longleftrightarrow\quad r\ge k-2h+2.
+\end{equation}
+
+\begin{lemma}\label{s08:endpoint}
+Under \eqref{s08:endpoint-condition}, a matrix \eqref{s08:block}
+has \(\alpha\)-nullity \(N\).
+\end{lemma}
+\begin{proof}
+Embed the old space \(W_k\) in \(V=V_{k+r}\); since \(r>0\), it
+misses the full constant vector. Its radical is the old constant line
+\(\langle u\rangle\). Choose \(W_k=\langle u\rangle\oplus V_k\).
+For a balanced extension \(A_0'\), put
+\(b_0(x,y)=\beta(x,A_0'y)\) on \(W_k\). Thus
+\(b_0|_{V_k}=\beta_k(\cdot,A\cdot)\), and
+\(b_0(u,\cdot)=b_0(\cdot,u)=0\).
+
+The matrix \(b_0+\alpha^2\beta\), sesquilinear in the first variable,
+is Hermitian:
+\(b_0^t=b_0+\beta\), \(\overline{\alpha^2}=\alpha^2+1\).
+Its radical is \(\F_4u\oplus\ker(A+\alpha^2I)\).
+Since \(\ker(A+\alpha^2I)\cap\ker(A+\alpha I)=0\), conjugation gives
+\(\ker(A+\alpha^2I)\cap V_k=0\).
+Quotient by \(\ker(A+\alpha^2I)\), retaining \(\F_4u\).
+A binary vector in \(\ker(A+\alpha^2I)\) also lies in its conjugate
+\(\ker(A+\alpha I)\), hence is zero. Therefore quotienting by the
+first kernel is injective on the binary space \(W_k\).
+The quotient has \(\F_4\)-dimension \(k-1-h\). Its radical is exactly
+\(\F_4u\), since the other radical summand has been removed.
+Adjoin a vector paired to \(1\) with \(u\), orthogonal to a
+nondegenerate complement. The resulting Hermitian space is
+nondegenerate of dimension \(k-h\le N\).
+Add orthogonal nondegenerate lines to obtain \((\F_4^N,H)\).
+
+Set \(\beta_H=\operatorname{Tr}_{\F_4/\F_2}H\).
+Then \(H(x,x)\in\F_2\Rightarrow\beta_H(x,x)=0\), and
+\(x\ne0\Rightarrow H(x,\F_4^N)=\F_4\Rightarrow\beta_H(x,\F_4^N)=\F_2\).
+On \(W_k\),
+\[
+\beta_H=\beta,\qquad\operatorname{Tr}(\alpha H)=b_0.
+\]
+Extend this binary isometry to \(V\): match the nondegenerate
+complements of \(u\), choose partners to \(u\), and match symplectic
+bases of the remaining complements. Pull back multiplication by
+\(\alpha\) to \(A'\in\End(V)\). Then
+\[
+f(A')=0,\quad A'^*=A'+I,\quad
+\beta(x,A'y)=b_0(x,y)\qquad(x,y\in W_k).
+\]
+
+Put \(b=\beta(\cdot,(A'-A_0')\cdot)\): \(b^t=b\),
+\(b|_{W_k\times W_k}=0\). Its pullback to \(W_{k+r}\) has
+\(\mathbf1\in\operatorname{rad}b\). For an old coordinate unit \(a\notin W_{k+r}\), extend
+it to \(\F_2^{k+r}=W_{k+r}\oplus\langle a\rangle\) with all pairings
+against \(a\) zero. Since the old block is
+\(W_k\oplus\langle a\rangle\), its symmetric matrix \(S\) satisfies
+\(S\mathbf1=0\) and has zero old block. Consequently \(L'=L_0'+S\)
+satisfies \eqref{s08:block} and induces \(A'\).
+Finally \(f(A')=0\) and conjugation split \(V_{\F_4}\) into two
+eigenspaces of dimension \(N\).
+\end{proof}
+
+\subsection{Prime realization}
+
+\begin{lemma}\label{s08:prime-realization}
+Every matrix constructed above has infinitely many admissible prime
+realizations, with its first \(r-1\) new primes fixed.
+\end{lemma}
+\begin{proof}
+Monitor \(\{p_i\}\cup(S\setminus\{\infty\})\cup\{p:p\mid2M\}\).
+Choose powers \(p^{e_p}\) such that
+\(1+p^{e_p}\Z_p\subset\Q_p^{\times2}\) and
+\(v_p(M)\le e_p\), with \(e_2\ge3\).
+At \(p_i\), pair the columns with \(K_{ij}=1\), possible since
+\(K\mathbf1=0\); prescribe \((w,w^{-1})\) in each pair, with
+\(w\) a nonsquare unit modulo \(p_i^{e_{p_i}}\), and \(1\) elsewhere.
+At the remaining odd monitored primes prescribe \(1\) throughout.
+At \(2\), prescribe \((3,3^{-1})\) in consecutive pairs.
+Thus \(\prod_jq_j\equiv1\pmod{p^{e_p}}\), with the prescribed Legendre signs.
+
+Choose \(q_j\) successively, adding the conditions
+\((q_j/q_i)=(-1)^{D_{ij}}\) for \(i<j\).
+Reciprocity gives the reverse signs. The moduli already imposed at monitored primes and at the earlier
+new primes are pairwise coprime. Every prescribed residue is a
+unit at its modulus. The Chinese remainder theorem therefore gives
+one reduced residue class modulo their product. Dirichlet's theorem
+\cite[Chapter 4]{Davenport1980} gives \(q_j>B\), \(q_j>q_i\) for \(i<j\), and \(q_j\nmid nM\).
+Zero row sums fix the diagonal.
+At monitored \(p\), \(n'/n\in1+p^{e_p}\Z_p\subset\Q_p^{\times2}\);
+at infinity, \(n'/n>0\). Thus \(n'\) is admissible.
+Dirichlet gives infinitely many final \(q_r\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s08:spectrum}]
+Lemma~\ref{s08:necessary} gives the bounds. Lemmas
+\ref{s08:downward}, \ref{s08:upward}, and \ref{s08:endpoint} realize,
+respectively, the lower interval, upper interval, and possible endpoint.
+For \(k=0\), Lemma~\ref{s08:upward} suffices.
+Apply Lemma~\ref{s08:prime-realization}, then
+\eqref{s08:descent-formula}--\eqref{s08:alpha-nullity}.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Davenport1980}
+H. Davenport, \emph{Multiplicative Number Theory}, second ed.,
+revised by H. L. Montgomery, Graduate Texts in Mathematics,
+vol. 74, Springer, New York, 1980.
+\url{https://doi.org/10.1007/978-1-4757-5927-3}.
+
+\bibitem{Monsky1990}
+P.~Monsky, \emph{Mock Heegner points and congruent numbers},
+Math. Z. \textbf{204} (1990), 45--67.
+\url{https://doi.org/10.1007/BF02570859}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\end{thebibliography}
+\end{document}

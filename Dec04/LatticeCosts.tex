@@ -1,0 +1,1051 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Integral Cohomology and Selmer Rank}
+\newcommand{\PaperShortTitle}{Integral Cohomology and Selmer Rank}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathop{\rm Sha}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For finite $G$, an integral $G$-lattice $M$, and $S\le H^1(G,M)$, put $d_G(M)=\rank M-\rank M^G$ and $\Phi(S)=\sum_{p,i}(p^{e_{p,i}}-1)$, where $S[p^\infty]=\bigoplus_i\Z/p^{e_{p,i}}$. We prove $d_G(M)\ge\Phi(S)$ for solvable $G$, and the corresponding primary bound for arbitrary $G$. For nilpotent $G$, equality is attainable exactly when $\exp(S)\mid|G|$. A weighted Smith inequality yields these bounds and the classification for prescribed cyclic rational types. For $E/k$ over a number field, put $r=\rank E(k)$ and $t_p=\dim_{\F_p}E(k)[p]$. For elliptic $1$-motives, the minimum lattice rank $\rho_{p,m}$ with full $p^m$-Selmer boundary is $r+t_p+\Phi(\operatorname{Sha}(E/k)[p^m])$. The condition $\rho_{p,m}=o(p^m)$ is equivalent to finiteness of $\operatorname{Sha}(E/k)[p^\infty]$. Successive images of higher Selmer groups in $\mathrm{Sel}_p$ recover every elementary divisor of the finite reduced primary group and determine the finite part of this cost.
+\end{abstract}
+
+\maketitle
+
+\section{Rank costs}\label{sec:s01}
+
+Given finite $G$ and finite abelian $S$, we ask how much nonfixed
+rank is required by $S\hookrightarrow H^1(G,M)$. Smith weights
+give a primary bound; solvability permits addition over primes.
+The same cost determines the minimum lattice rank of a full
+elliptic Selmer boundary.
+
+An integral $G$-lattice is a finite free $\Z$-module with $G$-action.
+Define
+\[
+ d_G(M)=\rank M-\rank M^G,\qquad
+ S_p=S[p^\infty]\simeq\bigoplus_i\Z/p^{e_{p,i}},\qquad
+ \Phi(S)=\sum_{p,i}(p^{e_{p,i}}-1),
+\]
+where $e_{p,i}>0$. Faithfulness is not required.
+
+For finite abelian $A$, put
+$d(A)=\max_p\dim_{\F_p}(A_p/pA_p)$, its minimum number of generators.
+
+\begin{theorem}\label{s01:main}
+For $S\le H^1(G,M)$:
+\begin{enumerate}
+\item $d_G(M)\ge\Phi(S_p)$ for every prime $p$.
+\item $G$ solvable $\Rightarrow d_G(M)\ge\Phi(S)$.
+\item For fixed nilpotent $G$,
+\[
+ \exists M:H^1(G,M)\simeq S\iff\exp(S)\mid|G|.
+\]
+For every such $S$,
+\[
+ \min_{H^1(G,M)\simeq S}d_G(M)
+ =\min_{S\hookrightarrow H^1(G,M)}d_G(M)=\Phi(S).
+\]
+Equality forces $S=H^1(G,M)$; each nontrivial rational constituent
+is supported on one Sylow factor.
+\end{enumerate}
+\end{theorem}
+
+The maximal-exponent case recovers Adem's bound
+$\exp H^1(P,M)=|P|\Rightarrow\rank M\ge|P|-1$
+\cite[Corollaries 1.3--1.4]{Adem1989}. We use standard finite-group
+cohomology \cite{arith:Brown}.
+
+\section{Smith weights and convolution}
+
+Fix $R=\Z_p$. For $J\subseteq A\simeq R^d$, choose Smith bases
+$J=\bigoplus_{j=1}^rRp^{\lambda_j}e_j$ and define
+$w_A(J)=\sum_jp^{-\lambda_j}$. For a matrix, $w(F)=w(\im F)$;
+thus $w(F)\le\rank_{\Q_p}F$.
+
+\begin{lemma}\label{s01:weight-filtration}
+Put $J_i=p^{-i}J\cap A$ and $d_i(J)=\dim_{\F_p}\im(J_i\to A/pA)$.
+Then
+\begin{equation}\label{s01:weight-series}
+ w(J)=(1-p^{-1})\sum_{i\ge0}p^{-i}d_i(J),\qquad
+ pw(J)=(p-1)d_0(J)+w(J_1).
+\end{equation}
+If $J\subseteq J'$ and $J\otimes\Q_p=J'\otimes\Q_p$, then
+\begin{equation}\label{s01:weight-enlargement}
+ w(J')-w(J)\le(1-p^{-1})\operatorname{length}_R(J'/J).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Smith coordinates give $d_i(J)=\#\{j:\lambda_j\le i\}$, whence
+\[
+ (1-p^{-1})\sum_{i\ge\lambda_j}p^{-i}=p^{-\lambda_j},\qquad
+ \sum_{i\ge0}(r-d_i(J))=\sum_j\lambda_j
+ =\operatorname{length}_R(J^{\rm sat}/J).
+\]
+These prove \eqref{s01:weight-series}. The inclusion $J_i\subseteq J_i'$ gives $d_i(J)\le d_i(J')$.
+Subtracting the two length identities gives
+$\sum_i(d_i(J')-d_i(J))=\operatorname{length}_R(J'/J)$.
+If this length is one, exactly one summand is one and all others are zero.
+Its coefficient in \eqref{s01:weight-series} is at most $1-p^{-1}$.
+For arbitrary finite length, choose a composition series from $J$ to $J'$.
+Apply the length-one inequality at each inclusion and add the results.
+This proves \eqref{s01:weight-enlargement}.
+\end{proof}
+
+\begin{lemma}\label{s01:cyclic-weight}
+For $C=\langle g\rangle$, $|C|=p$, coordinatewise augmentation
+$\varepsilon:R[C]^s\to R^s$, and $C$-stable $J\subseteq R[C]^s$,
+$w(J)\ge p\,w(\varepsilon J)$.
+\end{lemma}
+\begin{proof}
+Set $D=\im(J\to A/pA)$, $d=\dim D$, $e=\dim\varepsilon D$,
+and $B=\varepsilon J$. The map
+\begin{equation}\label{s01:augmentation-defect}
+ \gamma:\ker(\varepsilon|_D)\twoheadrightarrow B_1/\varepsilon J_1,
+ \qquad\bar v\longmapsto\varepsilon(v)/p
+\end{equation}
+is well-defined, since
+\[
+ v,v'\in J,\quad\bar v=\bar v'
+ \Rightarrow v-v'=pz,\ z\in J_1
+ \Rightarrow\frac{\varepsilon v-\varepsilon v'}p\in\varepsilon J_1.
+\]
+For $b\in B_1$, choose $v\in J$ with $\varepsilon v=pb$.
+Then $\bar v\in\ker(\varepsilon|_D)$ maps to $b$.
+Also $pB_1\subseteq B\subseteq\varepsilon J_1$, so the target is killed by $p$.
+
+Put $t=g-1$, so $A/pA=(\F_p[t]/t^p)^s$.
+Choose $x_1,\ldots,x_e\in D$ independent modulo $t$.
+For a nonzero relation, take $j_0=\min\{j:\exists i, a_{ij}\ne0\}$.
+Then
+\[
+ \sum_{i,j}a_{ij}t^jx_i=0
+ \Rightarrow\sum_i a_{ij_0}(x_i\bmod tA)=0,
+\]
+contrary to their independence. Here the implication follows by taking the
+coefficient of $t^{j_0}$ in the free
+$\F_p[t]/(t^p)$-module $A/pA$, with $0\le j_0<p$.
+Thus the $pe$ vectors $t^jx_i$ ($0\le j<p$) are independent.
+In particular $\{t^jx_i:1\le j<p\}\subseteq tD$, so
+$\dim tD\ge(p-1)e$ and $tD\subseteq\ker\gamma$ in
+\eqref{s01:augmentation-defect}, so
+\[
+ \dim(B_1/\varepsilon J_1)\le(d-e)-(p-1)e=d-pe.
+\]
+Consequently
+\[
+ \begin{aligned}
+ pw(B)&=(p-1)e+w(B_1)\\
+ &\le(p-1)e+w(\varepsilon J_1)+(1-p^{-1})(d-pe)\\
+ &=(1-p^{-1})d+w(\varepsilon J_1).
+ \end{aligned}
+\]
+The same inequality applies to $J_1,J_2,\ldots$, since each is
+$C$-stable and $(J_i)_1=J_{i+1}$. After $N$ substitutions it gives
+\[
+ w(B)\le(1-p^{-1})\sum_{i=0}^{N-1}p^{-i-1}d_i(J)
+       +p^{-N}w(\varepsilon J_N).
+\]
+The last weight is at most $s$, the rank of the target. Letting
+$N\to\infty$ proves
+$w(B)\le(1-p^{-1})\sum_{i\ge0}p^{-i-1}d_i(J)=w(J)/p$.
+\end{proof}
+
+For $F$ over $R[P]$, write $F_{\rm reg}$ for its regular matrix
+and $\varepsilon F$ for entrywise augmentation.
+
+\begin{theorem}\label{s01:convolution}
+For a finite $p$-group $P$ and every rectangular $F$ over $R[P]$,
+\begin{equation}\label{s01:convolution-bound}
+ w(F_{\rm reg})\ge|P|w(\varepsilon F).
+\end{equation}
+Thus $u=v_p(\varepsilon a)<\infty$ implies
+$\rank_{\Q_p}(a_{\rm reg})\ge|P|p^{-u}$.
+Equality occurs for every $0\le u\le v_p(|P|)$.
+\end{theorem}
+\begin{proof}
+If $P=1$, the two matrices are equal. If $P\ne1$, its centre contains
+an element of order $p$; let $C$ be the subgroup it generates.
+A set of coset representatives identifies each regular $R[P]$-module
+with a free $R[C]$-module. The image of $F_{\rm reg}$ is $C$-stable.
+Augmentation along $C$ sends this image onto the image of the quotient
+matrix over $R[P/C]$, because image formation commutes with a
+surjective map of the target. Lemma~\ref{s01:cyclic-weight}, followed
+by induction on $|P|$, therefore gives
+$w(F_{\rm reg})\ge p\,w(F_{P/C})\ge|P|w(\varepsilon F)$.
+For $a$, $w(\varepsilon a)=p^{-u}\le\rank(a_{\rm reg})/|P|$.
+Choose $H\le P$ of order $p^u$; such subgroups follow inductively
+from central order-$p$ subgroups. Then
+\[
+ a=\sum_{h\in H}h,\qquad\varepsilon a=p^u,\qquad
+ \rank(a_{\rm reg})=|P:H|.
+\]
+For a basis element $g\in P$, left convolution gives
+$a_{\rm reg}(g)=\sum_{h\in H}hg$. Elements of the same right coset
+$Hg$ have the same image; images for distinct cosets have disjoint
+supports. These coset sums are therefore linearly independent and span
+$\im(a_{\rm reg})$.
+\end{proof}
+
+\begin{corollary}\label{s01:general-convolution}
+For finite $G$ and Smith weights over $\Z_p$,
+$w(F_{\rm reg})\ge|G|_p w(\varepsilon F)$.
+\end{corollary}
+\begin{proof}
+Left convolution commutes with right translation by a Sylow $P$.
+Iterating the cyclic lemma on free right $R[P]$-modules gives
+$w(F_{\rm reg})\ge|P|w(F_{G/P})$.
+Let $n=|G:P|$. In each coinvariant permutation module $R[G/P]$,
+the constant vector $\mathbf1$ has augmentation $n\in R^\times$.
+Thus $R[G/P]=R\mathbf1\oplus\ker\varepsilon$, with projection
+$v\mapsto n^{-1}\varepsilon(v)\mathbf1$.
+Each convolution entry preserves both summands and acts on the first
+by its scalar augmentation. Hence the quotient matrix is the direct
+sum of $\varepsilon F$ and a matrix on the augmentation kernels.
+Smith weights add for direct sums and are nonnegative, giving
+$w(F_{G/P})\ge w(\varepsilon F)$.
+\end{proof}
+
+\section{Cocycles and primary costs}
+
+Our convention is $z(gh)=z(g)+gz(h)$, with coboundaries $gm-m$.
+Restriction--corestriction gives
+$|G|H^1(G,M)=0$ and injectivity on $p$-primary cohomology upon
+restriction to a Sylow $P$. Finite generation therefore makes
+$H^1(G,M)$ finite.
+
+\begin{proposition}\label{s01:primary-cost}
+Let $R\in\{\Z,\Z_p\}$ and $L$ be an $R[G]$-lattice.
+With $d_G(L)=\rank_R L-\rank_R L^G$,
+\[
+ \bigoplus_{i=1}^t\Z/p^{e_i}\hookrightarrow H^1(G,L)
+ \Rightarrow d_G(L)\ge\sum_i(p^{e_i}-1).
+\]
+\end{proposition}
+\begin{proof}
+Restrict to $P$.
+The saturated lattice $L^P$ satisfies
+$H^1(P,L^P)=\Hom(P,L^P)=0$, so
+$S\hookrightarrow H^1(P,L/L^P)$.
+Averaging gives $(L/L^P)\otimes_R\operatorname{Frac}(R)$ no invariants and
+$\rank(L/L^P)\le d_G(L)$. Thus assume $G=P$, $L^P=0$, $|P|=p^n$.
+
+Choose cocycles $z_i$ for independent order-$p^{e_i}$ classes $c_i$.
+On $M=L\oplus R^t$ set
+$g(\ell,a)=(g\ell+\sum_i a_iz_i(g),a)$.
+The cocycle identity gives the action and exact sequence
+\cref{s01:extension-diagram}:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ 0\arrow[r]&M^P\arrow[r,hook]&R^t\arrow[r,"\partial"]
+ &H^1(P,L),\\[-2pt]
+ &&e_i\arrow[r,mapsto]&c_i.
+ \end{tikzcd}
+\)
+\caption{The invariant submodule and the boundary of the extension.}
+\label{s01:extension-diagram}
+\end{figure}
+Thus $M^P\simeq\bigoplus_i p^{e_i}R e_i$.
+Let $w_i\in M^P$ lift $p^{e_i}e_i$ and $v_i\in M$ lift $e_i$.
+Invariant projection is injective, so
+$N_Pv_i=p^{n-e_i}w_i$.
+The subgroup $M^P$ is saturated: if $0\ne a\in R$ and $am$ is
+fixed, then $a(gm-m)=0$ and torsion-freeness gives $gm=m$.
+Consequently $M/M^P$ is free and $M^P$ is a direct summand.
+Extend the dual basis of $(w_i)$ along a free complement to obtain
+$f_i\in M^*$ with $f_i(w_j)=\delta_{ij}$.
+Define
+\[
+ F_{ij}=\sum_{g\in P}f_i(gv_j)g,\qquad
+ \varepsilon F=\operatorname{diag}(p^{n-e_i}).
+\]
+The regular matrix factors through $M\otimes_R\Q_p$:
+$(j,g)\mapsto g^{-1}v_j$, followed by $(i,h)$-coordinate $f_i\circ h$.
+Its entries are $f_i(hg^{-1}v_j)$, the convolution entries. Hence
+\[
+ \rank L+t\ge\rank F_{\rm reg}\ge w(F_{\rm reg})
+ \ge p^n\sum_i p^{e_i-n}=\sum_i p^{e_i}.
+\]
+\end{proof}
+
+\section{Solvable and nilpotent groups}
+
+\begin{lemma}\label{s01:irreducible-prime}
+Let $V$ be nontrivial irreducible, $G_V=G/\ker V$, and
+$1\ne Q\triangleleft G_V$ a $q$-group. For a lattice $B$ with
+$B\otimes\Q=V$, $H^1(G,B)$ is $q$-primary.
+\end{lemma}
+\begin{proof}
+Let $N=\ker(G\to G_V)$. It acts trivially on $B$, and a
+homomorphism from the finite group $N$ to the torsion-free group
+$B$ is zero. Inflation--restriction therefore gives
+$H^1(G,B)=H^1(G_V,B)$.
+Normality of $Q$ makes $V^Q$ a $G_V$-subrepresentation.
+Irreducibility makes it either zero or all of $V$.
+The second alternative would put the nontrivial subgroup $Q$ in
+the kernel of the faithful $G_V$-action. Hence $V^Q=0$.
+For $p\ne q$, averaging and inflation--restriction yield
+\[
+ H^1(Q,B\otimes\Z_p)=0,\quad(B\otimes\Z_p)^Q=0,\quad
+ H^1(G_V,B\otimes\Z_p)=H^1(G_V,B)_p=0.
+\]
+Here averaging by $|Q|^{-1}\sum_{g\in Q}g$ is defined over
+$\Z_p$ when $p\ne q$, so invariants for $Q$ are exact and its
+positive-degree cohomology vanishes. Inflation--restriction then
+has both outside terms zero. Finally, the finite-group cochain
+complex commutes with the flat extension $\Z\to\Z_p$; its
+cohomology is the $p$-primary part of the finite group $H^1(G_V,B)$.
+It follows that this part vanishes for every $p\ne q$.
+\end{proof}
+
+\begin{proof}[Theorem~\ref{s01:main}(2)]
+In a nontrivial solvable faithful quotient $G_V$, take minimal normal
+$1\ne Q\triangleleft G_V$. Its last nonzero derived subgroup $A$ gives
+\[
+ 1\ne A\operatorname{char}Q\triangleleft G_V\Rightarrow A=Q
+ \Rightarrow Q\text{ abelian}.
+\]
+For some prime $q$, $1\ne Q_q\operatorname{char}Q$ and
+$1\ne Q[q]\operatorname{char}Q$; minimality gives $Q=Q_q=Q[q]$.
+Assign this $q(V)$ to each nontrivial irreducible $V$.
+Let $V_p$ be the sum of constituents assigned to $p$, and let
+$Y=M\cap(V^G\oplus\bigoplus_{q\ne p}V_q)$, $V=M\otimes\Q$.
+Choose a rational irreducible filtration of $Y\otimes\Q$ and
+intersect its terms with $Y$. Each quotient is torsion-free, and its
+rational representation is trivial or has assigned prime different
+from $p$. A trivial lattice has $H^1=\Hom(G,\Z^a)=0$.
+Lemma~\ref{s01:irreducible-prime} gives zero $p$-primary cohomology
+for every other quotient. The long exact cohomology sequence,
+applied successively to this filtration, gives $H^1(G,Y)_p=0$.
+The sequence for $0\to Y\to M\to M/Y\to0$ then gives an injection
+on $p$-primary $H^1$. Therefore
+\[
+ S_p\hookrightarrow H^1(G,M/Y),\qquad
+ \Phi(S_p)\le\dim V_p,\qquad
+ \Phi(S)\le\sum_p\dim V_p=d_G(M).
+\]
+\end{proof}
+
+\begin{proof}[Theorem~\ref{s01:main}(3)]
+Write $G=\prod_pP_p$, $N_p=\prod_{q\ne p}P_q$, $V=M\otimes\Q$.
+Averaging and inflation--restriction give
+\[
+ H^1(G,M)_p\simeq H^1(P_p,(M\otimes\Z_p)^{N_p}),\qquad
+ \Phi(S_p)\le\dim V^{N_p}-\dim V^G.
+\]
+For $e_H=|H|^{-1}\sum_{h\in H}h$,
+$(e_{N_p}-e_G)(e_{N_q}-e_G)=0$ when $p\ne q$.
+Each $e_{N_p}-e_G$ is an idempotent. Their pairwise zero products
+make their images a direct sum inside $\ker e_G$. Thus
+\[
+ \sum_p(\dim V^{N_p}-\dim V^G)\le\dim\ker e_G=d_G(M).
+\]
+This proves the bound. Equality forces this direct sum to be all of
+$\ker e_G$. On its $p$th summand every Sylow factor other than $P_p$
+acts trivially. Hence every nontrivial irreducible constituent is
+supported on one Sylow factor.
+
+Necessity of $\exp(S)\mid|G|$ follows from $|G|H^1=0$.
+For each cyclic factor $\Z/p^e$, choose $J\le P_p$ with $|P_p:J|=p^e$.
+The inflated sequence
+$0\to I_{P_p/J}\to\Z[P_p/J]\xrightarrow{\varepsilon}\Z\to0$
+has invariant augmentation image $p^e\Z$. Shapiro gives
+$H^1(G,\Z[P_p/J])=0$; hence
+\[
+ I_{P_p/J}^G=0,\quad H^1(G,I_{P_p/J})=\Z/p^e,\quad
+ \rank I_{P_p/J}=p^e-1.
+\]
+Direct sums attain $\Phi(S)$.
+For $A\subsetneq B$, the inclusions
+$(p^{j-1}A_p)[p]\subseteq(p^{j-1}B_p)[p]$ give
+\[
+ \Phi(A_p)=\sum_{j\ge1}(p-1)p^{j-1}\dim_{\F_p}(p^{j-1}A_p)[p]
+ \le\Phi(B_p).
+\]
+Some inequality is strict, since $|A|<|B|$.
+Thus equality of rank excludes $S\subsetneq H^1(G,M)$.
+\end{proof}
+
+\section{Prescribed cyclic rational types}
+
+Write $\Phi_d(X)$ for the $d$th cyclotomic polynomial.
+Let $G=\langle\sigma\rangle$, $|G|=p^b$, and prescribe
+\[
+ M\otimes\Q_p\simeq\Q_p^r\oplus
+ \bigoplus_{a=1}^b\Q_p(\zeta_{p^a})^{m_a},\qquad
+ A\simeq\bigoplus_i\Z/p^{e_i},\quad e_1\ge e_2\ge\cdots\ge0.
+\]
+This classifies cohomology, not integral lattices; compare
+\cite{arith:TorrecillasWeigel,arith:Torzewski}.
+
+\begin{theorem}\label{s01:cyclic-classification}
+A lattice of this type with $A\hookrightarrow H^1(G,M)$ exists iff
+\begin{equation}\label{s01:dominance}
+ \sum_{i=1}^t e_i\le\sum_{a=1}^b\min(t,m_a)\qquad(\forall t\ge1).
+\end{equation}
+One with $H^1(G,M)\simeq A$ exists iff a nonincreasing finite
+sequence $f_i\ge0$ satisfies \eqref{s01:dominance} with $f$ in place of $e$, and
+\begin{equation}\label{s01:interlacing}
+ \sum_i f_i=\sum_a m_a,\qquad f_i\ge e_i\ge f_{i+r}\quad(\forall i\ge1).
+\end{equation}
+Sequences are continued by zero.
+\end{theorem}
+\begin{proof}
+Put $N=\sum_Gg$, $W=\ker N$, $B=W/(\sigma-1)W$.
+Intersect ordered rational isotypic partial sums with $W$.
+For a pure level-$a$ quotient, $\Phi_{p^a}(\sigma)=0$ and
+$\Phi_{p^a}(1)=p$ annihilates its $(1-\sigma)$-cokernel.
+Its order is $\det(1-\sigma)=p^{m_a}$, so it is $(\Z/p)^{m_a}$.
+Injectivity of $\sigma-1$ and the snake lemma give, in any level order,
+\[
+ \operatorname{gr}B\simeq\bigoplus_a(\Z/p)^{m_a},\qquad
+ \log_p|B|=\sum_a m_a.
+\]
+Evaluation $z\mapsto z(\sigma)$ identifies
+$H^1(G,M)=\ker N/(\sigma-1)M=B/U$, where $U$ is generated by
+at most $r=\rank(M/W)$ elements.
+Push the filtration into $B/U$ and intersect with the largest $t$
+factors of $A$. Every elementary layer has dimension at most
+$\min(t,m_a)$, proving \eqref{s01:dominance}; applying this to $B$
+gives the same inequalities for its lengths $f_i$.
+
+Put $B_f=\bigoplus_i\Z/p^{f_i}$, $A_e=\bigoplus_i\Z/p^{e_i}$ and
+$F_k=\#\{i:f_i\ge k\}$, $E_k=\#\{i:e_i\ge k\}$.
+We now prove the finite-group quotient criterion used in the converse.
+It is
+\[
+ B_f\twoheadrightarrow A_e,\quad d(\ker)\le r
+ \iff f_i\ge e_i\ge f_{i+r}\quad(\forall i).
+\]
+For a kernel $U$ with $d(U)\le r$, put $K_k=U\cap p^{k-1}B_f$.
+Right exactness modulo $p$ gives
+\[
+ K_k/pK_k\to p^{k-1}B_f/p^kB_f\to p^{k-1}A_e/p^kA_e\to0,
+ \qquad0\le F_k-E_k\le d(K_k)\le r.
+\]
+The last inequality uses $K_k\le U$: a subgroup of a finite abelian
+$p$-group requires no more generators than that group, as follows
+by embedding its $p$-torsion into $U[p]$. Counting columns gives
+$F_k\ge E_k\iff f_i\ge e_i$ and
+$E_k\ge F_k-r\iff e_i\ge f_{i+r}$.
+For sufficiency at $r=1$, put
+$\delta_i=\sum_{j\ge i}(f_j-e_j)$ and $v_i=f_i-\delta_i$.
+The disjoint ordered intervals $(e_i,f_i]$ give
+$0\le\delta_i\le f_i$. Take $z=(p^{v_i})_i\in B_f$;
+then $\operatorname{ord}z=p^{\delta_1}$ and
+\[
+ \min\{u:p^uz\in p^kB_f\}
+ =\max\bigl(0,\max_i(\delta_i-\max(f_i-k,0))\bigr)
+ =\sum_i\#((e_i,f_i]\cap[1,k]).
+\]
+The last equality uses the first interval meeting $[1,k]$;
+subsequent intervals lie below it, preceding ones above $k$.
+Hence $\#p^k(B_f/\langle z\rangle)=\#p^kA_e$ for every $k$,
+which determines the group. For general $r$, define $C_{j,k}=\max(E_k,F_k-j)$,
+$0\le j\le r$. Each sequence in $k$ is nonincreasing and eventually
+zero, so it is the column sequence of a finite abelian $p$-group.
+For consecutive values of $j$, its columns decrease by at most one.
+The $r=1$ construction therefore gives a cyclic-kernel quotient at
+each step. Since $C_{0,k}=F_k$ and $C_{r,k}=E_k$, the composite has
+target $A_e$. Its kernel has a filtration with $r$ cyclic quotients;
+choose a lift of one generator from each quotient. These $r$ lifts
+generate the kernel, as follows inductively along the filtration.
+
+To construct $W$, use row supply $e_i$, column capacity $m_a$, and
+row--column capacity one. Put $E_0=\sum_i e_i$.
+For a cut with source-side rows $J$ and columns $T$,
+\[
+ \begin{aligned}
+ \operatorname{cap}(J,T)
+ &=\sum_{i\notin J}e_i+\sum_{a\notin T}|J|+\sum_{a\in T}m_a,\\
+ \min_T\operatorname{cap}(J,T)
+ &=E_0-\sum_{i\in J}e_i+\sum_a\min(|J|,m_a).
+ \end{aligned}
+\]
+Integral residual-path augmentation terminates: each step increases
+flow by at least one, and total flow is at most $E_0$.
+The terminal reachable cut has capacity equal to the flow.
+Thus a full flow exists exactly when
+\[
+ \sum_{i\in J}e_i\le\sum_a\min(|J|,m_a)\quad(\forall J).
+\]
+At $|J|=t$, $\max_J\sum_{i\in J}e_i=\sum_{i=1}^te_i$,
+giving \eqref{s01:dominance}.
+Thus choose distinct-level sets $I_i$, $|I_i|=e_i$, using level $a$
+at most $m_a$ times. For
+\[
+ W_I=\Z_p[X]/\left(\prod_{a\in I}\Phi_{p^a}(X)\right),\quad
+ \sigma=X,\qquad
+ H^1(G,W_I)=W_I/(X-1)W_I\simeq\Z_p/p^{|I|},
+\]
+$N=0$ and the rational levels are precisely $I$.
+The blocks $W_{I_i}$, unused singleton levels, and $r$ trivial
+factors prove the embedding assertion.
+For the exact assertion use lengths $f_i$, which exhaust all levels.
+Choose $z_1,\ldots,z_r\in W$ representing $U\subseteq B$ with
+$B/U\simeq A$. On $W\oplus\Z_p^r$, set
+$\sigma(w,t)=(\sigma w+\sum_jt_jz_j,t)$.
+Since $N_W=0$, $\sigma^{p^b}=1$; its cohomology is $B/U$.
+\end{proof}
+
+\begin{corollary}\label{s01:cyclic-equality-type}
+For $d_a=\#\{i:e_i\ge a\}$,
+\[
+ \sum_a\varphi(p^a)m_a\ge\sum_i(p^{e_i}-1).
+\]
+Equality is attainable and forces $m_a=d_a$ and $A=H^1(G,M)$.
+\end{corollary}
+\begin{proof}
+Order levels $k+1,\ldots,b$ first. The remaining quotient is killed
+by $p^k$, so the initial image includes $p^kA$. Thus
+$\sum_{a>k}m_a\ge\log_p|p^kA|=\sum_{a>k}d_a$.
+Set $M_k=\sum_{a>k}m_a$ and $D_k=\sum_{a>k}d_a$.
+The preceding argument gives $M_k\ge D_k$ for $0\le k<b$.
+Summation by parts gives
+\[
+\sum_{a=1}^b\varphi(p^a)m_a
+=\varphi(p)M_0+
+ \sum_{k=1}^{b-1}(\varphi(p^{k+1})-\varphi(p^k))M_k.
+\]
+Replace each $M_k$ by its lower bound $D_k$ and reverse this
+identity. The result is
+$\sum_a\varphi(p^a)d_a
+=\sum_i\sum_{a=1}^{e_i}\varphi(p^a)=\sum_i(p^{e_i}-1)$.
+All displayed weights are positive, so equality forces $M_k=D_k$
+for each $k$. Subtract consecutive tail equalities to obtain
+$m_a=d_a$. The group $B$ in the preceding proof then has order
+$p^{\sum_am_a}=p^{\sum_i e_i}=|A|$.
+Since $A$ embeds in a quotient of $B$, equality of these orders
+forces that quotient to be $A$ itself.
+Conversely use $I_i=\{1,\ldots,e_i\}$ and $r$ trivial factors.
+\end{proof}
+
+For cyclic order $n$, the classification holds prime by prime with
+$m_{p^a}$ and $r=m_1$. Indeed
+$\Phi_{p^a}(1)=p$, while $\Phi_d(1)=1$ for other $d>1$;
+these follow inductively from $\prod_{d\mid n,d>1}\Phi_d(1)=n$.
+The same filtration discards other levels. Integral polynomial blocks
+realize every primary choice; remaining $\Z[X]/\Phi_d$ have zero
+$(X-1)$-cokernel. Combine the removed primary generators in the same
+$r$ positions by the Chinese remainder theorem, then use the affine
+action above. Equality excludes non-prime-power constituents and
+requires $m_{p^a}=\#\{i:e_{p,i}\ge a\}$.
+
+\section{Simultaneous torsor splitting}
+
+\begin{corollary}\label{s01:arithmetic-transfer}
+Let $K$ be a number field, $L/K$ finite solvable Galois, $E/K$ elliptic, and
+\[
+ S\le\ker(H^1(K,E)\to H^1(L,E)),\qquad\#S<\infty.
+\]
+If $E(L)[p]=0$ for $p\mid|S|$, then
+$\rank E(L)-\rank E(K)\ge\Phi(S)$.
+\end{corollary}
+\begin{proof}
+Set $G=\operatorname{Gal}(L/K)$, $T=E(L)_{\rm tors}$, and $M=E(L)/T$.
+Inflation--restriction identifies the displayed restriction kernel
+with $H^1(G,E(L))$. For each $p\mid|S|$, the hypothesis implies
+$p\nmid|T|$. Multiplication by $|T|$ kills the cochain groups with
+values in $T$, and therefore kills their cohomology. Thus
+$H^1(G,T)_p=0$. The cohomology sequence of
+$0\to T\to E(L)\to M\to0$ is consequently injective on these
+primary parts, giving $S\hookrightarrow H^1(G,M)$.
+Mordell--Weil makes $M$ finite free. Tensoring with $\Q$ removes
+torsion, and averaging makes $G$-invariants exact over $\Q$.
+Therefore $\rank M^G=\rank E(L)^G=\rank E(K)$.
+Theorem~\ref{s01:main}(2) now gives the asserted rank difference.
+\end{proof}
+
+For cyclic $[L:K]=p^b$, $E(K)[p]=0\Rightarrow E(L)[p]=0$:
+a nonzero $p$-group module over $\F_p$ has nonzero invariants.
+With $K_a/K$ of degree $p^a$,
+$m_a=(\rank E(K_a)-\rank E(K_{a-1}))/\varphi(p^a)$;
+Theorem~\ref{s01:cyclic-classification} therefore applies.
+
+\begin{proposition}\label{s01:mixed-quotients}
+Suppose $S\le H^1(G,M)$ and, for $p\in J$, $S_p$ inflates
+from $H^1(G/N_p,M^{N_p})$ with $G/N_p$ a $p$-group. Then
+\[
+ d_G(M)\ge\sum_{p\in J}\Phi(S_p)+\max_{q\notin J}\Phi(S_q),
+ \qquad\max\varnothing=0.
+\]
+\end{proposition}
+\begin{proof}
+Put $N=\bigcap_{p\in J}N_p$, $U=M^N$.
+The map $G/N\to\prod_{p\in J}G/N_p$ is injective by the
+definition of $N$ and surjective onto each factor. Hence every
+factor order divides $|G/N|$. These orders are pairwise coprime,
+so their product divides $|G/N|$. Injectivity gives the reverse
+inequality, and the subgroup is the entire direct product.
+Inflation and the nilpotent bound give
+\[
+ H^1(G,U)=H^1(G/N,U),\qquad
+ \rank U-\rank M^G\ge\sum_{p\in J}\Phi(S_p).
+\]
+The cohomology is killed by $|G/N|$, whose prime factors lie in
+$J$. Thus its $q$-primary part is zero for $q\notin J$.
+The lattice $U=M^N$ is saturated, so $M/U$ is free. The long exact
+sequence of $0\to U\to M\to M/U\to0$ consequently gives
+$S_q\hookrightarrow H^1(G,M/U)$ for such $q$.
+Every $G$-invariant vector of $M\otimes\Q$ is $N$-invariant and
+therefore lies in $U\otimes\Q$. Exactness of rational invariants
+shows that $(M/U)\otimes\Q$ has no invariant vector.
+The primary bound now gives
+$\rank(M/U)\ge\Phi(S_q)$ for every $q\notin J$.
+Add the maximum of these bounds to the bound on
+$\rank U-\rank M^G$ and use
+$\rank M=\rank U+\rank(M/U)$.
+\end{proof}
+
+\section{Minimum rank of a Selmer boundary}
+
+Let $E/k$ be elliptic over a number field, $G_k=\operatorname{Gal}(\bar k/k)$, $m\ge1$,
+$r=\rank E(k)$, $t_p=\dim_{\F_p}E(k)[p]$. Define
+\[
+ \Sha=\ker\!\left(H^1(k,E)\to\prod_vH^1(k_v,E)\right),\quad
+ \operatorname{Sel}_{p^m}=\ker\!\left(H^1(k,E[p^m])\to\prod_vH^1(k_v,E)\right).
+\]
+Kummer exactness and finite descent \cite[Chapter X]{SilvermanAEC} give
+\begin{equation}\label{s01:selmer-exact}
+ 0\to E(k)/p^mE(k)\to\operatorname{Sel}_{p^m}\to\Sha[p^m]\to0,
+ \qquad\#\operatorname{Sel}_{p^m}<\infty.
+\end{equation}
+For a finite free Galois lattice $L$ and equivariant $u:L\to E(\bar k)$,
+\[
+ T_m(u)=\{(\ell,Q):u(\ell)=p^mQ\}/\{(p^m\lambda,u(\lambda))\},
+ \quad0\to E[p^m]\to T_m(u)\to L/p^mL\to0.
+\]
+Write $\partial_{u,m}:(L/p^mL)^{G_k}\to H^1(k,E[p^m])$ for its boundary.
+
+\begin{theorem}\label{s01:selmer-rank}
+Without assuming $\#\Sha<\infty$,
+\begin{equation}\label{s01:selmer-minimum}
+ \rho_{p,m}:=\min_{\im\partial_{u,m}=\operatorname{Sel}_{p^m}}\rank L
+ =r+t_p+\Phi(\Sha[p^m]).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Set $S=\Sha[p^m]$, $H=H^1(k,L)[p^m]$, $a=\rank L^{G_k}$.
+The lattice sequence gives
+$0\to(\Z/p^m)^a\to(L/p^mL)^{G_k}\xrightarrow{\delta}H\to0$.
+For $\sigma\ell-\ell=p^m\lambda_\sigma$ and $p^mQ=u(\ell)$,
+\[
+ \partial_{u,m}(\bar\ell)_\sigma=\sigma Q-Q-u(\lambda_\sigma),
+ \qquad[\partial_{u,m}(\bar\ell)]_{H^1(k,E)}=-u_*\delta(\bar\ell).
+\]
+Thus $-u_*:H\twoheadrightarrow S$. If $K=\ker(-u_*)$, then
+$\partial_{u,m}(\delta^{-1}K)=E(k)/p^mE(k)$.
+Choose generators of $K$ and lift them to $\delta^{-1}K$.
+Together with the $a$ generators of the kernel $(\Z/p^m)^a$,
+these generate $\delta^{-1}K$. Its quotient $E(k)/p^mE(k)$
+therefore requires at most $a+d(K)$ generators.
+Mordell--Weil gives exactly $r+t_p$ generators for this quotient, so
+\begin{equation}\label{s01:kummer-generator-bound}
+ r+t_p\le a+d(K).
+\end{equation}
+A finite quotient $G$ acting on $L$ gives $H^1(k,L)=H^1(G,L)$:
+a continuous homomorphism from its compact kernel to discrete
+ torsion-free $L$ is zero. Hence $\rank L-a\ge\Phi(H)$.
+The surjective $p$-layers of $H\to S$ satisfy
+\[
+ \Phi(H)-\Phi(S)
+ =\sum_{j\ge1}(p-1)p^{j-1}
+ \left(\dim\frac{p^{j-1}H}{p^jH}-\dim\frac{p^{j-1}S}{p^jS}\right)
+ \ge(p-1)\operatorname{length}K\ge d(K).
+\]
+To justify the first inequality, each map
+$p^{j-1}H/p^jH\to p^{j-1}S/p^jS$ is surjective, so every dimension
+difference is nonnegative. The sum of the unweighted differences
+is $\log_p|H|-\log_p|S|=\operatorname{length}K$.
+Each weight $(p-1)p^{j-1}$ is at least $p-1$, and
+$d(K)\le\operatorname{length}K$.
+Consequently
+\[
+\rank L\ge a+\Phi(H)
+ \ge a+\Phi(S)+d(K)\ge r+t_p+\Phi(S),
+\]
+which is the required lower bound.
+
+Write $S=\bigoplus_i\langle\xi_i\rangle$, $\operatorname{ord}\xi_i=p^{e_i}$.
+A locally soluble genus-one torsor $X$ of period $d$ has a closed
+point of degree $d$: $d[X]=0$ gives a rational degree-$d$ Picard class;
+its Brauer obstruction vanishes locally and hence globally by
+Brauer--Hasse--Noether \cite{arith:MilneADT}. Riemann--Roch gives
+an effective degree-$d$ divisor. Every closed-point degree is divisible
+by $d$ by restriction--corestriction, so that divisor is one reduced
+closed point.
+
+Apply this to the torsor $X_i$ of $\xi_i$. Its transitive geometric
+point set $\Omega_i$ has size $p^{e_i}$. Set
+\[
+ L_i=\ker(\Z[\Omega_i]\to\Z),\quad
+ u_i:L_i\to\operatorname{Pic}^0(X_i)=E,\quad D\mapsto[D].
+\]
+Augmentation and Shapiro give
+$L_i^{G_k}=0$, $H^1(k,L_i)=\Z/p^{e_i}$, and
+$\rank L_i=p^{e_i}-1$.
+The boundary $\sigma x-x$ maps to the torsor cocycle, so
+$\bigoplus_iH^1(k,L_i)\xrightarrow{\sim}S$.
+Add $r+t_p$ trivial factors mapped to representatives of a minimum
+generating set of $E(k)/p^mE(k)$. Their boundaries are exactly the
+corresponding Kummer classes. The augmentation blocks make the
+boundary surject onto $S$, while these trivial factors cover the
+Kummer kernel.
+For any boundary class, its image in $H^1(k,E)$ belongs to $S$ and
+is locally zero. The local Kummer sequence therefore puts its
+restriction in every local Kummer image, including at primes over
+$p$ and at the real places. Hence every boundary class lies in
+$\operatorname{Sel}_{p^m}$.
+Given a Selmer class, first match its image in $S$ using the
+augmentation blocks, and then match the difference using a trivial
+factor. Thus the boundary is all of Selmer. The constructed rank
+is $r+t_p+\sum_i(p^{e_i}-1)$, which attains the lower bound.
+\end{proof}
+
+\begin{corollary}\label{s01:selmer-growth}
+Write $\Sha[p^\infty]=F\oplus(\Q_p/\Z_p)^\delta$,
+$F=\bigoplus_i\Z/p^{e_i}$. Then
+\[
+ \rho_{p,m}=r+t_p+\sum_i(p^{\min(m,e_i)}-1)+\delta(p^m-1),\qquad
+ \lim_mp^{-m}\rho_{p,m}=\delta.
+\]
+Moreover
+\[
+ \exists(L,u)\ \forall m:\im\partial_{u,m}=\operatorname{Sel}_{p^m}
+ \iff\#\Sha[p^\infty]<\infty\iff\rho_{p,m}=o(p^m).
+\]
+\end{corollary}
+\begin{proof}
+Finite $\Sha[p]$ makes its Pontryagin dual finitely generated over $\Z_p$,
+giving the decomposition. Theorem~\ref{s01:selmer-rank} gives the
+formula and limit. A fixed $L$ bounds every $\rho_{p,m}$, hence
+$\delta=0$. Conversely, for finite primary $\Sha$, use fixed
+augmentation blocks for all its factors and fixed Mordell--Weil
+free and $p$-torsion generators. The isomorphism from the direct sum of their $H^1$ groups to the
+finite primary group restricts to an isomorphism on $p^m$-torsion.
+The lattice boundary therefore covers $\Sha[p^m]$ for every $m$.
+The fixed rational generators cover $E(k)/p^mE(k)$, so the Kummer
+sequence gives every Selmer group. Finally the displayed limit is
+zero exactly when $\delta=0$, which is equivalent to finiteness.
+\end{proof}
+
+
+\section{Recovering the finite cost from Selmer lifting}
+
+Let $X=\Sha(E/k)[p^\infty]$, let $D=X_{\rm div}$ be its maximal
+divisible subgroup, and put $F=X/D$. Finite descent implies
+$X[p]$ is finite. Its Pontryagin dual is therefore finitely generated
+over $\Z_p$: lift generators modulo $p$ and apply the compact form
+of Nakayama's lemma. The structure theorem gives
+$D\simeq(\Q_p/\Z_p)^\delta$ and
+$F\simeq\bigoplus_i\Z/p^{e_i}$, with $F$ finite.
+These subgroup and quotient definitions are canonical; no splitting
+of $X$ is chosen.
+
+The coefficient map $[p]^a:E[p^{n+a}]\to E[p^n]$ induces
+$d_{n,a}:\operatorname{Sel}_{p^{n+a}}\to\operatorname{Sel}_{p^n}$.
+Set $I_{n,a}=\im d_{n,a}$ and
+$\ell_A(n)=\log_p|E(k)[p^\infty]/p^nE(k)[p^\infty]|$.
+The coefficient maps preserve every local Kummer condition. Their
+maps on the two other terms of \eqref{s01:selmer-exact} are shown in
+\cref{s01:lifting-diagram}.
+\begin{figure}[htbp]
+\centering
+\(\begin{tikzcd}[column sep=small,row sep=large]
+0\arrow[r]&E(k)/p^{n+a}E(k)\arrow[r]\arrow[d,two heads]
+&\operatorname{Sel}_{p^{n+a}}\arrow[r]\arrow[d,"d_{n,a}"]
+&X[p^{n+a}]\arrow[r]\arrow[d,"p^a"]&0\\
+0\arrow[r]&E(k)/p^nE(k)\arrow[r]
+&\operatorname{Sel}_{p^n}\arrow[r]&X[p^n]\arrow[r]&0.
+\end{tikzcd}\)
+\caption{Downward coefficient maps act by reduction on rational points and
+by multiplication on the Tate--Shafarevich group.}
+\label{s01:lifting-diagram}
+\end{figure}
+
+\begin{theorem}\label{s01:lifting-cost}
+For $n\ge1$ and $a\ge0$ there is a canonical exact sequence
+\[
+0\longrightarrow E(k)/p^nE(k)\longrightarrow I_{n,a}
+\longrightarrow p^aX[p^{n+a}]\longrightarrow0.
+\]
+Consequently, with $(u)_+=\max(u,0)$,
+\begin{equation}\label{s01:lifting-size}
+\log_p|I_{n,a}|=n(r+\delta)+\ell_A(n)
+                 +\sum_i\min\{n,(e_i-a)_+\}.
+\end{equation}
+Put $b_a=\dim_{\F_p}I_{1,a}$ and let $b_\infty$ be its eventual
+constant value. Then
+\begin{equation}\label{s01:lifting-drops}
+b_a-b_{a+1}=\#\{i:e_i=a+1\},\qquad
+b_\infty=r+t_p+\delta.
+\end{equation}
+\begin{equation}\label{s01:cost-from-lifting}
+\begin{aligned}
+\rho_{p,m}={}&r+t_p+(b_\infty-r-t_p)(p^m-1)\\
+ &+\sum_{a\ge0}(p^{\min(m,a+1)}-1)(b_a-b_{a+1}).
+\end{aligned}
+\end{equation}
+The sum is finite. Each difference $b_a-b_{a+1}$ is even.
+\end{theorem}
+\begin{proof}
+Take $P\bmod p^nE(k)$ in the target Kummer group. The same point
+$P$ defines a class modulo $p^{n+a}E(k)$, whose downward image is
+the chosen class. Thus the whole target Kummer group lies in
+$I_{n,a}$. Next take $x\in X[p^{n+a}]$. The upper Kummer sequence
+supplies $s\in\operatorname{Sel}_{p^{n+a}}$ mapping to $x$.
+Commutativity shows that $d_{n,a}s$ maps to $p^ax$. Hence the image
+of $I_{n,a}$ in $X[p^n]$ is exactly $p^aX[p^{n+a}]$.
+Its kernel is the target Kummer group. This proves exactness.
+
+The rational Kummer term has order $p^{nr+\ell_A(n)}$.
+Multiplication by $p^a$ maps $D[p^{n+a}]$ onto $D[p^n]$, of order
+$p^{n\delta}$. On a cyclic summand of order $p^e$, its image has order
+\[
+p^{\min(n+a,e)-\min(a,e)}
+  =p^{\min(n,(e-a)_+)}.
+\]
+An abstract splitting $X\simeq D\oplus F$ may be used to compute
+orders, so multiplication of these factors gives
+\eqref{s01:lifting-size}. For $n=1$, $\ell_A(1)=t_p$ and
+$\min(1,(e_i-a)_+)=1$ exactly when $e_i>a$.
+Subtracting consecutive formulas proves the first identity in
+\eqref{s01:lifting-drops}. Once $a\ge\max_i e_i$, the finite sum
+vanishes; this gives the second identity.
+Grouping the terms of Corollary~\ref{s01:selmer-growth} by their
+exponent $e_i=a+1$ now gives \eqref{s01:cost-from-lifting}.
+
+The Cassels--Tate pairing on an elliptic curve induces a perfect
+alternating pairing on $F$; its kernels on $X$ are precisely $D$
+\cite[Chapter I, Section 6]{arith:MilneADT},\cite{PoonenStoll1999}.
+Choose $x\in F$ of maximal order $p^e$. Perfectness supplies $y$
+with pairing $1/p^e$ after multiplication by a unit. Then $y$ has
+order $p^e$, and pairing a relation $ax+by=0$ with $x,y$ shows that
+$p^e\mid a,b$. Thus $\langle x,y\rangle\simeq(\Z/p^e)^2$ and its
+restricted pairing is perfect. Every element of $F$ has a unique
+correction by this subgroup that is orthogonal to it, so
+$F=\langle x,y\rangle\oplus\langle x,y\rangle^\perp$.
+Induction on $|F|$ proves that each exponent occurs an even number
+of times. This argument does not divide by $2$, so it includes $p=2$.
+The first identity in \eqref{s01:lifting-drops} proves the parity claim.
+\end{proof}
+
+A constant finite segment of $(b_a)$ does not determine $b_\infty$.
+For example, a summand $\Z/p^e$ contributes one to $b_a$ for
+$0\le a<e$ and zero thereafter. Formula~\eqref{s01:cost-from-lifting}
+therefore uses the full lifting system, or a truncation with an
+independent bound for the exponents of $F$.
+
+
+\begin{thebibliography}{99}
+\bibitem{PoonenStoll1999}
+B. Poonen and M. Stoll, The Cassels--Tate pairing on polarized
+abelian varieties, \emph{Ann. of Math.} (2) \textbf{150} (1999),
+no. 3, 1109--1149.
+\url{https://arxiv.org/abs/math/9911267}.
+
+\bibitem{Adem1989}
+A. Adem, Cohomological exponents of $\Z G$-lattices,
+\emph{J. Pure Appl. Algebra} \textbf{58} (1989), 1--5.
+\href{https://doi.org/10.1016/0022-4049(89)90048-0}{doi:10.1016/0022-4049(89)90048-0}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+
+\bibitem{arith:Brown}
+K. S. Brown, \emph{Cohomology of Groups}, Graduate Texts in Mathematics,
+vol. 87, Springer-Verlag, New York, 1982.
+
+\bibitem{arith:MilneADT}
+J. S. Milne, \emph{Arithmetic Duality Theorems}, second ed.,
+BookSurge, Charleston, SC, 2006.
+\url{https://www.jmilne.org/math/Books/ADTnot.pdf}.
+
+\bibitem{arith:TorrecillasWeigel}
+B. Torrecillas and Th. Weigel, Lattices and cohomological Mackey
+functors for finite cyclic $p$-groups, \emph{Adv. Math.}
+\textbf{244} (2013), 533--569.
+\url{https://doi.org/10.1016/j.aim.2013.05.010}.
+
+\bibitem{arith:Torzewski}
+A. Torzewski, Regulator constants of integral representations of
+finite groups, \emph{Math. Proc. Cambridge Philos. Soc.}
+\textbf{168} (2020), no. 1, 75--117.
+\href{https://doi.org/10.1017/S0305004118000579}{doi:10.1017/S0305004118000579}.
+\end{thebibliography}
+\end{document}

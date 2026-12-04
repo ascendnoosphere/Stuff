@@ -1,0 +1,597 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Hall's Inequality on Algebraic Curves}
+\newcommand{\PaperShortTitle}{Hall's Inequality on Curves}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For proper algebraic $Z\subsetneq\mathbf A^2_\Q$, $\exists c_Z>0$ such that $(x,y)\in Z\cap\Z_{>0}^2$, $x^3\ne y^2\Rightarrow |x^3-y^2|\ge c_Z\sqrt x$, without coprimality. Siegel's theorem and a pole inequality for $3Y\,dX-2X\,dY$ prove this Hall endpoint. At two conjugate poles of orders $(2m,3m,m)$ for $(X,Y,X^3-Y^2)$, the ramification of $X^3/Y^2$ is $(3^{4m};2^{6m};5m,5m,1^{2m})$, with a converse and residue formula. A Pell family has $|x^3-y^2|/\sqrt x\to54\sqrt5/125$, proving sharpness. Ratios tending to $0$ escape every fixed proper complex algebraic subset.
+\end{abstract}
+
+\maketitle
+
+\section{Hall's inequality on curves}\label{sec:s18}
+
+Hall's conjecture asserts
+\[
+\forall\varepsilon>0\ \exists c_\varepsilon>0\
+\forall(x,y)\in\Z_{>0}^2:\quad
+x^3\ne y^2\Rightarrow|x^3-y^2|\ge c_\varepsilon x^{1/2-\varepsilon}.
+\]
+The exponent \(1/2\) is the endpoint. Its polynomial analogue is
+Davenport's bound \cite{Davenport1965}; related ramification constructions
+are in \cite{Zannier1995,Dujella2010}, and the Pell endpoint in
+\cite{Danilov1982}.
+
+\begin{theorem}\label{s18:fixed-curve}
+For algebraic \(Z\subsetneq\mathbf A^2_\Q\),
+\[
+\exists c_Z>0\quad\forall(x,y)\in Z(\Q)\cap\Z_{>0}^2:
+\qquad x^3\ne y^2\Longrightarrow |x^3-y^2|\ge c_Z\sqrt x.
+\]
+\end{theorem}
+
+The constant depends on \(Z\); no coprimality is required.
+Siegel reduces infinite integral loci to genus zero with at most two
+poles. A differential controls the remaining cancellation.
+
+\section{Pole inequalities}\label{s18:differential-section}
+
+Let \(C/k\) be smooth projective geometrically integral,
+\(\operatorname{char}k=0\), and \(X,Y\in k(C)^\times\).
+Put \(K=X^3-Y^2\ne0\), \(\omega=3Y\,dX-2X\,dY\).
+Orders are geometric; direct differentiation gives
+\begin{equation}\label{s18:differential-identities}
+Y\omega=X\,dK-3K\,dX,\qquad
+ d(X^3/Y^2)=(X^2/Y^3)\omega.
+\end{equation}
+Thus \(\omega=0\iff X^3/Y^2\in\bar k\).
+Indeed, a rational function on a smooth curve in characteristic zero
+has zero differential exactly when it is constant. All orders below
+are taken after extension to an algebraic closure; this makes each
+point have degree one in the divisor of a differential.
+
+\begin{lemma}\label{s18:pole-inequality}
+Suppose \(\omega\ne0\), \(a=-\operatorname{ord}_PX>0\),
+\(b=-\operatorname{ord}_PY>0\), \(3a=2b\), and
+\(c=-\operatorname{ord}_PK\). Then
+\begin{equation}\label{s18:local-differential-bound}
+\operatorname{ord}_P\omega\ge a/2-c-1.
+\end{equation}
+If \(\operatorname{Pole}(X,Y)=S\) and \(3a_P=2b_P>0\) for \(P\in S\), then
+\begin{equation}\label{s18:global-differential-bound}
+\sum_{P\in S}c_P\ge\tfrac12\sum_{P\in S}a_P+2-2g(C)-\#S.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(v=\operatorname{ord}_P\). In a local parameter \(t\),
+\(f=t^{v(f)}u(t)\), with \(u(0)\ne0\), gives
+\(df=(v(f)t^{v(f)-1}u+t^{v(f)}u')\,dt\); thus \(v(df)\ge v(f)-1\).
+By \eqref{s18:differential-identities},
+\[
+\begin{aligned}
+ v(Y\omega)&=v(X\,dK-3K\,dX)\\
+ &\ge\min\{v(X)+v(dK),v(K)+v(dX)\}\ge-a-c-1,\\
+ v(\omega)&=v(Y\omega)-v(Y)\ge b-a-c-1=a/2-c-1.
+\end{aligned}
+\]
+The argument also applies for \(c<0\).
+Away from \(S\), \(\omega\) is regular; hence
+\(2g-2=\deg\operatorname{div}\omega
+\ge\sum_{P\in S}(a_P/2-c_P-1)\).
+Moving the terms $\sum c_P$ and $2g-2$ to the opposite sides gives
+\eqref{s18:global-differential-bound}. No sign restriction on $c_P$
+is used: zeros of $K$ at poles of $X$ are included in the inequality.
+\end{proof}
+
+On \(\mathbf P^1\), one pole gives \(c\ge a/2+1\), Davenport's
+polynomial inequality. Two conjugate poles of rational functions have
+equal orders, giving \(c\ge a/2\): the Pell endpoint.
+
+\section{Integral loci}\label{s18:fixed-proof-section}
+
+For affine geometrically integral \(U/k\), \(k\) a number field,
+projective normalization \(C\), and boundary \(S_\infty\), Siegel
+\cite{Siegel1929} gives
+\[
+g(C)>0\ \text{or}\ \#S_\infty\ge3
+\quad\Rightarrow\quad
+\#U(\mathcal O_{k,S_0})<\infty\quad(S_0\text{ finite}).
+\]
+For singular \(U\), normalization generators satisfy monic equations
+over \(k[U]\). Outside a finite denominator set \(S_1\), integral
+coordinates lift to \(\mathcal O_{k,S_0\cup S_1}\).
+
+\begin{lemma}\label{s18:rational-poles}
+If \(X,Y\in\Q(T)\) have combined pole set \(\{0,\infty\}\), then
+\(\#\{t\in\Q^\times:X(t),Y(t)\in\Z\}<\infty\).
+\end{lemma}
+\begin{proof}
+Choose \(N\in\Z\) outside the at most two cancellation values. Write
+\(U=X+NY=\sum_{i=-u}^vb_iT^i\),
+\(u,v\ge1,b_{-u}b_v\ne0\), and clear denominators by \(D>0\).
+For \(U(a/b)=m\in\Z\), \((a,b)=1,b>0\), put
+\(P_m(T)=DT^u(U(T)-m)\in\Z[T]\). Then
+\[
+P_m(a/b)=0,\quad P_m(0)=Db_{-u}\ne0,\quad
+\operatorname{lc}P_m=Db_v\ne0.
+\]
+The equation \(b^{u+v}P_m(a/b)=0\), modulo \(a,b\), yields
+\(a\mid Db_{-u}\), \(b\mid Db_v\), hence \(\#\{a/b\}<\infty\).
+The two integers on the right are fixed and nonzero, independent of
+$m$. Thus there are finitely many signed divisors $a$ and positive
+divisors $b$. Each admissible quotient $a/b$ determines at most one
+parameter $t$, which proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s18:fixed-curve}]
+Zero-dimensional components are finite. For \(C\ne\sigma C\),
+\(Z(\Q)\cap C\subset C\cap\sigma C\), \(\#(C\cap\sigma C)<\infty\).
+Here $C$ is a geometric irreducible component and $\sigma$ is a
+Galois automorphism that does not fix it. Distinct irreducible plane
+curves have finite intersection. There are finitely many components,
+so the rational points on components not defined over $\Q$ contribute
+only a finite exceptional set.
+It remains to treat a geometrically integral curve with coordinates \(X,Y\).
+The cases \(K\equiv0\), \(X\equiv x_0\), \(Y\equiv y_0\) give, respectively,
+\[
+\varnothing,\qquad |K|/\sqrt{x_0}\ge x_0^{-1/2},\qquad
+|X^3-y_0^2|/\sqrt X\longrightarrow\infty.
+\]
+Bounded positive integral \(X\) gives a finite positive minimum.
+Thus assume \(X,Y\) nonconstant, \(XYK\ne0\).
+
+For \(U\subset\overline U\subset\mathbf P^2\), normalization
+\(\nu:C\to\overline U\), and \(\widetilde U=\nu^{-1}U\),
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+\widetilde U\arrow[r,"\nu|_{\widetilde U}"]\arrow[d,hook]&U\arrow[d,hook]\\
+C\arrow[r,"\nu"']&\overline U
+\end{tikzcd}
+\)
+\caption{Normalization and restriction to the affine curve.}
+\label{s18:normalization-square}
+\end{figure}
+\Cref{s18:normalization-square} is Cartesian, with
+\(S=C\setminus\widetilde U=\operatorname{Pole}(X,Y)\).
+Outside finitely many singularities, \(P\in U(\Q)\Rightarrow\nu^{-1}(P)\in C(\Q)\).
+If \(\#U(\Z)<\infty\), take its minimum ratio. Otherwise Siegel gives
+\[
+g(C)=0,\quad\#S\le2,\quad C(\Q)\ne\varnothing
+\quad\Rightarrow\quad C\simeq\mathbf P^1_\Q.
+\]
+Lemma~\ref{s18:rational-poles} excludes two rational poles. Therefore
+\(S=\{P\}\), \(P\in C(\Q)\), or
+\(S=\{P,\bar P\}\), \([\Q(P):\Q]=2\).
+
+Since \(X\) is nonconstant, it has a pole on the projective curve.
+If \(S\) consists of two conjugate points, the orders of the rational
+function \(X\) at them are equal. Thus in both cases every point of
+\(S\) is a pole of \(X\).
+At a pole of \(X\), put \(a=-\operatorname{ord}X>0\),
+\(b=-\operatorname{ord}Y\), \(c=-\operatorname{ord}K\).
+The three cases are
+\[
+\begin{aligned}
+3a\ne2b&\Rightarrow c=\max(3a,2b)\ge3a,\\
+\omega=0&\Rightarrow K\in\Q^\times X^3\Rightarrow c=3a,\\
+3a=2b,\ \omega\ne0
+&\Rightarrow
+\begin{cases}c\ge a/2+1,&\#S=1,\\2c\ge a,&\#S=2,
+\end{cases}
+\end{aligned}
+\]
+the last by Lemma~\ref{s18:pole-inequality} and conjugate equality of orders.
+Therefore
+\begin{equation}\label{s18:necessary-pole-growth}
+-\operatorname{ord}_PK\ge-\tfrac12\operatorname{ord}_PX
+\qquad(P\text{ a pole of }X).
+\end{equation}
+At a real pole, on \(X>0\), put \(\rho=|K|/\sqrt X\).
+By \eqref{s18:necessary-pole-growth},
+\[
+\rho=c_P|t|^{a/2-c}(1+o(1)),\quad c_P>0,\quad a/2-c\le0
+\quad\Rightarrow\quad\rho\ge b_P>0\quad(0<|t|\ll1).
+\]
+On the compact complement, \(X\le B\), \(B\ge1\), and
+\(K\in\Z\setminus\{0\}\Rightarrow\rho\ge B^{-1/2}\).
+For the finite exceptional set \(\mathcal E\),
+\[
+c_Z=\min\bigl(\{B^{-1/2}\}\cup\{b_P\}_P
+\cup\{\rho(Q):Q\in\mathcal E,\ X(Q)>0,\ K(Q)\ne0\}\bigr)>0.
+\]
+Take the minimum over components.
+\end{proof}
+
+\begin{corollary}\label{s18:escape}
+If \((x_j,y_j)\in\Z_{>0}^2\), \(x_j^3\ne y_j^2\), and
+\(|x_j^3-y_j^2|/\sqrt{x_j}\to0\), then
+\(\#\{j:(x_j,y_j)\in Z\}<\infty\) for every proper algebraic
+\(Z\subsetneq\mathbf A^2_\C\).
+\end{corollary}
+\begin{proof}
+Choose \(0\ne F\in I(Z)\), and a \(\Q\)-basis \((\alpha_\nu)\) of its
+coefficient span. Write \(F=\sum_\nu\alpha_\nu F_\nu\),
+\(F_\nu\in\Q[X,Y]\). Independence gives \(F(x,y)=0\Rightarrow\forall\nu,\ F_\nu(x,y)=0\)
+for \((x,y)\in\Q^2\). Choose \(F_\nu\ne0\);
+Theorem~\ref{s18:fixed-curve} gives \(F_\nu(x_j,y_j)\ne0\) for \(j\gg1\).
+In detail, its positive constant $c_{V(F_\nu)}$ bounds the ratio
+below whenever $F_\nu(x_j,y_j)=0$. The ratios in the hypothesis are
+eventually smaller than that constant, so no such index remains.
+\end{proof}
+
+A failure sequence for fixed \(\varepsilon>0\) has
+\(|x_j^3-y_j^2|/x_j^{1/2-\varepsilon}\to0\), necessarily \(x_j\to\infty\).
+Multiplication by \(x_j^{-\varepsilon}\) gives the corollary's hypothesis.
+
+\section{The two-pole boundary}\label{s18:boundary-section}
+
+\begin{theorem}\label{s18:ramification}
+Let \(X,Y\in\Q(T)^\times\), \(K=X^3-Y^2\ne0\), with exactly two
+conjugate poles \(P_\pm\), of orders \((2m,3m,m)\), \(m\ge1\).
+Then \(F=X^3/Y^2\) has degree \(12m\), branch values in \(\{0,1,\infty\}\), and
+\begin{equation}\label{s18:passport}
+\begin{array}{c|c}
+\text{fiber}&\text{indices}\\\hline
+0&3^{4m}\\\infty&2^{6m}\\1&(5m,5m,1^{2m}).
+\end{array}
+\end{equation}
+Conversely, every \(\Q\)-map \(F:\mathbf P^1\to\mathbf P^1\)
+with these fibers and conjugate index-\(5m\)
+points admits such \(X,Y\). Exponents in \eqref{s18:passport} count repetitions.
+\end{theorem}
+\begin{proof}
+If \(F\) were constant, \(-\operatorname{ord}_{P_\pm}K=6m\ne m\).
+Thus \(\omega\ne0\), and Lemma~\ref{s18:pole-inequality} gives
+\[
+\operatorname{div}\omega\ge-P_+-P_-,\quad
+\deg\operatorname{div}\omega=-2
+\quad\Rightarrow\quad\operatorname{div}\omega=-P_+-P_-.
+\]
+At a common zero,
+\(a=\operatorname{ord}X\ge1\), \(b=\operatorname{ord}Y\ge1\)
+would imply \(0=\operatorname{ord}\omega\ge a+b-1\ge1\), impossible.
+At the remaining zeros,
+\[
+\begin{aligned}
+\operatorname{ord}X=a>0,\ \operatorname{ord}Y=0
+&\Rightarrow0=\operatorname{ord}\omega=a-1,\\
+\operatorname{ord}Y=b>0,\ \operatorname{ord}X=0
+&\Rightarrow0=\operatorname{ord}\omega=b-1.
+\end{aligned}
+\]
+Thus \(\deg(X)_0=4m\), \(\deg(Y)_0=6m\),
+\(F^{-1}(0)=3(X)_0\), \(F^{-1}(\infty)=2(Y)_0\), and \(\deg F=12m\).
+At \(P_\pm\), \(F-1=K/Y^2\) has order \(5m\).
+Elsewhere \(X,Y\in\mathcal O_P^\times\), so
+\(e_P-1=\operatorname{ord}_P dF=\operatorname{ord}_P\omega=0\).
+Thus \(\#(F^{-1}(1)\setminus\{P_+,P_-\})=12m-10m=2m\).
+The total ramification is
+$4m(3-1)+6m(2-1)+2(5m-1)=24m-2=2\deg F-2$.
+This also checks the absence of any further ramification by
+Riemann--Hurwitz.
+
+Conversely, let \(Z_0,Z_\infty\) be reduced fibers over \(0,\infty\).
+Put \(D_X=Z_0-2m(P_++P_-)\), \(D_Y=Z_\infty-3m(P_++P_-)\).
+For \(D=\sum_Qn_QQ\), \(\deg D=0\), on \(\mathbf P^1_\Q\),
+\[
+f_D=\prod_{Q\ne\infty}p_Q(T)^{n_Q},\quad
+\operatorname{div}(p_Q)=Q-(\deg Q)\infty
+\quad\Rightarrow\quad\operatorname{div}(f_D)=D,
+\]
+where \(p_Q\) is monic irreducible. Set \(X=f_{D_X},Y=f_{D_Y}\).
+Then \(\operatorname{div}(FY^2/X^3)=0\Rightarrow F=qX^3/Y^2\),
+\(q\in\Q^\times\). Replacing \((X,Y)\) by \((qX,qY)\) gives
+\(F=X^3/Y^2\), \(\operatorname{ord}_{P_\pm}K=-6m+5m=-m\), and no other poles.
+The scaling is valid for every $q\ne0$ because
+$(qX)^3/(qY)^2=qX^3/Y^2$. Both divisors $D_X,D_Y$ are rational:
+the reduced fibers and the sum $P_++P_-$ are Galois invariant.
+Thus the constructed functions and the final scaling are defined
+over $\Q$, as required by the converse.
+\end{proof}
+
+This converse concerns rational functions; integral values impose further
+arithmetic conditions.
+
+\begin{proposition}\label{s18:residue}
+Under Theorem~\ref{s18:ramification}, at a real \(P\in\{P_\pm\}\) with
+\(X>0\) on the chosen branch,
+\begin{equation}\label{s18:residue-formula}
+\lim_{Q\to P}|K(Q)|/\sqrt{X(Q)}
+=|\operatorname{Res}_P\omega|/(5m).
+\end{equation}
+The two residues are opposite. If \(P_\pm\) are defined over real
+quadratic \(L\), choose their coordinates \(0,\infty\). If
+\(AX,BY\in\mathcal O_L[T,T^{-1}]\), \(A,B\in\Z_{>0}\), then each
+real limit is at least \(1/(5mAB)\).
+\end{proposition}
+\begin{proof}
+Write \(X=x_0t^{-2m}+\cdots\), \(Y=y_0t^{-3m}+\cdots\),
+\(K=k_0t^{-m}+\cdots\). Then \(y_0^2=x_0^3\), \(x_0>0\), and
+\eqref{s18:differential-identities} gives
+\[
+Y\omega=(6m-m)x_0k_0t^{-3m-1}dt+O(t^{-3m})dt,
+\qquad\operatorname{Res}_P\omega=5mx_0k_0/y_0.
+\]
+Since \(|y_0|=x_0^{3/2}\), this proves \eqref{s18:residue-formula}.
+The residue theorem gives
+\(\operatorname{Res}_{P_-}\omega=-\operatorname{Res}_{P_+}\omega\).
+Since
+\[
+AB\omega=3(BY)d(AX)-2(AX)d(BY)
+\in\mathcal O_L[T,T^{-1}]\,dT,
+\]
+\(AB\operatorname{Res}_{P_+}\omega\in\mathcal O_L\).
+For \(\rho=AB\operatorname{Res}_{P_+}\omega\),
+\(\bar\rho=-\rho\), so \(-\rho^2=N_{L/\Q}(\rho)\in\Z\setminus\{0\}\).
+Hence \(|\operatorname{Res}_{P_+}\omega|\ge1/(AB)\).
+The residue is nonzero because its pole has order exactly one.
+The two real embeddings of $L$ exchange the poles and therefore the
+residues. The norm is consequently $-\rho^2$, whose nonzero integral
+absolute value is at least one. Dividing by $AB$ and then by $5m$
+proves the asserted lower bound for each real limit.
+\end{proof}
+
+\section{A sharp Pell family}\label{s18:pell-section}
+
+\begin{proposition}\label{s18:pell-example}
+A fixed rational curve has infinitely many \((x,y)\in\Z_{>0}^2\),
+\(x\to\infty\), \(x^3\ne y^2\), with
+\[
+|x^3-y^2|/\sqrt x\longrightarrow54\sqrt5/125<1.
+\]
+Its normalization has two conjugate real poles of orders \((2,3,1)\)
+for \((X,Y,K)\).
+\end{proposition}
+\begin{proof}
+The Danilov-type identity \cite{Danilov1982,Dujella2010} is
+\begin{equation}\label{s18:danilov-identity}
+(r^2+6r+4)^3-(r^2+1)(r^2+9r+19)^2=-27(2r+11).
+\end{equation}
+Set \(r_j+w_j\sqrt5=(682+305\sqrt5)(9+4\sqrt5)^{10j}\), \(j\ge0\).
+Since the initial and multiplier norms are \(-1,1\),
+\(r_j^2-5w_j^2=-1\), \(r_j,w_j>0\), \(r_j\to\infty\).
+Multiplication has matrix
+\(\left(\begin{smallmatrix}9&20\\4&9\end{smallmatrix}\right)
+\equiv4I+N\pmod5\), \(N^2=0\).
+Hence \((4I+N)^{10}\equiv I\pmod5\), so \(r_j\equiv2\), \(w_j\equiv0\pmod5\).
+For this congruence, the binomial expansion stops after its linear
+term because $N^2=0$: $4^{10}I+10\cdot4^9N\equiv I\pmod5$.
+The initial values satisfy $682\equiv2$ and $305\equiv0\pmod5$.
+Thus
+\[
+x_j=(r_j^2+6r_j+4)/5,\qquad
+ y_j=w_j(r_j^2+9r_j+19)/5
+\]
+are positive integers. Using \(5w_j^2=r_j^2+1\) in
+\eqref{s18:danilov-identity},
+\(x_j^3-y_j^2=-27(2r_j+11)/125\ne0\).
+Since \(\sqrt{x_j}\sim r_j/\sqrt5\), the limit follows;
+\(54^2\cdot5<125^2\).
+
+The conic \(r^2-5w^2=-1\) has a rational point.
+The inverse rational functions are
+\(r=-(125K+297)/54\), \(w=5y/(r^2+9r+19)\), proving birationality.
+Over \(L=\Q(\sqrt5)\), put \(T=r+\sqrt5w\); then
+\(r=(T-T^{-1})/2\), \(w=(T+T^{-1})/(2\sqrt5)\).
+The pole orders are \((2,3,1)\) at \(0,\infty\), conjugate under
+\(T\mapsto-T^{-1}\). This is \(m=1\) in Theorem~\ref{s18:ramification}.
+\end{proof}
+
+For these pairs, \(\delta,\varepsilon>0\),
+\(|x^3-y^2|/x^{1/2+\delta}\to0\), whereas
+\(|x^3-y^2|/x^{1/2-\varepsilon}\to\infty\).
+Thus the fixed-curve exponent is sharp; uniformity across varying curves
+is a separate assertion.
+
+
+\begin{thebibliography}{99}
+\bibitem{Danilov1982}
+L.~V.~Danilov,
+\emph{The Diophantine equation \(x^3-y^2=k\) and a conjecture of M.~Hall},
+Math. Notes \textbf{32} (1982), 617--618;
+correction, \textbf{36} (1984), 726.
+\url{https://doi.org/10.1007/BF01140190}.
+
+\bibitem{Davenport1965}
+H.~Davenport, \emph{On \(f^3(t)-g^2(t)\)},
+Norske Vid. Selsk. Forh. (Trondheim) \textbf{38} (1965), 86--87.
+
+\bibitem{Dujella2010}
+A.~Dujella, \emph{On Hall's conjecture},
+Acta Arith. \textbf{147} (2011), no.~4, 397--402.
+\url{https://doi.org/10.4064/aa147-4-5}.
+
+\bibitem{Siegel1929}
+C.~L.~Siegel,
+\emph{\"Uber einige Anwendungen diophantischer Approximationen},
+Abh. Preuss. Akad. Wiss., Phys.-Math. Kl. (1929), no.~1, 1--70.
+English translation by C.~Fuchs, with commentary by C.~Fuchs and
+U.~Zannier, in \emph{On Some Applications of Diophantine Approximations},
+U.~Zannier (ed.), Quaderni/Monographs, vol.~2,
+Edizioni della Normale, Pisa, 2014.
+\url{https://doi.org/10.1007/978-88-7642-520-2}.
+
+\bibitem{Zannier1995}
+U.~Zannier,
+\emph{On Davenport's bound for the degree of \(f^3-g^2\) and Riemann's existence theorem},
+Acta Arith. \textbf{71} (1995), no.~2, 107--137.
+\url{https://doi.org/10.4064/aa-71-2-107-137}.
+\end{thebibliography}
+\end{document}

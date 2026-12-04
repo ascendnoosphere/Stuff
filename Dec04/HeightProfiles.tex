@@ -1,0 +1,745 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Local Profiles for Height Bounds}
+\newcommand{\PaperShortTitle}{Local Profiles for Height Bounds}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Fix a number field, and write $\delta$ for the normalized minimal-discriminant height. Every sequence violating Lang's canonical-height bound satisfies $\delta(E_i)/h(j_i)\to1$, negligible normalized conductor and archimedean cusp weight, Haar convergence of the weighted finite Tate phases, and vanishing normalized nonnegative remainders for every fixed multiple. A Fej\'er estimate proves the full bound whenever bounded phase orders or infinite places carry a fixed positive fraction of the weight. Rational marked curves realize every finite grid of the required local data. Finite local realizations approach the Haar phase profile, with zero local remainders for every tested multiple.
+\end{abstract}
+
+\maketitle
+
+\section{Local height profiles}\label{sec:s14}
+
+Fix a number field \(K\), \(d=[K:\Q]\). Put
+\[
+q(P)=\frac12\lim_{n\to\infty}4^{-n}h(x([2^n]P)),\quad
+\delta(E)=d^{-1}\log N\mathfrak D_{\min}(E),\quad J(E)=h(j(E)),
+\]
+with absolute Weil height \(h\), \(h(x(O))=0\), and locally minimal
+discriminant ideal. Lang's assertion is
+\begin{equation}\label{s14:lang}
+\exists c_K>0\quad\forall E/K,\ P\in E(K)\setminus E(K)_{\mathrm{tors}}:
+\qquad q(P)\ge c_K(1+\delta(E)+J(E)).
+\end{equation}
+Bounded-Szpiro results are \cite{HindrySilverman1988,Petsche2006};
+exceptional-\(j\) estimates are \cite{VoutierYabuta2013,VoutierYabuta2016}.
+For fixed-curve discrepancy, see \cite{BakerPetsche2005}; here both
+curves and place weights vary.
+We characterize every possible failure sequence through local phases
+and nonnegative remainders. Fej\'er bounds force Haar convergence;
+local reduction then controls discriminants and conductors.
+
+Normalize \(|p|_v=p^{-1}\), with weights \(n_v/d\),
+\(n_v=[K_v:\Q_v]\). At \(v_{\mathfrak p}(j)<0\), use split Tate
+uniformization after a quadratic extension, with parameter \(q_v\)
+and representative \(z\). Define
+\[
+D_v=-d^{-1}v_{\mathfrak p}(j)\log N\mathfrak p,\qquad
+\theta_v(P)=\log|z|_v/\log|q_v|_v\pmod\Z.
+\]
+The splitting ambiguity is \(\theta_v\mapsto-\theta_v\).
+Set \(D_v=0\) at the remaining finite places.
+At infinity, take fundamental-domain \(\tau_v\),
+\(q_v=e^{2\pi i\tau_v}\), \(D_v=(n_v/d)(-\log|q_v|)\), and the analogous phase.
+Writing \(D_f=\sum_{v\nmid\infty}D_v\), \(D_\infty=\sum_{v\mid\infty}D_v\),
+\begin{equation}\label{s14:weights}
+D_f\le\delta(E),\qquad D_f+D_\infty=J(E)+O(1).
+\end{equation}
+For finite Tate phase order \(e_v(P)\), put
+\begin{equation}\label{s14:W}
+W(E,P)=\sum_{v_{\mathfrak p}(j)<0}D_v/e_v(P)^2.
+\end{equation}
+Choose the splitting signs once. For
+\(\mathcal T=\{v\nmid\infty:v(j)<0\}\cup\{v:v\mid\infty\}\),
+\(\Theta(P)=(\theta_v(P))_{v\in\mathcal T}\) is a homomorphism.
+\Cref{s14:phase-diagram} records the multiplication used below:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+E(K)\arrow[r,"\Theta"]\arrow[d,"{[b]}"']&
+(\R/\Z)^{\mathcal T}\arrow[d,"b"]\\
+E(K)\arrow[r,"\Theta"']&(\R/\Z)^{\mathcal T}.
+\end{tikzcd}
+\)
+\caption{Multiplication of points and multiplication of their local phases.}
+\label{s14:phase-diagram}
+\end{figure}
+
+\begin{theorem}\label{s14:failure}
+Suppose nontorsion \((E_i,P_i)/K\) satisfy
+\(q_i/(1+\delta_i+J_i)\to0\).
+Then \(J_i\to\infty\), \(q_i/J_i\to0\), and
+\begin{equation}\label{s14:basic-limits}
+D_{\infty,i}/J_i\to0,\qquad D_{f,i}/J_i\to1,\qquad W_i/J_i\to0.
+\end{equation}
+Moreover,
+\begin{equation}\label{s14:phase-measure}
+\nu_i:=D_{f,i}^{-1}\sum_{v_{\mathfrak p}(j_i)<0}
+D_v\frac{\delta_{\theta_v(P_i)}+\delta_{-\theta_v(P_i)}}2
+\Longrightarrow d\theta\quad\text{on }\R/\Z.
+\end{equation}
+For fixed \(k\ge1\), \(R_{f,i}(k)+R_{\infty,i}(k)=o(J_i)\), with
+remainders defined in \eqref{s14:remainder-identity}. Finally,
+\begin{equation}\label{s14:reduction-limits}
+\delta_i/J_i\to1,\qquad \log N\mathfrak N(E_i)/(dJ_i)\to0.
+\end{equation}
+\end{theorem}
+
+\section{A discriminant bound}
+
+\begin{lemma}\label{s14:height-comparison}
+For nonsingular \(y^2=x^3+Ax+B\), uniformly over algebraic \(Q\),
+\[
+\left|\tfrac12h(x(Q))-q(Q)\right|\le C(1+h([1:A:B])),
+\]
+with absolute \(C\).
+\end{lemma}
+\begin{proof}
+The duplication forms are
+\[
+F=X^4-2AX^2Z^2-8BXZ^3+A^2Z^4,\qquad
+G=4Z(X^3+AXZ^2+BZ^3).
+\]
+A common finite root would annihilate the cubic and derivative;
+\(F(1,0)=1\). Thus \((F,G)=1\), and
+\(K[X,Z]_3^{\oplus2}\xrightarrow{(U,V)\mapsto UF+VG}K[X,Z]_7\)
+is injective, hence bijective since both dimensions are \(8\).
+Its adjugate gives \(SX^7,SZ^7\in(F,G)\), \(S\ne0\).
+To justify injectivity, $UF+VG=0$ and $\gcd(F,G)=1$ imply
+$F\mid V$ and $G\mid U$. Since $\deg U,\deg V\le3<4$,
+both vanish. The matrix is therefore invertible, and multiplication
+by its adjugate expresses $SX^7$ and $SZ^7$ as required. Its entries
+are polynomials of bounded degree in $A,B$, which gives the uniform
+coefficient estimates below.
+For \(L_v=\max(1,|A|_v,|B|_v)\), coefficient bounds give
+\[
+|S|_vL_v^{-C_1}\|(X,Z)\|_v^4/C_v
+\le\|(F,G)\|_v\le C_vL_v^{C_1}\|(X,Z)\|_v^4,
+\]
+Here \(C_v=1\) for \(v\nmid\infty\), \(C_v\ll1\) otherwise.
+The product formula cancels \(S\), yielding
+\(|h(x(2Q))-4h(x(Q))|\le C_0(1+h([1:A:B]))\).
+Summation after division by \(4^{n+1}\) proves the bound.
+In fact, with $h_n=h(x(2^nQ))$ and error bound $C_E$,
+$|4^{-(n+1)}h_{n+1}-4^{-n}h_n|\le C_E4^{-(n+1)}$.
+The geometric series sums to $C_E/3$. Its limit is $2q(Q)$ by
+definition, so division by two gives the stated comparison.
+Fixed coordinate changes add \(O(1)\), hence \(4^{-n}O(1)\to0\).
+\end{proof}
+
+\begin{proposition}\label{s14:twist-bound}
+Universally for nontorsion \((E,P)\),
+\begin{equation}\label{s14:discriminant-bound}
+\delta(E)\le a(j)q(P)+C(1+J(E)),\qquad
+ a(j)=\begin{cases}48,&j\ne0,\\72,&j=0.\end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+For \(j\ne0,1728\), put \(u=j/(j-1728)\),
+\(E_0:y^2=x^3+Ax+B=x^3-3ux-2u\).
+Then \(h([1:A:B])=O(1+J)\). For any curve with this \(j\), coefficient ratios satisfy
+\(r^3=s^2\). Set \(a=s/r\); then
+\(E_a:y^2=x^3+a^2Ax+a^3B\).
+Transporting \(P=(x_a,y_a)\) gives \(x=x_a/a\in K\) and
+\(f(x)=a(y_a/a^2)^2\ne0\).
+For \(\rho_2(a)=d^{-1}\sum_{v(a)\text{ odd}}\log N\mathfrak p\),
+\(\sum_{v(f(x))>0}v(f(x))\log N\mathfrak p/d\le h(f(x))\);
+\(v(f(x))<0\Rightarrow\min(v(x),v(A),v(B))<0\). Hence
+\[
+\rho_2(a)\le h(f(x))+h(x)+h([1:A:B])
+\le4h(x)+2h([1:A:B])+\log3.
+\]
+For \(v(6)=0\), use an integral short minimal equation.
+Otherwise use \((-27c_4,-54c_6)\), changing \(v(\Delta)\) by \(12v(6)\).
+Normalize \(v(a)\in\{0,1\}\); then \(\Delta(E_a)=a^6\Delta(E_0)\). Hence
+\(\delta(E_a)\le\delta(E_0)+12\log6+6\rho_2(a)\).
+The scaling exponent
+\(\max(0,\lceil-v(A)/4\rceil,\lceil-v(B)/6\rceil)\)
+costs at most \(12\max(0,-v(A),-v(B))\), so
+\(\delta(E_0)\le h(\Delta_0)+12h([1:A:B])=O(1+J)\).
+Lemma~\ref{s14:height-comparison} gives coefficient \(6\cdot4\cdot2=48\).
+All local changes used here affect only the choice of an equation,
+not the canonical height: the height difference caused by a fixed
+isomorphism disappears after division by $4^n$. Thus the transported
+point on $E_0$ has canonical height $q(P)$, and the comparison
+constant for $E_0$ is $O(1+J)$.
+
+For \(j=1728\), write \(E:y^2=x^3+Ax\), \(s=x(P)^2/A\notin\{0,-1\}\).
+Normalize \(e=v(A)\in\{0,1,2,3\}\), and put \(a=v(s),b=v(s+1)\).
+Then \(2v(x)=e+a\), \(4v(y)=3e+a+2b\), giving
+\[
+e\le\begin{cases}a,&a>0\ (b=0),\\-a,&a<0\ (b=a),\\2b,&a=0.\end{cases}
+\]
+Indeed, modulo \(4\), \(a=0,e\ne0\Rightarrow e=2,b>0\).
+Thus \(d^{-1}\sum e\log N\mathfrak p\le2h(s)+2h(s+1)\le4h(s)+2\log2\).
+For $a>0$ the congruence $a\equiv e\pmod4$ gives $e\le a$;
+for $a<0$ one has $a\equiv-e\pmod4$, so $e\le-a$.
+For $a=0$, either $e=0$ or $e=2$ and $b$ is a positive odd
+integer. These cases prove the local inequalities before summation.
+Transport to \(y^2=x^3+x\): \(q(P)=h(s)/4+O(1)\).
+Thus \(\delta(E)\le d^{-1}\sum(3e+v(64))\log N\mathfrak p
+\le48q(P)+O(1)\).
+
+For \(j=0\), use \(E:y^2=x^3+B\), \(s=x(P)^3/B\notin\{0,-1\}\),
+\(e=v(B)\in\{0,\ldots,5\}\).
+With \(a=v(s),b=v(s+1)\),
+\(a\equiv-e\pmod3\), \(b\equiv-e\pmod2\). Thus
+\(a>0\Rightarrow e\le2a\), \(a<0\Rightarrow e\le-a\),
+\(a=0\Rightarrow e\le3b\), so
+\(d^{-1}\sum e\log N\mathfrak p\le6h(s)+3\log2\).
+On \(y^2=x^3+1\), \(q(P)=h(s)/6+O(1)\);
+the discriminant bound \(2e+v(432)\) gives \(72q(P)+O(1)\).
+\end{proof}
+
+\begin{lemma}\label{s14:bounded-moduli}
+For fixed \(d_0,J_0\),
+\(\inf\{q(P)>0:[K:\Q]\le d_0,J(E)\le J_0\}>0\).
+\end{lemma}
+\begin{proof}
+Northcott gives \(\#\{j\}<\infty\). Transport to reference curves in
+extensions of degree \(\le6d_0\). Lemma~\ref{s14:height-comparison} and
+Northcott give \(N:=\#\{x(P):q(P)\le1,[\Q(P):\Q]\le6d_0\}<\infty\).
+If \(0<q(P)\le(N+1)^{-2}\), then \(q(nP)\le1\) for \(1\le n\le N+1\),
+but \(x(mP)=x(nP)\Rightarrow(m\pm n)P=O\Rightarrow m=n\), a contradiction.
+Here $m,n$ are positive, and $P$ is nontorsion, so the equation
+$(m+n)P=O$ is impossible. Thus the $N+1$ positive multiples give
+$N+1$ distinct abscissae in a set of size $N$. This proves a
+positive lower bound uniform over the finitely many reference curves.
+\end{proof}
+
+\section{Fej\'er bounds}
+
+Put \(B_2(x)=x^2-x+1/6\) on \([0,1]\), periodically extended.
+Let \(\lambda_v\) be the N\'eron local height with normalization
+\(\lambda_v(Q)-\tfrac12\log|x(Q)|_v\to-\tfrac1{12}\log|\Delta|_v\)
+as \(Q\to O\), where \(\Delta\) is the discriminant of the chosen
+Weierstrass equation. This normalization is invariant under isomorphism
+and under finite local extension with the extended absolute value.
+It satisfies \(q(P)=\sum_v(n_v/d)\lambda_v(P)\).
+At a potentially good finite place, choose a finite extension and a
+good integral equation. Its discriminant is a unit, so
+\(\lambda_v(P)=\tfrac12\log\max\{1,|x(P)|_v\}\ge0\).
+At Tate places, the standard formula \cite[Chapter~VI]{SilvermanAdvanced} is
+\(\lambda_v(P)=(-\log|q_v|)B_2(\theta_v(P))/2+R_v(P)\), where
+\[
+R_v(P)=\begin{cases}-\log|1-z|,&|z|=1,\\0,&|q_v|<|z|<1,\end{cases}
+\qquad R_v(P)\ge0.
+\]
+At infinity, \(R_v\ge-C_A\), where
+\(c_A=e^{-\pi\sqrt3}\), \(C_A=2\log2+2c_A/(1-c_A)\):
+\(|1-z|,|1-q_v/z|\le2\), and the remaining logarithms sum to
+at most \(2\sum_{n\ge1}c_A^n\).
+
+\begin{lemma}\label{s14:fejer}
+For \(w_n=1-n/(M+1)\),
+\(\sum_{n=1}^Mw_nB_2(n\theta)\ge-1/12\).
+If \(e\theta=0\),
+\begin{equation}\label{s14:fejer-bound}
+\sum_{n=1}^Mw_nB_2(n\theta)\ge-1/12+(M+1)/(12e^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Absolute Fourier convergence gives
+\[
+B_2(x)=\pi^{-2}\sum_{r\ge1}\frac{\cos(2\pi rx)}{r^2},\qquad
+F_{M+1}(x)=1+2\sum_{n=1}^Mw_n\cos(2\pi nx)
+=\frac{|\sum_{j=0}^Me^{2\pi ijx}|^2}{M+1}\ge0.
+\]
+Hence
+\((2\pi^2)^{-1}\sum_{r\ge1}(F_{M+1}(r\theta)-1)/r^2\ge-1/12\).
+For \(e\mid r\), \(F_{M+1}(r\theta)=M+1\), adding
+\((M+1)/(12e^2)\).
+Indeed $\sum_{e\mid r}r^{-2}=e^{-2}\pi^2/6$.
+In the expression $F_{M+1}(r\theta)-1$, the term $-1$ has already
+been included in $-1/12$. The additional nonnegative contribution
+at multiples of $e$ is therefore $(M+1)/(12e^2)$, with no double counting.
+\end{proof}
+
+\begin{theorem}\label{s14:stratum}
+Let \(a=\#\{v\mid\infty\}\). If
+\begin{equation}\label{s14:stratum-condition}
+W+D_\infty\ge\eta(D_f+D_\infty),\qquad0<\eta\le1,
+\end{equation}
+then, for \(M\in\Z_{\ge12/\eta}\),
+\begin{equation}\label{s14:stratum-bound}
+q(P)\ge\frac{12}{(6M)^{2a}(M+1)(M+2)}
+\max\{0,\eta(D_f+D_\infty)/288-C_A/2\}.
+\end{equation}
+For fixed \(K,\eta\), this implies \eqref{s14:lang} on this stratum.
+It suffices that \(\sum_{v\,\mathrm{nonsplit}}D_v\ge cD_f\),
+\(c>0\) fixed.
+\end{theorem}
+\begin{proof}
+Partition $[0,1)^a$ into $(6M)^a$ half-open cubes of side
+$1/(6M)$ and consider the $(6M)^a+1$ phase vectors
+$(\{j\theta_v\})_{v\mid\infty}$, $0\le j\le(6M)^a$.
+Two belong to the same cube. Subtracting their indices gives
+\(1\le b\le(6M)^a\), \(\|b\theta_v\|\le1/(6M)\) for \(v\mid\infty\).
+Thus \(B_2(nb\theta_v)\ge1/36\), \(1\le n\le M\).
+At finite places, \(e_v([b]P)\mid e_v(P)\).
+Since \(\sum w_n=M/2\), \(\sum w_nn^2=M(M+1)(M+2)/12\),
+\[
+\frac{b^2qM(M+1)(M+2)}{12}
+\ge\frac{(M+1)W-D_f}{24}+\frac{MD_\infty}{144}-\frac{MC_A}2
+\ge M\left(\frac{\eta(D_f+D_\infty)}{288}-\frac{C_A}2\right).
+\]
+Now \(b\le(6M)^a\), \(q\ge0\) give \eqref{s14:stratum-bound},
+hence \(q\ge cJ-C\).
+For the second inequality above, the positive terms are at least
+$M(W+D_\infty)/144$. The negative term is at worst
+$D_f/24\le(D_f+D_\infty)/24$. Since $M\eta\ge12$,
+their difference is at least $M\eta(D_f+D_\infty)/288$.
+This supplies the numerical constant in \eqref{s14:stratum-bound}.
+For \(J\gg1\), apply \eqref{s14:discriminant-bound}; for bounded \(J\),
+apply Lemma~\ref{s14:bounded-moduli} and \eqref{s14:discriminant-bound}.
+For nonsplit Tate descent, \(\theta=-\theta\), so \(e_v\le2\) and
+\(D_v/e_v^2\ge D_v/4\).
+\end{proof}
+
+Write \(h_F^{\rm st}\) and \(h_F^{\rm ord}\) for the stable and
+fieldwise Faltings heights, respectively.
+
+\begin{proposition}\label{s14:targets}
+Over fixed \(K\), the uniform lower-bound scales
+\(1+J\), \(1+\delta\), \(1+\delta+J\),
+\(\max(1,h_F^{\rm st})\), and \(\max(1,h_F^{\rm ord})\) are equivalent.
+\end{proposition}
+\begin{proof}
+The \(1+J\) bound implies the full scale by \eqref{s14:discriminant-bound}.
+For a \(1+\delta\) bound, split
+\(D_f\ge J/3\Rightarrow\delta\ge J/3\), and
+\(D_f<J/3\Rightarrow D_\infty\ge J/3\) for \(J\gg1\);
+apply Theorem~\ref{s14:stratum} in the second case.
+For bounded \(J\), use Lemma~\ref{s14:bounded-moduli}.
+Conversely, \(1+J,1+\delta\le1+\delta+J\).
+
+The Faltings formula \cite{SilvermanAdvanced} is
+\[
+12h_F^{\rm ord}=
+\delta+\sum_{v\mid\infty}\frac{n_v}{d}
+[-\log(|\Delta_{\rm mod}(\tau_v)|(\operatorname{Im}\tau_v)^6)]+O(1).
+\]
+Minimal and period bases of a rational differential give the formula;
+the product formula cancels its discriminant factor.
+The modular product gives \(-\log|\Delta_{\rm mod}|=-\log|q|+O(1)\).
+Writing \(t=-\log|q|\), the bracket is \(\in[t/2-O(1),t+O(1)]\).
+Hence \((\delta+D_\infty)/2-C\le12h_F^{\rm ord}\le\delta+D_\infty+C\);
+after semistable reduction,
+\((D_f+D_\infty)/2-C\le12h_F^{\rm st}\le D_f+D_\infty+C\),
+with \(D_f+D_\infty=J+O(1)\).
+Use the preceding bounds and Lemma~\ref{s14:bounded-moduli}.
+In each comparison the additive constant is absorbed first when
+$J$ is large. On the complementary bounded-$J$ set, the positive
+lower bound for $q(P)$ absorbs that constant; the discriminant
+bound then controls $\delta$. Thus the statement concerns uniform
+lower-bound assertions, rather than equality of the height functions.
+\end{proof}
+
+\section{Haar convergence}
+
+\begin{proof}[Proof of Theorem~\ref{s14:failure}: phases and remainders]
+Equation \eqref{s14:discriminant-bound} gives
+\(1+\delta_i+J_i\le72q_i+C'(1+J_i)\), hence
+\(q_i/(1+J_i)\to0\). Lemma~\ref{s14:bounded-moduli} forces
+\(J_i\to\infty\). Theorem~\ref{s14:stratum} excludes every fixed
+\(\eta>0\) eventually; \eqref{s14:weights} yields \eqref{s14:basic-limits}.
+
+Put
+\[
+R_f(k)=\sum_{v(j)<0}\frac{n_v}{d}R_v([k]P)
++\sum_{\substack{v\nmid\infty\\v(j)\ge0}}\frac{n_v}{d}\lambda_v([k]P).
+\]
+At infinity define the nonnegative
+\(R_\infty(k)=\sum_{v\mid\infty}[(n_v/d)\lambda_v([k]P)+D_v/24+(n_v/d)C_A]\).
+Then
+\begin{equation}\label{s14:remainder-identity}
+\frac{R_f(k)+R_\infty(k)}{D_f}
+=\frac{k^2q(P)}{D_f}-\frac12\int B_2(k\theta)\,d\nu
++\frac{D_\infty}{24D_f}+\frac{C_A}{D_f}.
+\end{equation}
+At good reduction, \(\lambda_v(P)>0\Rightarrow P\in E_1(K_v)\), and
+integral multiplication gives \(|[m]t|\le|t|\).
+At Tate places, \(|1-z^m|\le|1-z|\).
+Apply these also after good-reduction extension: \(R_f(km)\ge R_f(k)\).
+
+For additive \(z\in\C/(\Z+\tau\Z)\), uniformly on the fundamental domain,
+\[
+\lambda_v(z)=-\log\min(1,\operatorname{dist}(z,\Z+\tau\Z))
++O(1-\log|q_v|).
+\]
+The only possibly small factors are \(1-e^{2\pi iz}\),
+\(1-e^{2\pi i(\tau-z)}\), comparable to truncated distances to \(\Z\).
+Since \(\operatorname{Im}\tau\ge\sqrt3/2\), at most one is small.
+The remaining logarithms are \(O(1)\); the Bernoulli term is
+\(O(-\log|q_v|)\). Torus distance satisfies \(d(mz,0)\le m d(z,0)\);
+therefore
+\(R_\infty(km)\ge R_\infty(k)-\log m-O(1+D_\infty)\).
+
+For a subsequential weak limit \(\nu\), set
+\(B(k)=\int B_2(k\theta)\,d\nu\).
+Equation \eqref{s14:remainder-identity} gives
+\((R_{f,i}(k)+R_{\infty,i}(k))/D_{f,i}\to-B(k)/2\).
+Consequently \(B(k)\le0\), \(B(km)\le B(k)\).
+If \(B(k)<0\), then
+\(\sum_{n=1}^Mw_nB(kn)\le MB(k)/2\to-\infty\), contradicting the
+integrated Fej\'er bound \(-1/12\). Hence \(B(k)=0\) for all \(k\ge1\).
+For \(c_k=\int\cos(2\pi k\theta)\,d\nu\), absolute convergence gives
+\[
+c_k=\pi^2\sum_{n\ge1}\mu(n)n^{-2}B(kn)=0:
+\quad r^{-2}\sum_{n\mid r}\mu(n)=1_{r=1}.
+\]
+Evenness gives \(\int\sin(2\pi k\theta)d\nu=0\).
+Trigonometric density gives \(\nu=d\theta\).
+The measure $\nu$ is a probability measure because every $\nu_i$
+is one and the circle is compact. Its symmetry makes all sine
+coefficients zero, while the preceding calculation makes every
+nonconstant cosine coefficient zero. Hence its integrals agree
+with Haar measure on every trigonometric polynomial and, by uniform
+approximation, on every continuous function.
+Thus all subsequential limits agree; \eqref{s14:remainder-identity}
+gives the remainder limits.
+\end{proof}
+
+\section{Discriminants and conductors}
+
+\begin{proof}[Proof of Theorem~\ref{s14:failure}: reduction]
+If \(1\le-v(j)\le A\), then \(\theta_v\in
+F_A:=\{a/e\pmod1:1\le e\le2A,\ 0\le a<e\}\).
+Haar convergence gives \(\nu_i(F_A)\to0\); for \(-v(j)>A\), the
+radical weight is \(\le D_f/A\). Taking \(i\to\infty\), then \(A\to\infty\),
+\begin{equation}\label{s14:polar-radical}
+d^{-1}\sum_{v(j)<0}\log N\mathfrak p=o(J_i).
+\end{equation}
+The finite set $F_A$ is closed and has Haar measure zero.
+The Portmanteau inequality therefore gives
+$\limsup_i\nu_i(F_A)\le0$. On its corresponding places,
+$\log N\mathfrak p/d\le D_v$; on the remaining places it is
+$D_v/(-v(j))\le D_v/A$. Dividing their sum by $J_i$ gives
+at most $\nu_i(F_A)D_{f,i}/J_i+D_{f,i}/(AJ_i)$, which tends
+to at most $1/A$ and then to zero.
+Local Tate twisting gives
+\(v(\mathfrak D_{\min})\le-v(j)+6+12v(6)\);
+hence polar discriminant mass is \(D_f+o(J_i)\).
+
+At bad potentially good places with residue characteristic \(p\ge5\),
+adjoining \(E[3]\) gives good reduction in degree at most
+\(|\mathrm{GL}_2(\F_3)|=48\).
+Indeed, inertia on \(T_3E\) is finite, whereas
+\(1+3M_2(\Z_3)\) is torsion-free: for \(a\ge1,v_3(U)=0\),
+\(v_3((I+3^aU)^3-I)=a+1\), and
+\(3\nmid m\Rightarrow v_3((I+3^aU)^m-I)=a\).
+Apply the good-reduction criterion.
+A nontrivial inertia automorphism \(\alpha\) fixes \(\bar P\), with
+\(\operatorname{ord}\alpha\in\{2,3,4,6\}\).
+Even order gives \(\bar P=-\bar P\); order \(3\) gives
+\(3\bar P=(1+\alpha+\alpha^2)\bar P=0\). Hence \(6\bar P=0\).
+Hence nonzero \([6]P\) is formal after that extension, contributing at
+least \(\log N\mathfrak p/(48d)\) to \(R_f(6)\).
+Since \(R_f(6)=o(J_i)\),
+\begin{equation}\label{s14:good-radical}
+d^{-1}\sum_{\substack{\mathfrak p\text{ bad, potentially good}\\p\ge5}}
+\log N\mathfrak p=o(J_i).
+\end{equation}
+At potentially good places, \(3v(c_4),2v(c_6)\ge\delta_v\).
+If \(\delta_v\ge12(v(6)+1)\), scale the integral model
+\((-27c_4,-54c_6)\) by a uniformizer to exponent \(v(6)+1\);
+its discriminant decreases by \(12\), contradicting minimality.
+Thus \(\delta_v\le12(v(6)+1)-1\).
+By \eqref{s14:good-radical}, including the fixed places above \(6\),
+\(\sum_{v\,\mathrm{pot.\ good}}\delta_v\log N\mathfrak p/d=o(J_i)\).
+Thus \(\delta_i=D_{f,i}+o(J_i)\sim J_i\).
+
+For \(p\ge5\), bad conductor exponents are at most \(2\):
+the potentially good extension divides \(48\), hence is tame;
+the potentially multiplicative case is a tame quadratic Tate twist.
+Above \(2,3\), exponents are bounded for fixed \(K\): use Ogg's formula
+and bounded minimal discriminant in the first case, and the finitely
+many local quadratic characters in the second.
+Equations \eqref{s14:polar-radical}--\eqref{s14:good-radical} give
+\(\log N\mathfrak N(E_i)=o(dJ_i)\).
+\end{proof}
+
+\section{Finite local realization}
+
+\begin{theorem}\label{s14:local-realization}
+For \(M\ge1\) and prime \(\ell>M\), split Tate data at \(\ell\) distinct
+rational primes can satisfy
+\[
+\theta_j=j/\ell\ (0\le j<\ell),\qquad
+R_{p_j}([k]P)=0\ (1\le k\le M),\qquad D_{p_j}\sim T.
+\]
+Every finite choice is realized by a rational nontorsion marked curve.
+For \(1\le k\le M\), its prescribed normalized local-height sum tends
+to \(1/(12\ell^2)\).
+\end{theorem}
+\begin{proof}
+Choose distinct \(p_j>\max(M+1,3)\),
+\(q_j=p_j^{\ell n_j}\), and \(z_j=p_j^{jn_j}\) for \(j>0\).
+For \(j=0\), take a unit of residue order \(>M\).
+Then \(\theta_j=j/\ell\); for \(k\le M\),
+\(j\ne0\Rightarrow kj\not\equiv0\pmod\ell\), and
+\(z_0^k\not\equiv1\pmod{p_0}\). Hence \(R_{p_j}([k]P)=0\). Choose
+\(n_j=\lfloor T/(\ell\log p_j)\rceil\), giving \(D_{p_j}\sim T\).
+Since multiplication by \(k\) permutes \(\Z/\ell\Z\),
+\[
+\frac1{2\ell}\sum_{j=0}^{\ell-1}B_2(kj/\ell)
+=\frac1{2\ell}\cdot\frac1{6\ell}=\frac1{12\ell^2}.
+\]
+
+These conditions are locally open. Indeed,
+\(j(q)^{-1}=q+O(q^2)\) has analytic inverse; nearby twists of the Tate
+model are near \(1\), hence have continuous square roots.
+Uniformization is analytic with differential \(dz/z\ne0\), so the
+specified valuations and residues persist.
+Translate the point to \((0,0)\): the long Weierstrass coefficients
+\(a_1,a_2,a_3,a_4\) are free, \(a_6=0\). Weak approximation realizes
+all selected neighborhoods over \(\Q\).
+Add a good-reduction condition at \(p>400\).
+Hasse gives \(\#E(\F_p)>256\).
+Since \(E(\F_p)\simeq\Z/a\Z\oplus\Z/b\Z\), \(a\mid b\),
+\(b^2\ge\#E(\F_p)>16^2\). Lift a point of order \(b>16\).
+Mazur's theorem \cite{Mazur1977} excludes rational torsion with this
+reduction order.
+The chosen point over $\F_p$ is smooth, so it lifts to a $\Q_p$-point.
+The condition that its reduction have order $b>16$ is constant on
+a sufficiently small neighborhood of the coefficients and the marked
+point. Include that neighborhood in the same weak-approximation problem.
+A rational torsion point could only reduce to a point whose order
+divides its own, whereas Mazur's list has no rational torsion point
+of order greater than $12$. The resulting rational mark is therefore
+nontorsion.
+\end{proof}
+
+As \(\ell\to\infty\), the prescribed measures tend to Haar, with
+fixed-multiple contributions \(\to0\). No other places are prescribed.
+For a global sequence with \(J_i\to\infty\),
+\(\nu_i\Rightarrow d\theta\), and
+\((R_{f,i}(1)+R_{\infty,i}(1))/D_{f,i}\to0\),
+\eqref{s14:remainder-identity} gives
+\[
+0\le\frac{q_i}{D_{f,i}}+\frac{D_{\infty,i}}{24D_{f,i}}
+\le\frac{R_{f,i}(1)+R_{\infty,i}(1)}{D_{f,i}}
++\frac12\left|\int B_2\,d\nu_i\right|\longrightarrow0.
+\]
+Thus \(D_{f,i}\sim J_i\) and \(q_i/J_i\to0\), hence failure of
+\eqref{s14:lang}. Theorem~\ref{s14:failure} gives the converse.
+
+
+\begin{thebibliography}{99}
+\bibitem{BakerPetsche2005}
+M. Baker and C. Petsche, Global discrepancy and small points on
+elliptic curves, \emph{Int. Math. Res. Not.} \textbf{2005} (2005),
+no. 61, 3791--3834.
+\href{https://doi.org/10.1155/IMRN.2005.3791}{doi:10.1155/IMRN.2005.3791}.
+
+\bibitem{HindrySilverman1988}
+M.~Hindry and J.~H.~Silverman,
+\emph{The canonical height and integral points on elliptic curves},
+Invent. Math. \textbf{93} (1988), 419--450.
+\url{https://doi.org/10.1007/BF01394340}.
+
+\bibitem{Mazur1977}
+B.~Mazur, \emph{Modular curves and the Eisenstein ideal},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{47} (1977), 33--186.
+\url{https://doi.org/10.1007/BF02684339}.
+
+\bibitem{Petsche2006}
+C.~Petsche, \emph{Small rational points on elliptic curves over number fields},
+New York J. Math. \textbf{12} (2006), 257--268.
+\url{https://arxiv.org/abs/math/0508160}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+
+\bibitem{VoutierYabuta2013}
+P.~Voutier and M.~Yabuta,
+\emph{Lang's conjecture and sharp height estimates for the elliptic curves \(y^2=x^3+ax\)},
+Int. J. Number Theory \textbf{9} (2013), 1141--1170.
+\url{https://arxiv.org/abs/1104.4645}.
+
+\bibitem{VoutierYabuta2016}
+P.~Voutier and M.~Yabuta,
+\emph{Lang's conjecture and sharp height estimates for the elliptic curves \(y^2=x^3+b\)},
+Acta Arith. \textbf{173} (2016), 197--224.
+\url{https://arxiv.org/abs/1305.6560}.
+\end{thebibliography}
+\end{document}

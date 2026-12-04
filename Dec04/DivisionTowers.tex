@@ -1,0 +1,731 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Local--Global Division Towers}
+\newcommand{\PaperShortTitle}{Local--Global Division Towers}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathop{\rm Sha}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $E/\Q$ and a prime $p$, let $D_n$ be the kernel of rational-to-local divisibility by $p^n$. For $\Gamma=E(\Q)/E(\Q)_{\rm tors}$, we prove $D_n\simeq U\subseteq\Gamma/p^s\Gamma$ for $n\ge N(E,p)$, with explicit $s,N$ and finite Kummer and local conditions. Multiplication $D_n\to D_{n+1}$ induces $1_U$; reduction induces $p_U$. Thus $\varprojlim D_n=0$. Saturated singular images of the $p$-adic representation determine stabilization in both the CM and non-CM cases. An explicit infinite family has order-two obstructions at every depth $n\ge2$.
+\end{abstract}
+
+\maketitle
+
+\section{Division kernels}\label{sec:s04}
+
+Local divisibility need not imply rational divisibility.
+We determine how its kernel changes along $p$-power towers.
+A finite Kummer test and saturated images of $g-1$ give one
+stable finite group, with distinct multiplication and reduction maps.
+
+Let $E/\Q$ be elliptic, $p$ prime, $R=E(\Q)$,
+$T=R_{\rm tors}$, $T[p']=\bigoplus_{\ell\ne p}T[\ell^\infty]$,
+and $\Gamma=R/T$. Define
+\[
+ D_n=\ker\!\left(R/p^nR\to\prod_vE(\Q_v)/p^nE(\Q_v)\right),
+ \qquad(v\text{ includes }\infty).
+\]
+For $p\ge5$, Paladino--Ranieri--Viada
+\cite[Corollary 4]{Paladino2014} prove $D_n=0$ for every $n\ge1$.
+Thus nonzero stable groups over $\Q$ occur only at $p=2,3$.
+The construction below gives one uniform description at every prime.
+Write $G_F=\operatorname{Gal}(\bar\Q/F)$ for $\Q\subseteq F\subseteq\bar\Q$.
+For context, see \cite{Creutz2016,LawsonWuthrich2018,CreutzLu2022}.
+Put $L=T_pE$, $V=L\otimes\Q_p$, $K_j=\Q(E[p^j])$,
+$K_\infty=\bigcup_jK_j$, $G=\operatorname{Gal}(K_\infty/\Q)$,
+$G_j=\im(G\to\operatorname{GL}(L/p^jL))$, and $I(g)=(g-1)V\cap L$.
+
+Put $a_0=1$ for odd $p$ and $a_0=2$ for $p=2$. Choose $a\ge a_0$ with
+\[
+ 1+p^a\End(L)\subseteq G\quad(\text{non-CM}),\qquad
+ 1+p^a\mathcal O\subseteq G\quad(\text{CM}),
+\]
+where, in the CM case,
+$A=\End_{\bar\Q}(E)\otimes\Q_p$,
+$\mathcal O=A\cap\End(L)$, and
+$p^c\mathcal O_{\max}\subseteq\mathcal O$.
+Open image \cite{Serre1972,SilvermanAdvanced} gives $a$.
+Set $s=a$, $m=2a$.
+
+Let $C_p=\varprojlim_jE(\Q_p)/p^jE(\Q_p)$ and
+$p^{e_p}(C_p)_{\rm tors}=0$.
+For bad $q\ne p$, choose a small formal subgroup $U_q$ and
+$p^{e_q}(E(\Q_q)/U_q)[p^\infty]=0$.
+Put $e_\infty=\mathbf1_{p=2}$,
+$e=\max(\{e_p,e_\infty\}\cup\{e_q:q\ne p,\ q\text{ bad}\})$, and
+\begin{equation}\label{s04:depth}
+ B=\begin{cases}\max(e,m-1),&\text{non-CM},\\
+ \max(e,m+2c),&\text{CM},\end{cases}\qquad N=s+B.
+\end{equation}
+For $q\in\Gamma/p^s\Gamma$, lift $Q\in R$ and impose
+\begin{enumerate}
+\item $\kappa_s(Q)|_{G_{K_m}}=0$;
+\item for the descended $z:G\to L/p^sL$,
+$z(g)\in(I(g)+p^sL)/p^sL$ whenever $\rank(g-1)=1$;
+\item $Q\bmod(C_p)_{\rm tors}\in p^s(C_p/(C_p)_{\rm tors})$.
+\end{enumerate}
+The joint locus is denoted $U$. Coboundaries preserve (2), since
+$(g-1)L\subseteq I(g)$; lift independence follows below.
+
+\begin{theorem}\label{s04:main}
+For $n\ge N$, $q\mapsto[p^{n-s}Q]$ identifies $U\simeq D_n$.
+The induced maps $D_n\xrightarrow{p}D_{n+1}$ and
+$D_{n+1}\xrightarrow{\mathrm{red}}D_n$ are $1_U$ and $p_U$.
+Condition (2) $\iff$
+\begin{equation}\label{s04:finite-stable}
+ p^{N-s}z(g)\in((g-1)L+p^NL)/p^NL\qquad(\forall g\in G_N),
+\end{equation}
+with $z$ inflated from $G_m$. Thus
+\[
+ (\forall n\ge1, D_n=0)\iff(\forall n\le N, D_n=0),
+ \qquad\varprojlim_{\rm red}D_n=0.
+\]
+\end{theorem}
+The transition maps in \cref{s04:transition-diagram} satisfy
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ U\arrow[r,equal]\arrow[d,"\sim"']&U\arrow[d,"\sim"]\\
+ D_n\arrow[r,"p"]&D_{n+1}\arrow[l,bend left=40,"\mathrm{red}"]
+ \end{tikzcd}
+\)
+\caption{Multiplication and reduction on the stable division kernels.}
+\label{s04:transition-diagram}
+\end{figure}
+\[\mathrm{red}\circ p=p_{D_n}.\]
+
+\section{Local modules}
+
+For $b>1/(q-1)$, the formal logarithm identifies
+$U_q\simeq q^b\Z_q$ \cite[Chapter IV]{SilvermanAEC}.
+Indeed its degree-$i$ coefficient lies in $i^{-1}\Z_q$ and
+$b(i-1)-v_q(i)\ge1$ for $i\ge2$; the nonlinear difference is in
+$q(t-t')\Z_q$, so contraction inverts the logarithm.
+Thus $U_q$ is torsion-free and uniquely $p$-divisible for $q\ne p$.
+Compactness gives a finite quotient. Choose cyclic generators
+$R_i\bmod U_q$ of orders $d_i$ and put
+$u_i=q^{-b}\log(d_iR_i)$. Reduction to that quotient gives
+\[
+ E(\Q_q)\simeq(\Z_q\oplus\Z^t)/\langle(-u_i,d_ie_i)\rangle.
+\]
+Indeed a relation has $a_i\in d_i\Z$, which determines its formal coordinate.
+For $q=p$, the closed relation module gives
+\begin{equation}\label{s04:local-presentation}
+ C_p\simeq(\Z_p\oplus\Z_p^t)/\sum_i\Z_p(-u_i,d_ie_i),
+ \qquad C_p/p^jC_p\simeq E(\Q_p)/p^jE(\Q_p).
+\end{equation}
+The last coordinates are independent; hence $\rank C_p=1$,
+$\Z_p\hookrightarrow C_p$, and
+$(C_p)_{\rm tors}\hookrightarrow\bigoplus_i\Z_p/d_i$.
+Thus $e_p=v_p(\prod_i d_i)$ suffices.
+
+Compactness gives $E(\Q_p)\twoheadrightarrow C_p$.
+A kernel representative has relation coefficients $a_i/d_i\in\Z_p$;
+a prime-to-$p$ integer clears their denominators and kills it.
+Thus $\mathcal K_p:=\ker(E(\Q_p)\to C_p)$ is prime-to-$p$ torsion and
+$\mathcal K_p\cap E(\Q_p)[p^\infty]=0$.
+For $x\mapsto\bar x\in C_p[p^r]$, choose $y\in\mathcal K_p$ with
+$p^ry=p^rx$; this exists since $p^r\mathcal K_p=\mathcal K_p$.
+Then $x-y\in E(\Q_p)[p^r]$, proving
+$(C_p)_{\rm tors}\simeq E(\Q_p)[p^\infty]$ and
+(3) is $Q\in p^sE(\Q_p)+E(\Q_p)[p^\infty]$.
+For $q\ne p$, divisibility reduces to $E(\Q_q)/U_q$;
+at infinity, to $\pi_0(E(\R))$, whose order divides $2$.
+This proves \eqref{s04:depth}.
+
+\section{Finite-depth descent}
+
+For $p^nS=P$, put $\kappa_n(P)(\sigma)=\sigma S-S$.
+Kummer gives $R/p^nR\hookrightarrow H^1(\Q,E[p^n])$.
+
+\begin{proposition}\label{s04:finite-criterion}
+$[P]\in D_n$ iff $\kappa_n(P)|_{G_{K_n}}=0$, its descended cocycle satisfies
+\begin{equation}\label{s04:cyclic-test}
+ z_n(g)\in(g-1)(L/p^nL)\qquad(\forall g\in G_n),
+\end{equation}
+and $P\in p^nE(\Q_v)$ for $v=p,\infty$ and all bad $v\ne p$.
+\end{proposition}
+\begin{proof}
+Choose $S$ with $p^nS=P$ and let $J$ be the splitting field of the
+finite set $S+E[p^n]$. The differences of its points are all of $E[p^n]$,
+so $K_n\subseteq J$. On this set, a Galois element acts by
+$x\mapsto z_n(g)+gx$ after $S$ is chosen as origin.
+If the cocycle is nonzero on $\operatorname{Gal}(J/K_n)$, some element
+acts by a nonzero translation. Such an element has no fixed point.
+The same is true of its conjugates. Chebotarev supplies a good prime
+$q\ne p$, unramified in $J$, with this Frobenius conjugacy class.
+The section $P$ extends to the good proper model over $\Z_q$, and its
+$[p^n]$-fiber is finite \'etale over $\Z_q$. A local point on that fiber
+is equivalent to a Frobenius-fixed geometric point, by reduction and
+Hensel lifting. Hence local divisibility excludes this translation.
+
+The cocycle therefore descends to $G_n$. Its affine action has a fixed
+point exactly when $z_n(g)=(1-g)x$ for some $x$; since the images of
+$1-g$ and $g-1$ agree, this is \eqref{s04:cyclic-test}.
+Chebotarev again proves necessity for each conjugacy class in $G_n$.
+Conversely, the condition supplies a Frobenius-fixed point at each
+good $q\ne p$, and the same finite \'etale argument gives a local
+division point there. The separately imposed conditions cover all
+remaining places. This proves both implications.
+\end{proof}
+
+The scalar $h=(1+p^s)I\in G$ gives
+\begin{equation}\label{s04:sah}
+ z_n(hg)=z_n(gh)\Rightarrow p^sz_n(g)=(g-1)z_n(h),
+ \qquad p^sD_n=0.
+\end{equation}
+For $n\ge s$, projection to $\Gamma$ therefore gives a representative
+$p^{n-s}Q+T_0$, $T_0\in T[p^\infty]$.
+If $n-s\ge e_p$, the torsion coordinates of $p^{n-s}Q$ and of
+$p^nC_p$ vanish; local divisibility and torsion injectivity force
+$T_0=0$. Hence
+\begin{equation}\label{s04:free-injection}
+ \Gamma/p^s\Gamma\hookrightarrow R/p^nR,\qquad
+ q\longmapsto[p^{n-s}Q].
+\end{equation}
+Projection proves injectivity;
+$p^{n-s}T[p^\infty]=0$ and $T[p']/p^n=0$ prove lift independence.
+At $p$ local divisibility is (3); at other exceptional places it is
+automatic for $n-s\ge e$.
+
+\section{Cocycle depth and singular images}
+
+Coefficient inclusion gives
+$\kappa_n(p^{n-s}Q)=p^{n-s}\kappa_s(Q)$ and is injective on restrictions
+to $G_{K_\infty}$, where the coefficients are trivial. Hence
+\[
+ \kappa_s(Q)|_{G_{K_\infty}}\ne0
+ \Rightarrow\kappa_n(p^{n-s}Q)|_{G_{K_\infty}}\ne0
+ \Rightarrow[p^{n-s}Q]\notin D_n
+\]
+by Proposition~\ref{s04:finite-criterion}.
+
+\begin{lemma}\label{s04:factor-depth}
+$z\in Z^1_{\rm cts}(G,L/p^sL)\Rightarrow z|_{\ker(G\to G_m)}=0$.
+\end{lemma}
+\begin{proof}
+For $g\equiv1\pmod{p^m}$, $m=2a=2s$, put
+\[
+ h=\exp(p^{-s}\log g)\in1+p^a\End(L),\qquad h^{p^s}=g.
+\]
+For $a\ge a_0$, logarithm and exponential are inverse on
+$p^a\End(L)$ and $1+p^a\End(L)$. Indeed the valuations of
+$X^j/j$ and $X^j/j!$ tend to infinity there, and their nonlinear terms
+have larger valuation than $X$. Since $g-1\in p^{2a}\End(L)$,
+$p^{-s}\log g\in p^a\End(L)$. In the non-CM case, $h\in G$.
+In the CM case,
+\[
+ x\mapsto b\bar x\Rightarrow\tr(g)=0,\qquad
+ g\equiv1\pmod{p^m}\Rightarrow\tr(g)\equiv2\pmod{p^m}.
+\]
+The two trace conditions are incompatible because $m=2a>v_p(2)$.
+Thus $g\in A$. Saturation gives
+$A\cap p^{2a}\End(L)=p^{2a}\mathcal O$, so the same series lie in
+$\mathcal O$ and $h\in1+p^a\mathcal O\subseteq G$.
+Finally $h\equiv1\pmod{p^s}$ gives
+$z(g)=\sum_{i=0}^{p^s-1}h^iz(h)=p^sz(h)=0$.
+\end{proof}
+Therefore descent over $K_\infty$ is equivalent to (1).
+For the descended cocycle, consider
+\begin{equation}\label{s04:high-congruence}
+ p^{n-s}z(g)\in((g-1)L+p^nL)/p^nL.
+\end{equation}
+Write $H=g-1$, $k=n-s$, and lift $z(g)$ to $w\in L$.
+Then
+\[
+ p^kw=Hx+p^ny\Rightarrow w-p^sy=p^{-k}Hx\in HV\cap L=I(g).
+\]
+Thus rank-one $H$ gives (2). Rank zero gives $g=1$, $z(1)=0$.
+
+\section{Uniform sufficiency}
+
+Set $k=n-s\ge B$, $H=g-1$. If $g\equiv1\pmod{p^m}$, then $z(g)=0$.
+Otherwise let $\alpha<m$, $\beta$ be the Smith valuations of $H$,
+with $\beta=\infty$ in rank one. Then
+\[
+ \beta\le k\Rightarrow p^kL\subseteq HL
+ \Rightarrow\eqref{s04:high-congruence}.
+\]
+Assume $\beta>k$.
+
+\emph{Non-CM.} Choose Smith bases and truncate:
+\[
+ \begin{gathered}
+ H=U\operatorname{diag}(p^\alpha,p^\beta)W,\quad
+ H'=U\operatorname{diag}(p^\alpha,0)W,\quad g'=1+H',\\
+ H'-H\in p^m\End(L)\Rightarrow g^{-1}g'\in1+p^m\End(L)\subseteq G,\qquad
+ z(g')=z(g).
+ \end{gathered}
+\]
+Condition (2) provides a lift $w\in U\Z_pe_1$ of $z(g')$.
+Since $k\ge m-1\ge\alpha$,
+$p^kw\in Up^\alpha\Z_pe_1\subseteq HL$.
+
+\emph{CM, multiplication component.} Put $L_0=\mathcal O_{\max}L$.
+From $p^cL_0\subseteq L\subseteq L_0$, applied to $H$ and $H^{-1}$,
+\[
+ |\alpha(H;L)-\alpha(H;L_0)|\le c,\qquad
+ |\beta(H;L)-\beta(H;L_0)|\le c
+\]
+when $H$ is invertible. For example,
+$HL\subseteq p^dL$ implies
+$HL_0\subseteq p^{-c}HL\subseteq p^{d-c}L_0$; interchange
+$L,L_0$ to obtain the reverse bound. Apply this to $H^{-1}$ for the
+largest Smith valuation. The first inequality also holds in rank one.
+In a quadratic field, a uniformizer has Smith valuations $(1,1)$
+if unramified, $(0,1)$ if ramified. Thus
+\[
+ \beta(H;L_0)-\alpha(H;L_0)\le1
+ \Rightarrow\beta\le\alpha+2c+1\le m+2c\le k,
+\]
+a contradiction.
+
+For $A=\Q_p^2$, write $H=\operatorname{diag}(\lambda_1,\lambda_2)$
+in the algebra coordinates, $v_p(\lambda_1)=\alpha_0\le\beta_0=v_p(\lambda_2)$.
+Put $H'=\operatorname{diag}(\lambda_1,0)$ and $g'=1+H'$. Then
+\[
+ \begin{gathered}
+ \beta_0\ge\beta-c\ge k+1-c\ge m+c+1,\\
+ (H'-H)L\subseteq p^{\beta_0}L_0
+ \subseteq p^{\beta_0-c}L\subseteq p^mL,\\
+ g^{-1}g'\in1+p^m\mathcal O\subseteq G,\qquad z(g')=z(g).
+ \end{gathered}
+\]
+Condition (2) gives a lift $w\in L\cap\Q_pe_1$.
+Since $\alpha_0\le\alpha+c\le m+c-1\le k$,
+$(p^k/\lambda_1)w\in L$ and $H((p^k/\lambda_1)w)=p^kw$.
+
+\emph{CM, conjugate component.} Write $g(x)=b\bar x$ and $u=b\bar b$.
+Then
+\[
+ g^2=uI,\quad\tr g=0,\quad\det(g-1)=1-u,\quad
+ u\ne1\Rightarrow v_p(u-1)=\alpha+\beta\ge m+2c+1>2v_p(2).
+\]
+If $u=1$, take $t=1$; otherwise Hensel gives
+\[
+ t^2=u^{-1},\qquad
+ v_p(t-1)=v_p(u-1)-v_p(2)\ge m+2c\ge m.
+\]
+For odd $p$ the derivative of $t^2-u^{-1}$ at $1$ is a unit.
+For $p=2$, $m\ge4$ and the displayed strict inequality gives the
+square root congruent to $1$ modulo $4$. In that case $v_2(t+1)=1$,
+so $(t-1)(t+1)=u^{-1}-1$ gives the asserted valuation exactly.
+Hence $tI\in1+p^m\mathcal O\subseteq G$, so
+$g'=tg\in G$, $g'\equiv g\pmod{p^m}$, $g'^2=1$, and $\tr g'=0$.
+In particular $\rank(g'-1)=1$. Condition (2) gives
+$w\in L\cap\ker(g'+1)$ lifting $z(g')=z(g)$.
+Now
+\[
+ Hw=(-t^{-1}-1)w,\qquad v_p(-t^{-1}-1)=v_p(2)\le k,
+\]
+so $p^kw\in HL$.
+
+\begin{proof}[Theorem~\ref{s04:main}]
+For $n\ge N$, \eqref{s04:free-injection} identifies every possible class
+with $[p^{n-s}Q]$. The local presentation gives (3), and
+Proposition~\ref{s04:finite-criterion}, Lemma~\ref{s04:factor-depth}, and
+singular projection give
+\[
+ [p^{n-s}Q]\in D_n\Rightarrow(1),(2),(3).
+\]
+Conversely, (1) gives descent; the uniform argument proves
+\eqref{s04:high-congruence}; (3) and $n-s\ge e$ give the remaining
+local conditions. Hence
+\[
+ (1),(2),(3)\Rightarrow[p^{n-s}Q]\in D_n,
+ \qquad U\xrightarrow{\sim}D_n.
+\]
+The identification proves lift independence and the subgroup property.
+Necessity at every depth and sufficiency at $N$ give \eqref{s04:finite-stable}.
+The transition formulas are
+\[
+ p[p^{n-s}Q]=[p^{n+1-s}Q]\leftrightarrow q,\qquad
+ \mathrm{red}[p^{n+1-s}Q]\leftrightarrow pq.
+\]
+Since $p^sU=0$, a compatible sequence $(u_n)_{n\ge N}$ satisfies
+$u_n=p^j u_{n+j}$ for every $j\ge0$, by iteration of the reduction map.
+Taking $j=s$ gives $u_n=0$. Earlier components are reductions of $u_N$,
+so they too are zero.
+Also $D_N=0\Rightarrow D_n=0$ for $n\ge N$, proving the finite criterion.
+\end{proof}
+In particular,
+\[
+ P\in\bigcap_np^nE(\Q_v)\ (\forall v)
+ \Rightarrow([P]\bmod p^n)_n\in\varprojlim D_n=0
+ \Rightarrow P\in\bigcap_np^nR=T[p'].
+\]
+
+\section{Smaller tests and image certification}
+
+In the non-CM case, let $1\ne g_0\in G_m$ and put
+\[
+ \alpha=\min_{i,j}v_p((g_0-1)_{ij})<m,\quad
+ r=m-\alpha,\quad J=p^{-\alpha}(g_0-1)\pmod{p^r}.
+\]
+Choose a primitive column $v$ of $J$.
+If $\det J\ne0\pmod{p^r}$, no rank-one lift exists.
+Otherwise a unit entry gives $J=v(a_1,a_2)$ modulo $p^r$.
+For a primitive lift $\widetilde v$ and a basis $(\widetilde v,w)$,
+all possible image lines are
+$\langle\widetilde v+p^rdw\rangle$, $d\in\Z_p$.
+Indeed each line lifts $J$ to a rank-one matrix; adding $1$ gives an
+actual element of $G$, by $1+p^m\End(L)\subseteq G$.
+
+If $r\ge s$, the line modulo $p^s$ is fixed. If $r<s$,
+\[
+ \begin{aligned}
+ x\widetilde v+yw\in\bigcap_{d\in\Z_p}
+ \langle\widetilde v+p^rdw\rangle\pmod{p^s}
+ &\Rightarrow y=0\quad(d=0),\\
+ &\Rightarrow p^rx=0\pmod{p^s}\quad(d=1),\\
+ &\Rightarrow x\in p^{s-r}(\Z/p^s).
+ \end{aligned}
+\]
+Conversely this divisibility works for every $d$. Therefore (2) is exactly
+\begin{equation}\label{s04:small-test}
+ z(g_0)\in\langle p^{\max(0,s-r)}\widetilde v\rangle\subseteq L/p^sL.
+\end{equation}
+The identity residue has $z(1)=0$.
+
+Put $\mathcal B=\End(L)$ in the non-CM case, $\mathcal B=\mathcal O$ in the
+CM case, and $d=\rank_{\Z_p}\mathcal B=4,2$, respectively.
+At $a\ge a_0$, trace excludes the CM conjugate component, so
+\[
+ \#\ker(G_{a+1}\to G_a)=p^d
+ \iff\im\!\left(G\cap(1+p^a\mathcal B)\to\mathcal B/p\mathcal B\right)
+       =\mathcal B/p\mathcal B.
+\]
+The map is $1+p^aX\mapsto X\bmod p$; saturation of $\mathcal O$
+identifies its residue layer. Since
+\[
+ (1+p^jX)^p\equiv1+p^{j+1}X\pmod{p^{j+2}}\qquad(j\ge a_0),
+\]
+fullness propagates to every layer $j\ge a$.
+Successive correction gives, for $x\in1+p^a\mathcal B$,
+$g_j\in G$, $g_j\equiv x\pmod{p^j}$.
+Closedness gives $x=\lim g_j\in G$.
+Open image guarantees such an $a$; the CM conductor valuation is an admissible $c$.
+
+The finite tests and Mordell--Weil generators determine every $D_n$.
+By \eqref{s04:sah}, a central scalar $h$ with $h-1\in\Z_p^\times$ gives
+$D_n=0$. For a general positive integer $d=\prod_p p^{n_p}$, the Chinese
+remainder isomorphisms for $R/dR$ and for every local quotient commute
+with localization. Taking kernels therefore reduces divisibility by
+$d$ to the separate prime-power kernels.
+
+\section{Persistent obstructions}
+
+Failures of divisibility by four were constructed in
+\cite{Dvornicich2004}; persistence at every higher two-power level
+appears in \cite[Proposition 3.1]{Creutz2016}. The following family
+makes the local squareclasses and the free-lattice obstruction explicit.
+
+\begin{theorem}\label{s04:persistent-family}
+For $h\in2\Z+1$, $h\ge9$, put
+\[
+ \begin{gathered}
+ u=3/5,\quad w=4/5,\quad s_0=h/3,\quad\gamma=1+s_0^2,
+ \quad b_0=(16-h^2)/25,\quad b_1=b_0\gamma,\\
+ E_h:y^2=x(x-b_0)(x-b_1),\quad
+ Q_h=(b_1u^2,b_1ub_0w),\quad P_h=2Q_h.
+ \end{gathered}
+\]
+For $p=2$, $[2^{n-2}P_h]\in D_n$ has order two for every $n\ge2$,
+compatibly with multiplication by two. The family has infinitely
+many geometric isomorphism classes.
+\end{theorem}
+\begin{proof}
+The roots are distinct. At $Q_h$ the factors are
+$b_1u^2,-b_0^2,-b_1w^2$, whose product is its ordinate squared.
+The four halves of $P_h$ are $Q_h+E_h[2]$; their first two
+squareclasses are
+\begin{equation}\label{s04:squareclasses}
+ (b_1,-1),\qquad(b_0,b_0),\qquad(\gamma,1),\qquad(1,-b_0).
+\end{equation}
+The third is their product. Indeed translation by $(e_i,0)$ has
+$x'=e_i+(e_i-e_j)(e_i-e_k)/(x-e_i)$; substituting
+$b_1-b_0=b_0s_0^2$ gives the displayed pairs.
+
+For $y\ne0$, halving is equivalent to all $x-e_i$ being squares.
+Necessity follows from
+$x(2R)=(x(R)^2-d)^2/(4y(R)^2)$ after translating $e_i$ to zero.
+For sufficiency choose $r_i^2=x-e_i$, $r_1r_2r_3=-y$, and put
+$S=\sum r_i$, $U=\sum_{i<j}r_ir_j$. Subtracting the square of
+$-y-S(X-x)$ from the cubic gives $(X-x)(X-x-U)^2$.
+The point $R=(x+U,-y-SU)$ lies on the cubic because
+$x+U-e_i=(r_i+r_j)(r_i+r_k)$ and
+$-y-SU=-(r_1+r_2)(r_1+r_3)(r_2+r_3)$.
+None of the factors $r_i+r_j$ is zero: otherwise $e_i=e_j$.
+Thus $R$ is not a two-torsion point. The factored intersection
+polynomial shows that the line is tangent at $R$ and passes through
+$-(x,y)$. The chord-and-tangent law gives $2R=(x,y)$.
+If $U=0$, the intersection has multiplicity three at $R=-(x,y)$,
+and the same group-law conclusion holds.
+
+Over $\Q$, none of \eqref{s04:squareclasses} is square: $-1,b_0<0$,
+$h^2<h^2+9<(h+1)^2$, and $(h-1)^2<h^2-16<h^2$.
+At $\R$ the fourth pair works; at $2$ it works since
+$-b_0\equiv1\pmod8$ is a unit.
+For odd $q$, square $\gamma$ gives the third pair. Otherwise put
+$Z=\gamma u^2$, $b_0=1-Z$.
+
+Write $[x]\in\Q_q^\times/\Q_q^{\times2}$. If $[-1]=1$, Hensel gives
+\[
+ \begin{array}{rcl}
+ v_q(Z)>0&\Rightarrow&[b_0]=1,\\
+ v_q(Z)<0&\Rightarrow&[b_0]=[-\gamma],\ [b_1]=[-1]=1,\\
+ v_q(Z)=0<v_q(b_0)&\Rightarrow&[\gamma]=[1-b_0]=1,\\
+ v_q(Z)=v_q(b_0)=0&\Rightarrow&1\in\{[b_0],[b_0\gamma]\}.
+ \end{array}
+\]
+The last line uses the two unit squareclasses; the third contradicts
+$[\gamma]\ne1$. Thus pair two or one works.
+If $[-1]\ne1$, cancellation in $u^2+w^2=1$ gives $u,w\in\Z_q$.
+Also
+\[
+ v_q(s_0)<0\Rightarrow[\gamma]=[s_0^2(1+s_0^{-2})]=1;
+ \qquad v_q(s_0)\ge0\Rightarrow\gamma\in\Z_q^\times.
+\]
+Hence $v_q(Z)\ge0$. Hensel gives $v_q(Z)>0\Rightarrow[b_0]=1$ and
+$v_q(Z)=0<v_q(b_0)\Rightarrow[\gamma]=1$.
+Otherwise $b_0\in\Z_q^\times$, so $1\in\{[b_0],[-b_0]\}$.
+Pairs two or four work. Thus $P_h\in4E_h(\Q_v)$ for every $v$.
+
+No rational order-four point exists: halving $(0,0)$ requires
+$-b_0$ square; halving either other root requires a negative root
+itself square. Hence $R[2^\infty]=E_h[2](\Q)$.
+If $[Q_h]=2[S]$ in $\Gamma$, then $Q_h=2S+T_0$ and
+$P_h=4S+2T_0\in4R$, since $2T_0$ has odd order, a contradiction.
+Therefore $[Q_h]\notin2\Gamma$ and
+\[
+ 2^{n-1}Q_h\in\bigcap_v2^nE_h(\Q_v)\setminus2^nR,
+ \qquad2(2^{n-1}Q_h)=2^nQ_h.
+\]
+Finally $j(E_h)=256(1-\gamma+\gamma^2)^3/(\gamma^2(1-\gamma)^2)
+\to\infty$ as $h\to\infty$.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Dvornicich2004}
+R. Dvornicich and U. Zannier, An analogue for elliptic curves of the
+Grunwald--Wang example, \emph{C. R. Math. Acad. Sci. Paris}
+\textbf{338} (2004), no. 1, 47--50.
+\url{https://doi.org/10.1016/j.crma.2003.10.034}.
+
+\bibitem{Paladino2014}
+L. Paladino, G. Ranieri, and E. Viada, On the minimal set for
+counterexamples to the local--global principle, \emph{J. Algebra}
+\textbf{415} (2014), 290--304.
+\url{https://doi.org/10.1016/j.jalgebra.2014.06.004}.
+
+\bibitem{Creutz2016}
+B. Creutz, On the local-global principle for divisibility in the
+cohomology of elliptic curves, \emph{Math. Res. Lett.}
+\textbf{23} (2016), no. 2, 377--387.
+\href{https://arxiv.org/abs/1305.5881}{arXiv:1305.5881}.
+
+\bibitem{CreutzLu2022}
+B. Creutz and S. Lu, The local-global principle for divisibility in
+CM elliptic curves, \emph{J. Number Theory} \textbf{250} (2023), 139--154.
+\url{https://doi.org/10.1016/j.jnt.2023.03.005}.
+
+\bibitem{LawsonWuthrich2018}
+T. Lawson and C. Wuthrich, Vanishing of some Galois cohomology groups
+for elliptic curves, in \emph{Elliptic Curves, Modular Forms and
+Iwasawa Theory} (D. Loeffler and S. L. Zerbes, eds.), Springer
+Proceedings in Mathematics and Statistics, vol. 188, Springer,
+2016, pp. 373--399.
+\href{https://doi.org/10.1007/978-3-319-45032-2_11}{doi:10.1007/978-3-319-45032-2\_11}.
+
+\bibitem{Serre1972}
+J.-P. Serre, Propriétés galoisiennes des points d'ordre fini des
+courbes elliptiques, \emph{Invent. Math.} \textbf{15} (1972), 259--331.
+\href{https://doi.org/10.1007/BF01405086}{doi:10.1007/BF01405086}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+\url{https://doi.org/10.1007/978-1-4612-0851-8}.
+\end{thebibliography}
+\end{document}

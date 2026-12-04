@@ -1,0 +1,669 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Small Heights and Bounded Galois Span}
+\newcommand{\PaperShortTitle}{Small Heights and Bounded Galois Span}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathop{\rm Sha}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For fixed elliptic $E/K$ over a number field, we prove $[K(P):K]\widehat h(P)\ge c(E,K,s)>0$ for nontorsion $P$ whose Galois conjugates modulo torsion span dimension at most $s$. Point degrees may be unbounded and point fields non-Galois. Uniform adelic Kummer estimates compare minimum representative degree with the squared integer denominator in the non-CM case and the denominator-ideal norm in the CM case. The degree exponent is sharp. Explicit division families distinguish bounded orbit span, small height, and restricted ramification.
+\end{abstract}
+
+\maketitle
+
+\section{Heights and denominator degrees}\label{sec:s11}
+
+The elliptic Lehmer problem seeks $[K(P):K]\widehat h(P)\ge c(E,K)>0$
+for nontorsion $P$. We prove this bound when the Galois orbit modulo
+torsion spans a space of bounded dimension. Kummer orbit sizes control
+denominators; bounded-degree height bounds then give the result.
+
+Fix $E/K$ over a number field and the absolute canonical height
+$q(P)=\widehat h(P)=\tfrac12h(x(P))+O_E(1)$.
+Write $G_K=\operatorname{Gal}(\bar K/K)$, $D_K(P)=[K(P):K]$,
+$V=E(\bar K)/E(\bar K)_{\rm tors}$, and
+$A_F=E(F)/E(F)_{\rm tors}\subset V$.
+Divisibility and torsion multiplication kernels make $V$ a
+$\Q$-space. For $v=[P]\in V$, define
+$F(v)=\bar K^{\operatorname{Stab}_{G_K}(v)}$ and
+$\delta_K(v)=\min_{[Q]=v}D_K(Q)$.
+$G_{K(P)}\le\operatorname{Stab}_{G_K}(v)$ gives
+$[F(v):K]<\infty$ and $F(v)\subseteq K(P)$.
+
+\begin{theorem}\label{s11:height-main}
+For $B\in\Z_{\ge1}$, $\exists c(E,K,B)>0$ such that
+\[
+ [P]\ne0,\ [F([P]):K]\le B\Rightarrow D_K(P)q(P)\ge c(E,K,B).
+\]
+For $s\in\Z_{\ge1}$, the same bound with $c(E,K,s)>0$ holds under
+$\dim_\Q\Span(G_K[P])\le s$.
+\end{theorem}
+
+\begin{theorem}\label{s11:degree-main}
+Let $v\ne0$, $F=F(v)$, $[F:K]\le B$.
+\begin{enumerate}
+\item If $E$ is non-CM and $n=\min\{d\ge1:dv\in A_F\}$, then
+$C^{-1}[F:K]n^2\le\delta_K(v)\le[F:K]n^2$.
+\item If $E$ has maximal CM order $\mathcal O\subseteq\End_K(E)$
+and $\mathfrak a=\{\alpha\in\mathcal O:\alpha v\in A_F\}$, then
+\[
+ C^{-1}[F:K]N\mathfrak a\le\delta_K(v)
+ \le C'[F:K]N\mathfrak a.
+\]
+Here $C=C(E,K,B)$ and $C'=C'(\mathcal O)$.
+\end{enumerate}
+\end{theorem}
+
+These are elliptic Lehmer bounds with unbounded point degrees.
+Compare effective Kummer estimates \cite{LombardoTronto2019} and
+the Galois-point-field case \cite{arith:GalateauMahe}.
+
+\section{Class fields and uniform cohomology}
+
+\begin{lemma}\label{s11:least-field}
+$\exists n\ge1:nv\in A_{F(v)}$; moreover
+$v\in A_{F'}\otimes\Q\iff F(v)\subseteq F'$.
+\end{lemma}
+\begin{proof}
+The set $T_v=\{\sigma P-P:\sigma\in G_{F(v)}\}$ is finite torsion.
+It is finite because $P$ has finitely many conjugates, and it consists
+of torsion points by the definition of $F(v)$. Choose a positive
+integer $n$ annihilating every element of $T_v$. Then
+\[
+ \sigma(nP)=nP\ (\sigma\in G_{F(v)})\Rightarrow nP\in E(F(v));\qquad
+ \sigma(nv)=nv\Rightarrow n(\sigma v-v)=0\Rightarrow\sigma v=v.
+\]
+The last implication uses $V[n]=0$. More explicitly, if
+$v\in A_{F'}\otimes\Q$, some positive multiple of $v$ has a
+representative in $E(F')$, so every element of $G_{F'}$ fixes $v$.
+Thus $F(v)\subseteq F'$. Conversely, this inclusion and the first
+part give $nv\in A_{F(v)}\subseteq A_{F'}$.
+\end{proof}
+Mordell--Weil gives $A_F\simeq\Z^{r_F}$. In the CM case,
+$0\ne\alpha\in\mathcal O$, $m\alpha[P]=0$
+$\Rightarrow P\in\ker[m\alpha]$ $\Rightarrow[P]=0$.
+Thus $A_F$ is torsion-free over the Dedekind domain $\mathcal O$,
+so $(A_F)_{\mathfrak p}\simeq\mathcal O_{\mathfrak p}^{r_F/2}$.
+
+Let $L=K(E_{\rm tors})$. Its image $\mathcal G$ is open in
+$\operatorname{GL}_2(\widehat\Z)$ in the non-CM case
+\cite{Serre1972}, or in $(\mathcal O\otimes\widehat\Z)^\times$
+in the stated CM case \cite[Chapter II]{SilvermanAdvanced}.
+Choose adelic congruence exponents $a_p$, almost all zero, whose
+supported neighborhoods lie in $\mathcal G$.
+For $[F:K]\le B$, put $G=\operatorname{Gal}(LF/F)\subseteq\mathcal G$
+and $J=\operatorname{lcm}(1,\ldots,B)$.
+For $g\in\mathcal G$, its orbit of $G\in\mathcal G/G$ has length
+$d\le[\mathcal G:G]\le B$. Hence $g^d\in G$, $d\mid J$, and $g^J\in G$.
+
+At unrestricted $p$ with $p-1>J$, a primitive residue scalar's
+$J$th power has unit difference from $1$. At all other $p$, use
+$(1+p^a)^J$, $a=\max(2,a_p)$. Thus $G$ has a central scalar
+with $v_p(s_p-1)=c_p$, where
+\begin{equation}\label{s11:scalar-depth}
+ c_p=0\text{ for almost all }p,\qquad c_p=a+v_p(J)\text{ otherwise}.
+\end{equation}
+Indeed $a\ge2$ gives
+$v_p((1+p^a)^J-1)=a+v_p(J)$ by the binomial expansion, also at $p=2$.
+
+\begin{lemma}\label{s11:cohomology-bound}
+$p^{c_p}H^1(G,E[p^i])=0$, also on stable coefficient factors.
+If $\kappa_i(Q)|_{G_{LF}}=0$ for $Q\in E(F)$, then
+$p^{c_p}Q\in p^iE(F)$.
+\end{lemma}
+\begin{proof}
+For $z\in Z^1(G,E[p^i])$,
+\[
+ z(s_pg)=z(gs_p)\Rightarrow
+ (s_p-1)z(g)=(g-1)z(s_p),\qquad
+ (s_p-1)[z]=0\Rightarrow p^{c_p}[z]=0.
+\]
+The first equality follows from the cocycle identity applied in the
+two orders, using that $s_p$ is central. Write
+$s_p-1=p^{c_p}u$ with $u\in\Z_p^\times$; multiplication by $u$
+is an automorphism of the coefficient module and its cohomology.
+The equality therefore annihilates $[z]$ by $p^{c_p}$.
+If $\kappa_i(Q)|_{G_{LF}}=0$, inflation gives
+$\kappa_i(Q)\in H^1(G,E[p^i])$; therefore
+$\kappa_i(p^{c_p}Q)=0\Rightarrow p^{c_p}Q\in p^iE(F)$ by Kummer injectivity.
+\end{proof}
+
+Restriction in Lemma~\ref{s11:cohomology-bound} is
+\cref{s11:kummer-diagram}. The left vertical kernel is
+$(E(F)\cap p^iE(LF))/p^iE(F)$.
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ E(F)/p^i\arrow[r,hook,"\kappa_i"]\arrow[d]
+ &H^1(F,E[p^i])\arrow[d,"\mathrm{res}"]\\
+ E(LF)/p^i\arrow[r,hook,"\kappa_i"]&H^1(LF,E[p^i]).
+ \end{tikzcd}
+\)
+\caption{Kummer maps before and after extension to the torsion field.}
+\label{s11:kummer-diagram}
+\end{figure}
+
+For $nP'=Q\in E(F)$,
+\[
+ H=\operatorname{Gal}(LF(P')/LF)
+ =\{\sigma P'-P':\sigma\in G_{LF}\}\subset E[n],\qquad H=\prod_{p\mid n}H_p.
+\]
+$E[n]\subset E(LF)$ implies $LF(P')/LF$ Galois.
+For $p^j\Vert n$, $H_p$ is the Kummer image of $(n/p^j)P'$,
+up to a unit. For a lift $g$ of $G$ and $h(\sigma)=\sigma P'-P'$, the cocycle identity gives
+$h(g\sigma g^{-1})=\rho(g)h(\sigma)$, hence $\rho(G)H_p=H_p$.
+
+\section{Non-CM denominators}
+
+Choose $Q\in E(F)$ representing $nv$. Torsion divisibility gives,
+for every representative $P$, a translate $P'$ with $nP'=Q$ and
+$LF(P')=LF(P)$. Indeed $nP-Q$ is torsion, so it equals $nT$ for
+some torsion point $T$; take $P'=P-T$, and use $T\in E(L)$.
+Minimality of $n$ gives $[Q]\notin pA_F$ for $p\mid n$: otherwise
+$[Q]=p[Q_0]$ would imply $(n/p)v=[Q_0]\in A_F$.
+Fix $p^j\Vert n$ and maximal $k\le j$ with $H_p\subseteq p^kE[p^j]$.
+Choose $S=(n/p^j)P'$, so $p^jS=Q$. The image of its cocycle over
+$LF$ is $H_p$. Since $H_p\subseteq p^kE[p^j]$, multiplication by
+$p^{j-k}$ kills that image. The point $p^{j-k}S$ is a $p^k$-division
+point of $Q$, so its Kummer cocycle restricts to zero.
+The cohomology bound gives $p^{c_p}Q\in p^kE(F)$.
+In the free lattice this is impossible when $k>c_p$, because it would
+give $[Q]\in pA_F$. Hence $k\le c_p$.
+
+Supported unipotents and $(I+xE_{ij})^J=I+JxE_{ij}$ give
+$I+bE_{12},I+bE_{21}\in G$ for $b\in p^{b_p}\Z_p$,
+$b_p=a_p+v_p(J)$.
+For $k<j$, take $x=(x_1,x_2)\in H_p$ whose minimum coordinate
+valuation is $k$. Suppose first that $v_p(x_2)=k$.
+Subtracting $x$ from $(I+p^{b_p}E_{12})x$ gives
+$(p^{b_p}x_2,0)\in H_p$. If $k+2b_p<j$, this vector generates
+the first axis from depth $k+b_p$, and applying the other unipotent
+gives the second axis from depth $k+2b_p$.
+Multiplying the first axis by $p^{b_p}$ gives both axes at that depth.
+If $v_p(x_1)=k$, interchange the two coordinates. If
+$k+2b_p\ge j$, the claimed contained subgroup is zero. Thus in all cases
+\[
+ p^{k+2b_p}E[p^j]\subseteq H_p,\qquad
+ |H_p|\ge p^{2\max(0,j-c_p-2b_p)}.
+\]
+For $H_p=0$, $j=k\le c_p$ gives the same bound. Hence
+\begin{equation}\label{s11:noncm-kummer}
+ [LF(P):LF]\ge n^2/C,\qquad C=\prod_pp^{2(c_p+2b_p)}<\infty.
+\end{equation}
+Since $F\subseteq K(P)$,
+$D_K(P)\ge[F:K][LF(P):LF]$.
+Conversely $[n]^{-1}(Q)$ has $n^2$ points, so
+$[F(P'):F]\le n^2$. This proves Theorem~\ref{s11:degree-main}(1).
+
+\section{CM ideal denominators}
+
+Let $n=\min(\mathfrak a\cap\Z_{>0})$, $[Q]=nv$, $nP'=Q$,
+and $p^j\Vert n$. For $\mathfrak p\mid p$, write
+$e_{\mathfrak p}=v_{\mathfrak p}(p)$,
+$a_{\mathfrak p}=v_{\mathfrak p}(\mathfrak a)$ and let
+$v_{\mathfrak p}(Q)$ be the minimum coordinate valuation in a local
+basis of $A_F$. Coordinatewise integrality gives
+\begin{equation}\label{s11:ideal-valuation}
+ a_{\mathfrak p}=\max(0,je_{\mathfrak p}-v_{\mathfrak p}(Q)).
+\end{equation}
+Other rational primes have zero ideal valuation.
+
+Put $R_p=\mathcal O\otimes\Z_p$.
+At unrestricted split $p$ with $p-1>J$, a supported $(1,u)^J$ has
+distinct residue coordinates; at unrestricted inert $p$ with
+$p+1>J$, choose $u$ generating
+$\F_{p^2}^\times/\F_p^\times$, so $u^J$ is nonscalar.
+In either case $\Z_p[g]=R_p$, hence $R_pH_p=H_p$.
+At the remaining primes use a basis $1,\omega$ and
+$g=(1+p^a\omega)^J$, $a=\max(2,a_p)$.
+Its $\omega$-coefficient has valuation $b_p=a+v_p(J)$, since
+\[
+ v_p\binom Ji\ge v_p(J)-v_p(i),\qquad(i-1)a>v_p(i)\quad(i\ge2).
+\]
+Subtracting the scalar part gives $p^{b_p}\omega H_p\subseteq H_p$.
+Take $b_p=0$ in the unrestricted cases. With $\widetilde H_p=R_pH_p$,
+\begin{equation}\label{s11:cm-saturation}
+ p^{b_p}\widetilde H_p\subseteq H_p,\qquad
+ |H_p|\ge p^{-2b_p}|\widetilde H_p|.
+\end{equation}
+The loss is bounded by the $p^{b_p}$-kernel in rank-two torsion.
+
+Locally $\widetilde H_p=\mathfrak p^{k_{\mathfrak p}}/(p^j)$,
+$0\le k_{\mathfrak p}\le je_{\mathfrak p}$; thus
+$|\widetilde H_p|=\prod_{\mathfrak p\mid p}(N\mathfrak p)^{je_{\mathfrak p}-k_{\mathfrak p}}$.
+At inert or ramified $p$, take
+$i=\lfloor k_{\mathfrak p}/e_{\mathfrak p}\rfloor$.
+Then $H_p\subseteq p^iE[p^j]$ and Lemma~\ref{s11:cohomology-bound} gives
+\[
+ v_{\mathfrak p}(Q)+c_pe_{\mathfrak p}\ge ie_{\mathfrak p}
+ \ge k_{\mathfrak p}-e_{\mathfrak p}+1.
+\]
+At split $p$, the idempotents of
+$R_p=\mathcal O_{\mathfrak p}\times\mathcal O_{\bar{\mathfrak p}}$
+act on the finite Kummer sequence modulo $p^i$. Each idempotent
+modulo $p^i$ is represented by an element of $\mathcal O$, by the
+Chinese remainder theorem. Hence Kummer injectivity respects this
+decomposition. Apply the $\mathfrak p$-idempotent to the
+$p^{k_{\mathfrak p}}$-division cocycle of $Q$. Its restriction is zero,
+since the $\mathfrak p$-coordinate of $H_p$ has valuation at least
+$k_{\mathfrak p}$. The scalar cohomology bound makes
+$p^{c_p}[Q]$ zero in that component of $A_F/p^{k_{\mathfrak p}}A_F$.
+Therefore $v_{\mathfrak p}(Q)+c_p\ge k_{\mathfrak p}$.
+Together,
+\[
+ k_{\mathfrak p}\le v_{\mathfrak p}(Q)+c_pe_{\mathfrak p}+e_{\mathfrak p}-1,
+ \qquad
+ |H_p|\ge p^{-2b_p}\prod_{\mathfrak p\mid p}
+ (N\mathfrak p)^{a_{\mathfrak p}-c_pe_{\mathfrak p}-e_{\mathfrak p}+1}.
+\]
+For unramified primes outside the fixed exceptional set,
+$b_p=c_p=0$ and $e_{\mathfrak p}=1$, so the displayed loss factor
+is one. At each remaining prime the loss depends only on $E,K,B$.
+Their finite product defines $C$, independent of $F,v,n$. Hence
+$D_K(P)\ge[F:K][LF(P):LF]\ge C^{-1}[F:K]N\mathfrak a$.
+
+For the upper bound, a square grid in the basis $1,\omega$, of side
+$\lceil\sqrt{N\mathfrak a}\rceil+1$, has more than $N\mathfrak a$
+points. Two share a residue, so their nonzero difference satisfies
+$\alpha\in\mathfrak a$ and $|N(\alpha)|\le C'N\mathfrak a$.
+Torsion divisibility under $\alpha$ gives a representative $R$ of $v$
+with $\alpha R=Q_\alpha\in E(F)$. Its fiber has
+$\deg\alpha=|N(\alpha)|$ points. This proves
+Theorem~\ref{s11:degree-main}(2).
+
+\section{Heights and orbit spans}
+
+Northcott and the height comparison \cite[Chapter VIII]{SilvermanAEC}
+give a uniform positive lower bound $\mu(E,K,B)$ for nontorsion
+points of degree at most $B$. Explicitly put $d=B[K:\Q]$ and choose
+$H_0$ with $q(Q)\le1\Rightarrow h(x(Q))\le H_0$.
+Their primitive minimal polynomials have degree at most $d$ and
+coefficients at most $2^de^{dH_0}$. Let $M$ exceed the total number
+of roots of these finitely many polynomials. If $q(Q)\le M^{-2}$,
+the $M$ points $Q,\ldots,MQ$ have height at most one and distinct
+abscissae: $x(iQ)=x(jQ)\Rightarrow iQ=\pm jQ$, contradicting
+nontorsion. Thus $\mu=M^{-2}$ suffices.
+
+The degree bounds now give
+\[
+ \begin{array}{ll}
+ \text{non-CM:}&D_K(P)q(P)\ge C^{-1}n^2q(P)=C^{-1}q(Q)\ge\mu/C,\\
+ \text{CM:}&q(Q_\alpha)=\deg(\alpha)q(P)\ge\mu,\quad
+ D_K(P)q(P)\ge\mu/(CC').
+ \end{array}
+\]
+For general CM, choose a fixed isogeny $\phi:E\to E'$ to maximal
+order and a finite $K_0/K$ defining $\phi$ and $\End(E')$.
+Enlarging the complex lattice constructs this isogeny.
+Then
+\[
+ [F_{K_0}([\phi P]):K_0]\le B,\quad
+ [K_0(\phi P):K_0]\le D_K(P),\quad
+ q(\phi P)=\deg(\phi)q(P).
+\]
+The established bound for $E'/K_0$ proves the general case.
+
+\begin{lemma}\label{s11:finite-linear-group}
+Every finite subgroup of $\operatorname{GL}_t(\Z)$ injects into
+$\operatorname{GL}_t(\F_3)$.
+\end{lemma}
+\begin{proof}
+A nontrivial element of the kernel inside a finite subgroup has a
+nontrivial power of prime order $\ell$. This power still belongs to
+the congruence kernel.
+Write it $I+3^mA$, $m\ge1$, with an entry of $A$ a three-adic unit.
+For $\ell\ne3$, the linear term $\ell3^mA$ has an entry of
+valuation $m$, while every higher term has valuation at least $2m$.
+For $\ell=3$, the linear term has such an entry of valuation $m+1$;
+the quadratic and cubic terms have valuations at least $2m+1$ and
+$3m$, both at least $m+2$. In each case the entry of least valuation
+cannot cancel. Thus $(I+3^mA)^\ell\ne I$, a contradiction.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{s11:height-main}]
+For $v=[P]$, let $U=\Span_\Z(G_Kv)$ of rank $t\le s$.
+Each conjugate of $v$ belongs to a finite orbit, since $P$ is algebraic.
+An element of $G_K$ that fixes this orbit pointwise fixes the lattice $U$.
+Thus the action factors through a finite group $G_U\le\operatorname{GL}_t(\Z)$,
+which embeds in $\operatorname{GL}_t(\F_3)$ by the preceding lemma.
+The stabilizer of $v$ has index $|G_Uv|$; embedding
+$\operatorname{GL}_t(\F_3)$ in $\operatorname{GL}_s(\F_3)$ by a block identity gives
+$[F(v):K]=|G_Uv|\le |G_U|\le|\operatorname{GL}_s(\F_3)|$.
+Conversely the orbit has $[F(v):K]$ elements and spans $U\otimes\Q$,
+so $t\le[F(v):K]$. Thus bounded orbit span and bounded degree of
+the torsion class are equivalent boundedness conditions, with
+explicit conversion $t\le[F(v):K]\le|\operatorname{GL}_t(\F_3)|$.
+Use this bound $B$ in
+the bounded-field estimate. The degree relations are summarized by
+\cref{s11:field-diagram}.
+\end{proof}
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ K\arrow[r,hook]&F([P])\arrow[r,hook]&K(P)\\
+ G_K&\operatorname{Stab}([P])\arrow[l,hook]
+ &\operatorname{Stab}(P)\arrow[l,hook]
+ \end{tikzcd}
+\)
+\caption{The point field, the field of its torsion class, and their stabilizers.}
+\label{s11:field-diagram}
+\end{figure}
+
+\section{Sharpness and necessary hypotheses}
+
+\subsection{Non-Galois point fields}
+For non-CM $E$, nontorsion $Q\in E(K)$, and $p\gg1$,
+$[Q]\notin pA_K$, $c_p=b_p=0$, and
+$\rho_{E,p}(G_K)=\operatorname{GL}_2(\F_p)$. For $pP=Q$,
+\[
+ [K(P):K]=p^2,\quad G_KP=P+E[p],\quad
+ [F([P]):K]=1,\quad D_K(P)q(P)=q(Q).
+\]
+If $K(P)/K$ were Galois, then
+\[
+ G_KP\subset E(K(P))\Rightarrow E[p]\subset E(K(P))
+ \Rightarrow (p^2-1)(p^2-p)=[K(E[p]):K]\le p^2,
+\]
+contrary to $p\gg1$.
+
+\subsection{Degree exponent and ideal norm}
+Varying $x\in K$ gives
+$\#\{P:D_K(P)\le2\}=\infty$; Northcott gives
+$\#\{P:D_K(P)\le2,\ q(P)=0\}<\infty$.
+Choose $Q$ with $D_K(Q)\le2$, $q(Q)>0$. For $mP_m=Q$,
+\[
+ \begin{gathered}
+ D_K(P_m)\le C_0m^2,\qquad q(P_m)=q(Q)/m^2,\\
+ D_K(P_m)^{1-\varepsilon}q(P_m)
+ \le\max(1,C_0)q(Q)m^{-2\min(\varepsilon,1)}\to0\quad(\varepsilon>0).
+ \end{gathered}
+\]
+If $Q\in E(K)$, $F([P_m])=K$, so class degree cannot replace point
+degree. Over $K(Q)$, taking $m$ prime to finitely many fixed good residue
+characteristics makes the division fibers finite \'etale; hence
+unramifiedness at those places gives no positive height gap.
+
+For $E:y^2=x^3-2$ over $K=\Q(\zeta_3)$, $Q=(3,5)$ is nontorsion
+by Nagell--Lutz, since $25\nmid108$.
+Set $\alpha=3+\zeta_3$, $N(\alpha)=7$, and $\alpha^jP_j=Q$.
+Then $D_K(P_j)\le7^j$ and $q(P_j)=7^{-j}q(Q)$.
+If $t=v_{(\alpha)}([Q])$ in the local free Mordell--Weil module,
+\[
+ \mathfrak a([P_j])=(\alpha)^{\max(0,j-t)},\qquad
+ \min(\mathfrak a([P_j])\cap\Z_{>0})=7^{\max(0,j-t)}.
+\]
+At other local primes $\alpha$ is a unit. Thus the integer denominator
+squared cannot be bounded by the point degree; the ideal norm is essential.
+
+\subsection{Small height and large orbit span}
+Let $E/\Q:y^2=f(x)$, $f\in\Z[x]$ separable cubic.
+For finite $S$, choose $f(a)\ne0$ and put
+\[
+ M=\prod_{p\in S}p,\quad\mathcal F(u)=\frac{f(a+Mf(a)u)}{f(a)}\in\Z[u],\quad
+ \deg\mathcal F=3,\quad\mathcal F(u)\equiv1\pmod p\ (p\in S).
+\]
+Thus $|\mathcal F(u)|>1\Rightarrow\exists p\mid\mathcal F(u):p\notin S$;
+the values of $f$ have infinitely many prime divisors.
+
+Inductively include $2$, discriminant primes, and previous value primes
+in $S$. Choose new $p_i\notin S$ with a simple root of $f\bmod p_i$;
+a lift modulo $p_i^2$ other than its unique root gives
+$v_{p_i}(f(t_i))=1$. Choose $t_i$ arbitrarily large in that progression.
+For the squarefree part $d_i$ of $f(t_i)$,
+$v_{p_i}(d_i)=1$ and $v_{p_i}(d_j)=0$ for $j<i$.
+The largest index in a nonempty product therefore has odd valuation
+at its new prime: the $d_i\in\Q^\times/\Q^{\times2}$ are independent.
+Northcott permits nontorsion $Q_i=(t_i,\sqrt{f(t_i)})$.
+Choose sign changes $\sigma_iQ_j=(-1)^{\delta_{ij}}Q_j$. Then
+\[
+ \begin{gathered}
+ \sum_i a_i[Q_i]=0\Rightarrow2a_i[Q_i]=0\Rightarrow a_i=0,\\
+ A_j=\sum_{i\le j}Q_i,\quad
+ [A_j]-\sigma_i[A_j]=2[Q_i],\quad\dim\Span(G_\Q[A_j])=j.
+ \end{gathered}
+\]
+Choose an integer $m_j\ge j\max(1,\sqrt{q(A_j)})$ and $m_jP_j=A_j$.
+Then $q(P_j)\le j^{-2}\to0$; also $\dim\Span(G_\Q[P_j])=j$.
+
+\subsection{The archimedean logarithmic term}
+Let $g$ be the mean-zero Green function on $E(\C)$ with singularity
+$-\log|z|+O(1)$; compare \cite{BakerPetsche2005}. Then
+\begin{equation}\label{s11:green-distribution}
+ \sum_{T\in E[m]}g(z+T)=g(mz).
+\end{equation}
+Write $\mu$ for Haar probability measure and $\delta_T$ for the Dirac
+mass at $T$. Normalize $\Delta g=\mu-\delta_0$. Then
+\[
+ \Delta\sum_{T\in E[m]}g(z+T)
+ =m^2\mu-\sum_{T\in E[m]}\delta_T
+ =\Delta(g\circ[m]).
+\]
+The difference has removable singularities and is harmonic, hence
+constant on compact $E(\C)$. Its Haar mean is zero, proving
+\eqref{s11:green-distribution}.
+Subtracting $g(z)$ and taking $z\to0$ gives
+$\sum_{T\ne0}g(T)=-\log m$.
+For $Z=P+E[m]$, $N=m^2$, each nonzero difference occurs $N$ times:
+\[
+ \sum_{A,B\in Z,\ A\ne B}g(A-B)=-N\log m=-\tfrac N2\log N.
+\]
+The non-CM families above realize such complete nontorsion orbits,
+so a uniform lower bound $-CN$ is impossible.
+
+Consequently any sequence with $D_K(P)q(P)\to0$ must satisfy
+$[F([P]):K]\to\infty$ and $\dim\Span(G_K[P])\to\infty$;
+a bounded subsequence would contradict Theorem~\ref{s11:height-main}.
+
+
+\begin{thebibliography}{99}
+\bibitem{BakerPetsche2005}
+M. Baker and C. Petsche, Global discrepancy and small points on
+elliptic curves, \emph{Int. Math. Res. Not.} \textbf{2005} (2005),
+no. 61, 3791--3834.
+\href{https://doi.org/10.1155/IMRN.2005.3791}{doi:10.1155/IMRN.2005.3791}.
+
+\bibitem{LombardoTronto2019}
+D. Lombardo and S. Tronto, Effective Kummer theory for elliptic
+curves, \emph{Int. Math. Res. Not. IMRN} \textbf{2022} (2022),
+no. 22, 17662--17712.
+\href{https://doi.org/10.1093/imrn/rnab216}{doi:10.1093/imrn/rnab216}.
+Earlier version: \href{https://arxiv.org/abs/1909.05376}{arXiv:1909.05376}.
+
+\bibitem{Serre1972}
+J.-P. Serre, Propriétés galoisiennes des points d'ordre fini des
+courbes elliptiques, \emph{Invent. Math.} \textbf{15} (1972), 259--331.
+\href{https://doi.org/10.1007/BF01405086}{doi:10.1007/BF01405086}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+\url{https://doi.org/10.1007/978-1-4612-0851-8}.
+
+\bibitem{arith:GalateauMahe}
+A. Galateau and V. Mahé, Some consequences of Masser's counting
+theorem on elliptic curves, \emph{Math. Z.} \textbf{285} (2017),
+613--629.
+\href{https://doi.org/10.1007/s00209-016-1728-4}{doi:10.1007/s00209-016-1728-4}.
+\end{thebibliography}
+\end{document}

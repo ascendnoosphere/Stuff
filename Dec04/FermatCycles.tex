@@ -1,0 +1,1058 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Cycles on Fermat Jacobians}
+\newcommand{\PaperShortTitle}{Cycles on Fermat Jacobians}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+All powers of every Fermat Jacobian satisfy the rational Hodge conjecture and the rational Tate conjecture in characteristic prime to the degree, by the general CM Hodge and abelian Tate theorems. We determine exact generator degrees for odd prime powers in characteristic zero and split characteristic, and for powers of two in every good characteristic. For $l\ge5$, $s\ge2$, the degree is $l-1$ at $m=l^s,2l^s$ over $\C$ and when $p\equiv1\pmod l$. Residue-subgroup order three gives $(l+5)/3$. The proofs combine integral character presentations, Fermat joins, Aoki classes, explicit binary correspondences, and Frobenius norm lifting.
+\end{abstract}
+
+\maketitle
+
+\section{Character classes and generator degree}\label{sec:s02}
+
+We determine which character tensors are cycle classes and the least
+number of curve factors needed to generate them. Integral residue
+relations give the bounds; Fermat joins \cite{ShiodaKatsura1979},
+Aoki classes \cite{Aoki1987}, and Tate homomorphisms \cite{Tate1966}
+give the cycles. General algebraicity for all Fermat degrees also
+follows from the CM Hodge and abelian Tate theorems
+\cite[Theorems 2.1 and 3.1]{Milne2026}. The degree bounds below describe
+which explicit correspondences suffice; general algebraicity alone
+does not give these bounds.
+
+Let $m\ge2$, $C_m:X^m+Y^m+Z^m=0$, $J_m=J(C_m)$, and
+$k=\C$ or a finite field of characteristic $p\nmid m$.
+Use Betti cohomology with $E=\Q(\zeta_m)$ over $\C$, and
+\'etale cohomology with $E=\Q_\ell(\zeta_m)$ over $\bar k$, $\ell\ne p$.
+Then
+$H^1(C_m)=\bigoplus_TL_T$, $\dim L_T=1$, where
+$T=(a,b,c)\in((\Z/m)\setminus\{0\})^3$ and $a+b+c=0$.
+
+\begin{definition}\label{s02:complexitydef}
+A word $w=(T_1,\ldots,T_n)$ has $|w|=n$ and
+$L_w=\bigotimes_iL_{T_i}\subset H^n(C_m^n)$.
+It is algebraic if $2\mid n$ and its character projection contains
+a nonzero class of a codimension-$n/2$ cycle with coefficients in $E$.
+Put $[a]_m\in\{1,\ldots,m-1\}$ for the positive
+representative of $a\ne0$, and
+$\sigma_T(t)=3-2([ta]_m+[tb]_m+[tc]_m)/m$.
+A word is Hodge-balanced if $\sum_i\sigma_{T_i}(t)=0$
+for all $t\in(\Z/m)^\times$; it is geometric Tate if $2\mid n$
+and some Frobenius power fixes $L_w(n/2)$.
+The word \emph{balanced} refers to the condition for the chosen field.
+
+Operations are linear combinations, $\boxtimes$, slot permutations,
+character projections, $w\mapsto-w=(-T_1,\ldots,-T_n)$, and
+$L_T\otimes L_{-T}\to E(-1)$. Opposite words require their own
+algebraic representatives; inserting a diagonal pair requires a
+binary generator. Put
+$D=\min\{d\in\Z_{\ge0}:\text{algebraic words of length }\le d
+\text{ generate all algebraic words}\}$.
+Write $D_\C(m)$ over $\C$ and $D_p(m)$ over finite constant extensions.
+Rational descent from cyclotomic coefficients is \cref{s02:words}.
+\end{definition}
+
+\begin{theorem}\label{s02:main}
+For every $m\ge2$ and $r\ge1$, $J_m^r$ satisfies the rational Hodge
+conjecture over $\C$ and the rational Tate conjecture for $p\nmid m$.
+For an odd prime $l$, $s\ge1$, and $m=l^s$,
+\[
+ D_\C(m)=\begin{cases}
+ 2,&m=3,5,\\4,&s=1,\ l\ge7,\\4,&l=3,\ s\ge2,\\
+ l-1,&l\ge5,\ s\ge2.
+ \end{cases}
+\]
+If $p\equiv1\pmod m$, $D_p(m)=D_\C(m)$.
+For $l\ge5$, $s\ge2$, $m\in\{l^s,2l^s\}$,
+$p\equiv1\pmod l$, $p\nmid m$, one has $D_\C(m)=D_p(m)=l-1$.
+For $m=2^s$,
+\[
+ D_\C(m)=\begin{cases}0,&m=2,\\2,&m=4,8,\\4,&m\ge16.
+ \end{cases}
+\]
+For odd $p$, $D_p(m)=D_\C(m)$, except
+$m\ge16$, $p\equiv-1\pmod m\Rightarrow D_p(m)=2$.
+\end{theorem}
+
+\begin{theorem}\label{s02:nonsplitmain}
+Let $l\ge5$ be prime, $s\in\Z_{\ge2}$, $m\in\{l^s,2l^s\}$,
+$p\nmid m$, and
+$H_0=\langle p\bmod l\rangle$. If $d=|H_0|>1$ is odd and
+$-1\notin\langle p\bmod l^s\rangle$, then
+\[
+ 2\left\lceil\frac{l}{2d}\right\rceil\le D_p(m)
+ \le\max\left\{4,\frac{l-1}{d}(d-2)+2\right\}.
+\]
+For $d=3$, $D_p(m)=(l+5)/3$.
+If $-1\in\langle p\bmod m\rangle$, then $D_p(m)=2$.
+\end{theorem}
+
+\section{Characters and algebraic relations}\label{s02:characters}
+
+Write $F_m^r:\sum_{i=0}^{r+1}X_i^m=0$ and
+$G_m^r=(\mu_m)^{r+2}/\mu_m$ for $r\ge0$;
+$F_m^1=C_m$ and $F_m^{-1}=\varnothing$.
+For $\alpha=(a_i)$, $a_i\ne0$, $\sum_i a_i=0\pmod m$, the primitive
+character line $L_\alpha$ satisfies
+\[
+\dim L_\alpha=1,\qquad L_\alpha\otimes L_{-\alpha}\to E(-r)
+ \text{ perfectly},\qquad
+ e_\alpha=|G_m^r|^{-1}\sum_g\alpha(g)^{-1}g^*.
+\]
+Nonprimitive cohomology has trivial character. At
+$t\in(\Z/m)^\times$, the Hodge signature is
+\begin{equation}\label{s02:hodgesig}
+ r+2-\frac2m\sum_i[ta_i]_m,
+\end{equation}
+These are the residue
+monomial formulas, with smooth proper base change in good characteristic
+\cite{ShiodaKatsura1979}.
+
+\subsection{Integral residue relations}
+
+Set $V_m=\langle[a]:a\in\Z/m\mid[0]=0,[-a]=-[a]\rangle$,
+$c([a])=a$, and $B_m=\ker(c:V_m\to\Z/m)$.
+Let $W_m$ be free on $(a,b)$ with $a,b,a+b\ne0$, and put
+$\partial(a,b)=[a]+[b]-[a+b]=w(a,b,-a-b)$.
+
+\begin{lemma}\label{s02:bar}
+$\im\partial=B_m$, and $\ker\partial$ is generated by
+\begin{equation}\label{s02:assoc}
+ (b,c)-(a+b,c)+(a,b+c)-(a,b),
+\end{equation}
+omitting terms with a zero input or zero sum.
+\end{lemma}
+\begin{proof}
+Modulo $\im\partial$, $[a+b]=[a]+[b]$ also in omitted cases;
+hence $V_m/\im\partial=\langle[1]\mid m[1]=0\rangle\simeq\Z/m$.
+Put $T_m=\bigoplus_{a\ne0}\Z[a]$, $F_m=\bigoplus_{a,b\ne0}\Z(a,b)$,
+and $\partial_0(a,b)=[a]+[b]-[a+b]$, $[0]=0$.
+Modulo associators, put $x_j=(j,1)$, $x_0=0$, and extend $x_j$
+periodically to integer subscripts. In the associator with third input
+$1$, rearrangement gives
+\[
+ (a,b+1)-(a,b)=x_{a+b}-x_b.
+\]
+For representatives $0\le a,b<m$, summation from $0$ to $b-1$ gives
+\[
+ (a,b)=\sum_{j=0}^{b-1}(x_{a+j}-x_j)
+       =Q(a+b)-Q(a)-Q(b),\qquad
+ Q(d)=\sum_{j=0}^{d-1}x_j\quad(d\ge0).
+\]
+Here $Q(d+m)=Q(d)+Q(m)$; this convention also covers a sum $a+b\ge m$.
+Thus $x_1,\ldots,x_{m-1}$ generate the quotient by associators.
+If $\sum_{j=1}^{m-1}u_j\partial_0x_j=0$, the coefficient of $[r]$
+for $2\le r<m$ is $u_r-u_{r-1}$, so all $u_j$ equal $u_1$.
+The coefficient of $[1]$ is then
+$u_1+\sum_{j=1}^{m-1}u_j=mu_1$. Since $T_m$ is free, $mu_1=0$
+implies $u_1=0$, hence every $u_j=0$.
+Thus associators generate $\ker\partial_0$.
+Finally $\ker(T_m\to V_m)$ is generated by
+$[a]+[-a]=\partial_0(a,-a)$. Subtracting these opposite pairs lifts
+any kernel element to $\ker\partial_0$; the pairs vanish in $W_m$.
+This includes $2[m/2]=0$ when $2\mid m$.
+\end{proof}
+
+\subsection{Joins and contractions}
+
+\begin{lemma}\label{s02:join}
+A Fermat character split into blocks of charges $e,-e$, $e\ne0$,
+transfers nontrivially by an algebraic correspondence to their tensor
+product with opposite internal charges appended.
+Every relation \cref{s02:assoc} has an algebraic representative
+in at most four curve slots.
+\end{lemma}
+\begin{proof}
+For $\epsilon^m=-1$, use
+\[
+ (x,y)\longmapsto[x_0y_{s+1}:\cdots:x_ry_{s+1}:
+ \epsilon x_{r+1}y_0:\cdots:\epsilon x_{r+1}y_s].
+\]
+Earlier coordinate blocks are nonzero; hence the base ideal is
+$(x_{r+1},y_{s+1})$. Its smooth codimension-two blowup resolves the map:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}
+ &\operatorname{Bl}_{F_m^{r-1}\times F_m^{s-1}}(F_m^r\times F_m^s)
+ \arrow[dl,"b"']\arrow[dr,"j"]&\\
+ F_m^r\times F_m^s&&F_m^{r+s}.
+\end{tikzcd}
+\)
+\caption{Resolution of the Fermat join by a blowup.}
+\label{s02:joindiagram}
+\end{figure}
+With last coordinates $1$, a block power sum determines the remaining
+scalar modulo $\mu_m$: $\deg j=m$, $j_*j^*=m$, $\ker j^*=0$.
+Last-coordinate scaling acts trivially on center cohomology and the
+exceptional hyperplane class. Thus their $e$-part is zero, and
+$(b_*j^*)|_{L_\alpha}\ne0$ in \cref{s02:joindiagram}.
+
+If $a,b,c,a+b,b+c,a+b+c\ne0$, split the surface tuple
+$(a,b,c,-a-b-c)$ as
+$(b,c)\mid(a,-a-b-c)$ and $(c,-a-b-c)\mid(a,b)$.
+Let $S=(a,b,c,-a-b-c)$. Its projected diagonal is the nonzero
+evaluation tensor in $L_S\otimes L_{-S}$. Apply the first join map
+to $L_S$ and the opposite of the second join map to $L_{-S}$.
+Both maps are nonzero on one-dimensional spaces. Their tensor product
+therefore sends the projected diagonal to a nonzero class in the
+four curve factors with signed triples
+\[
+ T(b,c)+T(a,b+c)-T(a+b,c)-T(a,b),
+ \qquad T(u,v)=(u,v,-u-v).
+\]
+This is precisely \cref{s02:assoc}. Since the maps and the diagonal
+are algebraic, the resulting class is algebraic.
+For $a+b+c=0$, the surviving triples differ by permutation;
+for exactly one of $a+b,b+c$ zero, by permutation and sign.
+The projected curve diagonal supplies both binary cases.
+Both sums zero, or a zero input, give relation $0$.
+Negating all residues gives the opposite words by the same construction.
+\end{proof}
+
+\begin{proposition}\label{s02:words}
+Suppose algebraic words $w_j$ generate a subgroup $\mathcal R$ of the
+triple group modulo $[-T]=-[T]$, every $-w_j$ is algebraic, and all
+binary diagonal words are available. Then every word with image in
+$\mathcal R$ is algebraic under \cref{s02:complexitydef}.
+If $\mathcal R$ includes all balanced words, every $J_m^r$ satisfies
+the rational Hodge or Tate conjecture.
+\end{proposition}
+\begin{proof}
+Write $w=\sum_jn_jw_j$ in that group. Choose nonzero cycle classes
+$z_j\in L_{w_j}$ and $z_j^-\in L_{-w_j}$.
+Form the product of $n_j$ copies of $z_j$ if $n_j\ge0$, and of
+$-n_j$ copies of $z_j^-$ otherwise.
+At each contraction the two opposite one-dimensional factors are
+paired by a nondegenerate bilinear form. A tensor product of nonzero
+vectors in these factors is nonzero, and its contraction is a nonzero
+scalar. Thus a succession of these contractions cannot annihilate the
+class. The equalities in the triple group differ from the equality of
+words only by permutations and insertion or deletion of opposite pairs.
+Permutations act by isomorphisms; projected diagonals supply the
+nonzero factors for inserted opposite pairs. All these operations are
+algebraic correspondences, so the resulting class is algebraic and
+$0\ne z_w\in L_w$.
+Scalar extension to $E$ is faithfully flat; hence vanishing of the
+cycle-class cokernel over $E$ implies vanishing over $\Q$ or $\Q_\ell$.
+Over a constant extension of degree $d$, $\operatorname{cl}(d^{-1}\operatorname{Nm}z)
+=\operatorname{cl}(z)$ for invariant classes.
+Finally, antisymmetrization splits
+$(H^1(J_m)^{\oplus r})^{\otimes n}\twoheadrightarrow H^n(J_m^r)$.
+Algebraic Abel--Jacobi and polarization correspondences identify
+$H^1(J_m)\simeq H^1(C_m)$ \cite{Mumford1970}; diagonal cup products
+realize the resulting exterior classes.
+\end{proof}
+
+\section{Odd prime powers}\label{s02:odd}
+
+Let $m=l^s$, with $l$ an odd prime and $s\in\Z_{\ge1}$. Put
+$f_a(t)=1-2[ta]_m/m$ and
+$\Psi([a])=(f_a(t))_{t\in(\Z/m)^\times}$.
+For curve triples, $\Psi(w(T))(t)\in\{1,-1\}$.
+
+\begin{lemma}\label{s02:distribution}
+For $s\ge2$, set $M=m/l$,
+$\rho_a=\sum_{j=0}^{l-1}[a+jM]-[la]$ ($a\ne0\bmod M$),
+and $D_m=\langle\rho_a\rangle$; for $s=1$, set $D_m=0$.
+Then $D_m\subset B_m$, $P_m=V_m/D_m$ is free on unit residues
+modulo $[-a]=-[a]$, and $\ker\Psi=D_m$.
+\end{lemma}
+\begin{proof}
+$c(\rho_a)=Ml(l-1)/2=0\pmod m$ and $\rho_{-a}=-\rho_a$.
+The substitutions $[la]\mapsto\sum_j[a+jM]$ decrease valuation,
+terminate at units, and fix units. Their recursive map is inverse
+to the unit inclusion in $V_m/D_m$.
+Distinct parent leading terms, ordered by valuation, give row independence. For $r=[ta]_M$,
+\[
+ \sum_{j=0}^{l-1}\left(1-\frac{2(r+jM)}m\right)
+ =1-\frac{2r}M=f_{la}(t),
+\]
+so $\Psi(D_m)=0$. For every odd Dirichlet character $\chi\bmod m$,
+\begin{equation}\label{s02:fourier}
+ \sum_t f_1(t)\bar\chi(t)=-\frac2m\sum_t t\bar\chi(t)
+ =2L(0,\bar\chi)\ne0.
+\end{equation}
+Use the Bernoulli formula, conductor $l^j$ ($j\ge1$), no removed
+Euler factor, and the odd functional equation with $L(1,\chi)\ne0$
+\cite{Washington1997}. Since $f_a(t)=f_1(at)$, every odd Fourier
+eigenvalue is nonzero: $\ker(\Psi|_{P_m\otimes\Q})=0$.
+Freeness gives $\ker(\Psi|_{P_m})=0$.
+\end{proof}
+
+\begin{theorem}[Aoki's standard-character input]\label{s02:aoki}
+For $m=l^s$, $s\ge2$, and $l\nmid a$, the primitive character line
+of $F_m^{l-1}$ indexed by
+$(a,a+M,\ldots,a+(l-1)M,m-la)$ has a nonzero algebraic cycle class
+\cite[Theorem 2-1]{Aoki1987}.
+\end{theorem}
+
+\begin{lemma}\label{s02:aokitransfer}
+Every $\rho_a$ has a nonzero algebraic representative in $l-1$ curve
+slots, over $\C$ and in every characteristic prime to $m$.
+\end{lemma}
+\begin{proof}
+For $v_l(a)=k>0$, divide tuple and degree by $l^k$, apply
+\cref{s02:aoki}, and pull back by the coordinate power map.
+Its trace identity makes pullback nonzero.
+The first $r$ entries of the standard tuple have charge
+$ra+Mr(r-1)/2$, of valuation $v_l(a)<s-1$ for $1\le r<l$,
+and residue $la\ne0$ for $r=l$.
+Thus every internal join charge is nonzero; \cref{s02:join} gives
+$l-1$ slots whose internal residues cancel, leaving $\rho_a$.
+After number-field descent, $p\nmid m$ gives smooth proper base change.
+Cycle specialization commutes with character projection and preserves
+the nonzero class.
+Replacing $a$ by $-a$ gives a nonzero opposite word; their pairing is
+nonzero because both character lines are one-dimensional.
+\end{proof}
+
+\begin{proposition}\label{s02:oddhodge}
+Every rational Hodge class on every power of $J_{l^s}$ is algebraic.
+Generators are binary pairs, quartic joins, and the $l-1$-slot
+classes of \cref{s02:aokitransfer}.
+\end{proposition}
+\begin{proof}
+By \cref{s02:hodgesig}, a rational projected Hodge word satisfies
+$\Psi(w)=0$, hence $w\in D_m$. Subtract its integral distribution
+rows; the remainder lies in $\ker\partial$.
+Apply \cref{s02:bar,s02:join,s02:words}.
+\end{proof}
+
+\subsection{Frobenius norms}
+
+The charge maps descend because $D_m\subset B_m$.
+Both rows in \cref{s02:charge-diagram} are exact; the lower kernel
+$B_m/D_m$ is the domain for Frobenius norm lifting.
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ B_m\arrow[r,hook]\arrow[d,two heads]&
+ V_m\arrow[r,"c"]\arrow[d,two heads]&\Z/m\arrow[d,equal]\\
+ B_m/D_m\arrow[r,hook]&P_m\arrow[r,"\bar c"']&\Z/m.
+\end{tikzcd}
+\)
+\caption{The charge map before and after quotient by the residue relations.}
+\label{s02:charge-diagram}
+\end{figure}
+
+Set $H=\langle p\bmod m\rangle$, $f=|H|$, and $N_H=\sum_{h\in H}h$.
+Over $\F_{p^f}$ all character projectors are defined.
+
+\begin{lemma}\label{s02:slopes}
+An even word is geometric Tate iff $N_H\bar w=0$ in $P_m$.
+\end{lemma}
+\begin{proof}
+For $A=(p^f-1)[ta]_m/m$, digit rotation under multiplication by $p$
+gives $s_p(A)/(p-1)=\sum_{h\in H}[tha]_m/m$.
+Stickelberger gives these inverse-Teichm\"uller valuations and their
+complements for positive exponents. For $T=(a,b,c)$, $c=-a-b$, put
+\[
+ J_T=\frac{G(\chi^a)G(\chi^b)}{G(\chi^{a+b})}\in\Q(\zeta_m).
+\]
+\begin{equation}\label{s02:jacobival}
+ 2v(J_T)-f=\sum_{h\in H}
+ \left(3-\frac{2([tha]_m+[thb]_m+[thc]_m)}m\right),\qquad v(p)=1
+\end{equation}
+\cite{IrelandRosen1990}. For $2\mid n$, put $\beta=p^{-fn/2}\prod J_T$.
+Complementary Jacobi products are $p$-powers, so $v(\beta)=0$ away
+from $p$; weights give $|\sigma\beta|=1$.
+Kronecker and \cref{s02:distribution} yield
+\[
+ \text{normalized product}\in\mu_\infty
+ \iff N_H\Psi(w)=0\iff N_H\bar w=0.
+\]
+Since $|\mu(\Q(\zeta_m))|<\infty$, one extension kills all phases.
+\end{proof}
+
+\begin{lemma}\label{s02:oddnorm}
+For $H=\langle h\rangle$, $-1\notin H$,
+$\ker(N_H:B_m/D_m\to P_m)=(h-1)(B_m/D_m)$.
+\end{lemma}
+\begin{proof}
+$h^ja=\pm a$ for a unit $a$ implies $h^j=\pm1$.
+Choose compatible orbit orientations; $P_m$ is a sum of regular
+$\Z[H]$-modules, so $\ker N_H=(h-1)P_m$, $P_m^H=N_HP_m$.
+For $C=\Z/m$, we claim
+\begin{equation}\label{s02:chargenorm}
+ C^H=N_HC.
+\end{equation}
+If $h\not\equiv1\pmod l$, both sides vanish since $h-1$ is invertible;
+if $h=1\pmod m$, equality is immediate. Otherwise $e=v_l(h-1)$ satisfies
+$1\le e<s$, and binomial lifting gives
+\[
+ \begin{gathered}
+ v_l(u^l-1)=v_l(u-1)+1\quad(u\equiv1\pmod l),\\
+ |H|=l^{s-e},\qquad v_l(N_H)=s-e,\qquad C^H=N_HC=l^{s-e}C.
+ \end{gathered}
+\]
+For $b=(h-1)x$ of charge zero, $c(x)\in C^H$.
+Choose $N_Hy_0=c(x)$ and lift $y_0$ to $y\in P_m$.
+Then $x-N_Hy\in B_m/D_m$ and $(h-1)(x-N_Hy)=b$.
+The reverse inclusion follows from $N_H(h-1)=0$.
+\end{proof}
+
+\begin{proposition}\label{s02:oddtate}
+For $r\ge1$, $p\ne l$, $J_{l^s}^r$ satisfies the rational Tate conjecture.
+Generators: binary classes if $-1\in H$; otherwise the classes of
+\cref{s02:oddhodge} and binary Frobenius classes.
+\end{proposition}
+\begin{proof}
+For $-1\notin H$, \cref{s02:oddnorm} reduces relations to old ones
+and differences $T-hT$. The coordinate Frobenius $F$ satisfies
+$Fg=g^pF$, hence $F^*:L_T\to L_{pT}$ is nonzero by the finite-map
+trace identity. Its projected polarized graph realizes
+$L_T\otimes L_{-pT}$; iterates and transposes give all orbit differences.
+Apply \cref{s02:words}.
+For $-1\in H$, all signature averages vanish. After finite extension,
+normalized eigenvalues have trivial phases; after an even further
+extension their common weight-one scalar squares to the field size.
+Every binary tensor is then Tate and algebraic by polarization and
+Tate's homomorphism theorem \cite{Tate1966}. Pair all even-word slots.
+\end{proof}
+
+\section{Even degrees}\label{s02:even}
+
+For $m=2M$, put $\delta=[M]$, $2\delta=0$, and
+\begin{equation}\label{s02:binaryrow}
+ d_a=[a]+[a+M]-[2a]+\delta\qquad(a\ne0\bmod M).
+\end{equation}
+Then $c(d_a)=0$, $\Psi(d_a)=0$, and $d_{-a}=-d_a$:
+the child residues are $r,r+M$, $r=[ta]_M$, and $f_M=0$.
+
+\begin{lemma}\label{s02:binarygeometry}
+For $\operatorname{char}k\nmid m$, $d_a$ has a nonzero algebraic
+representative of length two.
+\end{lemma}
+\begin{proof}
+After extending constants, use $C_m:x^m+y^m=1$; let $Z_m$ be
+the smooth model of $v^2=1-u^m$.
+For $\lambda^m=4$, the finite maps
+\[
+ \pi_1(x,y)=(x,y^M),\qquad\pi_2(x,y)=(\lambda xy,x^m-y^m)
+\]
+are valid since $(x^m-y^m)^2=1-4x^my^m$.
+Rotation $u\mapsto\zeta u$ has one-dimensional $H^1(Z_m)$ eigenspaces
+$b\ne0,M$: use $u^{i-1}du/v$, $1\le i<M$, their conjugates, and
+smooth proper base change. Hyperelliptic involution acts by $-1$.
+Trace makes both pullbacks nonzero, into
+$T_1=(b,M,-b-M)$ and $T_2=(b,b,-2b)$.
+The projected diagonal realizes their difference
+\[
+ w(T_1)-w(T_2)=\delta-[b]-[b+M]+[2b]=-d_b.
+\]
+The excluded $b=M$ is outside the row index; if $2b=M$, the children
+are opposite and $d_b=0$.
+Interchanging the two pullbacks gives the opposite word.
+\end{proof}
+
+\subsection{Powers of two}
+
+\begin{lemma}\label{s02:twoquotient}
+For $m=2^s$, $s\ge2$, $D_m^{(2)}=\langle d_a\rangle$,
+\[
+ V_m/D_m^{(2)}=P_m\oplus(\Z/2)\delta,
+ \qquad B_m/D_m^{(2)}\simeq B'_m:=\ker(P_m\to\Z/M),
+\]
+where $P_m$ is free on odd unit symbols, with $[-a]=-[a]$.
+The signature is injective on $P_m$.
+\end{lemma}
+\begin{proof}
+For $2a\ne0,M$, use $[2a]=[a]+[a+M]+\delta$ recursively;
+child valuation is one smaller. For $2a=M$, the row vanishes.
+This defines an inverse to the inclusion of units and $\delta$,
+so creates no further relation. \Cref{s02:fourier} applies
+to odd characters of $2$-power conductor, with no removed Euler factor;
+thus $\Psi|_{P_m}$ is injective. A unit vector of charge $0\bmod M$
+has charge $0$ or $M\bmod m$; a unique coefficient of $\delta$
+makes its charge zero.
+\end{proof}
+
+\begin{proposition}\label{s02:twohodge}
+All powers of $J_{2^s}$ satisfy the rational Hodge conjecture,
+with binary distribution and quartic associator generators.
+\end{proposition}
+\begin{proof}
+In \cref{s02:twoquotient}, $\ker\Psi=(\Z/2)\delta$ and
+$c(\delta)=M\ne0$. Hence $\ker\Psi\cap(B_m/D_m^{(2)})=0$.
+Balanced words are sums of binary rows and associators;
+apply \cref{s02:binarygeometry,s02:words}. For $m=2$, $H^1(C_2)=0$.
+\end{proof}
+
+\begin{lemma}\label{s02:parity}
+For $m=2^s$, $s\ge2$, $H=\langle h\rangle$, $-1\notin H$, an even
+word with image $b\in B'_m$ and $N_Hb=0$ satisfies $b\in(h-1)B'_m$.
+\end{lemma}
+\begin{proof}
+Write $P_m\simeq\bigoplus\Z[H]$ by free opposite-pair orbits,
+$b=(h-1)x$, $x=\sum n_a[a]$, $C_x=\sum n_aa$.
+Then $c(b)=0\bmod M$ gives
+\begin{equation}\label{s02:parityidentity}
+ \Psi(b)(1)=-\frac2m\sum_an_a([ha]_m-a)
+ \equiv-\frac{(h-1)C_x}{M}\pmod2.
+\end{equation}
+Replacing $[ha]_m$ by $ha$ changes the value by an even integer.
+Each triple signature is $\pm1$; even length therefore implies
+$(h-1)C_x=0\pmod m$.
+For $C=\Z/m$, $C^H=N_HC$: $h=1$ is immediate, and binomial lifting gives
+\begin{equation}\label{s02:norm-valuations}
+ \begin{array}{c|c|c|c}
+ h\bmod4&e&|H|&v_2(N_H)\\\hline
+ 1&v_2(h-1)<s&2^{s-e}&s-e\\
+ 3&v_2(h+1)<s&2^{s-e}&s-1
+ \end{array}
+\end{equation}
+(the second row of \cref{s02:norm-valuations} uses $v_2(h^{2^r}-1)=e+r$, $r\ge1$).
+Thus both groups are respectively $2^{s-e}C$, $2^{s-1}C$.
+Choose $y\in P_m$ with $N_Hc(y)=C_x\bmod m$. Then
+$x-N_Hy\in B'_m$ and $(h-1)(x-N_Hy)=b$.
+\end{proof}
+
+For $H\ne1$, $(\Z/M)^H/N_H(\Z/M)\simeq\Z/2$:
+the respective ideals are $(2^{s-1-e}),(2^{s-e})$ if $h\equiv1\pmod4$,
+and have orders $2,1$ otherwise. \Cref{s02:parityidentity}
+detects the nonzero obstruction; even length excludes it.
+
+\begin{proposition}\label{s02:twotate}
+All powers of $J_{2^s}$ satisfy the rational Tate conjecture in odd
+characteristic, with binary distribution and Frobenius classes and
+quartic associators.
+\end{proposition}
+\begin{proof}
+Apply \cref{s02:slopes} to the free signature space of
+\cref{s02:twoquotient}. If $-1\in H$, use Tate's binary classes as in
+\cref{s02:oddtate}. Otherwise \cref{s02:parity} gives old relations
+plus orbit differences; use \cref{s02:twohodge}, Frobenius graphs,
+and \cref{s02:words}.
+\end{proof}
+
+\subsection{Doubling an odd degree}
+
+\begin{proposition}\label{s02:doubling}
+For odd $m$, algebraicity and a generation bound $D$ for all balanced
+words at degree $m$ imply the corresponding assertions at degree $2m$
+with bound $\max\{4,D\}$, for Hodge and geometric Tate classes.
+\end{proposition}
+\begin{proof}
+The binary rows eliminate odd residues except $\delta=[m]$, giving
+$V_{2m}/\langle d_a\rangle\simeq V_m\oplus(\Z/2)\delta$,
+where $[b]\in V_m$ corresponds to $[2b]\in V_{2m}$.
+For odd $x\ne m$, $a=x/2\bmod m$ gives, in $V_m$-notation,
+\begin{equation}\label{s02:oddreduction}
+ [x]=[2a]-[a]+\delta.
+\end{equation}
+Even-symbol charge lies in $2\Z/2m$, whereas $c(\delta)=m$;
+hence the charge kernel is $B_m$.
+Under $(\Z/2m)^\times\simeq(\Z/m)^\times$, signatures and norms agree.
+Lift a balanced image through $W_m\twoheadrightarrow B_m$.
+Signature parity at $1$ gives even length.
+Trace makes coordinate-square pullback $C_{2m}\to C_m$ nonzero;
+the remaining relation is a sum of binary rows and quartic associators.
+\end{proof}
+
+\section{Exact odd-degree bounds}\label{s02:lower}
+
+For a triple profile $v_T=\Psi(T)$ or $N_H\Psi(T)$, define
+$\epsilon_v(w)=\#\{i:v_{T_i}=v\}-\#\{i:v_{T_i}=-v\}$ for $v\ne0$ modulo sign.
+Binary balanced words and contractions preserve $\epsilon=0$.
+If the nonzero profiles modulo sign are independent, then
+$\sum_i v_{T_i}=0\Rightarrow\epsilon=0$.
+Pair opposite profiles; $2\mid|w|$ then gives
+$2\mid\#\{i:v_{T_i}=0\}$. The resulting pairs are algebraic by
+\cref{s02:oddhodge,s02:oddtate,s02:twohodge,s02:twotate}.
+
+\begin{proposition}\label{s02:smallodd}
+At prime degree $m$, $D_\C(m)=D_{\rm split}(m)=2$ for $m=3,5$ and
+$4$ for $m\ge7$. For $m=3^s$, $s\ge2$, the value is $4$.
+\end{proposition}
+\begin{proof}
+For $m=3$, there is one profile up to sign. For $m=5$, the symbol
+vectors $2[1]-[2]$ and $[1]+2[2]$ have determinant $5$;
+\cref{s02:distribution} gives profile independence and binary generation.
+For prime $m\ge7$, take
+\[
+ (1,1,m-2),\quad(2,2,m-4),\quad-(1,2,m-3),\quad-(1,3,m-4).
+\]
+Their symbol sum is zero; the two joins of $(1,1,2,m-4)$ give algebraicity.
+Signature is injective at prime degree. A valid triple has no internal
+opposite pair, so equality of symbol vectors is equality of residue
+multisets. The first multiset $\{1,1,m-2\}$ differs from
+$\{m-2,m-2,4\}$, $\{1,2,m-3\}$, and $\{1,3,m-4\}$ modulo $m$.
+Thus its profile has no opposite among the other slots:
+$\epsilon\ne0$ and $D=4$.
+At $m=9$, the triples $(1,2,6),(3,3,3),(8,6,4),(7,6,5)$ have profiles
+\begin{equation}\label{s02:nineprofiles}
+ \begin{pmatrix}
+ 1&1&-1&1&-1&-1\\1&-1&1&-1&1&-1\\
+ -1&-1&-1&1&1&1\\-1&1&1&-1&-1&1
+ \end{pmatrix}
+ \quad(t=1,2,4,5,7,8).
+\end{equation}
+Column sums vanish and no rows are opposite; hence $\epsilon\ne0$.
+For $s>2$, multiply residues by $3^{s-2}$ under $C_{3^s}\to C_9$.
+Profiles pull back through surjective unit reduction, preserving the
+obstruction. The upper bound is $\max\{4,3-1\}=4$.
+\end{proof}
+
+\subsection{A residue invariant}
+
+Fix $l\ge5$, $s\ge2$. Let $R:V_{l^s}\to V_l$ reduce residues,
+sending multiples of $l$ to zero. At degree $2l^s$, first apply
+\cref{s02:oddreduction}. For $t\in(\Z/l)^\times$, put
+$F_t([a])=1-2[ta]_l/l$ ($a\ne0$), $F_t([0])=0$.
+
+\begin{lemma}\label{s02:oneslot}
+Every slot at degree $l^s$ or $2l^s$ satisfies $|F_t(Rw(T))|\le1$.
+\end{lemma}
+\begin{proof}
+Odd-degree reduced triples have signature $\pm1$ or $0$ according
+as all entries are nonzero or not. Doubled all-even triples reduce to these.
+Otherwise write $(x,y,2z)$, $2\nmid xy$, $a=x/2$, $b=y/2$, $z=-a-b$:
+\begin{equation}\label{s02:fivesymbol}
+ Rw(T)=[2a]-[a]+[2b]-[b]+[-a-b]\quad\text{in }V_l.
+\end{equation}
+Absorb $t$ into residues. For nonzero $a,b,-a-b$ with positive
+representative sum $jl$, $j\in\{1,2\}$,
+\[
+ F_1([2a])-F_1([a])=-2a/l+2\mathbf1_{a>l/2},
+ \quad F_1(Rw)=1-2j+2\mathbf1_{a>l/2}+2\mathbf1_{b>l/2}.
+\]
+For $j=1$, the indicator sum is $0$ or $1$; for $j=2$, it is $1$ or $2$.
+Thus the value is $\pm1$. For $a+b=0$, it is zero.
+For $a=0\ne b$, it is $F_1([2b])-2F_1([b])=\pm1$; interchange $a,b$
+for the other case.
+\end{proof}
+
+\begin{lemma}\label{s02:primeestimate}
+For $0\ne u\in V_l$,
+$\max_t|lF_t(u)|\ge l$ if $c(u)=0$, and at least $l-2$ otherwise.
+\end{lemma}
+\begin{proof}
+For $u=\sum n_a[a]$, the integers $lF_t(u)$ satisfy
+\[
+ lF_t(u)\equiv\sum n_a\pmod2,\qquad
+ lF_t(u)\equiv-2tc(u)\pmod l.
+\]
+If $c(u)=0$, injectivity gives a nonzero multiple of $l$.
+Otherwise choose residue $2\bmod l$ in odd parity, or $1\bmod l$
+in even parity; the minimal absolute values are $l-2$ and $l-1$.
+\end{proof}
+
+\begin{proposition}\label{s02:exactlarge}
+For $l\ge5$, $s\ge2$, $m\in\{l^s,2l^s\}$,
+$D_\C(m)=l-1$, and $D_p(m)=l-1$ if $p\equiv1\pmod l$, $p\nmid m$.
+\end{proposition}
+\begin{proof}
+$R(\rho_a)=l[a\bmod l]$. Balanced relations therefore satisfy
+$Rw\in lV_l$; Frobenius differences vanish under $R$ if
+$p\equiv1\pmod l$, and doubled binary rows vanish by definition.
+For $Rw=lu\ne0$, \cref{s02:oneslot,s02:primeestimate} give
+$n\ge\max_t|F_t(lu)|\ge l-2$. Since $2\mid n$, $n\ge l-1$.
+Hence $|w|<l-1\Rightarrow Rw=0$.
+The identities $R(ww')=Rw+Rw'$, $R(w^\vee)=-Rw$, and
+$R(T,-T)=0$ preserve this vanishing under all allowed operations;
+projections, permutations, and linear combinations preserve its
+character support. A unit Aoki word has $R=l[a]\ne0$, $|w|=l-1$.
+Thus $D\ge l-1=\max\{4,l-1\}\ge D$; use \cref{s02:doubling} for $2l^s$.
+\end{proof}
+
+\section{Exact two-power bounds}\label{s02:twoexact}
+
+\begin{proposition}\label{s02:twoexactprop}
+The two-power generator degrees are those in \cref{s02:main}.
+\end{proposition}
+\begin{proof}
+\Cref{s02:twohodge,s02:twotate} give $D\le4$.
+Write $\mathcal P_H(w)=(\sum_{h\in H}\sigma_{T_i}(ht))_{i,t}$
+for the matrix of slot profiles, in the displayed unit order.
+For $m=4$, profiles are $\pm(1,-1)$.
+For $m=8$, put $A=(1,1,-1,-1)$, $B=(1,-1,1,-1)$ in unit order
+$(1,3,5,7)$. The triples $(1,1,6)$, $(1,2,5)$, $(1,3,4)$,
+$(2,2,4)$, $(2,3,3)$
+have profiles $A,B,A,B,A$; the remaining profiles are their negatives.
+Moreover
+\[
+ \rank(A,B)=2,\quad N_{\langle3\rangle}(A,B)=(2A,0),\quad
+ N_{\langle5\rangle}(A,B)=(0,2B),\quad N_{\langle-1\rangle}(A,B)=0.
+\]
+Thus the binary criterion gives $D=2$.
+
+For $m=16$, $-1\notin H\Rightarrow H\in\{1,\langle3\rangle,
+\langle5\rangle,\langle7\rangle,\langle9\rangle\}$.
+Oddness reduces profile columns to $t=1,3,5,7$.
+For $H=1$:
+\[
+ ((1,1,14),(2,12,2),(15,14,3),(15,4,13)),\qquad
+ \begin{pmatrix}1&1&1&1\\1&1&-1&-1\\-1&-1&-1&1\\-1&-1&1&-1\end{pmatrix}.
+\]
+For $H=\langle3\rangle,\langle5\rangle$, put
+\[
+ \begin{aligned}
+ w_3&=((1,2,13),(1,2,13),(4,14,14),(1,1,14)),&A_3&=(1,1,-1,-1),\\
+ w_5&=((1,2,13),(1,2,13),(6,12,14),(1,1,14)),&A_5&=(1,-1,1,-1).
+ \end{aligned}
+\]
+Then $\mathcal P_{\langle i\rangle}(w_i)=(2A_i,2A_i,-4A_i,0)$, $i=3,5$.
+For $H=\langle7\rangle,\langle9\rangle$:
+\begin{equation}\label{s02:sixteen-norms}
+ \begin{gathered}
+ w_7=((1,7,8),(11,13,8),(15,5,12),(9,3,4)),\\
+ w_9=((1,5,10),(12,14,6),(15,4,13),(11,2,3)),\\
+ \tfrac12\mathcal P_{\langle7\rangle}(w_7)=
+ \begin{pmatrix}1&1&1&1\\-1&1&1&-1\\0&-1&-1&0\\0&-1&-1&0\end{pmatrix},\qquad
+ \tfrac12\mathcal P_{\langle9\rangle}(w_9)=
+ \begin{pmatrix}0&-1&1&0\\-1&1&-1&1\\0&-1&1&0\\1&1&-1&-1\end{pmatrix}.
+ \end{gathered}
+\end{equation}
+In \cref{s02:sixteen-norms}, entries are $\tfrac12\sum_{h\in H}\sigma_T(ht)$;
+column sums vanish and $\epsilon\ne0$. Hence $D=4$.
+For $s>4$ and $-1\notin\bar H\bmod16$, coordinate-power pullback
+multiplies the reduced profiles by $|\ker(H\to\bar H)|$;
+thus $\epsilon\ne0$ persists, also over $\C$.
+
+If $p\equiv-1\pmod{16}$ but $p\not\equiv-1\pmod{2^s}$, put
+$e=v_2(p+1)$ and $n=2^{e+1}$, so $4\le e<s$ and
+$H\bmod n=H'=\{1,n/2-1\}$. Even-residue averages vanish; for odd $a$,
+\[
+ g_a(t)=\begin{cases}1,&[ta]_n<n/2,\\-1,&[ta]_n>n/2.
+ \end{cases}
+\]
+The two residues sum to $n/2$ or $3n/2$.
+Independent orbit sums for $\{\pm1\}H'$ give independent $g_a$
+by signature injectivity. Distinct orbits $a,b$ imply $a+b\ne0$;
+the valid triples
+\[
+ (a,b,-a-b),(a,b,-a-b),-(a,a,-2a),-(b,b,-2b)
+\]
+have profiles $g_a+g_b,g_a+g_b,-2g_a,-2g_b$.
+Their sum is zero and $\epsilon\ne0$; pullback gives $D\ge4$.
+If $-1\in H=\langle h\rangle$ and $|H|\ge4$, then
+$-1=h^{|H|/2}\equiv1\pmod4$, impossible. Thus
+$-1\in H\iff H=\{1,-1\}\iff p\equiv-1\pmod{2^s}$.
+For $m=2$, $H^1=0\Rightarrow D=0$.
+\end{proof}
+
+\section{Nonsplit odd residue subgroups}\label{s02:short}
+
+\begin{lemma}\label{s02:nonsplitlower}
+Under \cref{s02:nonsplitmain}, an algebraic even word with
+$N_{H_0}Rw\ne0$ has length at least $2\lceil l/(2d)\rceil$.
+Such an algebraic word exists.
+\end{lemma}
+\begin{proof}
+Distributions map into $lV_l$; $N_{H_0}$ kills Frobenius differences.
+Thus $N_{H_0}Rw=lu$ with $u\in N_{H_0}V_l$. Hence $c(u)=0$, since
+$\sum_{h\in H_0}h=0\pmod l$ for $H_0\ne1$.
+For $u\ne0$, \cref{s02:primeestimate} gives
+$\max_t|F_t(lu)|\ge l$; \cref{s02:oneslot} bounds each slot by $d$.
+Hence $dn\ge l$ and $2\mid n$, proving the bound.
+A unit Aoki row has invariant
+$l\sum_{h\in H_0}[ha]\ne0$: odd $d$ excludes opposite terms.
+The invariant survives doubling and its vanishing is preserved by all
+allowed operations, as in \cref{s02:exactlarge}.
+\end{proof}
+
+\begin{lemma}\label{s02:fullnorm}
+For $m=l^s$, $H=\langle h_0\rangle$, $-1\notin H$,
+$\ker(N_H:B_m\to V_m)=(h_0-1)B_m$.
+Words with equal full residue norm differ by associators and binary
+Frobenius relations.
+\end{lemma}
+\begin{proof}
+Cyclicity and $-1\notin H$ give odd $|H|$ and compatible sign orbits.
+On an orbit of length $r$, $N_H=(|H|/r)(\text{coefficient sum})
+(\text{orbit vector})$; hence $\ker N_H=(h_0-1)V_m$.
+For $b=(h_0-1)x\in B_m$, \cref{s02:chargenorm} gives
+$c(x)=N_Hc(y)$, so $x-N_Hy\in B_m$ with unchanged image.
+Lift through $\partial$ and apply \cref{s02:bar}; Frobenius graphs
+supply the $(h_0-1)$ differences.
+\end{proof}
+
+\begin{proposition}\label{s02:shortupper}
+Under \cref{s02:nonsplitmain}, every distribution generator can be
+replaced, using binary and quartic classes, by an algebraic word of
+length $L=(l-1)(d-2)/d+2$.
+\end{proposition}
+\begin{proof}
+Choose $h\in H$ with $\operatorname{ord}(h)=\operatorname{ord}(\bar h)=d$.
+Then $h-1,h^2-1\in(\Z/m)^\times$, so
+\begin{equation}\label{s02:geomsums}
+ \sum_{i=0}^{d-1}h^i=\sum_{i=0}^{d-1}h^{2i}=0\pmod m.
+\end{equation}
+Fix $\rho_a$, $M=m/l$, $k=v_l(a)<s-1$.
+For $j\in\F_l^\times/\langle\bar h\rangle$, put
+$j_i=\bar h^ij$, $b_i=h^i(a+j_iM)$, $s_r=\sum_{i<r}b_i$.
+Then
+\[
+ s_d=a\sum h^i+jM\sum h^{2i}=0,\qquad
+ l^{-k}s_r\equiv(a/l^k)\sum_{i<r}\bar h^i\ne0\pmod l
+ \quad(1\le r<d).
+\]
+Thus $(s_r,b_r,-s_{r+1})$, $1\le r\le d-2$, are valid triples
+with total symbol sum $\sum_i[b_i]$.
+For the ungrouped child $a$ and parent $-la$, put
+$x=(1-l)a/(h-1)$, $y=-a-x$ modulo $m$.
+Since $(1-l)/(h-1),(l-h)/(h-1)$ are units, $x,y\ne0$.
+The identity $hx+y=(h-1)x-a=-la$ validates
+$(a,x,y),(-la,-hx,-y)$; their combined norm is
+$N_H([a]-[la])$ because $N_H([x]-[hx])=0$.
+The $(l-1)/d$ chains and two triples define $w'$ with
+$|w'|=L$, $N_Hw'=N_H\rho_a$.
+By \cref{s02:fullnorm}, $w'-w_{\rm Aoki}$ consists of binary Frobenius
+and quartic relations. Hence \cref{s02:words} proves both algebraicity
+of $w'$ and the replacement assertion. Apply \cref{s02:doubling}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s02:main,s02:nonsplitmain}]
+For general $m\ge3$, let $g=\dim J_m$ and let $A_m$ be the image of
+$\Q[G_m^1]$ in $\End(J_m)\otimes\Q$. This is a commutative semisimple
+$\Q$-algebra. Over $\Q(\zeta_m)$, the character decomposition of
+$H^1(C_m)$ consists of $2g$ distinct one-dimensional spaces. Thus
+$A_m\otimes\Q(\zeta_m)\simeq\Q(\zeta_m)^{2g}$ and
+$\dim_\Q A_m=2g$. This is the CM criterion for an abelian variety.
+For $J_m^r$, the algebra $A_m^r$ acts by block diagonal endomorphisms
+and has dimension $2rg$; hence every power is also CM. The CM Hodge
+theorem \cite[Theorem 2.1]{Milne2026} proves Hodge algebraicity.
+In characteristic $p\nmid m$, the Fermat curve is smooth and its
+Jacobian is abelian. The full abelian Tate theorem
+\cite[Theorem 3.1]{Milne2026} therefore proves the Tate assertion.
+For $m=2$, the Jacobian is zero and both assertions are immediate.
+
+For the specified prime-power families, independent explicit cycle
+constructions are given by
+\cref{s02:oddhodge,s02:oddtate,s02:twohodge,s02:twotate,s02:doubling}.
+The exact complex and split bounds are
+\cref{s02:smallodd,s02:exactlarge,s02:twoexactprop}.
+Combine \cref{s02:nonsplitlower,s02:shortupper} for nonsplit bounds.
+If $d=3$, write $l=6k+1$; then
+$2\lceil l/6\rceil=2k+2=(l+5)/3=(l-1)/3+2\ge4$.
+For $-1\in H$, \cref{s02:oddtate} and the identical unit groups at
+$l^s,2l^s$ give binary generation.
+\end{proof}
+
+\begin{corollary}\label{s02:fortynine}
+At $m=49,98$, $D_p(m)=6,4,2$ according as
+$|\langle p\bmod49\rangle|\in\{1,7\}$, $\{3,21\}$, or $2\Z$.
+\end{corollary}
+\begin{proof}
+$(\Z/49)^\times\simeq\Z/42$. The first orders give trivial image
+modulo $7$, hence $D=6$ by \cref{s02:exactlarge}; the second give
+$d=3$, hence $D=4$ by \cref{s02:nonsplitmain}. Even orders contain
+$-1$, hence give $D=2$.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Aoki1987}
+N.~Aoki, \emph{Some new algebraic cycles on Fermat varieties},
+J. Math. Soc. Japan \textbf{39} (1987), no.~3, 385--396.
+\url{https://doi.org/10.2969/jmsj/03930385}.
+
+\bibitem{IrelandRosen1990}
+K.~Ireland and M.~Rosen, \emph{A Classical Introduction
+to Modern Number Theory}, second ed., Graduate Texts in
+Mathematics, vol.~84, Springer-Verlag, New York, 1990.
+
+\bibitem{Milne2026}
+J.~S.~Milne, \emph{On the Hodge, Tate, and standard conjectures for
+abelian varieties}, notes, November 29, 2026.
+\url{https://www.jmilne.org/math/xnotes/HTS.pdf}.
+
+\bibitem{Mumford1970}
+D.~Mumford, \emph{Abelian Varieties},
+Tata Institute of Fundamental Research Studies in Mathematics,
+vol.~5, Oxford University Press, London, 1970.
+
+\bibitem{ShiodaKatsura1979}
+T.~Shioda and T.~Katsura, \emph{On Fermat varieties},
+Tohoku Math. J. (2) \textbf{31} (1979), no.~1, 97--115.
+\url{https://doi.org/10.2748/tmj/1178229881}.
+
+\bibitem{Tate1966}
+J.~Tate, \emph{Endomorphisms of abelian varieties over finite fields},
+Invent. Math. \textbf{2} (1966), 134--144.
+\url{https://doi.org/10.1007/BF01404549}.
+
+\bibitem{Washington1997}
+L.~C.~Washington, \emph{Introduction to Cyclotomic Fields},
+second ed., Graduate Texts in Mathematics, vol.~83,
+Springer-Verlag, New York, 1997.
+\end{thebibliography}
+\end{document}

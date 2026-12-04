@@ -1,0 +1,867 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Congruences of CM Elliptic Curves}
+\newcommand{\PaperShortTitle}{Congruences of CM Elliptic Curves}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathop{\rm Sha}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For rational CM elliptic curves, a prime $p\ge5$, and $n\ge1$, a Galois-equivariant isomorphism $E[p^n]\simeq F[p^n]$ implies a rational prime-to-$p$ isogeny if $p\ge11$ or $n\ge2$. The depth-one cutoff is sharp. For $p>17$, the conclusion also holds with CM assumed only for $E$ if $p$ splits or ramifies in its CM field, or if $j(E)\notin\{0,1728\}$ and $j(F)\in\Z$. The proof computes integral torsion homomorphisms and uses supersingular inertia to control normalized twists. No conductor restriction is imposed.
+\end{abstract}
+
+\maketitle
+
+\section{Congruence and isogeny}\label{sec:s06}
+
+The Frey--Mazur problem asks when a torsion representation determines
+a rational isogeny class. We resolve the CM-to-CM comparison
+at every $p$-power depth and certain one-sided CM cases.
+The proof separates field recovery, integral homomorphisms, and inertia.
+
+Write $G_\Q=\operatorname{Gal}(\bar\Q/\Q)$ and
+$E\sim_pF$ if a rational isogeny $E\to F$ has degree prime to $p$.
+Here CM means geometric complex multiplication; $K_E$ is its
+imaginary quadratic endomorphism field.
+
+\begin{theorem}\label{s06:main}
+Let $E,F/\Q$ be elliptic curves, $p$ prime, and $n\ge1$.
+\begin{enumerate}
+\item If both have CM, $p\ge5$, and $(p\ge11\text{ or }n\ge2)$, then
+$E[p^n]\simeq_{G_\Q}F[p^n]\iff E\sim_pF$.
+\item If $p>17$, $E$ has CM, $E[p]\simeq_{G_\Q}F[p]$, and $p$ splits
+or ramifies in $K_E$, then $E\sim_pF$.
+\item If $p>17$, $E$ has CM, $E[p]\simeq_{G_\Q}F[p]$,
+$j(E)\notin\{0,1728\}$, and $j(F)\in\Z$, then $E\sim_pF$.
+\end{enumerate}
+At depth one the cutoff $11$ is sharp:
+$y^2=x^3+1$ and $y^2=x^3+756$ are not $\Q$-isogenous but seven-congruent.
+\end{theorem}
+
+No conductor bound is imposed. Assertion (3) uses a normalized
+quadratic twist and the finite-conductor theorem
+\cite[Theorem 1.3]{CremonaFreitas2022}. We first determine
+\begin{equation}\label{s06:reduction}
+ \Hom_\Q(E,F)/p^n\Hom_\Q(E,F)
+ \longrightarrow\Hom_{G_\Q}(E[p^n],F[p^n]).
+\end{equation}
+
+\section{CM algebras and characters}
+
+Until Section~\ref{s06:one-sided}, assume $E,F$ have CM and $p\ge5$. Write
+$G_K=\operatorname{Gal}(\bar\Q/K)$,
+$\rho_{E,p^n}:G_\Q\to\operatorname{Aut}(E[p^n])$,
+$I_p\le G_\Q$ for inertia, and $\chi_{\rm cyc}$ for the cyclotomic character.
+For $0\ne\omega_E\in H^0(E,\Omega^1)$, put $\mathcal O_E=\End_{\bar\Q}(E)$ and
+\[
+ \alpha^*\omega_E=\iota_E(\alpha)\omega_E,\quad
+ \iota_E:\mathcal O_E\hookrightarrow\bar\Q,\quad
+ K_E=\iota_E(\mathcal O_E)\otimes\Q,\quad
+ \iota_E(g\alpha g^{-1})=g\iota_E(\alpha).
+\]
+Indeed $\alpha\ne0\Rightarrow\alpha$ separable $\Rightarrow d\alpha\ne0$.
+The class-number-one theorem and order formula
+\cite{arith:Stark,SilvermanAdvanced} give
+\begin{equation}\label{s06:discriminants}
+ \operatorname{disc}\mathcal O_E\in
+ \{-3,-4,-7,-8,-11,-12,-16,-19,-27,-28,-43,-67,-163\}.
+\end{equation}
+Consequently $h(K_E)=1$, $\operatorname{cond}\mathcal O_E\in\{1,2,3\}$;
+any $p\ge5$ ramifies in at most one listed field.
+
+Fix $B/\Q$ with $\End_{\bar\Q}(B)=\mathcal O_K$; take
+$B:y^2=x^3+1$ for $K=\Q(\sqrt{-3})$ and
+$B:y^2=x^3+x$ for $K=\Q(i)$.
+Put $\mathcal O_p=\mathcal O_K\otimes\Z_p$,
+$C_n=\mathcal O_K/p^n$, $\tau(x)=\bar x$,
+$N(x)=x\bar x$, $\mu=\mathcal O_K^\times$, $w=\#\mu\in\{2,4,6\}$.
+Complex uniformization gives, since $p\nmid\operatorname{cond}\mathcal O_E$,
+\[
+ K_E=K\Longrightarrow
+ \mathcal O_E\otimes\Z_p=\mathcal O_p,\quad
+ T_pE\simeq\mathcal O_p,\quad E[p^n]\simeq C_n,\quad
+ \Hom_{\bar\Q}(B,E)\otimes\Z_p\simeq\mathcal O_p.
+\]
+A homomorphism $B\to E$ acts between free rank-one
+$\mathcal O_p$-modules on Tate modules. Complex uniformization identifies
+$\Hom_{\bar\Q}(B,E)\otimes\Z_p$ with
+$\Hom_{\mathcal O_p}(T_pB,T_pE)$: localizing the two complex
+lattices gives exactly these rank-one local lattices. Thus the
+integral Hom module is free of rank one over $\mathcal O_p$. Choose its generator modulo $p$ and lift it to
+$f_E\in\Hom_{\bar\Q}(B,E)$. Nakayama's lemma gives
+$\Hom_{\bar\Q}(B,E)\otimes\Z_p=\mathcal O_pf_E$.
+The induced Tate-module map is an isomorphism; hence
+$\ker f_E\cap B[p]=0$ and $p\nmid\deg f_E$.
+The action of $G_K$ on this Hom module is $K$-linear. Its image is
+finite because an integral basis of the Hom group is defined over a
+finite extension. Each scalar in the image therefore has finite order
+in $K^\times$, so belongs to $\mu$. With the Tate-module bases just
+chosen, equivariance of $f_E$ gives
+\[
+ g(f_E)=f_E\chi_E(g),\quad \chi_E:G_K\to\mu,\quad
+ b_n=\rho_{B,p^n}|_{G_K},\quad\rho_{E,p^n}|_{G_K}=\chi_Eb_n.
+\]
+For $\alpha\in K^\times$, $g(f_E\alpha)=(f_E\alpha)\chi_E(g)$.
+Also $p\nmid w\Rightarrow\mu\hookrightarrow C_1^\times$.
+Set $r_n=\bar b_n/b_n$ and $d=p-1,p+1,p$ for split, inert, ramified $p$.
+
+\begin{lemma}\label{s06:reference-image}
+$\#r_1(G_K)=d$. For $w\in\{4,6\}$ and $n\ge2$,
+$\exists g\in G_K$, $v\in C_2^\times$:
+$r_n(g)\equiv1+pv\pmod{p^2}$.
+\end{lemma}
+\begin{proof}
+Respectively,
+\[
+ C_1=\F_p^2,\ \F_{p^2},\ \F_p[\epsilon]/(\epsilon^2),\qquad
+ C_1^\tau=\F_p,\qquad
+ C_1^\times/\F_p^\times\hookrightarrow C_1^\times,
+ \quad[u]\mapsto\bar u/u.
+\]
+The kernel of $u\mapsto\bar u/u$ consists exactly of the invertible
+fixed elements, namely $\F_p^\times$. Thus the quotient injects as
+stated. Its order is $(p-1)^2/(p-1)=p-1$, $(p^2-1)/(p-1)=p+1$,
+or $p(p-1)/(p-1)=p$ in the three cases.
+For $w=2$, Weber's ray-class theorem
+\cite[Theorem II.5.6]{SilvermanAdvanced}, also at ramified $p$, gives
+\[
+ b_1(G_K)\mu=C_1^\times,\qquad
+ \mu=\{\pm1\}\subset\F_p^\times
+ \Longrightarrow\#r_1(G_K)=d.
+\]
+For $w=4,6$, $\Delta(B)=-64,-432$; hence $B$ is good at $p\ge5$.
+CM reduction and the Weil pairing \cite[Chapter II]{SilvermanAdvanced} give
+\[
+ p\text{ split}\Longrightarrow
+ \rho_{B,p^n}|_{I_p}\simeq
+ \begin{pmatrix}\chi_{\rm cyc}&0\\0&1\end{pmatrix},\qquad
+ \chi_{\rm cyc}(I_p)=(\Z/p^n)^\times,
+\]
+so $\#r_1(I_p)=p-1$ and $1+p\in\im(r_n|_{I_p})$.
+
+At inert $p$, $\widetilde B$ is supersingular. Thus
+\[
+ \widetilde B[p^\infty](\bar\F_p)=0,\qquad
+ [p](T)=pT+\sum_{i\ge2}a_iT^i,\qquad
+ a_2,\ldots,a_{p^2-1}\in p\Z_p,\quad a_{p^2}\in\Z_p^\times.
+\]
+Set $\nu_0=(p^2-1)^{-1}$. For $\operatorname{ord}(P)=p^j$,
+$\nu=v_p(t(P))>0$. Comparing the terms of $[p](t(P))$ gives
+\[
+ \begin{aligned}
+ j=1&:\ [p](t(P))=0\Rightarrow1+\nu=p^2\nu\Rightarrow\nu=\nu_0;\\
+ j>1,\ \nu\ge\nu_0&:\ v_p(t(pP))\ge p^2\nu_0>\nu_0
+                          \quad\text{contrary to induction};\\
+ j>1,\ \nu<\nu_0&:\ v_p(t(pP))=p^2\nu
+                          \Rightarrow\nu=p^{-2j+2}\nu_0.
+ \end{aligned}
+\]
+For $2\le i<p^2$, $v_p(a_it^i)\ge1+i\nu>1+\nu$.
+For $i>p^2$, $v_p(a_it^i)\ge i\nu>p^2\nu$.
+The series converges because $\nu>0$. If $1+\nu\ne p^2\nu$,
+the smaller valuation is unique, so it equals the valuation of the sum.
+If they agree, the sum has valuation at least their common value.
+These alternatives justify the three cases above. Over the maximal unramified
+local field, with ramification index $e_j$,
+\[
+ \nu\in e_j^{-1}\Z\Rightarrow
+ p^{2j-2}(p^2-1)\le e_j\le\#(I_pP)\le\#C_j^\times
+ =p^{2j-2}(p^2-1).
+\]
+All inequalities are therefore equalities. A point of exact order
+$p^j$ is a generator of the free rank-one $C_j$-module at an inert
+prime. Its stabilizer in $C_j^\times$ is trivial. The inertia orbit
+has size $\#C_j^\times$, so $b_j(I_p)=C_j^\times$.
+Applying $u\mapsto\bar u/u$ at $j=1$ gives
+$\#r_1(I_p)=p+1$.
+Choose $\bar\theta=-\theta$, $\theta\in\mathcal O_p^\times$. Then
+$\overline{1+p\theta}/(1+p\theta)\equiv1-2p\theta\pmod{p^2}$,
+with $-2\theta\in\mathcal O_p^\times$.
+\end{proof}
+
+\section{Recovery of the CM field}
+
+\begin{lemma}\label{s06:field-recovery}
+For rational CM curves and $p\ge5$,
+\[
+ E[p]\simeq_{G_\Q}F[p]\Rightarrow K_E=K_F;\qquad
+ K_E\ne K_F\Rightarrow
+ \Hom_{G_\Q}(E[p^n],F[p^n])=0\quad(n\ge1).
+\]
+\end{lemma}
+\begin{proof}
+Put $\psi_E=\mathbb P\rho_{E,p}$ and let $c$ be complex conjugation.
+The rotation character is $r_1\chi_E^{-2}$, so
+\[
+ \begin{gathered}
+ R_m:=\psi_E(G_K)=\langle r\rangle\simeq\Z/m,\qquad
+ \#\chi_E^2(G_K)\mid w/2\Rightarrow d\le mw/2,\\
+ \psi_E(G_\Q)=D_m=R_m\rtimes\langle c\rangle,\qquad crc^{-1}=r^{-1}.
+ \end{gathered}
+\]
+At ramified $p$, $c\epsilon c^{-1}=-\epsilon$.
+For $m>2$,
+\[
+ \begin{gathered}
+ x\notin R_m\Rightarrow x^2=1,\qquad\operatorname{ord}(r)=m>2,\\
+ R_m=\langle x\in D_m:\operatorname{ord}(x)>2\rangle,\qquad
+ G_K=\psi_E^{-1}(R_m).
+ \end{gathered}
+\]
+Thus the representation determines $K$. The remaining bounds are listed
+in \eqref{s06:rotation-cases}.
+\begin{equation}\label{s06:rotation-cases}
+ \begin{array}{c|c}
+ w=2&m=d\ge4\\
+ p\ge11&m\ge2d/w>2\\
+ p=7,\ m=2&K=\Q(\sqrt{-3})\\
+ p=5,\ m=2&K\in\{\Q(i),\Q(\sqrt{-3})\}.
+ \end{array}
+\end{equation}
+For $p=5$, a distinct-field coincidence would imply
+\[
+ M:=\bar\Q^{\ker\psi_E}=\bar\Q^{\ker\psi_F},\quad
+ [M:\Q]=4,\quad K_EK_F\subseteq M
+ \Rightarrow M=\Q(i,\sqrt{-3})\Rightarrow\psi_E(I_5)=1.
+\]
+The inertia orders in \eqref{s06:inertia-cases} contradict this conclusion.
+\begin{equation}\label{s06:inertia-cases}
+ \begin{array}{c|cc}
+ K&\operatorname{ord}(r_1(I_5))&\operatorname{ord}(\chi_E^2(I_5))\mid\\\hline
+ \Q(i)&4&2\\
+ \Q(\sqrt{-3})&6&3
+ \end{array}
+ \quad\Longrightarrow\quad\psi_E(I_5)\ne1.
+\end{equation}
+
+At unramified $p$, a nonscalar rotation has two eigenlines
+$\ell_1,\ell_2$ over $\bar\F_p$, with $c\ell_1=\ell_2\ne\ell_1$.
+Therefore no line is $G_\Q$-stable: $E[p]$ is absolutely irreducible.
+At ramified $p$, the nontrivial unipotent rotation has one invariant line.
+Distinct fields cannot both ramify. Thus, for $0\ne f:E[p]\to F[p]$,
+\[
+ E[p]\text{ irreducible}\Rightarrow\ker f=0;\qquad
+ F[p]\text{ irreducible}\Rightarrow\im f=F[p].
+\]
+Either gives $f$ invertible, contradicting field recovery.
+For the induction in $n$, choose compatible $\Z/p^n$-bases of
+the two torsion modules. If the reduction of the matrix of $f$ is
+zero, write that matrix as $pM'$. The equation
+$\rho_F(g)pM'=pM'\rho_E(g)$ modulo $p^n$ is equivalent to the
+intertwining equation for $M'$ modulo $p^{n-1}$.
+Thus $M'$ defines a map at level $n-1$. The residual result and
+induction make $M'$ zero, so $f=0$ at every level.
+\end{proof}
+
+\section{Integral homomorphisms}
+
+Assume $K_E=K_F=K$, and put $\mathcal H=\Hom_{\bar\Q}(E,F)$.
+Unique factorization through $[p^n]$ gives
+\[
+ f|_{E[p^n]}=0\iff f=[p^n]f',\qquad
+ gf=f\iff gf'=f'\quad(f=[p^n]f').
+\]
+The factor $f'$ is unique because the Hom group is torsion-free.
+If $f$ is rational, $p^n(gf'-f')=0$ therefore implies $gf'=f'$.
+Consequently the kernel on rational Hom is exactly
+$p^n\Hom_\Q(E,F)$, proving injectivity.
+Geometric reduction is
+$G_\Q$-equivariant, and
+\[
+ \mathcal H/p^n\hookrightarrow\Hom_{C_n}(E[p^n],F[p^n]),\qquad
+ \#(\mathcal H/p^n)=p^{2n}=\#\Hom_{C_n}(E[p^n],F[p^n]),
+\]
+so the injection is an isomorphism.
+
+\begin{theorem}\label{s06:exceptional}
+The cokernel of \eqref{s06:reduction} is nonzero precisely for
+\[
+ (K,p)\in\{(\Q(\sqrt{-3}),5),(\Q(\sqrt{-3}),7),(\Q(i),5)\}
+\]
+subject to
+\begin{equation}\label{s06:character-test}
+ r_1=\chi_E\chi_F\quad\text{on }G_K.
+\end{equation}
+Then $\Hom_\Q(E,F)=0$ and
+$\Hom_{G_\Q}(E[p^n],F[p^n])\simeq\F_p$.
+Nonzero depth-one maps are isomorphisms; at $n\ge2$ the maps are
+\(\iota_F\circ f\circ[p^{n-1}]\), where \(f:E[p]\to F[p]\) is equivariant and \(\iota_F:F[p]\hookrightarrow F[p^n]\) is inclusion.
+
+Otherwise \eqref{s06:reduction} is an isomorphism.
+\end{theorem}
+\Cref{s06:exception-diagram} illustrates the factorization at depth \(n\ge2\).
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ E[p^n]\arrow[r,"{[p^{n-1}]}"]&E[p]\arrow[r,"f"]
+ &F[p]\arrow[r,hook]&F[p^n].
+ \end{tikzcd}
+\)
+\caption{Factorization of an exceptional torsion map through the first torsion level.}
+\label{s06:exception-diagram}
+\end{figure}
+\begin{proof}
+At unramified $p$, reference conjugation satisfies
+$J^2=1$, $Ja=\bar aJ$. Choose $\bar\theta=-\theta\in C_n^\times$.
+Then $C_n=(\Z/p^n)\langle1,\theta\rangle$ and
+\[
+ \begin{aligned}
+ T\theta=\theta T&\Rightarrow T(a)=aT(1)\ (a\in C_n)\Rightarrow T\in C_n,\\
+ T\theta=-\theta T&\Rightarrow TJ\in C_n\Rightarrow T\in C_nJ.
+ \end{aligned}
+\]
+Hence $(1\pm\operatorname{Ad}\theta)/2$ project onto
+$\End_{\Z/p^n}(C_n)=C_n\oplus C_nJ$.
+Here $\operatorname{Ad}\theta(T)=\theta T\theta^{-1}$, and
+$(\operatorname{Ad}\theta)^2=1$ because $\theta^2$ is scalar.
+The two projectors are defined because $2$ is invertible modulo $p^n$.
+Both summands are Galois-stable: conjugation by a Galois element
+changes the $K$-action on source and target by the same automorphism.
+Thus equivariance may be imposed on the two summands separately.
+
+Linear equivariance is
+\[
+ a(\chi_E(g)-\chi_F(g))=0\ (g\in G_K),\qquad
+ \chi_E\ne\chi_F\Rightarrow\exists g:\chi_E(g)-\chi_F(g)\in C_n^\times
+ \Rightarrow a=0.
+\]
+For $\chi_E=\chi_F$, $\mathcal H^{G_K}=\mathcal H$.
+Given $\bar h\in(\mathcal H/p^n)^{\langle c\rangle}$, lift $h\in\mathcal H$
+and choose $2m\equiv1\pmod{p^n}$, $m\in\Z$. Then
+\[
+ h_0=m(h+c(h)),\quad ch_0=h_0,\quad
+ h_0\bmod p^n=2m\bar h=\bar h,\quad h_0\in\Hom_\Q(E,F).
+\]
+Conjugate-linear equivariance is
+\begin{equation}\label{s06:antilinear-equation}
+ b\overline{\chi_E(g)b_n(g)}=\chi_F(g)b_n(g)b
+ \iff b(r_n(g)-\chi_E(g)\chi_F(g))=0.
+\end{equation}
+For $u\ne v$ in $C_1^\times$ with $N(u)=N(v)=1$, $u-v$ is a unit;
+in the split case $u=(t,t^{-1})$, $v=(s,s^{-1})$, $t\ne s$.
+Therefore
+\[
+ \neg\eqref{s06:character-test}\Rightarrow b=0;\qquad
+ \eqref{s06:character-test}\Rightarrow d\mid w
+ \Rightarrow(K,p)\text{ is listed and }d=w.
+\]
+Moreover $\chi_E=\chi_F\Rightarrow d=\operatorname{ord}(\chi_E^2)\mid w/2$,
+which is impossible. Thus $\Hom_\Q(E,F)=0$.
+
+After imposing $G_K$-equivariance, it remains to impose complex
+conjugation. On the conjugate-linear coefficients it acts as
+$b\mapsto u\bar b$ for some $u\in C_1^\times$. Its square is the
+identity, so $u\bar u=1$. Hence the remaining equation is
+$b=u\bar b$, $N(u)=1$.
+The cases in \eqref{s06:norm-one-cases} give
+$\im(x\mapsto x/\bar x)=\ker N$.
+\begin{equation}\label{s06:norm-one-cases}
+ \begin{array}{c|c}
+ C_1=\F_p^2&(x,y)/\overline{(x,y)}=(x/y,y/x)\\
+ C_1=\F_{p^2}&\#\im(x\mapsto x/x^p)=(p^2-1)/(p-1)=p+1=\#\ker N.
+ \end{array}
+\end{equation}
+Write $u=x/\bar x$. Then
+$b=u\bar b\iff b/x=\overline{b/x}\iff b\in x\F_p$,
+and $x\F_p^\times\subset C_1^\times$.
+For $n\ge2$, Lemma~\ref{s06:reference-image} gives
+\[
+ \begin{gathered}
+ r_n(g)\equiv1+pv\pmod{p^2},\quad v\in C_2^\times,\quad
+ (\chi_E\chi_F)(g^w)=1,\\
+ r_n(g^w)-1\equiv wpv\pmod{p^2}\Rightarrow
+ b\in p^{n-1}C_n,\qquad b=p^{n-1}b_0.
+ \end{gathered}
+\]
+Cancellation reduces equivariance to the depth-one equations for $b_0$.
+Thus \cref{s06:exception-diagram} holds and its restriction to
+$E[p^{n-1}]$ is zero.
+
+At ramified $p$, $w=2$. If $\chi_E\ne\chi_F$, some $g\in G_K$ gives
+$\rho_{E,p}(g)=\lambda I+N$, $\rho_{F,p}(g)=-\lambda I+N'$,
+where $\lambda\in\F_p^\times$ and $N^2=(N')^2=0$.
+On the space of matrices put $D(f)=N'f-fN$. Left multiplication
+by $N'$ and right multiplication by $N$ commute, and each has square
+zero. Expanding their difference cubed gives $D^3=0$.
+An intertwiner satisfies $2\lambda f=D(f)$, so
+$(2\lambda)^3f=D^3(f)=0$. Since $2\lambda\ne0$ in $\F_p$, this forces
+$f=0$.
+Induction with $f=pf'$ gives vanishing at every depth.
+If $\chi_E=\chi_F$, Lemma~\ref{s06:reference-image} gives
+\[
+ \F_p[\rho_{E,p}(G_K)]=C_1,\qquad
+ T\in\operatorname{Cent}(C_1)\Rightarrow T(a)=aT(1)
+ \Rightarrow\operatorname{Cent}(C_1)=C_1.
+\]
+Every residual equivariant map is therefore $C_1$-linear and comes
+from $\mathcal H/p\mathcal H$. Averaging a lift under complex
+conjugation, with an integer inverse of $2$ modulo $p$, gives a
+rational lift $h$. For a level-$n$ map $f$, choose such an $h$ lifting
+its reduction modulo $p$. The matrix $f-h$ is divisible by $p$;
+division gives an equivariant matrix modulo $p^{n-1}$, as in the
+preceding induction. By induction it is the reduction of a rational
+map $h'$. Then $h+ph'$ lifts $f$ modulo $p^n$.
+\end{proof}
+
+\section{The isogeny criterion and sharpness}
+
+\begin{proof}[Theorem~\ref{s06:main}(1)]
+Field recovery gives $K_E=K_F$. For a torsion isomorphism $f$,
+Theorem~\ref{s06:exceptional} gives a rational $\phi$ with
+$f=\phi|_{E[p^n]}+e$, where $e=0$ if $p\ge11$ and $e\bmod p=0$ if $n\ge2$.
+Hence
+\[
+ \phi|_{E[p]}=f\bmod p\Rightarrow
+ \phi\ne0,\quad\ker\phi\cap E[p]=0\Rightarrow p\nmid\deg\phi.
+\]
+Conversely, $p\nmid\deg\phi$ gives
+$\ker\phi\cap E[p^n]=0$ and $\#E[p^n]=\#F[p^n]=p^{2n}$,
+so $\phi|_{E[p^n]}$ is invertible.
+\end{proof}
+
+Let $K=\Q(\zeta)$, $\zeta^2+\zeta+1=0$, and $B:y^2=x^3+1$.
+The explicit seven-congruence also occurs in
+\cite[Theorem 1.2]{CremonaFreitas2022}. We derive the character
+identity needed here directly.
+For $a(x,y)=(\zeta x,y)$, $\deg(2-a)=7$.
+Choose $0\ne P\in\ker(2-a)$ and put $z=x(P)^3$, $t=y(P)/x(P)$.
+Both coordinates are nonzero, since $P$ has order seven. Duplication gives
+\[
+ \frac{z-8}{4(z+1)}=\zeta,\quad
+ z=\frac{8+4\zeta}{1-4\zeta},\quad
+ t^6=\frac{(z+1)^3}{z^2},\quad
+ N(z)=\frac{16}{7},\quad N(z+1)=\frac{27}{7}.
+\]
+A CM unit of tangent scalar $\epsilon$ sends $t$ to $\epsilon^{-1}t$.
+Conjugation $c$ interchanges the two seven-isogeny kernels; reduction
+at the conjugate prime inverts $\mu_6$. Hence $t\,c(t)$ has character
+$r_1=\bar b_1/b_1$. For $B_s:y^2=x^3+s$ and $d^6=s$, the map
+$(x,y)\mapsto(d^2x,d^3y)$ has tangent scalar $d^{-1}$, so
+$\chi_s=(g\mapsto g(d)/d)^{-1}$. Now
+\[
+ (t\,c(t))^6=\frac{3^9}{2^8\cdot7},\qquad
+ \frac{2^8\cdot7}{3^9}=756\left(\frac29\right)^6.
+\]
+Thus $\chi_{756}=r_1$, and \eqref{s06:character-test} gives
+$B[7]\simeq B_{756}[7]$ but $\Hom_\Q(B,B_{756})=0$.
+More generally $\chi_s\chi_{756/s}=r_1$, so
+$B_s[7]\simeq B_{756/s}[7]$. Equality of their characters would make
+a character of order six a square of a $\mu_6$-character, whose order
+divides three; hence they are not $\Q$-isogenous.
+
+\section{One-sided CM}\label{s06:one-sided}
+
+The modular-curve inputs are
+\[
+ \begin{aligned}
+ X_{\rm split}^+(p)(\Q)\setminus\{\text{cusps}\}&\subseteq\{\text{CM points}\}
+ &&(p\ge17),\\
+ X_0(p)(\Q)\setminus\{\text{cusps}\}&\subseteq\{\text{CM points}\}
+ &&(p=19,43,67,163).
+ \end{aligned}
+\]
+The first is Bilu--Parent--Rebolledo via $X_0^+(p^2)$
+\cite[Theorem 1.1]{arith:BPR}; the second is the prime-isogeny
+classification \cite{arith:Mazur}.
+
+\begin{proof}[Theorem~\ref{s06:main}(2)]
+At split $p$, let $\{\ell_1,\ell_2\}\subset\mathbb P(E[p])$ be the
+Galois-stable pair of CM eigenlines. A torsion isomorphism $f$ gives
+\[
+ (F,\{f\ell_1,f\ell_2\})\in X_{\rm split}^+(p)(\Q)
+ \setminus\{\text{cusps}\}\Rightarrow F\text{ has CM}.
+\]
+At ramified $p>17$, \eqref{s06:discriminants} gives
+$p\in\{19,43,67,163\}$. For the unique nilpotent line $\ell$,
+\[
+ (F,f\ell)\in X_0(p)(\Q)\setminus\{\text{cusps}\}
+ \Rightarrow F\text{ has CM}.
+\]
+In both cases (1) gives $E\sim_pF$.
+\end{proof}
+
+Fix $p>17$, $\pi^{p^2-1}=p$, and the level-two tame character
+$\lambda(g)=\operatorname{res}(g(\pi)/\pi)$ on $I_p$.
+Its image is $\F_{p^2}^\times$.
+
+\begin{lemma}\label{s06:local-rigidity}
+Suppose $B/\Q_p$ has good supersingular reduction and
+$B[p]|_{I_p}\simeq\F_{p^2}(\lambda)$ as $\F_p$-representations.
+Then
+$j(F_0)\in\Z_p$, $F_0[p]|_{I_p}\simeq B[p]|_{I_p}$ imply good
+reduction of $F_0/\Q_p$.
+\end{lemma}
+\begin{proof}
+For a minimal short model $y^2=x^3+Ax+C$, set
+$\delta=v_p(\Delta)$ and $N=p^2-1$. The invariant formulas give
+\[
+ j=\frac{-1728(4A)^3}{\Delta}\in\Z_p\Rightarrow3v_p(A)\ge\delta,
+ \qquad\Delta=-16(4A^3+27C^2)\Rightarrow2v_p(C)\ge\delta.
+\]
+For the second implication, if $2v_p(C)<\delta\le3v_p(A)$,
+the two terms in $4A^3+27C^2$ have distinct valuations. The sum
+then has valuation $2v_p(C)$, contradicting its valuation $\delta$.
+Put $L=\Q_p(p^{1/12})$, $u=\pi^{\delta N/12}=p^{\delta/12}$, and
+$(x',y')=(u^{-2}x,u^{-3}y)$. Then
+\[
+ v_p(Au^{-4})\ge0,\quad v_p(Cu^{-6})\ge0,\quad
+ v_p(\Delta u^{-12})=0.
+\]
+Thus $F_0/L$ has good reduction. For $J=\rho(I_L)\subset\F_{p^2}^\times$,
+\[
+ \#J\ge N/[L:\Q_p]\ge N/12>p-1
+ \Rightarrow J\not\subset\F_p^\times
+ \Rightarrow\F_p[J]=\F_{p^2}.
+\]
+Hence $F_0[p]|_{I_L}$ is irreducible. Ordinary reduction would give
+a stable one-dimensional subgroup from the connected part of the
+$p$-divisible group. This contradicts irreducibility, so reduction
+is supersingular. Consequently every $p$-torsion point reduces to the
+identity and has a formal parameter of positive valuation.
+
+Set $t'=-x'/y'$ and
+$V_r=\{0\}\cup\{P\ne0:v_p(t'(P))\ge r\}$.
+The integral formal group law preserves the lower bound $r$ under
+addition, inverse, and multiplication by an integer. Its coefficients
+are defined over $L$, so inertia preserves that bound as well.
+Thus $V_r$ is an $I_L$-stable $\F_p$-subspace.
+Thus $V_r\in\{0,F_0[p]\}$: all nonzero $t'(P)$ have one valuation $\nu$.
+Weierstrass preparation writes $[p](T)/T$ as a unit power series
+times a monic distinguished polynomial of degree $N$. Its roots
+are exactly the nonzero $p$-torsion parameters, each with multiplicity
+one in characteristic zero. The unit has constant term a unit,
+whereas $([p](T)/T)|_{T=0}=p$. The product of the roots therefore has
+valuation one. Since their valuations are equal,
+\[
+ N\nu=\sum_{P\in F_0[p]\setminus0}v_p(t'(P))=1,
+ \qquad\nu=1/N.
+\]
+Define $\eta(P)=\operatorname{res}(t'(P)/\pi)$. Higher formal-law terms
+have valuation $\ge2/N>1/N$, hence
+\[
+ \eta(P+Q)=\eta(P)+\eta(Q),\qquad
+ \eta(P)=0\Rightarrow v_p(t'(P))>1/N\Rightarrow P=0.
+\]
+For $g\in I_p$,
+\[
+ t'(gP)=\frac{u}{g(u)}g(t'(P)),\qquad
+ \eta(gP)=\lambda(g)^k\eta(P),\qquad k=1-\delta N/12.
+\]
+The map $\eta$ is injective and intertwines inertia with multiplication
+by $\lambda^k$. Its kernel as an inertia action is therefore
+$\ker\lambda^k$. The assumed isomorphism with $B[p]$ identifies
+that kernel with $\ker\lambda$. Hence
+$\operatorname{ord}(\lambda^k)=N$.
+Consequently $\im\eta$ is a one-dimensional $\F_{p^2}$-space, and
+\[
+ \{\lambda^k,\lambda^{kp}\}=\{\lambda,\lambda^p\}
+ \Rightarrow k\equiv1\text{ or }p\pmod N.
+\]
+The second case gives $N/12\mid p-1$, impossible since $p+1>12$.
+The first gives $12\mid\delta$. Therefore
+\[
+ \delta>0\Rightarrow v_p(A)\ge4,\ v_p(C)\ge6
+ \Rightarrow (p^{-2}x,p^{-3}y)\text{ is integral with smaller }v_p(\Delta),
+\]
+contrary to minimality. Hence $\delta=0$.
+\end{proof}
+
+For a good CM curve at inert $p$, the formal calculation in
+Lemma~\ref{s06:reference-image} gives
+$v_p(t(P))=1/(p^2-1)$ for $P\ne0$. The same additive injective
+residue map has character $\lambda$, since $t$ is defined over
+$\Q_p$. Thus its inertia representation is exactly the lemma's input.
+
+\begin{lemma}\label{s06:conductor-comparison}
+For integral-$j$ curves with isomorphic $p$-torsion, $p>17$,
+$f_q(E)=f_q(F)$ for every $q\ne p$, where
+$N(E)=\prod_q q^{f_q(E)}$ is the conductor.
+\end{lemma}
+\begin{proof}
+Put $V_p(E)=T_pE\otimes\Q_p$ and $V_p(F)=T_pF\otimes\Q_p$.
+Potential good reduction gives finite inertia images in origin-preserving
+automorphism groups, of order $2^a3^b$ \cite{SilvermanAEC,SilvermanAdvanced}.
+For any ramification subgroup $J\le I_q$, its common image $H$ on
+$T_pE\oplus T_pF$ therefore has $p\nmid\#H$.
+The projector $e_H=(\#H)^{-1}\sum_{h\in H}h$ gives
+\[
+ \begin{gathered}
+ (T_pE)^H/p\simeq E[p]^H,\qquad (T_pF)^H/p\simeq F[p]^H,\\
+ \dim V_p(E)^J=\dim E[p]^J=\dim F[p]^J=\dim V_p(F)^J.
+ \end{gathered}
+\]
+Indeed $e_H$ is an idempotent over $\Z_p$, so its image is a direct
+summand of the Tate module. Reduction modulo $p$ preserves its rank
+and gives the corresponding averaging projector on $E[p]$.
+The same holds for $F$. The given residual isomorphism identifies
+the two invariant subspaces for every $J$.
+For the upper ramification groups $I_q^u$, the Artin conductor formula is
+\[
+ f_q(E)=2-\dim V_p(E)^{I_q}
+       +\int_0^\infty(2-\dim V_p(E)^{I_q^u})\,du.
+\]
+Every term agrees for $E,F$, so $f_q(E)=f_q(F)$.
+\end{proof}
+
+\section{Integral invariants and twists}
+
+For nonspecial rational CM invariants use Table~\ref{s06:models};
+its entries follow from the Weierstrass invariant formulas.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rll}
+$j$&$(a_1,a_2,a_3,a_4,a_6)$&$\Delta$\\\hline
+$-3375$&$(1,-1,0,-2,-1)$&$-7^3$\\
+$8000$&$(0,4,0,2,0)$&$2^9$\\
+$-32768$&$(0,-1,1,-7,10)$&$-11^3$\\
+$54000$&$(0,6,0,-3,0)$&$2^8 3^3$\\
+$287496$&$(0,-6,0,1,0)$&$2^9$\\
+$-884736$&$(0,0,1,-38,90)$&$-19^3$\\
+$-12288000$&$(0,0,0,-120,506)$&$-2^6 3^5$\\
+$16581375$&$(0,-42,0,-7,0)$&$2^{12}7^3$\\
+$-884736000$&$(0,0,1,-860,9707)$&$-43^3$\\
+$-147197952000$&$(0,0,1,-7370,243528)$&$-67^3$\\
+$-262537412640768000$&$(0,0,1,-2174420,1234136692)$&$-163^3$
+\end{tabular}
+\caption{Reference models: coefficient tuple and discriminant.}
+\label{s06:models}
+\end{table}
+
+The bounds $f_2\le8$, $f_3\le5$, and $f_q\le2$ for $q>3$
+\cite[Chapter IV]{SilvermanAdvanced} give
+$N(B)\le\max(2^8 3^5,2^8 7^2,163^2)=62208$.
+Every listed $B$ is good at inert $p>17$: its possible bad primes
+above $17$ are $19,43,67,163$, all ramified in its CM field.
+Cremona--Freitas prove
+\cite[Theorem 1.3]{CremonaFreitas2022}
+\[
+ p>17,\quad\max(N(B),N(F_0))\le500000,\quad B[p]\simeq F_0[p]
+ \Rightarrow B\sim_\Q F_0.
+\]
+Here $\sim_\Q$ denotes rational isogeny.
+
+\begin{proof}[Theorem~\ref{s06:main}(3)]
+By (2), assume $p$ inert. Since $j(E)\ne0,1728$, write $E=B^\chi$
+for quadratic $\chi$ and set $F_0=F^\chi$. Then
+\[
+ B[p]\simeq_{G_\Q}F_0[p],\quad j(F_0)=j(F)\in\Z,\quad
+ \begin{cases}
+ f_p(F_0)=f_p(B)=0,&\text{Lemma~\ref{s06:local-rigidity}},\\
+ f_q(F_0)=f_q(B)\ (q\ne p),&\text{Lemma~\ref{s06:conductor-comparison}}.
+ \end{cases}
+\]
+Thus $N(F_0)=N(B)\le62208<500000$. The cited theorem gives
+$B\sim_\Q F_0$, hence $E\sim_\Q F$. Therefore $F$ has CM,
+and (1) gives $E\sim_pF$.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{CremonaFreitas2022}
+J. E. Cremona and N. Freitas, Global methods for the symplectic type
+of congruences between elliptic curves, \emph{Rev. Mat. Iberoam.}
+\textbf{38} (2022), no. 1, 1--32.
+\href{https://doi.org/10.4171/RMI/1269}{doi:10.4171/RMI/1269}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+\url{https://doi.org/10.1007/978-1-4612-0851-8}.
+
+\bibitem{arith:BPR}
+Y. Bilu, P. Parent, and M. Rebolledo, Rational points on
+$X_0^+(p^r)$, \emph{Ann. Inst. Fourier (Grenoble)}
+\textbf{63} (2013), no. 3, 957--984.
+\href{https://doi.org/10.5802/aif.2781}{doi:10.5802/aif.2781}.
+
+\bibitem{arith:Mazur}
+B. Mazur, Rational isogenies of prime degree, with an appendix by
+D. Goldfeld, \emph{Invent. Math.} \textbf{44} (1978), 129--162.
+\href{https://doi.org/10.1007/BF01390348}{doi:10.1007/BF01390348}.
+
+\bibitem{arith:Stark}
+H. M. Stark, A complete determination of the complex quadratic
+fields of class-number one, \emph{Michigan Math. J.}
+\textbf{14} (1967), no. 1, 1--27.
+\url{https://doi.org/10.1307/mmj/1028999653}.
+\end{thebibliography}
+\end{document}

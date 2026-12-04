@@ -1,0 +1,970 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Exact Arithmetic in a Cyclotomic Tower}
+\newcommand{\PaperShortTitle}{Exact Arithmetic in a Cyclotomic Tower}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathcal{X}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $E:y^2+y=x^3-7x+6$, $p=5077$, and the cyclotomic layers $[\Q_j:\Q]=p^j$, we prove $\rank E(\Q_j)=3$ and $\Sha(E/\Q_j)[p^\infty]\simeq(\Z/p^j\Z)^2$ for all $j\ge0$. The points $(-3,0),(1,0),(0,2)$ have index prime to $p$ in $E(\Q)/E(\Q)_{\mathrm{tors}}$. Modular-symbol congruences and a cyclotomic height determinant determine the characteristic ideal. Exact control and integral binomial identities determine every finite-layer quotient. More generally, if $T^eM\subseteq pM$ for some $e<p-1$ on a finite free $\Z_p$-module, then $((1+T)^{p^j}-1)M=p^jTM$ for all $j\ge0$. This gives every quotient from the Smith invariants of $T$, without a saturation hypothesis or a rank bound.
+\end{abstract}
+
+\maketitle
+
+\section{The tower}\label{sec:s10}
+
+Fix $p=5077$, the cyclotomic extension $\Q_\infty/\Q$ with
+$\Gamma=\operatorname{Gal}(\Q_\infty/\Q)\simeq\Z_p$, and
+$\Q_j=\Q_\infty^{p^j\Gamma}$. Write
+$\Sha(A/F)=\ker(H^1(F,A)\to\prod_vH^1(F_v,A))$ and
+$B[p^\infty]=\bigcup_{n\ge0}\ker([p^n]:B\to B)$.
+Write $c_v$ for the Tamagawa number at $v$.
+We determine every layer's rank and $p$-primary Tate--Shafarevich group.
+Modular symbols give the characteristic ideal; exact control gives
+the required integral matrix quotients.
+
+\begin{theorem}\label{s10:main}
+For
+\begin{equation}\label{s10:curve}
+ E:y^2+y=x^3-7x+6
+\end{equation}
+one has
+\begin{equation}\label{s10:groups}
+ \forall j\ge0:\qquad
+ \rank E(\Q_j)=3,\qquad
+ \Sha(E/\Q_j)[p^\infty]\simeq(\Z/p^j\Z)^2.
+\end{equation}
+With $P=(-3,0)$, $Q=(1,0)$, $R=(0,2)$, and
+$\overline E=E(\Q)/E(\Q)_{\mathrm{tors}}$,
+$p\nmid[\overline E:\langle P,Q,R\rangle]$.
+\end{theorem}
+
+The external inputs are \cite[Theorems 6.1 and 7.3]{SteinWuthrich2013}
+and \cite[Proposition 4.14]{Greenberg1999}.
+
+\section{Reduction and Galois image}
+
+The invariant formulas give
+$\Delta=p$, $c_4=336$, $c_6=-5400$.
+Thus $E$ is minimal, good at $v\ne p$, and of type $I_1$ at $p$.
+Since $5400^{2538}\equiv-1\pmod p$, the latter is nonsplit:
+$c_p=1$ and $\#E_{\mathrm{ns}}(\F_p)=p+1$.
+Put $G_\Q=\operatorname{Gal}(\overline\Q/\Q)$ and
+$T_pE=\varprojlim_nE[p^n](\overline\Q)$, with transition maps $[p]$.
+Let $\rho_p:G_\Q\to\operatorname{Aut}_{\Z_p}(T_pE)\simeq
+\operatorname{GL}_2(\Z_p)$ be the Galois action and
+$\overline\rho_p=\rho_p\bmod p$.
+
+\begin{lemma}\label{s10:rank-image}
+$P,Q,R$ are independent in $\overline E$, and
+$\rho_p(G_\Q)=\operatorname{GL}_2(\Z_p)$.
+\end{lemma}
+\begin{proof}
+Define $K_q=\ker(\F_2^3\to E(\F_q)/2E(\F_q))$ by
+$(e_1,e_2,e_3)\mapsto e_1P+e_2Q+e_3R$.
+The finite data are in \cref{s10:small-reductions}.
+
+\begin{table}[ht]
+\centering
+\caption{Reductions and kernels $K_q$.}\label{s10:small-reductions}
+\begin{tabular}{ccl}
+\toprule
+$q$&$\#E(\F_q)$&$K_q$\\
+\midrule
+$3$&$7$&\\
+$5$&$10$&$\langle(0,1,0),(1,0,1)\rangle$\\
+$7$&$12$&$\langle(0,0,1)\rangle$\\
+$11$&$18$&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Explicitly,
+$E(\F_q)=\{(x,y):y^2+y=x^3-7x+6\}\cup\{O\}$.
+For affine $S=(x,y)$, $T=(u,v)$,
+\[
+ s=\begin{cases}(v-y)/(u-x),&x\ne u,\\
+ (3x^2-7)/(2y+1),&S=T,\ 2y+1\ne0,\end{cases}
+\]
+Then $x(S+T)=s^2-x-u$ and $y(S+T)=-1-y+s(x-x(S+T))$.
+For $x=u$, $y+v+1=0$, the sum is $O$.
+These formulas determine $2E(\F_q)$ and the eight marked sums.
+Reduction at $3$ gives $E(\Q)[2]=0$, hence
+$E(\Q)_{\mathrm{tors}}/2E(\Q)_{\mathrm{tors}}=0$.
+Suppose a nonzero integral relation among $P,Q,R$ holds modulo torsion.
+Divide all coefficients by their greatest common divisor; multiplication
+by that divisor is injective on the torsion-free quotient, so the
+result is still a relation. Its coefficients are not all even.
+The rational torsion group has odd order, hence every torsion point
+is a double. Reducing the relation at $5$ and $7$ therefore places
+its nonzero coefficient vector modulo $2$ in both kernels.
+The displayed bases give $K_5\cap K_7=0$, a contradiction.
+
+Let $L/\Q_p$ be unramified quadratic and $K=L(\mu_p)$.
+Tate uniformization gives parameter $q_E$ with
+$v_L(q_E)=1$, $v_K(q_E)=p-1$, hence
+$[K(q_E^{1/p}):K]=p$.
+Thus $\bar\rho_p(G_\Q)$ has a nontrivial transvection.
+At $11$, $a_{11}=-6$, and the Frobenius polynomial
+$X^2+6X+11$ has discriminant $-8$, a nonsquare modulo $p$.
+A reducible two-dimensional representation would make every matrix
+upper triangular in one common basis, so every characteristic
+polynomial would split. This contradiction proves irreducibility.
+If every conjugate of the transvection fixed the same line, that
+line would be stable under the whole image, again contradicting
+irreducibility. Thus some conjugate has a distinct fixed line.
+In a basis of these lines the two matrices are
+\[
+ \begin{pmatrix}1&a\\0&1\end{pmatrix},\
+ \begin{pmatrix}1&0\\b&1\end{pmatrix},\qquad ab\ne0.
+\]
+Their $n$th powers have upper-right entry $na$ and lower-left
+entry $nb$, respectively. Since $a,b\ne0$ and the field is the prime
+field $\F_p$, these powers give all elementary upper and lower
+unipotent matrices. Elementary row elimination expresses every
+matrix of determinant one as a product of these matrices; therefore
+$\operatorname{SL}_2(\F_p)\subset\im\bar\rho_p$.
+The Weil pairing gives $\det\bar\rho_p=\F_p^\times$.
+Thus $\im\bar\rho_p=\operatorname{GL}_2(\F_p)$; the lifting theorem
+\cite[Proposition 7.2]{SteinWuthrich2013} gives the assertion.
+\end{proof}
+
+\section{Modular-symbol congruences}
+
+Choose $\gamma\in\Gamma$ with cyclotomic image $1+p$.
+Put $\Lambda=\Z_p[[t]]$, $t=\gamma-1$, and
+$\kappa(a)=\log_p(a)/\log_p(1+p)$ for $a\in\Z_p^\times$.
+The logarithm vanishes on roots of unity.
+Let $M(x)$ be the even modular symbol from $\infty$ to $x\in\Q$.
+For $g\in\operatorname{SL}_2(\Z)$ with bottom row $(c,d)\bmod p$, put
+\[
+ H(c,d)=M(g0)-M(g\infty),\quad
+ H_j=H(1,j),\quad H_\infty=H(0,1),\quad H_5=4.
+\]
+Here $H(c,d)$ depends only on $(c:d)\in\mathbb P^1(\F_p)$.
+The functional-equation sign is $-1$, so $M(0)=0$.
+
+The N\'eron symbol is primitive over $\Z_p$:
+the optimal quotient has connected kernel,
+surjective integral homology, and primitive period symbol away from $2$;
+its Manin constant is $1$ \cite{Cesnavicius2018}.
+For a least-degree isogeny $\varphi:E_{\mathrm{opt}}\to E$,
+irreducibility gives
+\[
+ p\mid\deg\varphi
+ \ \Longrightarrow\ 0\ne\ker(\widehat\varphi)[p]=E[p]
+ \ \Longrightarrow\ \widehat\varphi=\psi[p].
+\]
+Dualizing would reduce $\deg\varphi$ by $p^2$, a contradiction.
+Thus $p\nmid\deg\varphi$; differentials and periods change by units.
+The rank calculation below shows that $H_5=4$ also gives a primitive
+generator, so the two normalizations differ by $\Z_p^\times$.
+
+The Manin presentation \cite{Cremona1997} is
+\begin{align}
+ H(c,d)+H(d,-c)&=0,\label{s10:maninS}\\
+ H(c,d)+H(d,-c-d)+H(-c-d,c)&=0,\label{s10:maninU}\\
+ H(-c,d)&=H(c,d),\qquad H_\infty=0.\label{s10:even}
+\end{align}
+For the Euclidean quotients $q$ of $a/b$, start with
+$(e,r,\epsilon,z)=(1,0,1,0)$ and successively set $v=qr+e$,
+\begin{equation}\label{s10:cf}
+ z\longleftarrow
+ \begin{cases}z+H(r,v),&\epsilon=1,\\z-H(v,r),&\epsilon=-1,\end{cases}
+ \qquad(e,r,\epsilon)\longleftarrow(r,v,-\epsilon).
+\end{equation}
+Then $M(a/b)=z$, with $H(c,d)=H_{d/c}$ for $c\ne0$, and $H(0,d)=H_\infty$.
+For completeness, if $a_i/b_i$ are successive continued-fraction
+convergents, then $a_{i-1}b_i-a_ib_{i-1}=(-1)^i$.
+The path from $\infty$ to $a/b$ is the sum of its consecutive
+convergent edges. When the determinant is $-1$, reverse the two
+columns and change the sign of the edge. The bottom rows are then
+$(r,v)$ and $(v,r)$ in alternating steps. This proves
+\eqref{s10:cf} and explains the sign convention.
+The $T_2$-eigenvalue $a_2=-2$ gives, for $1\le j<p$,
+\begin{equation}\label{s10:hecke}
+ M\left(\frac{-1}{2j}\right)+M\left(\frac{j-1}{2j}\right)
+ +M\left(\frac{-2}{j}\right)-M(1/2)+2H_j=0.
+\end{equation}
+Modulo \cref{s10:maninS,s10:even}, there are $1268$ signed variables;
+\cref{s10:maninU} has rank $846$, increasing to $1267$ after
+\cref{s10:hecke}. These finite ranks use index order
+$0,1,\ldots,p-1,\infty$ and successive first-nonzero pivots:
+\[
+ R_k\leftarrow R_k/R_{kj},\qquad
+ R_i\leftarrow R_i-R_{ij}R_k\quad(i>k).
+\]
+The $1268-1267=1$ residual dimension and the nonzero $H_5$
+coordinate show that adding $H_5=4$ gives a unique solution modulo
+$p$. A primitive integral solution has a nonzero reduction and is
+therefore a nonzero scalar multiple of this vector. Its $H_5$
+coordinate is a unit. Hence this normalization differs from the
+primitive N\'eron normalization by a $p$-adic unit, which does not
+change any valuation used below.
+Substitute $H=H^{(0)}+pH^{(1)}$, divide the residual equations by $p$,
+and repeat with the same pivots to obtain $H\bmod p^2$.
+The representatives lie in $[-7,7]$, with \cref{s10:symbol-counts}.
+
+\begin{table}[ht]
+\centering
+\caption{Symbol multiplicities; the count applies to each sign when $a>0$.}
+\label{s10:symbol-counts}
+\begin{tabular}{c*{8}{r}}
+\toprule
+$a$&$0$&$1$&$2$&$3$&$4$&$5$&$6$&$7$\\
+Count&$982$&$694$&$572$&$438$&$272$&$50$&$20$&$2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ordinary measure is
+$\mu(a+p^k\Z_p)=(-1)^kM(a/p^k)/2$.
+Since $M(-x)=M(x)$ and $\kappa(-a)=\kappa(a)$, one sign representative
+removes the factor $1/2$. Denote its Iwasawa series by $L_p(t)$.
+
+\begin{lemma}\label{s10:coefficients}
+\begin{align}
+ ([t^0]L_p,\ldots,[t^5]L_p)
+ &\equiv(0,0,0,0,0,1878)\pmod p,\label{s10:first-six}\\
+ [t^3]L_p&\equiv8473513=1669p\pmod{p^2}.\label{s10:cubic}
+\end{align}
+\end{lemma}
+\begin{proof}
+Let $\mathcal A=\{r+ph:1\le r\le2538,\ 0\le h\le5076\}$.
+For $0\le k\le5$,
+\begin{equation}\label{s10:shallow-sum}
+ [t^k]L_p\equiv
+ \sum_{a\in\mathcal A}M(a/p^2)\binom{\kappa(a)}k\pmod p,
+ \qquad
+ \kappa(a)\equiv-\frac{a^{p-1}-1}{p}\pmod p.
+\end{equation}
+The measure on residue classes modulo $p^2$ records the exponent
+$\kappa(a)$ modulo $p$. Replacing that exponent by another lift
+multiplies $(1+t)^{\kappa(a)}$ by a power of $(1+t)^p$.
+Since $(1+t)^p-1\equiv t^p\equiv0\pmod{(p,t^6)}$ and $p>5$,
+the first six coefficients do not change. Finally
+$a^{p-1}=(1+p)^{(p-1)\kappa(a)}$ gives the displayed Fermat-quotient
+formula modulo $p$.
+
+Put $B(x)=x(x-1)(x-2)/6$ and
+$S_1(a)=\sum_{v=0}^{p-1}vM((a+p^2v)/p^3)\bmod p$.
+For the cubic modulo $p^2$, use residue classes modulo $p^3$.
+The expansion $\log_p(1+p^2v/a)\equiv p^2v/a\pmod{p^3}$ and
+$v_p(\log_p(1+p))=1$ give the first identity below. Additivity of
+the measure, whose sign changes between the two depths, gives the
+second:
+\[
+ \kappa(a+p^2v)\equiv\kappa(a)+pv/a\pmod{p^2},\qquad
+ \sum_vM((a+p^2v)/p^3)=-M(a/p^2)
+\]
+Now $B(x+py)\equiv B(x)+pyB'(x)\pmod{p^2}$, since $6$ is a
+unit. Multiplying by the depth-three measure and summing over $v$
+therefore gives
+\begin{equation}\label{s10:deep-sum}
+ [t^3]L_p\equiv
+ \sum_{a\in\mathcal A}
+ \{M(a/p^2)B(\kappa(a))-pa^{-1}B'(\kappa(a))S_1(a)\}
+ \pmod{p^2}.
+\end{equation}
+For $U=(a^{p-1}-1)/p\bmod p^2$, expansion of
+$(1+p)^{(p-1)\kappa(a)}$ gives
+\begin{equation}\label{s10:kappa}
+ \kappa(a)\equiv(p-1)^{-1}\{U-pU(U-1)/2\}\pmod{p^2}.
+\end{equation}
+Equivalently, $a=r+ph$, $x=h/r$ yield
+$\kappa(a)\equiv\kappa(r)+x+(p/2)(x-x^2)\pmod{p^2}$.
+
+Define, modulo $p$,
+\[
+ V(w)=M(w/p),\quad V_\infty=H(1,0),\quad
+ U_0=\sum_wV(w),\quad U_1=\sum_wwV(w),\quad
+ C_\lambda=\sum_{w\ne\lambda}\frac{V(w)}{\lambda-w}.
+\]
+An oriented edge $g=\left(\begin{smallmatrix}A&B_0\\C&D\end{smallmatrix}\right)$
+contributes to $S_1$ the quantity
+\begin{equation}\label{s10:weighted-edge}
+ \begin{cases}
+ D^{-1}(AU_1-B_0U_0),&C=0,\\
+ -(A/C)(U_0-V(\lambda)+V_\infty)+C^{-2}C_\lambda,
+ &C\ne0,\quad\lambda=D/C.
+ \end{cases}
+\end{equation}
+To verify it, write $\gamma_vg=\delta\gamma_w$,
+$\delta\in\operatorname{SL}_2(\Z)$, where
+$\gamma_v=\left(\begin{smallmatrix}1&v\\0&p\end{smallmatrix}\right)$ and
+$\gamma_\infty=\left(\begin{smallmatrix}p&0\\0&1\end{smallmatrix}\right)$.
+Equality of row lattices gives
+\[
+ v=\frac{Aw-B_0}{D-Cw}
+ =-\frac AC+\frac{C^{-2}}{\lambda-w}\quad(C\ne0);
+ \qquad v=-A/C\quad(w=\infty).
+\]
+The projective bottom row of $\delta$ is $(0:1)$ in the finite case
+and $(1:0)$ in the infinite case. Thus the contributions are
+$V(w)$ and $V_\infty$;
+summing proves \cref{s10:weighted-edge}. For $C=0$ the formula is affine.
+Orientations follow \cref{s10:cf}.
+
+Apply the stated elimination, \cref{s10:cf,s10:weighted-edge,s10:kappa},
+and $b_0=1$, $b_k=b_{k-1}(\kappa-k+1)/k$ to the finite sums.
+All denominators are units. The exact residues are in
+\cref{s10:sum-values}. Finally,
+$(1+t)^{p^2}-1\equiv0\pmod{(p^2,t^4)}$, so the cubic is unchanged
+at infinite depth.
+
+\begin{table}[ht]
+\centering
+\caption{Exact coefficient sums.}\label{s10:sum-values}
+\begin{tabular}{ll}
+\toprule
+Quantity&Value\\
+\midrule
+$(U_0,U_1,V_\infty)\bmod p$&$(0,0,0)$\\
+$(S_1(1),S_1(5078),S_1(10161))\bmod p$&$(0,0,1673)$\\
+$(S_1(12887964),S_1(25775928))\bmod p$&$(0,0)$\\
+\cref{s10:shallow-sum}, $k=0,\ldots,5$&$(0,0,0,0,0,1878)$\\
+\cref{s10:deep-sum} modulo $p^2$&$8473513$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{proof}
+
+\section{Exact control}
+
+Set $A=E[p^\infty]$,
+$\operatorname{Sel}(F)=\ker(H^1(F,A)\to\prod_vH^1(F_v,E)[p^\infty])$,
+$D^\vee=\Hom_{\mathrm{cont}}(D,\Q_p/\Z_p)$, and
+$X=\operatorname{Sel}(\Q_\infty)^\vee$. Kummer gives
+\begin{equation}\label{s10:kummer}
+ 0\longrightarrow E(F)\otimes\Q_p/\Z_p
+ \longrightarrow\operatorname{Sel}(F)
+ \longrightarrow\Sha(E/F)[p^\infty]\longrightarrow0.
+\end{equation}
+Kato gives $(f)=\operatorname{char}_\Lambda(X)$ with $f\mid L_p$
+\cite[Theorem 7.3]{SteinWuthrich2013}; Greenberg gives
+$Y\le_\Lambda X,\ \#Y<\infty\Rightarrow Y=0$
+\cite[Proposition 4.14]{Greenberg1999}.
+The hypotheses are semistable ordinary reduction and
+\cref{s10:rank-image}.
+
+For $g=\sum a_it^i\ne0$, put
+$\mu(g)=\min_i v_p(a_i)$ and
+$\lambda(g)=\min\{i:v_p(a_i)=\mu(g)\}$.
+Then
+\[
+ (\mu(L_p),\lambda(L_p))=(0,5),\quad
+ \mu(f)=0,\quad\lambda(f)\le5.
+\]
+Since $\mu(f)=0$, every elementary factor in the torsion
+$\Lambda$-module structure theorem is a quotient by a distinguished
+polynomial, and is finite free over $\Z_p$. The finite kernels and
+cokernels of the structure map are also finitely generated over
+$\Z_p$. Hence $X$ is a finitely generated $\Z_p$-module.
+Its $\Z_p$-torsion is finite and stable under $\Lambda$; Greenberg's
+result makes this torsion zero. The structure theorem over the
+principal ideal domain $\Z_p$ gives $X\simeq\Z_p^d$. The finite module $X/pX$ over
+$\F_p[[t]]$ has a descending chain $t^j(X/pX)$ that stabilizes.
+If $W=t^j(X/pX)=tW$ is its stable value, Nakayama's lemma gives $W=0$,
+since $(t)$ is the maximal ideal of $\F_p[[t]]$.
+Therefore $T=t|_X$ is nilpotent modulo $p$.
+Evaluation gives
+\[
+ 0\to\Lambda^d\xrightarrow{\,tI-T\,}\Lambda^d\to X\to0,\qquad
+ f=\det(tI-T),\quad d=\lambda(f).
+\]
+The evaluation map sends $\sum_kv_kt^k$ to $\sum_kT^kv_k$.
+It is defined because nilpotence modulo $p$ implies $T^k\to0$,
+and it is surjective because constant vectors already cover $X$.
+For every $k$,
+\[
+t^kI-T^k=(tI-T)\sum_{i=0}^{k-1}t^iT^{k-1-i}.
+\]
+Summing these identities coefficient by coefficient gives a convergent
+matrix series, and proves that an element of zero evaluation lies
+in $(tI-T)\Lambda^d$. Finally $\det(tI-T)$ is monic and nonzero,
+so multiplication by $tI-T$ is injective over the domain $\Lambda$.
+This proves the presentation and its characteristic ideal.
+
+\begin{lemma}\label{s10:control}
+For $\Gamma_j=\operatorname{Gal}(\Q_\infty/\Q_j)$,
+\begin{equation}\label{s10:control-iso}
+ \forall j\ge0:\qquad
+ \operatorname{Sel}(\Q_j)^\vee
+ \simeq X/((1+T)^{p^j}-1)X.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $0\ne A[p](\Q_j)=V$, the finite $p$-group $\Gamma/\Gamma_j$
+has $V^{\Gamma/\Gamma_j}\ne0$, contradicting $E(\Q)[p]=0$.
+Every point of $A(\Q_\infty)$ is defined over a finite layer.
+If such a point is nonzero, a suitable multiple has order $p$,
+contrary to the preceding argument. Thus $A(\Q_\infty)=0$.
+Both outside terms in inflation--restriction are cohomology groups
+of this zero module, so inflation--restriction gives
+$H^1(\Q_j,A)\simeq H^1(\Q_\infty,A)^{\Gamma_j}$.
+
+At $v\nmid p\infty$, good reduction gives
+$E(\Q_{j,v})\otimes\Q_p/\Z_p=0$.
+The tower is unramified; the restriction kernel is unramified and lies in
+\[
+ H^1_{\mathrm{ur}}(\Q_{j,v},A)
+ =A/(\operatorname{Frob}_v-1)A=0,
+\]
+since $\det(\operatorname{Frob}_v-1)=\#E(\mathbf F_v)\ne0$ and $A$ is divisible.
+At $v\mid\infty$, positive-degree odd-primary cohomology vanishes.
+
+Write $\operatorname{Kum}(L)=\im(E(L)\otimes\Q_p/\Z_p\to H^1(L,A))$.
+At $v\mid p$, let $A^-=(\Q_p/\Z_p)(\varepsilon)$ for the
+nontrivial unramified quadratic character $\varepsilon$.
+Over the unramified quadratic extension $L$, Tate uniformization
+$E(L)=L^\times/q_E^\Z$ gives
+\[
+ \operatorname{Kum}(L)
+ =\im H^1(L,\mu_{p^\infty})
+ =\ker(H^1(L,A)\to H^1(L,A^-)).
+\]
+Averaging by $(1+\sigma)/2$ descends this equality; direct limits give
+it upstairs. Total ramification gives $(A^-)^{G_{\Q_{j,v}}}=0$ at
+every layer. Inflation--restriction for $A^-$ has kernel
+$H^1(\Gamma_j,(A^-)^{G_{\Q_{\infty,v}}})=0$, because the same
+unramified quadratic character remains nontrivial upstairs.
+Therefore a class whose restriction maps to zero in $H^1(A^-)$
+already maps to zero before restriction. The characterization of
+the Kummer image as that kernel proves descent of the local condition.
+
+With $\mathcal J(F)=\prod_vH^1(F_v,A)/\operatorname{Kum}(F_v)$,
+these assertions give the exact-row diagram
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=small]
+0\arrow[r]&\operatorname{Sel}(\Q_j)\arrow[r]\arrow[d,"\sim"']&
+H^1(\Q_j,A)\arrow[r]\arrow[d,"\sim"]&
+\mathcal J(\Q_j)\arrow[d,hook]\\
+0\arrow[r]&\operatorname{Sel}(\Q_\infty)^{\Gamma_j}\arrow[r]&
+H^1(\Q_\infty,A)^{\Gamma_j}\arrow[r]&
+\mathcal J(\Q_\infty)^{\Gamma_j}.
+\end{tikzcd}
+\)
+\caption{Restriction on the global cohomology and local conditions in the cyclotomic tower.}
+\label{s10:control-diagram}
+\end{figure}
+Pontryagin duality in \cref{s10:control-diagram} gives \cref{s10:control-iso}.
+\end{proof}
+
+\begin{lemma}\label{s10:base}
+$\rank E(\Q)=3$, $\Sha(E/\Q)[p^\infty]=0$, and
+\[
+ L_p\sim t^3Q_2,\qquad
+ (f)\in\{(t^3),(t^3Q_2)\},
+\]
+where $Q_2\in\Z_p[t]$ is monic Eisenstein of degree two and
+$\sim$ denotes equality up to $\Lambda^\times$.
+\end{lemma}
+\begin{proof}
+By \cref{s10:kummer,s10:control-iso,s10:cubic},
+\[
+ 3\le\rank_{\Z_p}(X/TX)
+ =\dim_{\Q_p}\ker T
+ \le\operatorname{ord}_{t=0}f
+ \le\operatorname{ord}_{t=0}L_p\le3.
+\]
+All inequalities are equalities. The Kummer sequence identifies
+$\rank_{\Z_p}(X/TX)$ with the sum of the Mordell--Weil rank and
+the divisible corank of $\Sha(E/\Q)[p^\infty]$. The first summand
+is at least three and their sum is three; hence the first is three
+and the second is zero. Finite descent makes the primary group
+cofinitely generated, so zero divisible corank means that it is
+finite.
+
+Let $p^{b_i}$ be the nonzero Smith pivots of $T$, $b=\sum_i b_i$.
+Choose $U,V\in\operatorname{GL}_d(\Z_p)$ with
+$UTV=\operatorname{diag}(p^{b_1},\ldots,p^{b_{d-3}},0,0,0)$.
+Then $U(tI-T)V=tUV-UTV$, whose determinant differs from $f$ by a
+unit. A term of degree three in its determinant must take a linear
+entry from each of the last three rows, because their constant
+entries vanish. No further linear entry can occur. All remaining
+rows must therefore contribute their diagonal constant entries,
+whose product has valuation $b=\sum_i b_i$. Thus $p^b$ divides
+$[t^3]f$. Since $f\mid L_p$ and both have order three, their leading
+coefficients multiply by an integral constant. Hence
+\[
+ b\le v_p([t^3]f)\le v_p([t^3]L_p)=1,\qquad
+ \#(X/TX)_{\mathrm{tors}}=p^b.
+\]
+Kummer identifies this torsion with $\Sha(E/\Q)[p^\infty]^\vee$.
+A finite abelian group with a perfect alternating pairing has square
+order: choose an element of maximal order, pair it with a second
+of the same order, split off their nondegenerate rank-two subgroup,
+and continue on its orthogonal complement.
+The Cassels--Tate pairing \cite[Chapter I, Section 6]{MilneADT}
+therefore gives $b\in2\Z$. Since $0\le b\le1$, it follows that $b=0$.
+Weierstrass preparation now gives $L_p\sim t^3Q_2$,
+$\deg Q_2=2$, $Q_2\equiv t^2\pmod p$, $v_p(Q_2(0))=1$.
+Eisenstein irreducibility and $f\mid L_p$ give the two alternatives.
+\end{proof}
+
+\section{Cyclotomic heights}
+
+Use the normalization of \cite[Section 4.2]{SteinWuthrich2013}.
+Put $m=p+1=5078$, $t_E=-x/y$.
+For an integral point $S$ with nonsingular reduction at every finite prime,
+\begin{equation}\label{s10:height-formula}
+ h_p(S)=2m^{-2}\log_p\frac{e(mS)}{\sigma_p(t_E(mS))},
+ \qquad e(mS)^2=\operatorname{den}(x(mS)),\quad e(mS)>0.
+\end{equation}
+Here $\sigma_p$ is the canonical sigma function.
+The six points in \cref{s10:height-table} satisfy these conditions;
+$mS\in E_1(\Q_p)$ since $\#E_{\mathrm{ns}}(\F_p)=m$.
+
+\begin{lemma}\label{s10:height}
+$v_p(\det(\langle S_i,S_j\rangle_p)_{S_i,S_j=P,Q,R})=4$.
+\end{lemma}
+\begin{proof}
+For $t_E\in p\Z_p$,
+\begin{equation}\label{s10:sigma}
+ \frac{\sigma_p(t_E)}{t_E}
+ \equiv1+\frac{e_2}{24}t_E^2\pmod{p^3},
+ \qquad e_2\equiv-c_6/c_4\equiv1104\pmod p.
+\end{equation}
+Write $\omega=dx/(2y+1)$, $z=\log_E(t_E)$ with $dz=\omega$,
+and $x(z)$ for the resulting coordinate series.
+The formal sigma function is
+\[
+ \sigma_{\mathrm B}(t_E)
+ =z\exp\!\left(-\int_0^z(z-v)(x(v)-v^{-2})\,dv\right).
+\]
+Since $a_1=a_2=0$, $z=t_E+O(t_E^4)$ and
+$x(z)=z^{-2}+O(z^2)$. Hence
+$\sigma_{\mathrm B}(t_E)/t_E=1+O(t_E^3)$.
+Now $\sigma_p=\sigma_{\mathrm B}\exp((e_2/24)\log_E(t_E)^2)$.
+Under the quadratic Tate parametrization,
+\[
+ \omega=C\,du/u,\qquad
+ e_2=C^{-2}\left(1-24\sum_{n\ge1}\sigma_1(n)q_E^n\right),
+ \qquad C^{-2}\equiv-c_6(E)/c_4(E)\pmod p,
+\]
+where $\sigma_1(n)=\sum_{d\mid n}d$, using
+$(c_4,c_6)\equiv(1,-1)$ on the Tate model.
+Terms of degree $\ge3$ vanish modulo $p^3$.
+
+Work modulo $p^3$. Put $Y=y+1/2$, $A_0=-7$, $B_0=25/4$.
+Then $Y^2=x^3+A_0x+B_0$. Set
+$\psi_0=0$, $\psi_1=1$, $\psi_2=2Y$, and
+\begin{align*}
+ \psi_3&=3x^4+6A_0x^2+12B_0x-A_0^2,\\
+ \psi_4&=4Y(x^6+5A_0x^4+20B_0x^3-5A_0^2x^2
+                     -4A_0B_0x-8B_0^2-A_0^3).
+\end{align*}
+The multiplication identities \cite[Chapter III]{SilvermanAEC} are
+\begin{align}
+ \psi_{2k+1}&=\psi_{k+2}\psi_k^3-\psi_{k-1}\psi_{k+1}^3,
+ \label{s10:division-odd}\\
+ \psi_{2k}&=\frac{\psi_k}{2Y}
+   (\psi_{k+2}\psi_{k-1}^2-\psi_{k-2}\psi_{k+1}^2).
+ \label{s10:division-even}
+\end{align}
+For all six inputs, $2Y\in(\Z/p^3\Z)^\times$.
+Define
+\begin{align*}
+ \phi&=x\psi_m^2-\psi_{m-1}\psi_{m+1},\\
+ \omega_m&=\frac{\psi_{m+2}\psi_{m-1}^2-\psi_{m-2}\psi_{m+1}^2}{4Y}
+                -\frac{\psi_m^3}{2}.
+\end{align*}
+Then $x(mS)=\phi/\psi_m^2$, $y(mS)=\omega_m/\psi_m^3$.
+The local height identity, with $\lambda_v(S)=0$, gives
+$v(\psi_m)=-\frac12\min(v(x(mS)),0)$ at every finite prime.
+Thus
+\[
+ e(mS)=|\psi_m(S)|,\quad
+ t_E(mS)=-\phi\psi_m/\omega_m,\quad
+ e(mS)/t_E(mS)=\pm(-\omega_m/\phi).
+\]
+Both $\phi,\omega_m$ are units in these evaluations.
+For $z=-\omega_m/\phi$, $u=z^{p-1}-1$,
+\[
+ h_p(S)\equiv2m^{-2}
+ \left(\frac{u-u^2/2}{p-1}-\frac{e_2}{24}t_E(mS)^2\right)
+ \pmod{p^3};
+\]
+the sign contributes zero logarithm. These recurrences give
+\cref{s10:height-table}.
+
+\begin{table}[ht]
+\centering
+\caption{Values of $h_p/p\bmod p^2$.}\label{s10:height-table}
+\begin{tabular}{lr}
+\toprule
+Point&$h_p/p$\\
+\midrule
+$P=(-3,0)$&$20103793$\\
+$Q=(1,0)$&$10740096$\\
+$R=(0,2)$&$13065309$\\
+$P+Q=(2,-1)$&$1154505$\\
+$R-P=(4,-7)$&$11401983$\\
+$Q+R=(3,3)$&$10863867$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Polarization gives
+$2\langle S,T\rangle_p=h_p(S+T)-h_p(S)-h_p(T)$ and
+$2\langle P,R\rangle_p=h_p(P)+h_p(R)-h_p(R-P)$.
+Hence
+\begin{equation}\label{s10:gram}
+ \frac1p(\langle S_i,S_j\rangle_p)_{S_i,S_j=P,Q,R}
+ \equiv
+ \begin{pmatrix}
+ 20103793&10931237&23771524\\
+ 10931237&10740096&19305160\\
+ 23771524&19305160&13065309
+ \end{pmatrix}\pmod{p^2}.
+\end{equation}
+Expanding the determinant along its first row gives
+$17124721=3373p\pmod{p^2}$, and $3373\not\equiv0\pmod p$.
+Thus the determinant after division of each row by $p$ has valuation
+one. Restoring the three row factors gives valuation $1+3=4$.
+\end{proof}
+
+The algebraic leading-term theorem
+\cite[Theorem 6.1]{SteinWuthrich2013}, applicable by
+\cref{s10:base,s10:height}, gives the valuation of $[t^3]f$ as that of
+\begin{equation}\label{s10:leading}
+ \frac{\varepsilon_p\prod_vc_v\,\#\Sha(E/\Q)[p^\infty]\,
+       \operatorname{Reg}_\gamma(E/\Q)}
+      {\#E(\Q)[p^\infty]^2},\qquad
+ \operatorname{Reg}_\gamma=
+ \frac{\operatorname{Reg}_p}{\log_p(1+p)^3},\quad\varepsilon_p=2.
+\end{equation}
+
+\begin{lemma}\label{s10:characteristic}
+$(f)=(t^3Q_2)$ and $p\nmid I=[\overline E:\langle P,Q,R\rangle]$.
+\end{lemma}
+\begin{proof}
+The lattice index gives
+$v_p(\operatorname{Reg}_p)=4-2v_p(I)$.
+Here $c_v=1$ and $v_p(\log_p(1+p))=1$.
+Since $E(\Q)[p^\infty]=\Sha(E/\Q)[p^\infty]=0$,
+\cref{s10:leading} gives
+\[
+ 0\le v_p([t^3]f)=1-2v_p(I),\qquad v_p(I)\in\Z_{\ge0}.
+\]
+If $v_p(I)\ge1$, the right side would be at most $-1$, impossible
+for the coefficient of a series in $\Z_p[[t]]$.
+Thus $v_p(I)=0$ and $v_p([t^3]f)=1$. A series associated to $t^3$
+has a unit cubic coefficient. This excludes the first alternative
+in Lemma~\ref{s10:base}, leaving $(f)=(t^3Q_2)$.
+\end{proof}
+
+\section{Integral quotients}
+
+The following statement separates the integral calculation from its
+arithmetic application. For a finite free $\Z_p$-module $M$, the
+nonzero Smith invariants of $T\in\End(M)$ are the powers
+$p^{b_1},\ldots,p^{b_s}$ such that suitable bases in the source and
+target make its matrix diagonal with these entries and zeros elsewhere.
+The image $TM$ is saturated exactly when all $b_i=0$.
+
+\begin{theorem}\label{s10:integral-quotients}
+Let $p$ be odd, let $M$ be finite free of rank $d$ over $\Z_p$, and
+let $T\in\End(M)$. Suppose $T^eM\subseteq pM$ for some integer
+$1\le e<p-1$. For $j\ge0$, put $\Omega_j=(1+T)^{p^j}-1$.
+Then
+\begin{equation}\label{s10:images}
+\Omega_jM=p^jTM.
+\end{equation}
+If $p^{b_1},\ldots,p^{b_s}$ are the nonzero Smith invariants of $T$,
+then
+\begin{equation}\label{s10:smith-quotient}
+M/\Omega_jM\simeq\Z_p^{d-s}\oplus
+            \bigoplus_{i=1}^s\Z/p^{j+b_i}\Z.
+\end{equation}
+The image equality is canonical; the direct-sum isomorphism depends
+on Smith bases. No saturation condition or bound on $d$ is required.
+\end{theorem}
+\begin{proof}
+Write $U=T^e/p\in\End(M)$. This is an integral endomorphism by the
+hypothesis. Since $pUT=pTU$ and $\End(M)$ is torsion-free,
+$UT=TU$. Let $\mathcal A\subseteq\End(M)$ be the commutative
+$\Z_p$-algebra generated by $T$ and $U$. The first binomial expansion
+is
+\begin{equation}\label{s10:binomial}
+\Omega_1=pTB,\qquad
+B=1+\sum_{k=2}^{p-1}\frac{\binom pk}{p}T^{k-1}
+      +T^{p-1-e}U.
+\end{equation}
+For $1\le k\le p-1$, $p\mid\binom pk$; the last term is integral
+because $p-1-e\ge1$. Thus $B\in\mathcal A$.
+Modulo $p$, every term of $B-1$ belongs to the ideal generated by
+$\bar T$ in $\mathcal A/p\mathcal A$. This ideal has $e$th power
+zero, since $T^e=pU$. Hence $(\bar B-1)^e=0$, and
+\[
+\bar B^{-1}=\sum_{a=0}^{e-1}(-1)^a(\bar B-1)^a.
+\]
+In particular $\det B$ is a $p$-adic unit, so $B$ is an automorphism
+of $M$. Equation~\eqref{s10:binomial} now gives $\Omega_1M=pTM$.
+For $j=0$, \eqref{s10:images} is the identity $\Omega_0=T$.
+
+For the induction step assume $j\ge1$. The preceding factorization
+and induction imply $\Omega_j\in p\End(M)$. Another binomial
+expansion gives
+\[
+\Omega_{j+1}=p\Omega_jB_j,\qquad
+B_j=1+\sum_{k=2}^{p-1}\frac{\binom pk}{p}\Omega_j^{k-1}
+        +\frac{\Omega_j^{p-1}}p.
+\]
+Each middle term is divisible by $p$. The last is also divisible by
+$p$, since $\Omega_j\in p\End(M)$ and $p-2\ge1$.
+Therefore $B_j\equiv1\pmod p$, so $B_jM=M$ and
+$\Omega_{j+1}M=p\Omega_jM=p^{j+1}TM$.
+This proves \eqref{s10:images} for every $j$.
+
+In Smith bases, $TM$ is generated by
+$p^{b_1}e_1,\ldots,p^{b_s}e_s$ inside
+$M=\bigoplus_{i=1}^d\Z_pe_i$. Multiplication by $p^j$ changes these
+generators to $p^{j+b_i}e_i$. Quotienting each coordinate separately
+gives \eqref{s10:smith-quotient}.
+\end{proof}
+
+The strict bound on the nilpotence exponent is needed in this
+generality. Let $M=\Z_p[\zeta_p]$ and let $T$ be multiplication by
+$\zeta_p-1$. Modulo $p$, the ring is
+$\F_p[T]/(T^{p-1})$, so the nilpotence exponent is $p-1$.
+But $(1+T)^p=1$, whence $\Omega_1M=0$ although $pTM\ne0$.
+Thus \eqref{s10:images} need not hold at the boundary $e=p-1$.
+
+\begin{proof}[Proof of \cref{s10:main}]
+Lemmas~\ref{s10:base} and \ref{s10:characteristic} give
+$X\simeq\Z_p^5$ and $X/TX\simeq\Z_p^3$.
+Consequently $\rank TX=2$, and the torsion-free quotient makes
+$TX$ saturated. The two nonzero Smith invariants of $T$ are
+therefore both one. Nilpotence of $T$ on the five-dimensional
+space $X/pX$ gives $T^5X\subseteq pX$.
+Since $5<p-1$, Theorem~\ref{s10:integral-quotients} applies with
+$e=5$, $s=2$, and $b_1=b_2=0$, yielding
+\[
+X/\Omega_jX\simeq\Z_p^3\oplus(\Z/p^j\Z)^2.
+\]
+Exact control identifies this quotient with
+$\operatorname{Sel}(\Q_j)^\vee$.
+The three independent rational points remain independent over
+$\Q_j$, so $\rank E(\Q_j)\ge3$. The Kummer sequence bounds this
+rank by the displayed $\Z_p$-rank, which is three. Hence the rank
+is three and the divisible corank of $\Sha(E/\Q_j)[p^\infty]$ is zero.
+Finite descent makes that primary group finite. Dualizing the Kummer
+sequence identifies its dual with the torsion subgroup of the
+Selmer dual: the quotient is free of rank three and the kernel is
+finite, so the exact sequence splits over $\Z_p$.
+The torsion subgroup is $(\Z/p^j\Z)^2$.
+A finite abelian group and its Pontryagin dual have the same
+invariant factors, proving \eqref{s10:groups}.
+The prime-to-$p$ index assertion is Lemma~\ref{s10:characteristic}.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Cesnavicius2018}
+K.~\v{C}esnavi\v{c}ius,
+\emph{The Manin constant in the semistable case},
+Compos. Math. \textbf{154} (2018), no.~9, 1889--1920.
+\url{https://doi.org/10.1112/S0010437X18007273}.
+
+\bibitem{Cremona1997}
+J.~E.~Cremona, \emph{Algorithms for Modular Elliptic Curves},
+second ed., Cambridge University Press, Cambridge, 1997.
+
+\bibitem{Greenberg1999}
+R.~Greenberg, \emph{Iwasawa theory for elliptic curves},
+Arithmetic Theory of Elliptic Curves, Lecture Notes in Mathematics,
+vol.~1716, Springer, Berlin, 1999, pp.~51--144.
+\url{https://arxiv.org/abs/math/9809206}.
+
+\bibitem{MilneADT}
+J.~S.~Milne, \emph{Arithmetic Duality Theorems},
+second ed., BookSurge, Charleston, 2006.
+\url{https://www.jmilne.org/math/Books/ADTnot.pdf}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+
+\bibitem{SteinWuthrich2013}
+W.~Stein and C.~Wuthrich,
+\emph{Algorithms for the arithmetic of elliptic curves using Iwasawa theory},
+Math. Comp. \textbf{82} (2013), no.~283, 1757--1792.
+\url{https://doi.org/10.1090/S0025-5718-2012-02649-4}.
+\end{thebibliography}
+\end{document}

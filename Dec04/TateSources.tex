@@ -1,0 +1,1840 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Tate Classes from Abelian Sources}
+\newcommand{\PaperShortTitle}{Tate Classes from Abelian Sources}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let $X/\F_q$ be smooth projective. Suppose rational correspondences give surjections $\bigoplus_jH^{u_j}(A_j)(a_j)\to H^i(X)$, with abelian $A_j$ and $u_j-2a_j=i$, after finite extension of a finite field. From the full abelian Tate theorem we deduce full Tate, Frobenius semisimplicity, rational Lefschetz inverses, and $N^r_{\mathrm{str}}H^i=N^rH^i=W_q^rH^i$. Here $W_q^r$ is defined by Frobenius eigenvalues $\alpha$ with $\alpha/q^r$ integral. Rational numerical retractions make the source maps independent of $\ell$. We construct sources for tame coordinatewise curve-product quotients, their toroidal models and finite \'etale covers, and curve or abelian families with finite geometric monodromy. Graphical radical covers give exact degrees and zeta formulas; monomial separation is characterized by a matching condition.
+\end{abstract}
+
+\maketitle
+
+\section{Abelian sources}\label{sec:s21}
+
+Fix $k=\F_q$, $\operatorname{char}k=p$, primes $\ell\ne p$, and
+$G_k=\operatorname{Gal}(\bar k/k)$.
+The problem is to transfer algebraic cycles from abelian varieties to
+smooth projective varieties. A cohomological surjection gives the cycles;
+a rational retraction gives independence of $\ell$ and Lefschetz inverses.
+We then construct these maps for explicit quotients and families.
+Write $H^i_\ell(X)(t)=H^i_{\mathrm{\acute et}}(X_{\bar k},\Q_\ell(t))$;
+geometric Frobenius $F$ acts on $\Q_\ell(t)$ by $q^{-t}$.
+Chow groups and correspondences have rational coefficients.
+Let $\mathsf{Ab}(k)$ denote the abelian varieties over $k$, including
+$\operatorname{Spec}k$. For smooth projective $X/k$, put $d=\dim X$,
+$b_i(X)=\dim_{\Q_\ell}H^i_\ell(X)$, and
+\begin{equation}\label{s21:zeta-definition}
+ Z(X/k,t)=\exp\!\left(\sum_{n\ge1}\frac{\#X(\F_{q^n})}{n}t^n\right).
+\end{equation}
+For $z\in\operatorname{CH}^r(X)_\Q$, our equivalence relations are
+\[
+ z\equiv_{\mathrm{hom},\ell}0\iff\operatorname{cl}_\ell(z)=0,
+ \qquad
+ z\equiv_{\mathrm{num}}0\iff
+ \bigl(\forall w\in\operatorname{CH}^{d-r}(X)_\Q:\deg(z\cdot w)=0\bigr).
+\]
+
+The external input is the full abelian Tate theorem
+\cite[Theorem 3.1]{Milne2026}.
+The coniveau argument extends the Honda--Tate construction of
+\cite[Theorem 1.10]{MilneRamachandran2009} through prescribed source maps.
+
+\begin{definition}\label{s21:sources}
+A smooth projective $X/k$ has \emph{abelian sources} at $\ell$,
+written $X\in\mathscr A_{k,\ell}$, if
+$\exists k'/k$ finite, $\forall i\in\{0,\ldots,2d\}$,
+$\exists J_i$ finite and
+\[
+ \bigl(A_j,u_j,a_j,\Gamma_j\bigr)_{j\in J_i},\qquad
+ \begin{cases}
+ A_j\in\mathsf{Ab}(k'),\quad (u_j,a_j)\in\Z^2,\quad u_j-2a_j=i,\\
+ \Gamma_j\in\operatorname{CH}^{\dim A_j-a_j}(A_j\times X_{k'})_\Q,
+ \end{cases}
+\]
+with
+\begin{equation}\label{s21:source-map}
+ W^i_\ell:=\bigoplus_jH^{u_j}_\ell(A_j)(a_j)
+ \xrightarrow{\ \sum_j\Gamma_{j*}\ }H^i_\ell(X)\longrightarrow0.
+\end{equation}
+\end{definition}
+
+Set $\mathscr A_k=\bigcup_{\ell\ne p}\mathscr A_{k,\ell}$.
+The range $0\le i\le2d$ is finite, so one extension suffices.
+For $d=\dim X$, define
+\begin{equation}\label{s21:coniveau}
+ N^rH^i(X)=
+ \sum_{\substack{Z\subset X_{\bar k}\text{ closed}\\\operatorname{codim}Z\ge r}}
+ \ker(H^i(X)\to H^i(X_{\bar k}\setminus Z)),
+\end{equation}
+\[
+ N^r_{\mathrm{str}}H^i(X)=
+ \sum_{\substack{f:Y\to X\text{ proper},\,Y\text{ smooth projective}\\
+                 \dim Y=d-c,\ c\ge r}}
+ \im\bigl(f_*:H^{i-2c}(Y)(-c)\to H^i(X)\bigr),
+\]
+allowing finite extensions. For semisimple $F$, put
+$\overline H^i=H^i\otimes_{\Q_\ell}\overline\Q_\ell$ and define
+\begin{equation}\label{s21:effective-eigenvalue}
+ W_q^rH^i(X)\otimes_{\Q_\ell}\overline\Q_\ell=
+ \bigoplus_{\alpha/q^r\in\overline\Z}
+ \ker(F-\alpha\mid\overline H^i(X)).
+\end{equation}
+Here $\overline\Z$ denotes algebraic integers, embedded in
+$\overline\Q_\ell$. Galois invariance makes this a $\Q_\ell$-subspace.
+
+\begin{theorem}\label{s21:main}
+If $X\in\mathscr A_{k,\ell_0}$, the same correspondences give
+$X\in\mathscr A_{k,\ell}$ for every $\ell\ne p$; hence
+$\mathscr A_{k,\ell}=\mathscr A_k$.
+Over $k$ and every finite extension:
+\begin{enumerate}
+\item $F|_{H^i_\ell(X)}$ is semisimple.
+\item
+\begin{gather*}
+ \operatorname{CH}^r(X)_\Q\otimes\Q_\ell
+ \twoheadrightarrow H^{2r}_\ell(X)(r)^F,
+ \qquad \equiv_{\mathrm{num}}=\equiv_{\mathrm{hom},\ell},\\
+ -\operatorname{ord}_{t=q^{-r}}Z(X,t)
+ =\dim_\Q\operatorname{CH}^r(X)_\Q/{\equiv_{\mathrm{num}}}.
+\end{gather*}
+\item Over the source field, the rational source maps
+ $u_i:W^i_\ell\twoheadrightarrow H^i_\ell(X)$ admit rational
+ correspondence sections $s_i$ with $u_is_i=1$.
+ Each $(L^{d-i})^{-1}$, $i\le d$, is rational algebraic over $k$,
+ where $L$ is cup product with an ample divisor class.
+\item For $i,r\ge0$,
+\begin{equation}\label{s21:generalized-tate}
+ N^r_{\mathrm{str}}H^i_\ell(X)=N^rH^i_\ell(X)=W_q^rH^i_\ell(X),
+\end{equation}
+with dimension independent of $\ell$.
+\end{enumerate}
+The class $\mathscr A_k$ is closed under finite products, smooth projective
+proper dominant images, projective bundles, and blowups with smooth
+centers in that class.
+\end{theorem}
+
+\section{Inputs and correspondences}
+
+For $m=\dim A$ and $\Gamma\in\operatorname{CH}^c(A\times B)_\Q$,
+\[
+ \Gamma_*x=(\operatorname{pr}_B)_*
+ (\operatorname{pr}_A^*x\cup\operatorname{cl}\Gamma):
+ H^u(A)(a)\to H^{u+2(c-m)}(B)(a+c-m).
+\]
+
+\begin{theorem}[Abelian Tate input]\label{s21:abelian-input}
+For abelian $A/\F_q$, all finite extensions, $\ell\ne p$, and $r$,
+\[
+ \operatorname{CH}^r(A)_\Q\otimes\Q_\ell
+ \twoheadrightarrow H^{2r}_\ell(A)(r)^F,\qquad
+ \equiv_{\mathrm{num}}=\equiv_{\mathrm{hom},\ell},
+\]
+and the numerical rank equals the corresponding zeta-pole order.
+\end{theorem}
+
+This is \cite[Theorem 3.1]{Milne2026}.
+The implication from the CM Hodge conjecture to the full abelian
+Tate conjecture is \cite[Theorem 7.1]{Milne1999}; the CM Hodge input
+is \cite[Theorem 2.1]{Milne2026}. The cited input applies to every
+codimension and every finite extension.
+We use these further inputs:
+Honda--Tate assigns to every integral weight-one Weil number $\beta$
+a simple abelian variety with $\beta$ on $H^1$
+\cite{Honda1968,WaterhouseMilne1971}.
+The category of rational numerical motives has correspondences modulo
+$\equiv_{\mathrm{num}}$ as morphisms, with Tate twists and images of
+idempotents adjoined. It is semisimple abelian
+\cite[Theorem 1]{Jannsen1992}; in particular,
+\[
+ \theta:U\to V\ \Longrightarrow\
+ \exists s:V\to U:\quad\theta s\theta=\theta.
+\]
+Every projective integral variety admits a smooth projective alteration
+after finite constant extension \cite[Theorem 4.1]{deJong1996}.
+Localization, purity, K\"unneth, Poincar\'e duality, trace, and smooth
+proper base change are as in \cite{SGA4Half,SGA5}.
+For smooth projective $X$, the Frobenius polynomials are rational and
+$\ell$-independent, $H^i(X)$ has weight $i$, and hard Lefschetz holds
+\cite{Deligne1980}.
+Eigenvalues on ordinary cohomology of smooth varieties are integral
+\cite[Expos\'e XXI]{SGA7II}.
+
+\section{Cycles and rational splittings}
+
+\begin{lemma}\label{s21:semisimple}
+Frobenius is semisimple on $H^*(A)$ for abelian $A$.
+In characteristic zero, $F$ invertible and $F^e$ semisimple imply
+$F$ semisimple.
+\end{lemma}
+\begin{proof}
+By Poincar\'e reducibility,
+\[
+ R=\End_k(A)_\Q\simeq\prod_\nu M_{n_\nu}(D_\nu),\qquad
+ F\in Z(R)=\prod_\nu K_\nu,\qquad [K_\nu:\Q]<\infty.
+\]
+Hence
+\[
+ \operatorname{minpol}(F)=\operatorname{lcm}_\nu
+       \operatorname{minpol}(F_\nu),\qquad
+ \gcd(\operatorname{minpol}(F),\operatorname{minpol}(F)')=1.
+\]
+For an eigenbasis $(e_j)$ of $H^1(A)\otimes\overline\Q_\ell$,
+\[
+ F(e_{j_1}\wedge\cdots\wedge e_{j_u})
+ =(\alpha_{j_1}\cdots\alpha_{j_u})
+       e_{j_1}\wedge\cdots\wedge e_{j_u}.
+\]
+Thus $H^u(A)=\bigwedge^uH^1(A)$ is semisimple.
+If $P(F^e)=0$, $P(0)\ne0$, and $\gcd(P,P')=1$, then
+\[
+ Q(T)=P(T^e),\qquad Q'(T)=eT^{e-1}P'(T^e),\qquad
+ Q(F)=0,\quad\gcd(Q,Q')=1.
+\]
+Thus $F$ is semisimple.
+\end{proof}
+
+\begin{lemma}\label{s21:cycle-transfer}
+$X\in\mathscr A_{k,\ell}$ implies assertions (1) and (2) at $\ell$.
+Also $X_1,\ldots,X_m\in\mathscr A_{k,\ell}$ implies
+$\prod_aX_a\in\mathscr A_{k,\ell}$.
+\end{lemma}
+\begin{proof}
+Put $F'=F_{k'}$, $e=[k':k]$, and let $u:W\twoheadrightarrow H^i(X)$
+be a source. Then $F'|_{H^i(X)}=F^e$ and
+\[
+ \begin{aligned}
+ F'|_W\text{ semisimple},\quad uF'=F'u
+ &\Longrightarrow F^e|_{H^i(X)}\text{ semisimple}\\
+ &\Longrightarrow F|_{H^i(X)}\text{ semisimple},
+ \end{aligned}
+\]
+by \cref{s21:semisimple}.
+
+$u_j-2a_j=2r\Rightarrow u_j=2(a_j+r)$. Semisimplicity gives
+\[
+ \bigoplus_j H^{2(a_j+r)}(A_j)(a_j+r)^{F'}
+ \twoheadrightarrow H^{2r}(X)(r)^{F'}.
+\]
+Indeed, write $W=\ker(F'-1)\oplus\im(F'-1)$ by semisimplicity.
+If $u(w)=v$ is invariant, write $w=w_0+(F'-1)w_1$ with $F'w_0=w_0$.
+Equivariance gives $v=u(w_0)+(F'-1)u(w_1)$; both $v$ and $u(w_0)$
+are invariant. In the semisimple target the invariant subspace intersects
+$\im(F'-1)$ trivially. Thus $v=u(w_0)$, as required.
+By \cref{s21:abelian-input},
+\[
+ v\in H^{2r}(X)(r)^{F'}
+ \ \Longrightarrow\ \exists(z_j)_j:\quad
+ v=\sum_j\Gamma_{j*}\operatorname{cl}(z_j)
+  =\operatorname{cl}\!\left(\sum_j\Gamma_{j*}z_j\right).
+\]
+Here $z_j\in\operatorname{CH}^{a_j+r}(A_j)_\Q\otimes\Q_\ell$.
+For $[k':k]=e$ and $\operatorname{cl}(z)=v\in H^{2r}(X)(r)^F$,
+\[
+ \operatorname{cl}(e^{-1}\operatorname{Tr}_{k'/k}z)
+ =e^{-1}\sum_{a=0}^{e-1}F^av=v.
+\]
+Thus cycle surjectivity descends.
+
+For $V=H^{2r}(X)(r)$, $W=H^{2d-2r}(X)(d-r)$, duality gives
+$\langle V_\lambda,W_\mu\rangle=0$ if $\lambda\mu\ne1$,
+and $V_1\times W_1$ perfect.
+Both fixed spaces are algebraic. Therefore
+\[
+ z\equiv_{\mathrm{num}}0
+ \iff\langle\operatorname{cl}(z),\operatorname{cl}(w)\rangle=0\ \forall w
+ \iff\langle\operatorname{cl}(z),W_1\rangle=0
+ \iff\operatorname{cl}(z)=0.
+\]
+Moreover,
+\begin{equation}\label{s21:zeta-cohomology}
+ Z(X,t)=\prod_i\det(1-tF\mid H^i(X))^{(-1)^{i+1}}.
+\end{equation}
+Since $|\alpha|=q^{i/2}$ on $H^i(X)$,
+\[
+ \alpha=q^r\Rightarrow i=2r,\qquad
+ -\operatorname{ord}_{t=q^{-r}}Z(X,t)
+ =\dim H^{2r}(X)(r)^F
+ =\dim\operatorname{CH}^r(X)_\Q/{\equiv_{\mathrm{num}}}.
+\]
+
+For the product, K\"unneth gives
+\[
+ \bigoplus_{\sum_ai_a=i}\bigotimes_aW_{a,i_a}
+ \twoheadrightarrow
+ \bigoplus_{\sum_ai_a=i}\bigotimes_aH^{i_a}(X_a)
+ =H^i\!\left(\prod_aX_a\right).
+\]
+Each component is induced by $\boxtimes_a\Gamma_{a,j_a}$ from
+$\prod_aA_{a,j_a}\in\mathsf{Ab}(k')$.
+\end{proof}
+
+\begin{lemma}\label{s21:abelian-maps}
+Every $F$-equivariant map between twisted abelian degree factors of equal
+weight is induced by a $\Q_\ell$-correspondence.
+Their degree projectors are rational algebraic.
+\end{lemma}
+\begin{proof}
+For $u-2a=v-2b$ and $m=\dim A$, duality identifies equivariant maps with
+\begin{equation}\label{s21:hom-kunneth}
+ \left([H^{2m-u}(A)\otimes H^v(B)](m+b-a)\right)^F
+ \subset H^{2(m+b-a)}(A\times B)(m+b-a)^F.
+\end{equation}
+The abelian Tate input represents these tensors by cycles;
+the correspondence formula recovers their maps.
+For $n\ge2$,
+\[
+ \pi_A^u=
+ \prod_{\substack{0\le h\le2\dim A\\h\ne u}}
+ \frac{[n]^*-n^h}{n^u-n^h}
+\]
+satisfies $\pi_A^u|_{H^j(A)}=\delta_{uj}$ because $[n]^*|_{H^j}=n^j$.
+Thus $(\pi_A^u)^2\equiv_{\mathrm{num}}\pi_A^u$.
+For projector factors, replace $\Gamma$ by $\pi_B^v\Gamma\pi_A^u$;
+for sums, use matrices of these correspondences.
+\end{proof}
+
+\begin{proposition}\label{s21:rational-retraction}
+Over a finite field defining the sources, their maps are surjective
+for all $\ell\ne p$ and admit rational correspondence retractions.
+\end{proposition}
+\begin{proof}
+For $V_\ell=H^i_\ell(X)(t)$, choose source maps at $\ell_0$
+\[
+ u:W_\ell\to V_\ell,\qquad
+ v:W'_\ell\to V_\ell^\vee=H^{2d-i}_\ell(X)(d-t).
+\]
+The same cycles define every realization. Put $\theta=v^tu$:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ W_\ell\arrow[r,two heads,"u"]\arrow[rr,bend left=30,"\theta"]&
+ V_\ell\arrow[r,hook,"v^t"]&
+ (W'_\ell)^\vee\arrow[ll,bend left=35,"s"].
+\end{tikzcd}
+\)
+\caption{Factorization through the two source spaces and the map used for the numerical retraction.}
+\label{s21:retraction-diagram}
+\end{figure}
+In \cref{s21:retraction-diagram}, the marked injectivity and surjectivity
+initially refer to $\ell_0$.
+
+Insert degree projectors. Jannsen gives rational numerical $s$ with
+$\theta s\theta=\theta$. By numerical--homological equality on
+abelian products, $\theta_\ell s_\ell\theta_\ell=\theta_\ell$ for all $\ell$.
+For $e=s\theta$,
+\[
+ e^2=e,\qquad e=s\theta,\quad\theta=\theta e,\qquad
+ \rank e_\ell=\rank\theta_\ell=\tr e_\ell.
+\]
+All source degrees have parity $i$. For the diagonal blocks $e_{jj}$,
+the correspondence trace formula gives
+\[
+ \tr e_\ell=(-1)^i\sum_j\deg(e_{jj}\cdot\Delta_{A_j}),
+\]
+independent of $\ell$. At $\ell_0$, $\rank\theta=b_i(X)$.
+Since $b_i(X)$ is $\ell$-independent,
+\[
+ b_i(X)=\rank\theta_\ell\le\rank u_\ell\le b_i(X);
+\]
+also $\rank v_\ell^t=b_i(X)$.
+Thus $u$ is onto and $v^t$ injective.
+For $x\in V_\ell$, choose $w\in W_\ell$ with $u(w)=x$.
+The identity $v^tusv^tu=v^tu$ gives $v^tusv^t(x)=v^t(x)$.
+Since $v^t$ is injective, $usv^t(x)=x$. As $x$ was arbitrary,
+\begin{equation}\label{s21:rational-splitting}
+ usv^t=\operatorname{id}_{V_\ell}.
+\end{equation}
+\end{proof}
+
+Fix an ample divisor $D/k$; put $L(x)=\operatorname{cl}(D)\cup x$.
+\begin{proposition}\label{s21:lefschetz}
+For $i\le d$, $(L^{d-i})^{-1}:H^{2d-i}(X)(d-i)\to H^i(X)$
+is induced by a rational correspondence over $k$.
+\end{proposition}
+\begin{proof}
+Let $P_j(T)=\det(T-F\mid H^j(X))\in\Q[T]$.
+Weights give $\gcd(P_j,P_h)=1$ for $j\ne h$.
+The Chinese remainder theorem gives
+\[
+ e_i(T)\equiv\delta_{ij}\pmod{P_j(T)}\quad\forall j,
+ \qquad e_i(F)|_{H^j(X)}=\delta_{ij}.
+\]
+These rational polynomials in Frobenius are algebraic correspondences.
+
+Via \cref{s21:rational-retraction}, conjugate $L^{d-i}$ to $f$
+between numerical abelian factors.
+Hard Lefschetz gives $\ker f_\ell=\operatorname{coker}f_\ell=0$.
+Semisimplicity gives projectors $\pi_K,\pi_C$ onto
+$\ker f,\operatorname{coker}f$. Thus
+\[
+ (\pi_K)_\ell=(\pi_C)_\ell=0
+ \ \Longrightarrow\ \pi_K\equiv_{\mathrm{num}}0,\quad\pi_C\equiv_{\mathrm{num}}0
+ \ \Longrightarrow\ \ker f=\operatorname{coker}f=0.
+\]
+The first implication is \cref{s21:abelian-input}.
+Hence $f^{-1}$ exists numerically. Any representative $g$ satisfies
+$(gf)_\ell=1=(fg)_\ell$; conjugation gives the required inverse.
+
+For $e=[k':k]$, $\bar s=e^{-1}\operatorname{Tr}_{k'/k}s$ satisfies
+$L^{d-i}\bar s=\bar sL^{d-i}=1$, since each conjugate is the same inverse.
+\end{proof}
+
+\section{Effective eigenvalues and coniveau}
+
+\begin{lemma}\label{s21:spectral-realization}
+Let $V$ be semisimple with rational Frobenius polynomial and integral
+eigenvalues of weight $j\ge0$.
+Then $\bigoplus_\nu H^j(B_\nu)\twoheadrightarrow V$ for finitely many
+abelian $B_\nu$, after finite extension when $j=0$.
+\end{lemma}
+\begin{proof}
+For $j=0$, Kronecker gives
+$\operatorname{Spec}(F|_V)\subset\mu_\infty$.
+Choose $e\ge1$ divisible by their orders. Semisimplicity gives
+$F^e=1$, hence
+$V|_{\F_{q^e}}\simeq H^0(\operatorname{Spec}\F_{q^e})^{\oplus\dim V}$.
+
+For $j>0$, write $\chi_V(T)=\prod_PP(T)^{m_P}$ over $\Q$.
+Choose $P(\gamma_P)=0$, $\beta_P^j=\gamma_P$. Then
+\[
+ \beta_P\in\overline\Z,\qquad
+ |\sigma\beta_P|^j=|\sigma\gamma_P|=q^{j/2}
+ \ \Longrightarrow\ |\sigma\beta_P|=q^{1/2}.
+\]
+Honda--Tate supplies $A_{\beta_P}$ with eigenvalue $\beta_P$ on $H^1$.
+K\"unneth gives
+\[
+ H^1(A_{\beta_P})^{\otimes j}\subset H^j(A_{\beta_P}^j),\qquad
+ \gamma_P=\beta_P^j\in\operatorname{Spec}(F\mid H^j(A_{\beta_P}^j)).
+\]
+The characteristic polynomial of $H^j(A_{\beta_P}^j)$ is rational.
+Since it has the root $\gamma_P$, it is divisible by the minimal
+polynomial $P$ of $\gamma_P$. After factorization over $\Q_\ell$,
+every simple $\Q_\ell[F]$-module attached to a factor of $P$ therefore
+occurs in this cohomology. The characteristic polynomial of $V$
+requires each of these simple modules with multiplicity $m_P$.
+Taking $m_P$ copies supplies at least this multiplicity. Semisimplicity
+then permits projection onto the required summands and gives
+\[
+ \bigoplus_P H^j(A_{\beta_P}^j)^{\oplus m_P}\twoheadrightarrow V.
+\]
+\end{proof}
+
+\begin{proof}[Proof of \eqref{s21:generalized-tate}]
+For $f:Y\to X$ in the definition of $N^r_{\mathrm{str}}$,
+\[
+ \operatorname{codim}f(Y)\ge r,\qquad
+ (f_*x)|_{X\setminus f(Y)}=0;
+ \quad\text{hence }N^r_{\mathrm{str}}\subset N^r.
+\]
+Stratify a support into smooth strata over $k'=\F_{q^e}$.
+Localization and purity express its supported cohomology through
+subquotients of
+\[
+ H^{i-2c}(S)(-c),\qquad c=\operatorname{codim}S\ge r.
+\]
+For an eigenvalue $\alpha$ in the image, integrality gives
+\[
+ \alpha^e=q^{ec}\beta,\quad\beta\in\overline\Z,
+ \qquad (\alpha/q^r)^e=q^{e(c-r)}\beta\in\overline\Z.
+\]
+Since $\eta^e\in\overline\Z\iff\eta\in\overline\Z$,
+$N^r\subset W_q^r$.
+
+Put $j=i-2r$ and $\eta=\alpha/q^r$.
+If $j<0$ and $0\ne\eta\in\overline\Z$, then
+\[
+ 1\le|N_{\Q(\eta)/\Q}(\eta)|
+ =q^{j[\Q(\eta):\Q]/2}<1,
+\]
+a contradiction; thus $W_q^r=0$.
+For $j\ge0$, eligibility is invariant under $\operatorname{Gal}(\overline\Q/\Q)$.
+Hence $W_q^rH^i(X)(r)$ has a rational Frobenius polynomial and weight $j$.
+By \cref{s21:spectral-realization},
+\[
+ h:\bigoplus_\nu H^j(B_\nu)(-r)\to H^i(X),
+ \qquad\im h=W_q^rH^i(X).
+\]
+Over a common finite field of definition, take a source
+$u:W\twoheadrightarrow H^i(X)$. Semisimplicity gives
+an equivariant $s:H^i(X)\to W$ with $us=1$.
+Set $\widetilde h=sh$; then $u\widetilde h=h$.
+By \cref{s21:abelian-maps}, $\widetilde h$ is induced by a
+$\Q_\ell$-correspondence; composition gives the same for $h$.
+This gives the factorization in \cref{s21:coniveau-lift}:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ \bigoplus_\nu H^j(B_\nu)(-r)
+     \arrow[r,"\widetilde h"]\arrow[dr,"h"']&
+ W\arrow[d,two heads,"u"]\\
+ &H^i(X).
+ \end{tikzcd}
+\)
+\caption{Lifting an effective Frobenius subspace through the source map.}
+\label{s21:coniveau-lift}
+\end{figure}
+
+For a component $Z\subset B_\nu\times X$,
+$\operatorname{codim}Z=\dim B_\nu+r$ gives $\dim Z=d-r$.
+Choose an alteration $\widetilde Z\to Z$ of degree $e$ and projections
+$a:\widetilde Z\to B_\nu$, $b:\widetilde Z\to X$.
+Since $(a,b)_*[\widetilde Z]=e[Z]$, the projection formula gives
+\begin{equation}\label{s21:altered-correspondence}
+ Z_*=e^{-1}b_*a^*:H^j(B_\nu)(-r)\to H^i(X).
+\end{equation}
+Now $\dim\widetilde Z=d-r$, so
+$\im Z_*\subset b_*H^j(\widetilde Z)(-r)\subset N^r_{\mathrm{str}}$.
+Thus $W_q^r=\im h\subset N^r_{\mathrm{str}}$.
+
+For the rational Frobenius polynomial $\prod_PP(T)^{m_P}$,
+eligibility is constant on each irreducible factor. Therefore
+\begin{equation}\label{s21:coniveau-rank}
+ \dim N^rH^i_\ell(X)=\sum_{P\ \mathrm{eligible}}m_P\deg P,
+\end{equation}
+independent of $\ell$.
+\end{proof}
+
+\section{Geometric Chow supports}
+
+We use the localization argument of \cite{BlochSrinivas1983,Fulton1998}.
+
+\begin{theorem}\label{s21:chow-support}
+Let $X/k$ be smooth projective, $\dim X=d\ge1$, $0\le c\le d-1$, and
+$S_j\subset X$ closed with $\dim S_j\le j+1$ for $0\le j\le c$.
+Assume
+\begin{equation}\label{s21:chow-hypothesis}
+ \operatorname{CH}_j((S_j)_{\overline K})_\Q
+ \twoheadrightarrow\operatorname{CH}_j(X_{\overline K})_\Q
+ \quad
+ \substack{K/k\text{ finitely generated}\\
+           \operatorname{trdeg}_kK\le d-j}.
+\end{equation}
+If $d\le2c+3$, then $X\in\mathscr A_k$.
+For $d=2c+4$, the only additional requirement is an abelian source
+for $H^d(X)$.
+\end{theorem}
+\begin{proof}
+We first construct
+\begin{equation}\label{s21:diagonal-decomposition}
+ \Delta_X=\sum_{j=0}^c\Gamma_j+R,\qquad
+ \begin{cases}
+ \supp\Gamma_j\subset D_j\times S_j,&\dim D_j\le d-j,\\
+ \supp R\subset D_{c+1}\times X,&\dim D_{c+1}\le d-c-1.
+ \end{cases}
+\end{equation}
+Set $R_0=\Delta_X$, $D_0=X$.
+At step $j$, components with first projection dimension $<d-j$
+already satisfy the next support bound.
+For a remaining projection image $D$, put $K=k(D)$;
+$\dim D=d-j$ and the generic class lies in
+$\operatorname{CH}_j(X_K)_\Q$.
+By \cref{s21:chow-hypothesis}, a representative on $S_j$ and its
+rational equivalence descend to a finite extension $L/K$.
+Thus, with $\iota:(S_j)_L\to X_L$,
+\[
+ \xi_L=\iota_*z_L,\qquad
+ [L:K]\xi=\operatorname{Tr}_{L/K}(\xi_L)
+ =\iota_*\operatorname{Tr}_{L/K}(z_L).
+\]
+Push--pull has degree $[L:K]$ also when $L/K$ is inseparable.
+Divide by that degree and close the resulting cycle in $D\times S_j$.
+Since
+\[
+ \operatorname{CH}_j(X_{k(D)})=\varinjlim_{U\subset D}
+ \operatorname{CH}_{j+\dim D}(U\times X),
+\]
+the residual class vanishes over some nonempty open $U\subset D$.
+The localization sequence
+\[
+ \operatorname{CH}_d((D\setminus U)\times X)_\Q
+ \longrightarrow\operatorname{CH}_d(D\times X)_\Q
+ \longrightarrow\operatorname{CH}_d(U\times X)_\Q\longrightarrow0
+\]
+therefore gives $R_j=\Gamma_j+R_{j+1}$ with
+$\dim\operatorname{pr}_1(\supp R_{j+1})\le d-j-1$.
+Apply this componentwise for $j=0,\ldots,c$ to obtain
+\cref{s21:diagonal-decomposition}.
+
+For a dimension-$d$ cycle $Z$ with projection images $A,B$, put
+$a=\dim A$, $b=\dim B$.
+Choose alterations $\alpha:\widetilde A\to A$, $\beta:\widetilde B\to B$.
+Over dense opens they are finite surjective. A component above $Z$
+has closure $\widetilde Z$ and degree $e>0$, so
+$(\alpha\times\beta)_*[\widetilde Z]=e[Z]$.
+Projection formula yields
+\begin{equation}\label{s21:support-factorization}
+ H^i(X)(r)\to H^i(\widetilde A)(r)
+ \to H^{i-2(d-b)}(\widetilde B)(r-d+b)\to H^i(X)(r).
+\end{equation}
+
+Transpose \cref{s21:diagonal-decomposition}.
+For $\Gamma_j^t$, $a+b-d\le1$.
+In degree $2r$, a nonzero term satisfies
+\[
+ d-b\le r\le a,\quad a-(d-b)\le1
+ \ \Longrightarrow\ r\in\{d-b,a\}.
+\]
+The two cases factor through $H^0(\widetilde B)$ and
+$H^{2a}(\widetilde A)(a)$, respectively; both are algebraic.
+For $R^t$, $d-b\ge c+1$, whence
+\[
+ r\le c\Rightarrow H^{2r-2(d-b)}(\widetilde B)=0,
+ \qquad r=c+1\Rightarrow 2r-2(d-b)\le0.
+\]
+Thus $\Delta_X^t=1$ makes $H^{2r}(X)(r)$ algebraic for $r\le c+1$.
+Hard Lefschetz gives
+$H^{2r}(X)(r)\simeq H^{2d-2r}(X)(d-r)$ for $r\le d/2$;
+its forward map is algebraic.
+Hence all $r\ge d-c-1$ are also covered, and
+\[
+ d\le2c+3\Rightarrow[0,c+1]\cup[d-c-1,d]\supset\{0,\ldots,d\};
+\]
+for $d=2c+4$, the only missing value is $r=c+2=d/2$.
+
+In odd degree, a nonzero $\Gamma_j^t$ requires
+\[
+ d-b\le r\le a-1,\qquad
+ 0\le a+b-d-1\le0.
+\]
+Thus $r=d-b=a-1$ and the target factor is $H^1(\widetilde B)$.
+For $R^t$ and $r\le c+1$, put $h=2r+1-2(d-b)$.
+Then $h\le1$, $h$ is odd, and $H^h\ne0\Rightarrow h=1$.
+Hence the diagonal identity gives
+\begin{equation}\label{s21:odd-source}
+ \bigoplus_\nu H^1(B_\nu)\twoheadrightarrow H^{2r+1}(X)(r),
+ \qquad r\le c+1,
+\end{equation}
+with smooth projective $B_\nu$.
+For $2r+1\le d\le2c+4$, one has $r\le c+1$.
+Forward hard Lefschetz supplies the remaining odd degrees.
+Over a finite extension $k'$, choose base points; then
+$H^1(\operatorname{Alb}(B_\nu))\xrightarrow{\sim}H^1(B_\nu)$.
+For $r\in([0,c+1]\cup[d-c-1,d])\cap\Z$, choose rational cycles
+$z_s$ spanning $H^{2r}(X)(r)$. They give
+\[
+ H^0(\operatorname{Spec}k')(-r)^{\oplus b_{2r}(X)}
+ \twoheadrightarrow H^{2r}(X),\qquad e_s\mapsto\operatorname{cl}(z_s).
+\]
+For $d=2c+4$, use the assumed source in degree $d$.
+Thus $X\in\mathscr A_k$.
+\end{proof}
+
+\begin{corollary}\label{s21:threefolds}
+Finite products of smooth projective threefolds satisfying
+\cref{s21:chow-hypothesis} with $c=0$ belong to $\mathscr A_k$.
+This includes rationally chain connected threefolds.
+\end{corollary}
+\begin{proof}
+Apply $d=3,c=0$ and product closure.
+For rationally chain connected $X$, choose a point $x$ in the
+chain-connected open set. On a rational curve, $[0]-[\infty]=0$ in
+$\operatorname{CH}_0(\mathbf P^1)$; pushing along a chain gives $[y]=[x]$.
+The moving lemma therefore gives
+\[
+ \operatorname{CH}_0(X_{\overline K})_\Q=\Q[x],\qquad S_0=\{x\},
+\]
+after every algebraically closed extension $\overline K/\bar k$.
+\end{proof}
+
+\section{Geometric operations and strata}
+
+\begin{proposition}\label{s21:geometric-closure}
+For smooth projective varieties and smooth centers,
+\begin{align*}
+ Y\in\mathscr A_k,\quad f:Y\twoheadrightarrow X\text{ proper}
+   &\Longrightarrow X\in\mathscr A_k,\\
+ X\in\mathscr A_k,\quad\mathcal E\text{ a vector bundle}
+   &\Longrightarrow\mathbf P(\mathcal E)\in\mathscr A_k,\\
+ X,Z\in\mathscr A_k,\quad Z\hookrightarrow X
+   &\Longrightarrow\operatorname{Bl}_ZX\in\mathscr A_k.
+\end{align*}
+Every smooth projective curve $C/k$ belongs to $\mathscr A_k$.
+\end{proposition}
+\begin{proof}
+For $f:Y\twoheadrightarrow X$ proper, $e=\dim Y-\dim X$, and ample $h$,
+let $n>0$ be the degree of $h^e$ on the generic fiber.
+Then $f_*h^e=n$ and
+\begin{equation}\label{s21:proper-retraction}
+ n^{-1}f_*(h^e\cup f^*x)=x.
+\end{equation}
+This includes inseparable degrees. Compose sources for $Y$ with the
+left map; treat components separately.
+
+Use $\mathbf P(\mathcal E)=\operatorname{Proj}\operatorname{Sym}(\mathcal E^\vee)$
+and $\xi=c_1(\mathcal O(1))$.
+For $\pi:\mathbf P(\mathcal E)\to X$, $\operatorname{rank}\mathcal E=c$,
+the maps $\xi^a\cup\pi^*$ give
+$\bigoplus_{a=0}^{c-1}H^{i-2a}(X)(-a)\simeq H^i(\mathbf P(\mathcal E))$.
+For the blowup $\pi:\widetilde X\to X$ along smooth codimension-$c$ $Z$,
+with exceptional maps $g:E\to Z$, $j:E\to\widetilde X$,
+\begin{equation}\label{s21:blowup}
+ H^i(X)\oplus\bigoplus_{a=1}^{c-1}H^{i-2a}(Z)(-a)
+ \xrightarrow{\ \pi^*+\sum_a j_*(\xi^{a-1}g^*(-))\ }
+ H^i(\widetilde X)
+\end{equation}
+is an isomorphism. The maps are algebraic; $c=1$ gives the identity.
+For a curve $C$, points supply $H^0,H^2$ and Abel--Jacobi pullback
+gives $H^1(\operatorname{Jac}C)\simeq H^1(C)$ after finite extension.
+\end{proof}
+
+For a simple normal crossings divisor $D=\bigcup_{i=1}^mD_i$ on $Y$, set
+\[
+ \operatorname{Str}(Y,D)=
+ \bigcup_{I\subset\{1,\ldots,m\}}\pi_0(D_I),\quad
+ D_I=\bigcap_{i\in I}D_i,\quad D_\varnothing=Y;
+ \qquad
+ S^\circ=S\setminus\bigcup_{T\subsetneq S,\ T\in\operatorname{Str}(Y,D)}T.
+\]
+These are the closed strata and their open parts.
+
+\begin{lemma}\label{s21:stratum-blowup}
+For $Z\in\operatorname{Str}(Y,D)$, $Z\ne Y$, and
+$\pi:Y'=\operatorname{Bl}_ZY\to Y$, put $D'=(\pi^{-1}D)_{\mathrm{red}}$.
+Then
+\[
+ \operatorname{Str}(Y,D)\subset\mathscr A_k
+ \ \Longrightarrow\ \operatorname{Str}(Y',D')\subset\mathscr A_k.
+\]
+\end{lemma}
+\begin{proof}
+For $S\not\subset Z$,
+$\widetilde S=\operatorname{Bl}_{S\cap Z}S$ and
+$\pi_0(S\cap Z)\subset\operatorname{Str}(Y,D)$;
+thus $\widetilde S\in\mathscr A_k$ by \cref{s21:geometric-closure}.
+Locally $D=\{\prod_i x_i=0\}$, $Z=\{x_i=0:i\in I\}$.
+Put $N_i=\mathcal O_Y(D_i)|_Z$. In homogeneous coordinates $[u_i]_{i\in I}$,
+\[
+ E=\mathbf P\!\left(\bigoplus_{i\in I}N_i\right),\qquad
+ E\cap\bigcap_{j\in J}\widetilde D_j
+ =\{u_j=0:j\in J\}
+ =\mathbf P\!\left(\bigoplus_{i\in I\setminus J}N_i\right)
+ \quad(J\subsetneq I).
+\]
+The remaining boundary intersections restrict the base to
+$T\in\operatorname{Str}(Y,D)$.
+Hence every exceptional stratum is
+$\mathbf P(\bigoplus_{i\in I\setminus J}N_i|_T)\in\mathscr A_k$.
+\end{proof}
+
+\section{Tame products of curves}
+
+Let $C_j/k$ be smooth projective geometrically integral curves,
+$G_j\le\Aut_k(C_j)$ finite faithful, $p\nmid|G_j|$, and
+$H\le\prod_jG_j$. Put
+\begin{equation}\label{s21:curve-quotient}
+ Y=\prod_{j=1}^nC_j,\qquad Z=Y/H.
+\end{equation}
+Write $\pi:Y\to Z$ and
+\[
+ R_j=\{P\in C_j:\operatorname{Stab}_{G_j}(P)\ne1\},\quad
+ C_j^\circ=C_j\setminus R_j,\quad
+ D=\bigcup_j\operatorname{pr}_j^{-1}R_j,\quad
+ D_Z=(\pi D)_{\mathrm{red}}.
+\]
+The $R_j$ mark the boundaries.
+
+A toroidal pair is \'etale locally $(U_\sigma,\partial U_\sigma)\times S$,
+with $U_\sigma$ toric and $S$ smooth. Cones encode monomials;
+subdivisions encode modifications. We use the map criterion and
+regular projective subdivisions
+\cite[Chapter II]{KKMSD1973}.
+
+\begin{theorem}\label{s21:tame-quotient}
+$Z$ is toroidal. After finite constant extension, it has a smooth
+projective toroidal modification. Every such $X\to Z$ satisfies
+$X\in\mathscr A_k$ and \cref{s21:main}.
+\end{theorem}
+\begin{proof}
+Extend $k$: $R_j\subset C_j(k)$, $\mu_{|G_j|}\subset k$.
+Fix $P\in R_j$, $I=\operatorname{Stab}_{G_j}(P)$, and a local parameter $u$.
+For $g\in I$ of order $r$,
+\[
+ g(u)=u+au^m+O(u^{m+1}),\quad a\ne0, m\ge2
+ \ \Longrightarrow\ g^r(u)=u+ra u^m+O(u^{m+1})\ne u
+\]
+since $p\nmid r$. Also
+$g(u)=u\Rightarrow g|_{k((u))}=1\Rightarrow g|_{k(C_j)}=1$.
+Thus the tangent character is $\chi:I\hookrightarrow k^\times$,
+$I$ is cyclic, and
+\[
+ u_\chi=|I|^{-1}\sum_{g\in I}\chi(g)^{-1}g(u)=u+O(u^2),\qquad
+ g(u_\chi)=\chi(g)u_\chi
+\]
+gives, for $f=\sum_na_nu_\chi^n$,
+\[
+ f\in k[[u_\chi]]^I
+ \iff a_n(\chi(g)^n-1)=0\quad\forall(n,g)
+ \iff a_n=0\quad(|I|\nmid n).
+\]
+Hence
+\[
+ k[[u_\chi]]^I=k[[u_\chi^{|I|}]],\qquad
+ \widehat{\mathcal O}_{C_j/I,\bar P}=k[[u_\chi^{|I|}]].
+\]
+Thus $u_\chi^{|I|}$ is an \'etale quotient coordinate.
+
+An \'etale orbit neighborhood reduces to $H_y\le\prod_jI_j$.
+For the marked index set $I$,
+\[
+ \begin{gathered}
+ h(u_j)=\chi_j(h)u_j\ (j\in I),\qquad h_j=1\ (j\notin I),
+ \\
+ M'=\{a\in\Z^I:\prod_{j\in I}\chi_j(h)^{a_j}=1\ \forall h\in H_y\}.
+ \end{gathered}
+\]
+Then $[\Z^I:M']<\infty$ and
+$k[u_j:j\in I]^{H_y}=k[M'\cap\Z_{\ge0}^I]$,
+a toric chart.
+Coordinate labels are fixed; same-label divisors are disjoint.
+Thus cones have no self-identifications.
+Regular projective subdivision gives the model.
+
+Let $\Sigma$ be the regular cone complex of $(Y,D)$.
+For pulled-back target facets $\varphi_a=0$, use integral original-ray
+values, zero on other old rays, and linear interpolation on cones.
+Shared-face values agree. We seek
+\[
+ \forall a,\ \forall\sigma\in\Sigma:\qquad
+ \varphi_a|_\sigma\ge0\quad\text{or}\quad\varphi_a|_\sigma\le0.
+\]
+
+For $\varphi(v)\varphi(w)<0$, the subdivision of $\langle v,w\rangle$
+at $v+w$ is a codimension-two stratum blowup. In a local basis,
+\[
+ \det(v+w,w)=\det(v,w)=\det(v,v+w)=\pm1
+\]
+so regularity is preserved.
+For $M=\max|\varphi(v)|$ on mixed-sign cones and a maximizing ray $v$, put
+\[
+ O_\Sigma(v)=\{w:\langle v,w\rangle\in\Sigma(2),\
+                         \varphi(v)\varphi(w)<0\}.
+\]
+For $w\in O_\Sigma(v)$,
+\[
+ \varphi(v+w)=\varphi(v)+\varphi(w),\qquad
+ |\varphi(v+w)|<M,\qquad
+ \varphi(v)\varphi(v+w)\ge0.
+\]
+Thus $O_{\Sigma'}(v)=O_\Sigma(v)\setminus\{w\}$, so
+$O_\Sigma(v)=\varnothing$ after $\le|O_\Sigma(v)|$ steps.
+Cones through $v$ retain one sign under subdivision;
+new mixed rays have $|\varphi|<M$.
+Clearing the finite set $\{v:|\varphi(v)|=M\}$ decreases
+$M\in\Z_{>0}$, proving termination.
+Repeat over $a$; same-sign sums preserve prior conditions.
+
+No cone crosses a target facet: target inequalities on
+$\operatorname{relint}\sigma$ extend to $\sigma$.
+The toroidal criterion gives
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}
+ Y'\arrow[r]\arrow[d]&X\arrow[d]\\
+ Y\arrow[r]&Z .
+ \end{tikzcd}
+\)
+\caption{Dominating a toroidal model by a modification of the source.}
+\label{s21:toroidal-domination}
+\end{figure}
+Separatedness glues the local maps on their common dense open, and
+\[
+ [k(Y'):k(X)]=[k(Y):k(Z)]=|H|.
+\]
+The top map is proper ($Y'$ projective, $X$ separated).
+The strata are products of curves and points; hence
+$\operatorname{Str}(Y,D)\subset\mathscr A_k$.
+Apply \cref{s21:stratum-blowup,s21:proper-retraction}:
+$Y'\in\mathscr A_k\Rightarrow X\in\mathscr A_k$.
+\end{proof}
+
+\section{Graphical radicals}
+
+Start with $st$ and iterate
+\[
+ ab\in E,\ v\notin V:\quad
+ (V,E)\longmapsto(V\cup\{v\},E\cup\{av,vb\}).
+\]
+Set $x_s=0$, $x_t=1$, with $(x_v)_{v\ne s,t}$ algebraically independent.
+For $m\in\Z_{\ge1}$, $p\nmid m$, and finite $\mathcal L$, put
+\begin{equation}\label{s21:graph-radicands}
+ f_\lambda=c_\lambda\prod_e
+ (x_{\operatorname{head}(e)}-x_{\operatorname{tail}(e)})^{a_{\lambda e}},
+ \qquad c_\lambda\in k^\times,\quad a_{\lambda e}\in\Z.
+\end{equation}
+Put $L=k(\{x_v\})(\{\sqrt[m]{f_\lambda}\})$.
+
+\begin{theorem}\label{s21:graph-cover}
+After finite constant extension, every geometric component of $L$
+has the form $k((\prod_vC_v)/H)$, with Fermat $C_v$,
+$H\le\prod_v\Aut_k(C_v)$, $p\nmid|H|$.
+It has a smooth projective model satisfying \cref{s21:main},
+with degree \cref{s21:smith-degree}.
+\end{theorem}
+\begin{proof}
+Orient a parent edge $a\to b$ and set
+\begin{equation}\label{s21:triangular-coordinates}
+ t_v=\frac{x_v-x_a}{x_b-x_a},\qquad
+ x_v=x_a+(x_b-x_a)t_v.
+\end{equation}
+The inverse is triangular, so $(t_v)_v$ are algebraically independent.
+Since $x_v-x_a=(x_b-x_a)t_v$ and $x_b-x_v=(x_b-x_a)(1-t_v)$,
+induction gives
+\[
+ f_\lambda=c'_\lambda
+ \prod_vt_v^{b_{\lambda,v,0}}(1-t_v)^{b_{\lambda,v,1}}.
+\]
+Uniquely,
+$B=(b_{\lambda,v,\epsilon})=(v_{t_v=\epsilon}(f_\lambda))_{\lambda,(v,\epsilon)}$.
+
+Extend $k$: $\mu_m\subset k$, $c'_\lambda\in k^{\times m}$.
+For the $n$ new vertices, take
+\begin{equation}\label{s21:fermat-cover}
+ U_v^m+V_v^m=W_v^m,\qquad U_v^m=t_v,\quad V_v^m=1-t_v
+\end{equation}
+on $W_v=1$.
+The valuation matrix $I_{2n}$ gives Kummer independence:
+degree $m^{2n}$, group $A=(\Z/m)^{2n}$.
+The root characters are $\chi_\lambda=B_\lambda\bmod m$.
+The joint root field is fixed by
+$H=\bigcap_\lambda\ker\chi_\lambda=\ker(B:A\to(\Z/m)^{\mathcal L})$.
+Apply \cref{s21:tame-quotient}.
+For the nonzero Smith factors $d_1,\ldots,d_s$ of $B$,
+\begin{equation}\label{s21:smith-degree}
+ [k(\{x_v\})(\{\sqrt[m]{f_\lambda}\}):k(\{x_v\})]
+ =|\im B|=\prod_{j=1}^s\frac m{\gcd(m,d_j)}.
+\end{equation}
+Unimodular operations preserve image order, and
+$|\im(d_j:\Z/m\to\Z/m)|=m/\gcd(m,d_j)$.
+\end{proof}
+
+For noninitial edges, let $R_e$ be row $e$, $R_{st}=0$, and
+$e_{v,\epsilon}$ the unit rows.
+Then $R_{av}-R_{ab}=e_{v,0}$, $R_{vb}-R_{ab}=e_{v,1}$;
+hence $\det B=\pm1$ and the degree is $m^{2n}$.
+For $v$ attached to $st$ and $w$ to $sv$, the roots of
+$1-x_v,x_w,x_v-x_w$ are $V_v,U_vU_w,U_vV_w$.
+In the coordinate order $(U_v,V_v,U_w,V_w)$,
+\[
+ B=\begin{pmatrix}0&1&0&0\\1&0&1&0\\1&0&0&1\end{pmatrix},\qquad
+ \ker B=\{(a,0,-a,-a):a\in\Z/m\},\qquad
+ |\im B|=m^4/m=m^3.
+\]
+See \cref{s21:graph-example} for the graph and coordinates.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05,every node/.style={font=\small}]
+ \coordinate (s) at (0,0); \coordinate (t) at (4,0);
+ \coordinate (v) at (2,1.7); \coordinate (w) at (0,2.4);
+ \draw (s)--(t)--(v)--cycle;
+ \draw (s)--(w)--(v);
+ \fill (s) circle (1.6pt) node[below left] {$s:0$};
+ \fill (t) circle (1.6pt) node[below right] {$t:1$};
+ \fill (v) circle (1.6pt) node[right] {$v:t_v$};
+ \fill (w) circle (1.6pt) node[above] {$w:t_vt_w$};
+ \node at (2,-.45) {$1$};
+ \node[rotate=40,above] at (.9,.75) {$t_v$};
+ \node[rotate=-40,above] at (3.05,.82) {$1-t_v$};
+ \node[rotate=-20,above] at (1.05,2.08) {$t_v(1-t_w)$};
+\end{tikzpicture}
+\caption{Two attachments: edge labels are coordinate differences;
+$x_v=t_v$, $x_w=t_vt_w$.}
+\label{s21:graph-example}
+\end{figure}
+
+For varying exponents, $M=\operatorname{lcm}_\lambda m_\lambda$ gives
+\[
+ k(\{\sqrt[m_\lambda]{f_\lambda}\})
+ =k(\{\sqrt[M]{f_\lambda^{M/m_\lambda}}\})
+ \quad(\mu_M\subset k),
+\]
+with compatible roots.
+
+\begin{proposition}\label{s21:edge-budget}
+For a simple graph with fixed $s,t$, $n$ free vertices, and $h$
+nonconstant edge differences, their $m$th roots
+($m>1$, $p\nmid m$) give geometric group $(\Z/m)^h$.
+Embedding the extension in a product of $n$ three-branch Fermat covers
+after birational base change requires $h\le2n$.
+\end{proposition}
+\begin{proof}
+Distinct edges give distinct linear prime divisors, with valuation
+matrix $I_h$. Thus $G\simeq(\Z/m)^h$ by Kummer theory.
+A product cover of exponent $M$ gives $(\Z/M)^{2n}\twoheadrightarrow G$.
+For a prime $\ell\mid m$,
+$h=\dim_{\F_\ell}(G/\ell G)\le2n$.
+Birational coordinates preserve $G$.
+\end{proof}
+
+For $K_4$, $h=5>2n=4$; its alternative square-root construction is
+\cref{s21:four-vertex-section}.
+
+\section{Finite \'etale covers and families}
+
+For smooth projective geometrically integral $B/k$, write
+\[
+ \mathcal E(B)\iff
+ \bigl(\forall(T\to B)\text{ finite \'etale}:T\in\mathscr A_k\bigr).
+\]
+
+\begin{theorem}\label{s21:etale-family}
+For smooth projective toroidal modifications $B_j\to Z_j$ from
+\cref{s21:tame-quotient}, $B=\prod_{j=1}^nB_j\Rightarrow\mathcal E(B)$.
+
+More generally, suppose $\mathcal E(B)$ and $f:M\to B$ is a smooth
+projective family of geometrically connected curves or an abelian scheme.
+For the monodromy representation $\rho_{\ell_0}$ of $R^1f_*\Q_{\ell_0}$,
+\[
+ \ell_0\ne p,\quad
+ |\rho_{\ell_0}(\pi_1^{\mathrm{\acute et}}(B_{\bar k}))|<\infty
+ \ \Longrightarrow\ M\in\mathscr A_k.
+\]
+\end{theorem}
+\begin{proof}
+For finite \'etale $T\to B$, use \cref{s21:toroidal-domination}
+with $Y'$ a succession of stratum blowups of a product $Y$ of curves.
+Products have this form since
+$\operatorname{Bl}_ZY\times W\simeq\operatorname{Bl}_{Z\times W}(Y\times W)$.
+For $V\in\pi_0(Y'\times_BT)$,
+$\varnothing\ne\im(V\to Y')\subset Y'$ is clopen, hence equals $Y'$.
+For the corresponding $T_0\in\pi_0(T)$,
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}
+ V\arrow[r,two heads]\arrow[d,two heads,"\text{finite \'etale}"']&
+ T_0\arrow[d,"\text{finite \'etale}"]\\
+ Y'\arrow[r,two heads]&B.
+ \end{tikzcd}
+\)
+\caption{Pullback of a finite étale cover to a dominating source.}
+\label{s21:etale-domination}
+\end{figure}
+Since $k(T_0)\hookrightarrow k(V)$, the proper top map is dominant.
+
+For $\pi:\operatorname{Bl}_ZY\to Y$, $\operatorname{codim}Z\ge2$,
+let $U$ be the normalization of $Y$ in a finite \'etale cover $U'$ of
+$\operatorname{Bl}_ZY$. Purity \cite[Expos\'e X]{SGA1} gives
+\[
+ \operatorname{Branch}(U/Y)\subset Z,\quad\operatorname{codim}Z\ge2
+ \ \Longrightarrow\ U\to Y\text{ finite \'etale}.
+\]
+Normalization uniqueness gives $U'=U\times_Y\operatorname{Bl}_ZY$.
+Iterate; codimension-one blowups are identities.
+
+Over $\bar k$, proper K\"unneth gives
+$\pi_1^{\mathrm{\acute et}}(Y)=\prod_j\pi_1^{\mathrm{\acute et}}(C_j)$
+\cite[Expos\'e X]{SGA1}.
+For an open subgroup $K\le\Pi=\prod_j\pi_1(C_j)$, put
+\[
+ N=\bigcap_{g\in\Pi}gKg^{-1},\qquad N_j=N\cap\pi_1(C_j).
+\]
+The action on $\Pi/K$ gives
+$[\Pi:N]\le[\Pi:K]!<\infty$; hence $[\pi_1(C_j):N_j]<\infty$ and
+$\prod_jN_j\subset N\subset K$.
+The product of curve covers dominates. Descend after finite constant
+extension. Pullback preserves stratum centers; thus
+\cref{s21:stratum-blowup,s21:etale-domination,s21:proper-retraction}
+give $T_0\in\mathscr A_k$, hence $\mathcal E(B)$.
+
+For the family, take a stable $\Z_{\ell_0}$-lattice $\Lambda$ and put
+\[
+ \Gamma=\rho_{\ell_0}(\pi_1(B))\le\operatorname{GL}(\Lambda),\qquad
+ N=\rho_{\ell_0}(\pi_1(B_{\bar k}))\triangleleft\Gamma,\qquad |N|<\infty.
+\]
+Then
+\[
+ U_r=\ker\bigl(\Gamma\to\operatorname{GL}(\Lambda/\ell_0^r\Lambda)\bigr),
+ \qquad\bigcap_{r\ge1}U_r=1,\quad |N|<\infty
+ \ \Longrightarrow\ \exists r:\ U_r\cap N=1.
+\]
+The inverse image of $U_r$ defines a finite \'etale base cover with
+trivial geometric monodromy. Replace $B$ by a geometrically integral
+component after constant extension, with $b\in B(k)$. Then
+\[
+ \pi_1(B_{\bar k})\to\pi_1(B)\to G_k\to1\text{ exact}
+ \ \Longrightarrow\ \rho=\rho_b\circ(\pi_1(B)\to G_k).
+\]
+Thus $H^1(M_{\bar K})\simeq H^1(M_{\bar b})$ as $G_K$-modules,
+$K=k(B)$, $G_K=\operatorname{Gal}(\bar K/K)$. Put
+\[
+ (A,\mathcal J)=
+ \begin{cases}
+ (M_b,M)&f\text{ abelian},\\
+ (\operatorname{Jac}(M_b),\operatorname{Pic}^0(M/B))&f\text{ a curve family}.
+ \end{cases}
+\]
+
+For abelian $A/K$, set
+\[
+ V_\ell A=\left(\varprojlim_n A[\ell^n](\bar K)\right)
+ \otimes_{\Z_\ell}\Q_\ell
+ \qquad(\text{transition maps }[\ell]).
+\]
+For abelian $A_i/K$, $K$ finitely generated of characteristic $p$,
+Tate--Zarhin--Mori gives
+\begin{equation}\label{s21:generic-hom}
+ \Hom_K(A_1,A_2)\otimes\Q_\ell
+ \simeq\Hom_{G_K}(V_\ell A_1,V_\ell A_2),\qquad\ell\ne p,
+\end{equation}
+including $p=2$ \cite[Section 1]{Zarhin2013}.
+For abelian schemes $\mathcal A_i/B$, $B$ connected normal noetherian,
+\cite[Chapter I, Proposition 2.7]{FaltingsChai1990} gives
+\[
+ \Hom_B(\mathcal A_1,\mathcal A_2)\xrightarrow{\sim}
+ \Hom_{k(B)}(\mathcal A_{1,k(B)},\mathcal A_{2,k(B)}).
+\]
+
+At $\ell=\ell_0$, the generic isomorphism gives
+\[
+ \{v\in\Hom_K(A_K,\mathcal J_K)\otimes\Q_\ell:
+                              \det V_\ell(v)\ne0\}\ne\varnothing.
+\]
+Density of $\Q\subset\Q_\ell$ and denominator clearing give
+$\varphi\in\Hom_K(A_K,\mathcal J_K)$ with $\det V_\ell(\varphi)\ne0$:
+$\dim\ker\varphi=0$, so $\varphi$ is an isogeny.
+Choose $\psi:\mathcal J_K\to A_K$, $n\ge1$, with
+$\varphi\psi=\psi\varphi=[n]$.
+Unique extension gives
+\[
+ \varphi:A\times B\to\mathcal J,\qquad
+ \psi:\mathcal J\to A\times B,
+\]
+and $\forall b\in B$,
+\[
+ \varphi_b\psi_b=[n]_{\mathcal J_b},\quad
+ \psi_b\varphi_b=[n]_{A_{\kappa(b)}},\quad
+ \ker\varphi_b\subset A_{\kappa(b)}[n],\quad
+ \ker\psi_b\subset\mathcal J_b[n].
+\]
+Thus $\varphi_b,\psi_b$ are isogenies.
+For abelian $f$, $A\times B\in\mathscr A_k$ and
+$\varphi:A\times B\twoheadrightarrow M$; apply \cref{s21:proper-retraction}.
+
+For curves, choose relatively ample $L$ of degree $e>0$.
+The relative diagonal defines
+\[
+ M\longrightarrow\operatorname{Pic}^0(M/B),\qquad
+ x\longmapsto\mathcal O(e[x])\otimes L^{-1}.
+\]
+Compose with $\psi$ and projection: $g:M\to A$.
+The fiber Abel map is $[e]$ times Abel--Jacobi, up to translation; hence
+\[
+ g_b^*:H^1(A)\xrightarrow{\sim}H^1(M_b),\qquad
+ H^2(M_b)(1)=\Q_\ell\,c_1(L)|_{M_b}.
+\]
+Therefore
+\begin{equation}\label{s21:curve-family-cohomology}
+ H^i(B)\oplus(H^{i-1}(B)\otimes H^1(A))
+ \oplus H^{i-2}(B)(-1)\xrightarrow{\sim}H^i(M),
+\end{equation}
+via $f^*$, $f^*(-)\cup g^*(-)$, and $f^*(-)\cup c_1(L)$.
+Over $\bar k$, $1,g^*,c_1(L)$ define
+\[
+ \eta:\Q_{\ell,B}\oplus(H^1(A)\otimes\Q_{\ell,B}[-1])
+ \oplus\Q_{\ell,B}(-1)[-2]\longrightarrow Rf_*\Q_\ell.
+\]
+Smooth proper base change gives
+$\mathcal H^j(\eta)_{\bar b}$ invertible $\forall(j,\bar b)$;
+thus $\eta$ is a derived isomorphism, proving
+\cref{s21:curve-family-cohomology}.
+These algebraic $F$-equivariant maps supply sources;
+the middle is a K\"unneth component of $(f,g)^*$.
+Apply \cref{s21:proper-retraction} to the finite \'etale map onto the
+original total space.
+\end{proof}
+
+\section{Point counts from curves and cones}
+
+For geometric open strata $S$ of $Z=Y/H$, write $\sigma_S$ for their cones
+and $\tau^\circ=\operatorname{relint}(\tau)$.
+For the subdivision defining $X$, set
+\begin{equation}\label{s21:cone-polynomial}
+ P_S(z)=\sum_{\tau^\circ\subset\sigma_S^\circ}
+                 (z-1)^{\dim\sigma_S-\dim\tau}.
+\end{equation}
+For the boundary complement, $\sigma_S=0$ and $P_S=1$.
+
+\begin{theorem}\label{s21:zeta-formula}
+For the $q^n$-power map $\operatorname{Fr}_n$,
+\begin{equation}\label{s21:point-count}
+ \#X(\F_{q^n})=
+ \sum_{\operatorname{Fr}_n(S)=S}P_S(q^n)\#S(\F_{q^n}).
+\end{equation}
+For each Frobenius orbit $O$ of length $o$, choose $S\in O$ over
+$k_o=\F_{q^o}$ and write $P_S(z)=\sum_ja_{O,j}z^j$. Then
+\begin{equation}\label{s21:zeta-strata}
+ Z(X/k,t)=\prod_{O,j}Z(S/k_o,q^{oj}t^o)^{a_{O,j}},
+\end{equation}
+with stratum counts given by \cref{s21:twisted-count}.
+\end{theorem}
+\begin{proof}
+Choose $T\subset Y$ over $S$, with marked coordinate set $I$:
+$T=\prod_{i\in I}\{P_i\}\times\prod_{j\notin I}C_j^\circ$, $P_i\in R_i$.
+Put $H_T=\operatorname{Stab}_H(T)$,
+$K_T=\ker(H_T\to\Aut(T))$, and $G_T=H_T/K_T$.
+For $t\in T$, freeness on $C_j^\circ$ gives
+\[
+ h(t)=t\ \Longrightarrow\ h_j=1\quad(j\notin I)
+ \ \Longrightarrow\ h\in K_T.
+\]
+Thus $S=T/G_T$ and $T\to S$ is a finite \'etale $G_T$-torsor.
+
+Equivariant marked parameters give, after extension of constants,
+\[
+ \widehat Y_T\simeq T\times\operatorname{Spf}\bar k[[u_i:i\in I]],
+ \qquad h(t,(u_i))=(h(t),(\chi_i(h)u_i)).
+\]
+The $K_T$-invariant monomials give $\sigma_S$.
+Residual $G_T$-actions are translations, hence trivial on character lattices.
+Thus $\tau^\circ\subset\sigma_S^\circ$ gives a torus torsor
+$X_\tau\to S$ of rank $e=\dim\sigma_S-\dim\tau$.
+
+If $\operatorname{Fr}_nS=S$, choose $h_0\in H$ with
+$h_0\operatorname{Fr}_nT=T$.
+For descent $\rho$ on the cone lattice $N$, with primitive rays $v_i$,
+\[
+ \rho(h_0\operatorname{Fr}_n)v_i=v_i\quad\forall i,\qquad
+ \langle v_i\rangle_\Q=N\otimes\Q
+ \ \Longrightarrow\ \rho(h_0\operatorname{Fr}_n)=1.
+\]
+Thus each subdivision cone descends with orbit torus $\mathbf G_m^e$.
+For $s\in S(\F_{q^n})$, Hilbert 90 gives
+\[
+ H^1(\F_{q^n},\mathbf G_m^e)=0,\qquad
+ \#(X_\tau)_s=
+ |(\F_{q^n}^{\times})^e|=(q^n-1)^e.
+\]
+Since $\operatorname{Fr}_nS\ne S\Rightarrow S(\F_{q^n})=\varnothing$,
+summation gives \cref{s21:point-count}.
+
+An orbit $O$ of length $o$ contributes only at $n=oh$. Thus
+\begin{align*}
+ \log Z(X/k,t)
+ &=\sum_O\sum_{h\ge1}\frac{o}{oh}
+   P_S(q^{oh})\#S(\F_{q^{oh}})t^{oh}\\
+ &=\sum_{O,j}a_{O,j}\sum_{h\ge1}
+   \frac{\#S(\F_{q^{oh}})}{h}(q^{oj}t^o)^h\\
+ &=\sum_{O,j}a_{O,j}\log Z(S/k_o,q^{oj}t^o),
+\end{align*}
+which proves \cref{s21:zeta-strata}.
+
+For lifts $\widetilde h\in H_T$ of $h\in G_T$,
+\begin{equation}\label{s21:twisted-count}
+ \#S(\F_{q^n})=
+ \frac1{|G_T|}\sum_{h\in G_T}\prod_{j\notin I}
+ \#\{u\in C_j^\circ(\bar k):
+       (\widetilde h h_0)_j\operatorname{Fr}_n(u)=u\}.
+\end{equation}
+Lifts agree on free coordinates. Put $\theta=h_0\operatorname{Fr}_n$; then
+\[
+ \sum_{h\in G_T}\#\{u\in\mathcal O:h\theta u=u\}
+ =\begin{cases}|G_T|&\theta\mathcal O=\mathcal O,\\
+                0&\theta\mathcal O\ne\mathcal O,
+   \end{cases}
+ \quad(\mathcal O\in T/G_T).
+\]
+The equations separate by coordinate. For $a=\widetilde h h_0$,
+$N=\operatorname{ord}(a)$,
+\[
+ (a\operatorname{Fr}_n)^N=\operatorname{Fr}_{nN},\qquad
+ \{y\in Y(\bar k):a\operatorname{Fr}_n(y)=y\}\subset Y(\F_{q^{nN}}),\qquad
+ |Y(\F_{q^{nN}})|<\infty.
+\]
+\end{proof}
+
+For $(u,v)\mapsto(\zeta u,\zeta^{-1}v)$ of order $m$,
+the quotient lattice and subdivision rays are
+\[
+ N=\Z^2+\Z(1/m,-1/m),\qquad v_j=(j/m,1-j/m)\quad(0\le j\le m).
+\]
+Then $|\det(v_j,v_{j+1})|=1/m=\operatorname{covol}(N)$:
+the subdivision is regular, with $m-1$ interior rays and $m$ two-cones.
+Hence
+\begin{equation}\label{s21:cyclic-local-count}
+ P_S(z)=(m-1)(z-1)+m=1+(m-1)z.
+\end{equation}
+For $m\ge2$, this counts the split exceptional chain of $m-1$ projective lines.
+For $m=3$, see \cref{s21:cyclic-fan}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2,every node/.style={font=\small}]
+ \draw[->] (0,0)--(1.3,0);
+ \draw[->] (0,0)--(0,1.3);
+ \draw (0,0)--(.40,.80);
+ \draw (0,0)--(.80,.40);
+ \draw[densely dotted] (0,1)--(1,0);
+ \fill (0,0) circle (.7pt);
+ \fill (0,1) circle (.7pt) node[left] {$(0,1)$};
+ \fill ({1/3},{2/3}) circle (.7pt)
+      node[above right] {$(\frac13,\frac23)$};
+ \fill ({2/3},{1/3}) circle (.7pt)
+      node[right] {$(\frac23,\frac13)$};
+ \fill (1,0) circle (.7pt) node[below] {$(1,0)$};
+ \draw[->] (1.7,.55)--(2.2,.55);
+ \draw (2.45,.15)--(3.35,1.05);
+ \draw (2.45,1.05)--(3.35,.15);
+ \fill (2.6,.3) circle (.7pt) node[left] {$p_0$};
+ \fill (2.9,.6) circle (.7pt) node[above] {$p_1$};
+ \fill (3.2,.3) circle (.7pt) node[right] {$p_2$};
+ \node[above right] at (3.35,1.05) {$E_1\simeq\mathbf P^1$};
+ \node[above left] at (2.45,1.05) {$E_2\simeq\mathbf P^1$};
+\end{tikzpicture}
+\caption{Weights $(1,-1)$ modulo $3$: regular fan and exceptional chain.
+Three fixed points and two open tori give
+$P_S(z)=3+2(z-1)=1+2z$.}
+\label{s21:cyclic-fan}
+\end{figure}
+
+By \cref{s21:main}, the zeta poles give numerical cycle ranks.
+
+\section{Four-vertex square-root blocks}\label{s21:four-vertex-section}
+
+Assume $p\ne2$. Starting with $st$, attach triangles or complete
+four-vertex graphs along edges, with all other block vertices new.
+Set $x_s=0$, $x_t=1$, with independent remaining positions.
+
+\begin{theorem}\label{s21:four-vertex}
+The edge-square-root field has degree $2^h$, $h=|E\setminus\{st\}|$.
+After finite constant extension it has a smooth projective model
+satisfying \cref{s21:main,s21:etale-family}.
+A model is a product of rational conics and toroidal modifications
+of coordinatewise quotients of pairs of elliptic curves.
+\end{theorem}
+\begin{proof}
+A four-vertex block adjoins roots of $x,1-x,y,1-y,x-y$.
+Adjoin $\sqrt{-1}$ and parametrize
+\begin{equation}\label{s21:conic-parametrization}
+ \sqrt x=\frac{2u}{1+u^2},\qquad
+ \sqrt{1-x}=\frac{1-u^2}{1+u^2},\qquad
+ u=\frac{\sqrt x}{1+\sqrt{1-x}}.
+\end{equation}
+Use $v$ for $y$ and
+$w=(1+u^2)(1+v^2)\sqrt{x-y}/2$. Then
+\begin{equation}\label{s21:four-vertex-surface}
+ w^2=(u^2-v^2)(1-u^2v^2),
+\end{equation}
+since $u^2(1+v^2)^2-v^2(1+u^2)^2=(u^2-v^2)(1-u^2v^2)$.
+For related Kummer geometry see \cite[Sections 3--4]{KiritchenkoEtAl2025}.
+
+Let $C,D$ be smooth models of
+\begin{equation}\label{s21:elliptic-blocks}
+ U^2=1-s^4,\qquad V^2=t^4-1.
+\end{equation}
+The four branch points are distinct;
+Riemann--Hurwitz gives $2g(C)-2=2g(D)-2=2(-2)+4=0$.
+Finite extension gives origins.
+Their separate coordinate sign changes act faithfully.
+The map
+\begin{equation}\label{s21:elliptic-cover-map}
+ u=st,\qquad v=s/t,\qquad w=vUV
+\end{equation}
+satisfies \cref{s21:four-vertex-surface}.
+The commuting changes $(s,t)\mapsto(-s,-t)$,
+$(U,V)\mapsto(-U,-V)$ give
+$H\simeq(\Z/2)^2$, $(u,v,w)\in k(C\times D)^H$.
+Put $a=s^2=uv$, $b=t^2=u/v$.
+Valuations at $a=0,b=0,a=1,b=1$ on
+$(a,b,1-a^2,b^2-1)$ give $I_4$. Hence
+\[
+ [k(C\times D):k(a,b)]=2^4,
+ \quad u^2=ab,\quad(w/v)^2=(1-a^2)(b^2-1).
+\]
+At $a=0,a=1$, $(ab,(1-a^2)(b^2-1))$ gives $I_2$;
+thus $[k(u,v,w):k(a,b)]=2^2$.
+Hence $k(u,v,w)=k(C\times D)^H$; apply \cref{s21:tame-quotient}.
+The finite quotient maps are
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ C\times D\arrow[r,"4"]\arrow[dr,"16"']&
+ (C\times D)/H\arrow[d,"4"]\\
+ &\mathbf P^1_a\times\mathbf P^1_b.
+ \end{tikzcd}
+\)
+\caption{The elliptic block as a quotient of a product; arrow labels denote generic degrees.}
+\label{s21:elliptic-block-diagram}
+\end{figure}
+\Cref{s21:elliptic-block-diagram} labels generic degrees.
+
+Along $ab$, put $t_v=(x_v-x_a)/(x_b-x_a)$.
+The triangular inverse $x_v=x_a+(x_b-x_a)t_v$ gives independent block coordinates.
+For block vertices $u,v$,
+\[
+ x_v-x_u=(x_b-x_a)(t_v-t_u),\qquad
+ \sqrt{x_v-x_u}=\sqrt{x_b-x_a}\sqrt{t_v-t_u}.
+\]
+The first factor is adjoined; normalized block fields compose.
+Disjoint independent coordinates and geometrically integral models
+$X_\nu$ give the total field
+$k(\prod_\nu X_\nu)=\operatorname{Frac}(\bigotimes_\nu k(X_\nu))$
+(tensor product over $k$).
+Triangles give the conics in \cref{s21:conic-parametrization}.
+Each factor lies in \cref{s21:etale-family}.
+Distinct edge divisors give $I_h$; Kummer theory gives degree $2^h$.
+\end{proof}
+
+\section{Monomial separation}
+
+On $T=(\mathbf G_m)^n$, let $\Gamma$ be a simple graph and set
+\begin{equation}\label{s21:overlap-radicands}
+ L_\Gamma=k(T)\left(
+ \left\{\sqrt{(u_i^2-u_j^2)(1-u_i^2u_j^2)}:ij\in E(\Gamma)\right\}\right).
+\end{equation}
+A product of coordinate curve covers is a compositum of finite
+generically \'etale extensions of separate $k(s_l)$.
+
+\begin{theorem}\label{s21:matching}
+For $p\ne2$, after finite constant extension and a prime-to-$p$ torus
+isogeny, a geometric component of $L_\Gamma$ embeds in a product of
+coordinate curve covers $\iff\Gamma$ is a matching.
+\end{theorem}
+\begin{proof}
+Take $k=\bar k$. For
+$f_{ij}=(u_i^2-u_j^2)(1-u_i^2u_j^2)$ and each divisor
+$D=\{u_i/u_j=\pm1\}$ or $\{u_iu_j=\pm1\}$,
+\[
+ v_D(f_{ij})=1\ \Longrightarrow\ e_D(L_\Gamma/k(T))=2.
+\]
+A prime-to-$p$ isogeny is \'etale:
+$D'\mapsto D\Rightarrow v_{D'}(f_{ij})=1$ after pullback.
+
+Write $\chi=\chi_0^d$, $d\ge1$, $\chi_0$ primitive. Then
+$\{\chi=\alpha\}=\bigcup_{\beta^d=\alpha}\{\chi_0=\beta\}$.
+Coordinate covers and their subextensions ramify on the torus only at
+$s_l=\alpha$. Thus every pulled-back line
+\begin{equation}\label{s21:character-lines}
+ \Q(e_i-e_j),\quad\Q(e_i+e_j),\qquad ij\in E(\Gamma),
+\end{equation}
+must be a coordinate line.
+An isogeny induces $\operatorname{GL}_n(\Q)$ on character spaces;
+distinct lines in \cref{s21:character-lines} must be independent.
+Adjacent edges $ij,jk$ give four distinct lines with columns
+\[
+ \begin{pmatrix}1&1&0&0\\-1&1&1&1\\0&0&-1&1\end{pmatrix},\qquad
+ \operatorname{rank}=3<4,
+\]
+so they cannot all be coordinate lines.
+
+Conversely, on matched pairs set $u_i=st$, $u_j=s/t$;
+retain isolated coordinates.
+The exponent block has determinant $\pm2$, prime to $p$, and
+\[
+ (u_i^2-u_j^2)(1-u_i^2u_j^2)
+ =(s/t)^2(1-s^4)(t^4-1).
+\]
+Its root lies in \cref{s21:elliptic-blocks}; disjoint pairs give the product.
+\end{proof}
+
+The restriction is to coordinate separation after torus isogenies.
+
+\section{Spectral sources and the universal question}
+
+Write $H^i(X)^{\mathrm{ss}}$ for Frobenius semisimplification.
+
+\begin{theorem}\label{s21:dimension-bound}
+For smooth projective $X/\F_q$, $q=p^a$, and $i>0$, there exist
+abelian $B_j$ and an $F$-equivariant surjection
+$\bigoplus_jH^i(B_j)\twoheadrightarrow H^i(X)^{\mathrm{ss}}$, with
+\begin{equation}\label{s21:source-dimension}
+ \sum_j\dim B_j\le\frac{i^2}{2}\operatorname{lcm}(a,2)b_i(X).
+\end{equation}
+These source maps are linear; algebraicity is not asserted.
+\end{theorem}
+\begin{proof}
+Factor $\det(T-F\mid H^i(X))=\prod_jP_j^{m_j}$,
+$P_j\in\Q[T]$ irreducible, $d_j=\deg P_j$.
+Choose $P_j(\alpha_j)=0$, $\beta_j^i=\alpha_j$; then
+$\beta_j\in\overline\Z$, $|\sigma\beta_j|=q^{1/2}$
+$\forall\sigma:\Q(\beta_j)\hookrightarrow\C$.
+Honda--Tate gives simple $A_j$ with eigenvalue $\beta_j$.
+Put $B_j=A_j^i$, using $m_j$ copies.
+The inclusion $H^1(A_j)^{\otimes i}\subset H^i(B_j)$ gives eigenvalue
+$\alpha_j$ and, by rationality, all conjugates.
+Semisimplicity gives the surjection.
+
+Put $K_j=\Q(\beta_j)$, with endomorphism Schur index $e_j$.
+Normalize $\operatorname{ord}_w(K_j^\times)=\Z$.
+Honda--Tate gives $2\dim A_j=[K_j:\Q]e_j$.
+For $w\mid p$,
+\[
+ \operatorname{inv}_w\equiv[K_{j,w}:\Q_p]\frac{\operatorname{ord}_w\beta_j}
+                         {\operatorname{ord}_wq}
+ =\frac{f_w\operatorname{ord}_w\beta_j}{a}\pmod\Z,
+\]
+where $\operatorname{ord}_wq=ae_w$ and
+$[K_{j,w}:\Q_p]=e_wf_w$
+\cite[Part II, Theorem 2]{WaterhouseMilne1971}.
+Thus
+\[
+ \operatorname{den}(\operatorname{inv}_w)\mid
+ \begin{cases}a&w\mid p,\\2&w\text{ real},\\1&\text{otherwise},\end{cases}
+ \qquad
+ e_j=\operatorname{lcm}_w\operatorname{den}(\operatorname{inv}_w)
+ \mid\operatorname{lcm}(a,2).
+\]
+Since $[K_j:\Q]\le i d_j$,
+\[
+ m_j\dim B_j=m_ji\dim A_j
+ \le\frac{i^2}{2}\operatorname{lcm}(a,2)m_jd_j.
+\]
+Sum, using $\sum_jm_jd_j=b_i(X)$.
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}\label{s21:universal-equivalence}
+Equivalent conditions:
+\begin{enumerate}
+\item Every smooth projective variety over every finite field satisfies
+full rational Tate, with zeta-pole orders equal to numerical cycle ranks.
+\item Every such variety has abelian sources.
+\end{enumerate}
+\end{theorem}
+\end{samepage}
+\begin{proof}
+$(2)\Rightarrow(1)$ is \cref{s21:main}.
+Apply (1) to $X\times X$, in codimension $d=\dim X$.
+Put $\rho_{\mathrm{num}}=\dim_\Q(\operatorname{CH}^d(X\times X)_\Q/
+\equiv_{\mathrm{num}})$.
+For $V=H^{2d}(X\times X)(d)$ and sufficiently large $N$,
+\begin{equation}\label{s21:rank-chain}
+ \rho_{\mathrm{num}}
+ \le\dim\im(\operatorname{cl})
+ \le\dim\ker(F-1)
+ \le\dim\ker((F-1)^N).
+\end{equation}
+For numerically independent $(z_i)_{i=1}^\rho$, choose complementary
+$(w_j)_{j=1}^\rho$ with $M=(\deg(z_i\cdot w_j))_{ij}$, $\det M\ne0$.
+Then
+\[
+ \sum_i a_i\operatorname{cl}(z_i)=0
+ \ \Longrightarrow\ (a_1,\ldots,a_\rho)M=0
+ \ \Longrightarrow\ a_1=\cdots=a_\rho=0,
+\]
+so $\rho_{\mathrm{num}}\le\dim\im(\operatorname{cl})$.
+Weights and \cref{s21:zeta-cohomology} identify the last term with the
+zeta-pole order. By (1), the endpoints agree; hence
+$\ker(F-1)=\ker((F-1)^N)$.
+
+Duality gives the K\"unneth factor $\End(H^i(X))\subset V$,
+with $F\cdot A=F_iAF_i^{-1}$, $F_i=F|_{H^i(X)}$.
+If $F_i$ is not semisimple, a primary subspace over $\overline\Q_\ell$
+has $F_i=\lambda U$, $U$ nonscalar unipotent.
+Then $\operatorname{Ad}(U)=U\otimes(U^{-1})^\vee$ is unipotent.
+For matrix units $E_{ab}$,
+\[
+ \begin{aligned}
+ \operatorname{Ad}(U)=1
+ &\Rightarrow UE_{aa}=E_{aa}U\ (\forall a)
+ \Rightarrow U=\operatorname{diag}(u_a),\\
+ &\phantom{{}\Rightarrow{}}UE_{ab}=E_{ab}U\ (\forall a,b)
+ \Rightarrow u_a=u_b\ (\forall a,b),
+ \end{aligned}
+\]
+contradicting nonscalarity. Thus $\operatorname{Ad}(U)$ has a nontrivial
+Jordan block at one, contrary to \cref{s21:rank-chain}.
+Hence $F_i$ is semisimple.
+
+For $i>0$, \cref{s21:dimension-bound} gives a linear abelian surjection.
+Duality sends $H^i(B)\to H^i(X)$ to
+$H^{2\dim B}(B\times X)(\dim B)^F$.
+By (1) and \cref{s21:rank-chain}, the map is
+$\sum_a\lambda_a\Gamma_{a*}$ for rational cycles $\Gamma_a$.
+Replace its source by $\bigoplus_aH^i(B)$ with maps $\Gamma_{a*}$.
+Since
+\[
+ \im\left(\sum_a\lambda_a\Gamma_{a*}\right)
+ \subset\sum_a\im\Gamma_{a*},
+\]
+surjectivity remains with rational correspondences.
+For $i=0$, split geometric components after finite extension;
+their fundamental cycles give point sources.
+\end{proof}
+
+Semisimplicity is necessary: for
+$U=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$,
+$\det(T-\operatorname{Ad}U)=(T-1)^4$, whereas
+$\ker(\operatorname{Ad}U-1)
+=\{\left(\begin{smallmatrix}a&b\\0&a\end{smallmatrix}\right)\}$
+has dimension two.
+
+
+\begin{thebibliography}{99}
+\bibitem{BlochSrinivas1983}
+S.~Bloch and V.~Srinivas, \emph{Remarks on correspondences and
+algebraic cycles}, Amer. J. Math. \textbf{105} (1983), no.~5,
+1235--1253.
+\url{https://doi.org/10.2307/2374341}.
+
+\bibitem{Deligne1980}
+P.~Deligne, \emph{La conjecture de Weil.~II},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{52} (1980), 137--252.
+\url{https://doi.org/10.1007/BF02684780}.
+
+\bibitem{FaltingsChai1990}
+G.~Faltings and C.-L.~Chai, \emph{Degeneration of Abelian Varieties},
+Ergebnisse der Mathematik und ihrer Grenzgebiete (3), \textbf{22},
+Springer-Verlag, Berlin, 1990.
+
+\bibitem{Fulton1998}
+W.~Fulton, \emph{Intersection Theory}, second ed., Ergebnisse der
+Mathematik und ihrer Grenzgebiete (3), \textbf{2}, Springer-Verlag,
+Berlin, 1998.
+
+\bibitem{Honda1968}
+T.~Honda, \emph{Isogeny classes of abelian varieties over finite fields},
+J. Math. Soc. Japan \textbf{20} (1968), nos.~1--2, 83--95.
+\url{https://doi.org/10.2969/jmsj/02010083}.
+
+\bibitem{Jannsen1992}
+U.~Jannsen, \emph{Motives, numerical equivalence, and semi-simplicity},
+Invent. Math. \textbf{107} (1992), 447--452.
+\url{https://doi.org/10.1007/BF01231898}.
+
+\bibitem{KKMSD1973}
+G.~Kempf, F.~Knudsen, D.~Mumford, and B.~Saint-Donat,
+\emph{Toroidal Embeddings I}, Lecture Notes in Math. \textbf{339},
+Springer-Verlag, Berlin--Heidelberg, 1973.
+\url{https://doi.org/10.1007/BFb0070318}.
+
+\bibitem{KiritchenkoEtAl2025}
+V.~Kiritchenko, M.~Tsfasman, S.~Vl\u{a}du\c{t}, and I.~Zakharevich,
+\emph{Quadratic residue patterns, algebraic curves and a K3 surface},
+Finite Fields Appl. \textbf{101} (2025), article 102517.
+\url{https://doi.org/10.1016/j.ffa.2024.102517}.
+
+\bibitem{Milne1999}
+J.~S.~Milne, \emph{Lefschetz motives and the Tate conjecture},
+Compositio Math. \textbf{117} (1999), no.~1, 47--81.
+\url{https://doi.org/10.1023/A:1000776613765}.
+
+\bibitem{Milne2026}
+J.~S.~Milne, \emph{On the Hodge, Tate, and standard conjectures for
+abelian varieties}, notes, November 29, 2026.
+\url{https://www.jmilne.org/math/xnotes/HTS.pdf}.
+
+\bibitem{MilneRamachandran2009}
+J.~S.~Milne and N.~Ramachandran, \emph{Motivic complexes over finite
+fields and the ring of correspondences at the generic point},
+Pure Appl. Math. Q. \textbf{5} (2009), no.~4, 1219--1252.
+\url{https://www.jmilne.org/math/articles/2009a.pdf}.
+
+\bibitem{SGA1}
+A.~Grothendieck, \emph{Rev\^etements \'etales et groupe fondamental
+(SGA~1)}, Lecture Notes in Math. \textbf{224}, Springer-Verlag,
+Berlin--Heidelberg, 1971.
+
+\bibitem{SGA4Half}
+P.~Deligne, \emph{Cohomologie \'etale (SGA~$4\frac12$)},
+Lecture Notes in Math. \textbf{569}, Springer-Verlag,
+Berlin--Heidelberg, 1977.
+
+\bibitem{SGA5}
+A.~Grothendieck, \emph{Cohomologie $\ell$-adique et fonctions $L$
+(SGA~5)}, edited by L.~Illusie, Lecture Notes in Math. \textbf{589},
+Springer-Verlag, Berlin--Heidelberg, 1977.
+
+\bibitem{SGA7II}
+P.~Deligne and N.~Katz (eds.), \emph{Groupes de monodromie en
+ g\'eom\'etrie alg\'ebrique. II (SGA~7~II)}, Lecture Notes in Math.
+\textbf{340}, Springer-Verlag, Berlin--Heidelberg, 1973.
+
+\bibitem{WaterhouseMilne1971}
+W.~C.~Waterhouse and J.~S.~Milne, \emph{Abelian varieties over finite
+fields}, in \emph{1969 Number Theory Institute}, Proc. Sympos. Pure
+Math. \textbf{20}, Amer. Math. Soc., Providence, RI, 1971, pp.~53--64.
+\url{https://www.jmilne.org/math/articles/1971a.pdf}.
+
+\bibitem{Zarhin2013}
+Y.~G.~Zarhin, \emph{Homomorphisms of abelian varieties over geometric
+fields of finite characteristic}, J. Inst. Math. Jussieu
+\textbf{12} (2013), no.~2, 225--236.
+\url{https://doi.org/10.1017/S1474748012000655}.
+
+\bibitem{deJong1996}
+A.~J.~de Jong, \emph{Smoothness, semi-stability and alterations},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{83} (1996), 51--93.
+\url{https://doi.org/10.1007/BF02698644}.
+\end{thebibliography}
+\end{document}

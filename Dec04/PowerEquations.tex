@@ -1,0 +1,752 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Power Equations with One Fixed Prime Support}
+\newcommand{\PaperShortTitle}{Power Equations with Fixed Support}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Fix finite prime support $S$ and $d\ge2$. Primitive positive sums with designated terms $U,X^d,Z^m$, $\operatorname{supp}(U)\subset S$, $m\ge2$, form an effective finite set for $(d,m)\ne(2,2)$. Unit equations and logarithmic height bounds give a polynomial valuation theorem with unrestricted unit coefficients and ideal class group. We parameterize $(d,m)=(2,2)$ and deduce effective Fermat--Catalan finiteness under a common divisor of the other exponents. Under this condition, $U=2^k>1$ yields exactly $1+2^3=3^2$, $7^2+2^5=3^4$; largest $U=P^k$, $P\equiv3\pmod4$ prime, yields only the first triple.
+\end{abstract}
+
+\maketitle
+
+\section{Fixed support and variable powers}\label{sec:s20}
+
+A positive sum \(A+B=C\) is \emph{primitive} if
+\((A,B)=(B,C)=(C,A)=1\).
+For finite prime set \(S\), \(U\) is \emph{\(S\)-supported} if
+\(\operatorname{supp}(U):=\{p:p\mid U\}\subset S\); \(\operatorname{supp}(1)=\varnothing\).
+Fermat--Catalan signatures satisfy
+\(e,d,m\ge2\), \(e^{-1}+d^{-1}+m^{-1}<1\).
+Count value triples, with \(1^a=1^b\). Put
+\(\mathcal M_d=\{m\in\Z_{\ge2}:(d,m)\ne(2,2)\}\),
+\(e(N)=\gcd_{p\mid N}v_p(N)\) for \(N>1\), and
+\(e(1)=\infty\), \(1/\infty=0\).
+
+\begin{theorem}\label{s20:primitive-finiteness}
+Fix finite \(S\) and \(d\ge2\). Primitive positive triples \(A+B=C\)
+whose distinct designated roles are \(U,X_0^d,Z_0^m\), with
+\(U\) \(S\)-supported, \(X_0,Z_0>0\), \(m\ge2\), \((d,m)\ne(2,2)\),
+form an effectively computable finite set. The roles admit every permutation; \(U\) is unrestricted beyond its support.
+\end{theorem}
+
+The mechanism of \cite{SchinzelTijdeman1976,BercesEvertseGyory2013}
+admits arbitrary unit coefficients and ideal class group.
+Factoring at distinct roots isolates the variable exponent.
+Logarithmic bounds control that exponent; fixed-exponent height bounds
+then give an exact finite list. The excluded quadratic case has explicit families.
+
+\section{Effective inputs}\label{s20:preliminaries}
+
+For number field \(K\) and finite set \(S\) of finite places, put
+\(\mathcal O_{K,S}=\{x\in K:\operatorname{ord}_v(x)\ge0\ (v\notin S)\}\).
+Normalize \(|p|_v=p^{-1}\), \(\operatorname{ord}_vK^\times=\Z\), and
+\[
+h(x)=[K:\Q]^{-1}\sum_v[K_v:\Q_v]\log\max(1,|x|_v).
+\]
+We use extension invariance,
+\(h(ab)\le h(a)+h(b)\), \(h(a+b)\le h(a)+h(b)+\log2\),
+and \(h(a^r)=|r|h(a)\). The effective inputs are:
+\begin{enumerate}
+\item For fixed \(L,v,t\),
+\begin{equation}\label{s20:logarithmic-input}
+-\log\left|\prod_{j=1}^t\beta_j^{b_j}-1\right|_v
+\le C_{L,v,t}\log(2B)\prod_j(1+h(\beta_j)),
+\end{equation}
+where \(\beta_j\in L^\times,b_j\in\Z\),
+\(B=\max(2,|b_1|,\ldots,|b_t|)\), \(\prod_j\beta_j^{b_j}\ne1\), and
+\(v\nmid\infty\Rightarrow\forall j,\operatorname{ord}_v\beta_j=0\).
+This follows from Baker--W\"ustholz and Yu
+\cite{BakerWustholz1993,Yu1999}; see also
+\cite[Proposition~3.10]{BercesEvertseGyory2013}. For complex logarithms, the additional
+\(2\pi i\)-coefficient is \(O_t(B)\).
+\item The equation \(\lambda+\mu=1\),
+\(\lambda,\mu\in\mathcal O_{L,T}^\times\), has an effective finite
+solution list \cite{EvertseGyory2015}.
+\item For fixed squarefree \(P\in\mathcal O_{L,T}[X]\),
+\(b\in\mathcal O_{L,T}\setminus\{0\}\), and \(m\), the equation
+\(P(x)=by^m\), \(x,y\in\mathcal O_{L,T}\), \(y\ne0\), has an effective
+height bound when \(\deg P\ge2,m\ge3\), or \(\deg P\ge3,m=2\)
+\cite[Theorems~2.1--2.2]{BercesEvertseGyory2013}.
+\end{enumerate}
+
+\section{Variable-exponent valuations}\label{s20:variable-section}
+
+\begin{theorem}\label{s20:variable-exponent}
+For squarefree \(F\in\mathcal O_{K,S}[X]\), \(\deg F=d\ge2\), the set
+\[
+\{x\in\mathcal O_{K,S}:F(x)\ne0,\ \exists m\text{ satisfying }
+\eqref{s20:valuation-condition}\}
+\]
+is finite and effectively computable, where
+\begin{equation}\label{s20:valuation-condition}
+m\ge2,\qquad(d,m)\ne(2,2),\qquad
+m\mid\operatorname{ord}_vF(x)\quad(v\notin S).
+\end{equation}
+The permissible exponents are
+\[
+\mathcal M(x)=
+\begin{cases}
+\mathcal M_d,&F(x)\in\mathcal O_{K,S}^\times,\\
+\{m\in\mathcal M_d:m\mid g_S(F(x))\},&\text{otherwise},
+\end{cases}\qquad
+g_S(a)=\gcd_{\substack{v\notin S\\v(a)>0}}v(a).
+\]
+\end{theorem}
+\begin{proof}
+In a splitting field \(L\), write \(F(X)=a\prod_{i=1}^d(X-\alpha_i)\).
+\emph{Integral root factors.}
+Choose finite \(T\supset S_L\) with
+\(\alpha_i\in R:=\mathcal O_{L,T}\),
+\(a,\alpha_i-\alpha_j\in R^\times\) for \(i\ne j\), and
+\(\langle[\mathfrak p]:\mathfrak p\in T\rangle=\operatorname{Cl}(L)\).
+Then \(\operatorname{Cl}(R)=0\). Splitting fields, ideal classes, and
+unit bases are effective in \((K,S,F)\).
+
+For \(v\notin T\), all roots and $x$ are integral and the leading
+coefficient is a unit. If both $v(x-\alpha_i)>0$ and
+$v(x-\alpha_j)>0$, the difference $(x-\alpha_j)-(x-\alpha_i)$ has
+positive valuation, contrary to $v(\alpha_i-\alpha_j)=0$.
+Consequently
+\[
+\begin{aligned}
+v(\alpha_i-\alpha_j)=0&\Rightarrow
+\#\{i:v(x-\alpha_i)>0\}\le1,\\
+m\mid v(F(x))=e(v/v_0)v_0(F(x))
+&\Rightarrow m\mid v(x-\alpha_i)\quad(1\le i\le d).
+\end{aligned}
+\]
+Thus \((x-\alpha_i)=\mathfrak a_i^m\),
+\(\operatorname{Cl}(R)=0\Rightarrow\mathfrak a_i=(\gamma_i)\), giving
+\begin{equation}\label{s20:root-factorization}
+x-\alpha_i=\eta_i\gamma_i^m,\qquad
+\eta_i\in R^\times,\quad\gamma_i\in R\setminus\{0\}.
+\end{equation}
+Put \(b=a\prod_i\eta_i\),
+\(C_\eta=\Spec R[t,Y_1,\ldots,Y_d]/(t-\alpha_i-\eta_iY_i^m)_{i=1}^d\),
+\(D_b=\Spec R[t,Z]/(F(t)-bZ^m)\). Multiplication gives
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=huge,row sep=large]
+C_\eta
+\arrow[r,"Z=\prod_iY_i"]\arrow[d,"t"']&
+D_b\arrow[d,"t"]\\
+\mathbf A^1_R\arrow[r,equal]&\mathbf A^1_R.
+\end{tikzcd}
+\)
+\caption{Multiplication of the root coordinates over the common base.}
+\label{s20:radical-diagram}
+\end{figure}
+In \cref{s20:radical-diagram}, \((x,(\gamma_i)_i)\mapsto(x,\prod_i\gamma_i)\).
+
+Write \(R^\times=\langle\zeta\rangle\times\langle\varepsilon_1,\ldots,
+\varepsilon_s\rangle\), \(\operatorname{ord}\zeta=w\).
+Modulo \((R^\times)^m\), choose
+\(\eta_i=\zeta^{c_i}\prod_j\varepsilon_j^{e_{ij}}\),
+\(0\le c_i<w,0\le e_{ij}<m\).
+Since \(mh(\gamma_i)=h((x-\alpha_i)/\eta_i)\),
+\begin{equation}\label{s20:root-height}
+h(\gamma_1/\gamma_2)
+\le\frac{2h(x)+h(\alpha_1)+h(\alpha_2)+2\log2}{m}
++2\sum_jh(\varepsilon_j).
+\end{equation}
+Let \(\mathcal V=S\cup\{v\mid\infty\}\), \(q=\#\mathcal V\), and fix
+one extension to \(L\) of each \(v\in\mathcal V\).
+Since \(x\) is \(S\)-integral, some selected \(v\) satisfies
+\(\log^+|x|_v\ge h(x)/q\).
+For \(h(x)\gg1\), \(|x|_v>2\max(1,|\alpha_1|_v,|\alpha_2|_v)\), so
+\begin{equation}\label{s20:small-linear-form}
+\Lambda=\frac{x-\alpha_1}{x-\alpha_2}-1
+=\frac{\alpha_2-\alpha_1}{x-\alpha_2}\ne0,\qquad
+\log|\Lambda|_v\le C_1-h(x)/q.
+\end{equation}
+Indeed, \(|x-\alpha_2|_v=|x|_v\) at finite \(v\), and
+\(|x-\alpha_2|_v\ge|x|_v/2\) at infinity.
+Equation \eqref{s20:root-factorization} gives
+\begin{equation}\label{s20:linear-form-product}
+1+\Lambda=\zeta^{c_1-c_2}
+\prod_j\varepsilon_j^{e_{1j}-e_{2j}}(\gamma_1/\gamma_2)^m.
+\end{equation}
+At finite selected \(v\), the product is a unit.
+Fix \(\pi_v\in L^\times\), \(v(\pi_v)=1\), and replace every base
+\(\beta\) by \(\beta\pi_v^{-v(\beta)}\).
+Since \(v(1+\Lambda)=0\), the total \(\pi_v\)-exponent is \(0\),
+and every modified base lies in \(\mathcal O_v^\times\). Moreover
+\[
+|v(\beta)|\le[L:\Q]h(\beta)/\log2,\quad
+h(\beta\pi_v^{-v(\beta)})
+\le\left(1+\frac{[L:\Q]h(\pi_v)}{\log2}\right)h(\beta).
+\]
+Only \(h(\gamma_1/\gamma_2)\) varies; \(|b_j|\le\max(w,m)\). Apply \eqref{s20:logarithmic-input} and
+\eqref{s20:root-height} to \eqref{s20:small-linear-form}:
+\begin{equation}\label{s20:height-exponent-bound}
+h(x)\le C_2(1+h(x)/m)\log(2+m).
+\end{equation}
+Enlarging effective \(C_2\) covers the initially bounded \(h(x)\).
+
+If \(F(x)\in R^\times\), put
+\(\lambda=(x-\alpha_1)/(\alpha_2-\alpha_1)\),
+\(\mu=(\alpha_2-x)/(\alpha_2-\alpha_1)\). Then
+\[
+\lambda,\mu\in R^\times,\quad\lambda+\mu=1,\quad
+x=\alpha_1+(\alpha_2-\alpha_1)\lambda;
+\]
+the unit theorem gives an effective finite list.
+Otherwise \(\exists v\notin T:\ v(F(x))\ge m\), whence
+\[
+ m\log2/[L:\Q]\le h(F(x))\le d h(x)+C_F,
+\qquad h(x)\ge cm-C_3.
+\]
+For \(m\ge\max(2,2C_3/c)\), \(h(x)\ge cm/2\).
+Equation \eqref{s20:height-exponent-bound} gives
+\(m\le C_2(1+2/c)\log(2+m)\le C_2(1+2/c)\sqrt{2m}\),
+hence \(m\le2C_2^2(1+2/c)^2\).
+For the remaining finite \(m\)-set,
+\[
+\begin{gathered}
+\mathcal B_m=\left\{\zeta^c\prod_{j=1}^s\varepsilon_j^{e_j}:
+0\le c<w,\ 0\le e_j<m\right\}\subset R^\times,\qquad
+\#\mathcal B_m\le wm^s,\\
+F(x)=by^m,\qquad b\in\mathcal B_m,\quad y\in R.
+\end{gathered}
+\]
+To obtain this equation, multiply the root factorizations and
+reduce the unit $a\prod_i\eta_i$ modulo $(R^\times)^m$.
+If it is $b\varepsilon^m$, absorb $\varepsilon$ into
+$y=\varepsilon\prod_i\gamma_i$. Thus the coefficient $b$ ranges
+over a fixed finite set for each bounded exponent $m$.
+The fixed-exponent input gives \(h(x),h(y)\le C_m\).
+Since \([\Q(x):\Q],[\Q(y):\Q]\le[L:\Q]\), Northcott enumeration
+bounds minimal-polynomial coefficients and lists their roots in \(L\).
+Retain \(x\in K\cap\mathcal O_{K,S}\), \(F(x)\ne0\), and factor
+\((F(x))\) outside the original \(S\). Then
+\[
+m\in\mathcal M(x)\iff m\in\mathcal M_d\ \land\
+\bigl(\forall v\notin S:\ m\mid v(F(x))\bigr).
+\]
+This test also covers values newly invertible in \(R\).
+Every solution belongs either to the unit case or to the bounded
+exponent case, so the finite union of these lists is exhaustive.
+Conversely the final valuation test is exactly the original condition
+outside $S$, so enlargement to $T$ introduces no false retained solution.
+\end{proof}
+
+\begin{example}\label{s20:quadratic-exception}
+For prime \(p\), over \(\Z[1/p]\), \((d,m)=(2,2)\) is exceptional:
+\(t=p^j\), \(x=(t+t^{-1})/2\), \(y=(t-t^{-1})/2\), \(j\ge1\),
+satisfy \(x^2-1=y^2\) with distinct unbounded \(x\).
+For odd \(p\), \(p^{2j}\pm1\) are even; for \(p=2\), denominators are
+powers of two. Thus \(x,y\in\Z[1/p]\).
+\end{example}
+
+\section{Primitive sums}\label{s20:primitive-section}
+
+\begin{proof}[Proof of Theorem~\ref{s20:primitive-finiteness}]
+Write \(U=Du^d\), \(D=\prod_{p\in S}p^{e_p}\), \(0\le e_p<d\),
+and put \(x=X_0/u\in\Z[S^{-1}]\).
+The three placements give
+\(F(x)=Z_0^m/u^d\), for
+\(F(X)\in\{X^d+D,X^d-D,D-X^d\}\).
+Since \(D\ne0\), \(\gcd(F,F')=1\).
+Outside \(S\), \(m\mid v(F(x))\); Theorem~\ref{s20:variable-exponent}
+lists all \(x\) for the finitely many \(D,F\).
+Primitivity gives
+\[
+(X_0,U)=1\Rightarrow(X_0,u)=1
+\Rightarrow(X_0,u)=(\operatorname{num}(x),\operatorname{den}(x)).
+\]
+Thus all three values are recovered. Retain positive coprime triples and use
+the exponent test below. More precisely, write the positive fraction
+$x=a/b$ in lowest terms. Then $X_0=a$, $u=b$, and
+$U=Db^d$. The chosen placement determines the remaining value as
+one of $a^d+Db^d$, $a^d-Db^d$, or $Db^d-a^d$.
+There is therefore at most one value triple for each listed fraction
+and placement. For its remaining value, use
+\[
+N>1:\quad(\exists z\in\Z_{>0}:N=z^m)
+\iff m\mid\gcd_{p\mid N}v_p(N),\qquad 1=1^m\ (m\ge2).
+\]
+These exact tests complete the list.
+\end{proof}
+
+\begin{corollary}\label{s20:fixed-exponents-fc}
+For fixed finite \(S\) and finite \(\mathcal D\subset\Z_{\ge2}\), primitive
+Fermat--Catalan value triples with one \(S\)-supported term and another
+designated exponent in \(\mathcal D\) form an effective finite set.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{s20:primitive-finiteness} to \(d\in\mathcal D\);
+\(d=m=2\Rightarrow e^{-1}+d^{-1}+m^{-1}>1\).
+The exact test on each value triple is
+\[
+e(U),e(Z_0^m)\ge2,\qquad
+\frac1{e(U)}+\frac1d+\frac1{e(Z_0^m)}<1.
+\]
+When a value equals \(1\), sufficiently large exponents attain the strict inequality.
+For values greater than one, the largest permitted exponent minimizes
+its reciprocal. Thus the displayed strict inequality is necessary
+and sufficient for some signature. At a value equal to one the
+reciprocal can be made arbitrarily small; a strict inequality with
+that reciprocal set to zero is attained by a sufficiently large
+finite exponent.
+\end{proof}
+
+\section{The two-square boundary}\label{s20:squares-section}
+
+\begin{proposition}\label{s20:two-squares}
+For fixed finite \(S\), the primitive positive two-square solutions are:
+\begin{enumerate}
+\item \(U=X_0^2+Z_0^2\), with \(S\)-supported \(U\): the positive
+coordinates of
+\begin{equation}\label{s20:gaussian-parameter}
+\begin{gathered}
+\epsilon(1+i)^\delta\prod_{\substack{p\in S\\p\equiv1\ (4)}}\rho_p^{k_p},
+\qquad\epsilon\in\{\pm1,\pm i\},\\
+\rho_p\in\{\pi_p,\bar\pi_p\},\quad p=\pi_p\bar\pi_p,\quad k_p\ge0,
+\end{gathered}
+\end{equation}
+where \(\delta\in\{0,1\}\), and \(\delta=0\) if \(2\notin S\).
+It is infinite iff \(S\cap\{p:p\equiv1\pmod4\}\ne\varnothing\);
+otherwise it is \(\{(1,1)\}\) for \(2\in S\), and \(\varnothing\) for \(2\notin S\).
+\item \(U=Z_0^2-X_0^2\), \(0<X_0<Z_0\), with \(S\)-supported \(U\):
+\(X_0=(s-r)/2,Z_0=(s+r)/2\), for \(S\)-supported \(0<r<s\) satisfying
+\[
+\bigl(r,s\text{ odd},\ (r,s)=1\bigr)
+\quad\text{or}\quad
+\bigl(r=2a,s=2b,\ (a,b)=1,\ a\not\equiv b\pmod2\bigr).
+\]
+It is infinite iff \(S\ne\varnothing\).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Put \(z=X_0+iZ_0\), \(\mathcal N(z)=z\bar z=U\).
+Unique factorization in \(\Z[i]\) gives
+\[
+\begin{aligned}
+p\equiv3\ (4),\ p\mid\mathcal N(z)&\Rightarrow p\mid z
+\Rightarrow p\mid(X_0,Z_0),\\
+(1+i)^2\mid z&\iff2\mid(X_0,Z_0),\\
+\pi_p\mid z,\ \bar\pi_p\mid z&\iff p\mid(X_0,Z_0).
+\end{aligned}
+\]
+These equivalences prove both directions of \eqref{s20:gaussian-parameter}.
+For split \(p\),
+\[
+\Re(\pi_p^j)\Im(\pi_p^j)=0\Rightarrow
+\pi_p^j\sim\bar\pi_p^j\Rightarrow\pi_p\sim\bar\pi_p,
+\]
+contrary to splitting. Units and conjugation make both coordinates
+positive; \(\mathcal N(\pi_p^j)=p^j\) gives infinitely many pairs.
+Without split primes, \(z\in\{\epsilon,\epsilon(1+i)\}\).
+
+For the difference, \((r,s)=(Z_0-X_0,Z_0+X_0)\), \(rs=U\).
+For odd \(r,s\),
+\(\gcd((s-r)/2,(s+r)/2)=\gcd(r,s)\).
+For \(r=2a,s=2b\),
+\[
+g=\gcd(b-a,b+a)\Rightarrow g\mid2a,2b;
+\quad g=1\iff(a,b)=1\ \land\ a\not\equiv b\pmod2.
+\]
+The infinite families are
+\[
+p\in S\setminus\{2\}:\ (r,s)=(1,p^j),\qquad
+2\in S:\ (r,s)=(2,2^{j+1})\quad(j\ge1).
+\]
+If \(S=\varnothing\), \(rs=1\Rightarrow r=s\), impossible.
+Finally \((X_0,Z_0)=1\Rightarrow(U,X_0^2)=(U,Z_0^2)=1\).
+In the sum case, a prime common to $U=X_0^2+Z_0^2$ and $X_0$
+would also divide $Z_0$; the difference case is identical after a
+sign change. This proves the required primitivity in both directions.
+\end{proof}
+
+\section{Common-divisor exponents}\label{s20:common-divisor-section}
+
+Bang--Zsigmondy \cite{Zsigmondy1892} gives a primitive divisor of
+\(x^a-y^a\), \((x,y)=1,x>y\ge1,a\ge2\), except when
+\(a=2,x+y\in2^{\Z_{\ge0}}\), or \((a,x,y)=(6,2,1)\).
+A primitive divisor \(q\) satisfies \(q\nmid xy\),
+\(\operatorname{ord}_{\F_q^\times}(x/y)=a\).
+
+\begin{lemma}\label{s20:order-bound}
+If \(x^n\pm y^n\) is \(S\)-supported, \((x,y)=1,x>y\ge1,n\ge2\), then
+\(n\le N_S:=\max(6,\max(S\cup\{1\})-1)\).
+Outside the stated exceptions, each order \(a>1\), \(a\mid n\)
+for a difference, or \(a\mid2n,a\nmid n\) for a sum, requires a distinct
+\(q\in S\) of order \(a\).
+\end{lemma}
+\begin{proof}
+For \(z=x/y\in\F_q^\times\),
+\[
+\begin{aligned}
+\operatorname{ord}(z)=a,\ a\mid n&\Rightarrow z^n=1,\\
+\operatorname{ord}(z)=a,\ a\mid2n,\ a\nmid n
+&\Rightarrow(z^n)^2=1\ne z^n\Rightarrow z^n=-1.
+\end{aligned}
+\]
+Thus \(q\in S\), and \(\operatorname{ord}(z)=a\) makes different orders
+use different primes. For \(a=n\) or \(2n\),
+\(a\mid q-1\Rightarrow n\le\max S-1\); the exceptions have \(n\le6\).
+For a sum, use a primitive divisor of $x^{2n}-y^{2n}$.
+Its order $2n$ prevents it from dividing $x^n-y^n$, so it divides
+$x^n+y^n$. For a difference, use order $n$ directly. The exceptional
+exponents in the primitive-divisor theorem are already included in
+the definition of $N_S$, so no remaining exponent is omitted.
+\end{proof}
+
+\begin{theorem}\label{s20:moving-fc}
+For fixed finite \(S\), primitive Fermat--Catalan value triples with one
+\(S\)-supported designated term and a common divisor \(>1\) of the other
+two designated exponents form an effective finite set.
+\end{theorem}
+\begin{proof}
+Write the other terms as \(x^n,y^n\), \(n\ge2\), \((x,y)=1\).
+Then \(x=y\Rightarrow x=y=1\Rightarrow U\in\{0,2\}\), ineligible.
+Otherwise Lemma~\ref{s20:order-bound} gives \(2\le n\le N_S\).
+Theorem~\ref{s20:primitive-finiteness} applies with
+\[
+\begin{cases}
+d=n,\ m=n,&n\ge3,\\
+d=2,\ m=e_j\ge3,&n=2,
+\end{cases}
+\]
+since \(e_1=e_2=2\Rightarrow e_U^{-1}+e_1^{-1}+e_2^{-1}>1\).
+For a candidate value \(N>1\), its exponents are
+\(\{e\ge2:e\mid e(N)\}\); this finite set tests support, hyperbolicity,
+and \(\gcd(e_1,e_2)>1\). If \(N=1\), arbitrarily large multiples of
+any required divisor have reciprocal tending to \(0\).
+The strict inequality is therefore decidable, as above.
+There are finitely many $n\le N_S$. When $n=2$, at least one of
+the two designated exponents exceeds two, since otherwise their
+reciprocal sum is one before the third reciprocal is added. Choose
+that term for the variable exponent and the other for the fixed
+exponent $d=2$. This avoids the only excluded pair $(2,2)$.
+\end{proof}
+
+\section{Exact prime-power classes}\label{s20:exact-section}
+
+We use Mih\u{a}ilescu \cite{Mihailescu2004}:
+\(a^r-b^s=1\), \(a,b,r,s>1\), implies \((a^r,b^s)=(9,8)\).
+
+\begin{theorem}\label{s20:power-two}
+A primitive Fermat--Catalan value triple with designated \(U=2^k>1\)
+and a common divisor \(>1\) of the other two exponents is, up to
+summand interchange,
+\(1+2^3=3^2\) or \(7^2+2^5=3^4\).
+Both admit the required hyperbolic signatures.
+\end{theorem}
+\begin{proof}
+Write the other terms as \(x^n,y^n\), \(n\ge2\),
+\(x\equiv y\equiv1\pmod2\). For a sum,
+note first that $k\ge2$: the designated term is itself a power
+with exponent at least two, so its total exponent of $2$ cannot
+be one. Now
+\[
+\begin{aligned}
+2\mid n&\Rightarrow 2^k=x^n+y^n\equiv2\pmod8\Rightarrow k=1,\\
+2\nmid n,\ (x,y)\ne(1,1)&\Rightarrow
+1<\frac{x^n+y^n}{x+y}\equiv1\pmod2,
+\end{aligned}
+\]
+contrary to \(k\ge2\) and power-of-two support, respectively.
+Also \((x,y)=(1,1)\Rightarrow U=2\). Thus \(U\) is not largest.
+
+Now \(2^k=x^n-y^n\), \(x>y\).
+Odd \(n\) gives an odd quotient \(\sum_{j=0}^{n-1}x^{n-1-j}y^j>1\),
+impossible. Hence the terms are coprime odd squares \(a^2>b^2\), and
+\(2^k=(a-b)(a+b)\), \((a-b,a+b)=2\).
+Therefore \(a-b=2,a+b=2^{k-1},k\ge3\), so
+\begin{equation}\label{s20:power-two-squares}
+a=2^{k-2}+1,\qquad b=2^{k-2}-1.
+\end{equation}
+For \(k=3\), \((a,b)=(3,1)\). For \(k\ge4\), put
+\(\mathcal P=\{u^v:u,v\in\Z_{\ge2}\}\), \(q=2^{k-2}\in\mathcal P\).
+Mih\u{a}ilescu gives
+\[
+\begin{aligned}
+b=q-1\in\mathcal P&\Rightarrow(q,b)=(9,8),\quad9\notin2^{\Z_{>0}},\\
+a=q+1\in\mathcal P&\Rightarrow(a,q)=(9,8)\Rightarrow(k,b)=(5,7).
+\end{aligned}
+\]
+Otherwise \(e(a^2)=e(b^2)=2\), contradicting hyperbolicity.
+The signatures \((8,3,2)\) and \((2,5,4)\) have reciprocal sums
+\(23/24,19/20<1\), and common divisor \(2\) on the non-\(U\) terms.
+For the first signature the value $1$ is written as $1^8$; the
+other two values are $2^3$ and $3^2$. For the second they are
+$7^2$, $2^5$, and $3^4$. Thus both retained value triples meet
+the designated-support and common-divisor requirements.
+\end{proof}
+
+\begin{lemma}\label{s20:odd-prime-sum}
+For odd prime \(P\), \(k\ge1\), \((x,y)=1,x\ge y\ge1\), and odd
+\(n\ge3\),
+\(x^n+y^n=P^k\Rightarrow(x,y,n,P,k)=(2,1,3,3,2)\).
+\end{lemma}
+\begin{proof}
+Equality \(x=y\) gives \(2\), impossible. Thus \(x>y\),
+\(x+y\in P^{\Z_{>0}}\), \(P\nmid xy\).
+Write \(n=P^ab\), \(P\nmid b\). Then
+\[
+\frac{x^b+y^b}{x+y}\equiv by^{b-1}\not\equiv0\pmod P.
+\]
+For \(h=X+Y\), \(v_P(h)=c\ge1\), \(P\nmid XY\),
+\[
+\begin{aligned}
+X^P+Y^P&=PY^{P-1}h+
+\sum_{j=2}^{P-1}\binom Pj(-Y)^{P-j}h^j+h^P,\\
+v_P(PY^{P-1}h)&=1+c<\min(1+2c,Pc).
+\end{aligned}
+\]
+Thus \(v_P(X^P+Y^P)=1+v_P(X+Y)\); iteration gives
+\(v_P(x^n+y^n)=v_P(x+y)+v_P(n)\), hence
+\begin{equation}\label{s20:odd-quotient}
+(x^n+y^n)/(x+y)=P^{v_P(n)}\le n.
+\end{equation}
+For \(n\ge5\), the quotient is at least
+\(x^{n-1}/2\ge2^{n-2}>n\), impossible.
+For \(n=3\), it equals
+\(x^2-xy+y^2=(y-x/2)^2+3x^2/4\), which exceeds \(3\) if \(x\ge3\).
+Thus \((x,y)=(2,1)\), with sum \(9\).
+When $n=3$, the quotient in \eqref{s20:odd-quotient} is at most
+three. If $x\ge3$, its lower bound $3x^2/4$ exceeds three.
+Hence $x=2$, and $1\le y<x$ gives $y=1$.
+The equality $x^3+y^3=9$ then forces $P=3$, $k=2$.
+\end{proof}
+
+\begin{theorem}\label{s20:prime-three-mod-four}
+For prime \(P\equiv3\pmod4\), \(k\ge2\), a primitive positive power sum
+with largest term \(P^k\) and a common divisor \(>1\) of the summand
+exponents has value triple \(1+2^3=3^2\).
+It admits a hyperbolic signature with that property.
+\end{theorem}
+\begin{proof}
+Write \(P^k=x^n+y^n\), \((x,y)=1,n\ge2\).
+If \(2\mid n\), the nonsquareness of \(-1\pmod P\) forces \(P\mid x,y\),
+impossible. Odd \(n\) is Lemma~\ref{s20:odd-prime-sum}.
+The signature \((9,3,2)\) has reciprocal sum \(17/18<1\) and summand
+gcd \(3\).
+In the even case, if $P\nmid y$, division by $y^n$ would make
+$-1$ a square modulo $P$, impossible for $P\equiv3\pmod4$.
+Thus $P\mid y$, and then the equation forces $P\mid x$, contrary
+to coprimality. The odd case is therefore the only possible one,
+and the preceding lemma gives the stated triple.
+\end{proof}
+
+The hypotheses retain fixed support or a common exponent divisor.
+Three unbounded pairwise coprime exponents with varying support are outside their scope.
+
+
+\begin{thebibliography}{99}
+\bibitem{BakerWustholz1993}
+A.~Baker and G.~W\"ustholz, \emph{Logarithmic forms and group varieties},
+J. Reine Angew. Math. \textbf{442} (1993), 19--62.
+\url{https://doi.org/10.1515/crll.1993.442.19}.
+
+\bibitem{BercesEvertseGyory2013}
+A.~B\'erczes, J.-H.~Evertse, and K.~Gy\H{o}ry,
+\emph{Effective results for hyper- and superelliptic equations over number fields},
+Publ. Math. Debrecen \textbf{82} (2013), 727--756.
+\url{https://arxiv.org/abs/1301.7168}.
+
+\bibitem{EvertseGyory2015}
+J.-H.~Evertse and K.~Gy\H{o}ry,
+\emph{Unit Equations in Diophantine Number Theory},
+Cambridge Studies in Advanced Mathematics, vol.~146,
+Cambridge University Press, Cambridge, 2015.
+
+\bibitem{Mihailescu2004}
+P.~Mih\u{a}ilescu,
+\emph{Primary cyclotomic units and a proof of Catalan's conjecture},
+J. Reine Angew. Math. \textbf{572} (2004), 167--195.
+\url{https://doi.org/10.1515/crll.2004.048}.
+
+\bibitem{SchinzelTijdeman1976}
+A.~Schinzel and R.~Tijdeman, \emph{On the equation \(y^m=P(x)\)},
+Acta Arith. \textbf{31} (1976), no.~2, 199--204.
+\url{https://doi.org/10.4064/aa-31-2-199-204}.
+
+\bibitem{Yu1999}
+K.~Yu, \emph{\(p\)-adic logarithmic forms and group varieties.~II},
+Acta Arith. \textbf{89} (1999), no.~4, 337--378.
+\url{https://doi.org/10.4064/aa-89-4-337-378}.
+
+\bibitem{Zsigmondy1892}
+K.~Zsigmondy, \emph{Zur Theorie der Potenzreste},
+Monatsh. Math. Phys. \textbf{3} (1892), 265--284.
+\url{https://doi.org/10.1007/BF01692444}.
+\end{thebibliography}
+\end{document}

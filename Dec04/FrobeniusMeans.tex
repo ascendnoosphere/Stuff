@@ -1,0 +1,739 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Rank Four and Opposite Frobenius Means}
+\newcommand{\PaperShortTitle}{Rank Four and Opposite Frobenius Means}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $Y\gg1$, there exist nonisotrivial elliptic surfaces $\mathcal X_\pm/\Q$ of $\Q(s)$-rank $4$ such that every prime $Y/2<p\le Y$ is good and $A_p(\mathcal X_+)\ge c\sqrt p$, $A_p(\mathcal X_-)\le-c\sqrt p$, with absolute $c>0$. Thus their dyadic Nagao means satisfy $D_Y(\mathcal X_+)\le-c_1\sqrt Y$, $D_Y(\mathcal X_-)\ge c_1\sqrt Y$, with absolute $c_1>0$, while each full prime mean tends to $4$. Trace moments, cyclic base change, and simultaneous congruences give the construction. Deck characters determine the rank; Fermat domination and Hecke prime means prove the limits.
+\end{abstract}
+
+\maketitle
+
+\section{Rank and prime means}\label{sec:s15}
+
+For a nonisotrivial relatively minimal elliptic surface
+\(\pi:\mathcal X\to\mathbf P^1_\Q\) with section, define at compatible
+good primes
+\begin{equation}\label{s15:average-definition}
+a_{p,t}=\tr(\operatorname{Frob}_p\mid H^1_{\mathrm{\acute et}}
+(\mathcal X_{\bar t},\Q_\ell)),\qquad
+A_p(\mathcal X)=p^{-1}\sum_{t\in\mathbf P^1(\F_p)}a_{p,t}.
+\end{equation}
+Use geometric Frobenius, \(p\ne\ell\), including singular fibers.
+For smooth fibers, \(a_{p,t}=p+1-\#\mathcal X_t(\F_p)\); for split nodal
+fibers, \(a_{p,t}=1\). Put
+\begin{equation}\label{s15:means}
+M_Y=Y^{-1}\sum_{\substack{p\le Y\\p\ \mathrm{good}}}-A_p\log p,
+\qquad D_Y=Y^{-1}\sum_{\substack{Y/2<p\le Y\\p\ \mathrm{good}}}-A_p\log p.
+\end{equation}
+The fixed-surface relation to Tate theory is developed in
+\cite{RosenSilverman1998,HindryPacheco2005}.
+We test its uniformity at fixed rank. Two trace moments select both
+signs, and congruences impose them on an entire prime interval;
+deck characters fix the rank while Fermat domination proves each individual limit.
+
+\begin{theorem}\label{s15:main}
+There exist absolute \(c,Y_0>0\) such that
+\(\forall Y\ge Y_0\), \(\exists n,h_+,h_-\in\Z_{>0}\), \(60\mid n\),
+for which
+\begin{equation}\label{s15:constructed-curves}
+E_\pm:\ y^2=x^3-27x+54+6^6h_\pm^{60}s^n
+\end{equation}
+are nonisotrivial, \(\rank E_\pm(\Q(s))=4\), and
+\[
+\begin{gathered}
+Y/2<p\le Y\Longrightarrow
+p\text{ good},\quad A_p(\mathcal X_+)\ge c\sqrt p,
+\quad A_p(\mathcal X_-)\le-c\sqrt p,\\
+\lim_{Z\to\infty}M_Z(\mathcal X_\pm)=4.
+\end{gathered}
+\]
+Consequently \(D_Y(\mathcal X_+)\le-c_1\sqrt Y\),
+\(D_Y(\mathcal X_-)\ge c_1\sqrt Y\) for absolute \(c_1>0\).
+\end{theorem}
+
+Thus the fixed-rank family has nonuniform prime convergence:
+\(\nexists C,Y_1\) with \(|M_Y(\mathcal X)-4|\le C\) for all members
+and \(Y\ge Y_1\). Indeed, $D_Y=M_Y-\tfrac12 M_{Y/2}$. A bound $C$ of the indicated
+form would give $|D_Y-2|\le3C/2$ for all $Y\ge2Y_1$.
+This contradicts the two bounds of the theorem as $Y\to\infty$.
+Degrees and coefficients are unbounded.
+
+\section{Traces and divisors}\label{s15:trace-section}
+
+For \(k/\Q\) finite, take \(\pi:\mathcal X\to\mathbf P^1_k\) as above,
+with generic fiber \(E/k(s)\). Put \(G_k=\operatorname{Gal}(\bar k/k)\).
+For \(q=N\mathfrak p\), use \eqref{s15:average-definition} with
+\(p,\F_p\) replaced by \(q,\F_q\).
+Nonisotriviality gives
+\[
+\operatorname{Tr}_{k(s)/k}E\ne0
+\Rightarrow (E\sim B_{k(s)},\ B/k\text{ elliptic})
+\Rightarrow j(E)\in\bar k,
+\]
+a contradiction. Picard comparison \cite[Proposition~3.3]{HindryPacheco2005}
+then gives \(\operatorname{Pic}^0(\mathcal X)=0\), \(H^1=H^3=0\).
+For a fiber \(F\) and zero section \(O\), let
+\(T_\ell=\langle F,O,C:C\text{ a fiber component},\ C\cap O=\varnothing\rangle
+\subset H^2(\mathcal X_{\bar k},\Q_\ell)(1)\);
+put \(W_\ell=H^2(1)/T_\ell\).
+The same divisor span over \(\Q\) is \(T_\Q\).
+
+\begin{lemma}\label{s15:trace-identity}
+At compatible good \(\mathfrak p\),
+\(-A_{\mathfrak p}=\tr(\operatorname{Frob}_{\mathfrak p}\mid W_\ell)\).
+Moreover,
+\begin{equation}\label{s15:arithmetic-shioda-tate}
+\rank E(k(s))=\dim\operatorname{NS}(\mathcal X_{\bar k})_\Q^{G_k}
+-\dim T_\ell^{G_k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(q=N\mathfrak p\), and let \(c_t\) count Frobenius-fixed geometric
+fiber components. Connectedness and the curve trace formula give
+\(\#\mathcal X_t(\F_q)=1-a_{\mathfrak p,t}+qc_t\). Summing,
+\[
+\#\mathcal X(\F_q)=1+q^2+q\left(2+\sum_t(c_t-1)-A_{\mathfrak p}\right)
+=1+q^2+q\tr(\operatorname{Frob}_{\mathfrak p}\mid H^2(1)).
+\]
+The component \(C_{t,0}\cap O\ne\varnothing\) is fixed when
+\(t\in\mathbf P^1(\F_q)\). Component orbits above
+\(t\notin\mathbf P^1(\F_q)\) have trace \(0\). Hence
+\[
+\tr(\operatorname{Frob}\mid T_\ell)=2+\sum_t(c_t-1),\qquad
+\tr(\operatorname{Frob}\mid W_\ell)=-A_{\mathfrak p}.
+\]
+
+Restriction \(D\mapsto[D|_E-(D\cdot F)O]\) gives
+\[
+0\to T_\Q\to\operatorname{NS}(\mathcal X_{\bar k})_\Q
+\to E(\bar k(s))\otimes\Q\to0.
+\]
+The kernel is vertical modulo \(O\); a section \(P\) maps to \(P\).
+For a finite Galois field of definition \(F/k\), the operator
+\(|\operatorname{Gal}(F/k)|^{-1}\sum_\sigma\sigma\) makes invariants exact.
+After clearing denominators, an invariant class \([P]\) satisfies
+\[
+\sigma P-P\in E(\bar k(s))_{\rm tors},\quad
+N(\sigma P-P)=0\ (\forall\sigma),\quad NP\in E(k(s))
+\]
+for some \(N\ge1\), since the orbit is finite. Therefore
+\((E(\bar k(s))\otimes\Q)^{G_k}=E(k(s))\otimes\Q\), proving
+\eqref{s15:arithmetic-shioda-tate}; compare
+\cite[Proposition~3.8]{HindryPacheco2005}.
+\end{proof}
+
+\section{Monodromy and both trace signs}\label{s15:vertical-section}
+
+\begin{lemma}\label{s15:monodromy}
+For \(E:y^2=x^3-27x+54+ds^n\), \(n\ge1,d\in\C^\times\),
+the integral monodromy \(\rho\) satisfies
+\(\im\rho=\operatorname{SL}_2(\Z)\), and \(E(\C(s))_{\rm tors}=0\).
+\end{lemma}
+\begin{proof}
+For \(y^2=x^3-27x+t\), \(t\ne\pm54,\infty\), the adjacent real-root
+intervals at \(t=0\) give vanishing cycles \(\delta_+,\delta_-\), with
+\(\delta_+\cdot\delta_-=1\). Indeed, for \(f=x^3-27x+t\),
+\(f_x=3(x-3)(x+3)\), \(f(3)=t-54\), \(f(-3)=t+54\), so the
+two adjacent pairs collapse at \(t=54,-54\). Picard--Lefschetz gives
+\[
+U=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+V=\begin{pmatrix}1&0\\-1&1\end{pmatrix},\qquad
+\langle U,V\rangle=\operatorname{SL}_2(\Z).
+\]
+For \(S=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+\(SUS^{-1}=V\).
+The cover \(t=54+ds^n\) has character
+\(\varepsilon:\pi_1\to\Z/n\Z\),
+\(\varepsilon(\gamma_+)=1\), \(\varepsilon(\gamma_-)=0\)
+on nodal meridians. Since \(\rho\) is surjective, choose \(h\) with
+\(\rho(h\gamma_+h^{-1})=\rho(\gamma_-)\).
+Put \(w=h\gamma_+h^{-1}\gamma_-^{-1}\). Then
+\[
+\rho(w)=1,\quad\varepsilon(w)=1,\qquad
+a\equiv\varepsilon(\gamma)\Rightarrow
+\gamma w^{-a}\in\ker\varepsilon,\quad\rho(\gamma w^{-a})=\rho(\gamma).
+\]
+Thus \(\rho(\ker\varepsilon)=\operatorname{SL}_2(\Z)\), and
+\(E(\C(s))_{\rm tors}\hookrightarrow
+((\Q/\Z)^2)^U\cap((\Q/\Z)^2)^V=0\).
+\end{proof}
+
+\begin{lemma}\label{s15:sign-selection}
+For all sufficiently large primes \(p\), there exist
+\(u_p^\pm\in\F_p^\times\) such that
+\(y^2=x^3-27x+54+6^6(u_p^\pm)^{60}\) is smooth and
+\(a_p^+\ge\sqrt p/4\), \(a_p^-\le-\sqrt p/4\).
+\end{lemma}
+\begin{proof}
+For this fixed family, let \(U=\mathbf A^1\setminus
+(\{0\}\cup\{u:6^6u^{60}=-108\})\), \(\mathcal V=R^1\pi_*\Q_\ell\).
+Lemma~\ref{s15:monodromy} gives
+\(W^{\pi_1}=(W^\vee)^{\pi_1}=0\),
+\(W\in\{\mathcal V,\operatorname{Sym}^2\mathcal V\}\).
+Duality and affine connectedness give \(H_c^2=H_c^0=0\).
+Compact-support base change preserves these identities for \(p\gg1\).
+For \(w=\operatorname{wt}W\in\{1,2\}\), Deligne \cite{Deligne1980} gives
+\[
+\dim H_c^1\le C_W,\qquad
+|\alpha|\le p^{(w+1)/2}\quad
+(\alpha\in\operatorname{Spec}(\operatorname{Frob}_p\mid H_c^1)).
+\]
+The trace formula therefore gives
+\[
+\sum_{u\in U(\F_p)}a_u=O(p),\qquad
+\sum_{u\in U(\F_p)}\tr(\operatorname{Frob}_u\mid\operatorname{Sym}^2\mathcal V)
+=O(p^{3/2}).
+\]
+Since \(\mathcal V^{\otimes2}=\operatorname{Sym}^2\mathcal V\oplus\Q_\ell(-1)\),
+\begin{equation}\label{s15:vertical-moments}
+\sum_ua_u^2=p^2+O(p^{3/2}),\qquad\#U(\F_p)=p+O(1).
+\end{equation}
+For \(x_u=a_u/\sqrt p\), Hasse and these moments give
+\(|x_u|\le2\), \(\mathbb E x_u=o(1)\), \(\mathbb E x_u^2=1+o(1)\).
+If \(x_u\le1/4\) throughout, then
+\((1/4-x_u)(x_u+2)\ge0\Rightarrow x_u^2\le1/2-7x_u/4\), contradicting
+those limits. Apply the same argument to \(-x_u\).
+\end{proof}
+
+\section{Exact rank}\label{s15:rank-section}
+
+\begin{proposition}\label{s15:rank-four}
+For \(60\mid n\), \(h\in\Q^\times\),
+\(E_{n,h}:y^2=x^3-27x+54+6^6h^{60}s^n\) has \(\Q(s)\)-rank four.
+\end{proposition}
+\begin{proof}
+First bound rank for arbitrary \(d\in\Q^\times\).
+Over \(\C\), let \(\sigma(s)=\zeta_ns\), and let \(\mathcal L\) be the
+rank-two local system of \(y^2=x^3-27x+t\).
+The intersection form identifies \(H^2/T\) with \(T^\perp\);
+all deck sectors below use this identification.
+For a deck character \(\chi\) of order \(k\mid n\), Leray and local
+invariant cycles identify its part of \(H^2/T\) with
+\(H^1(\mathbf P^1,j_*(\mathcal L\otimes\chi))\): fiber degree zero,
+degree two, and excess local components give precisely \(T\).
+For \(\chi\ne1\),
+\(\dim(\mathcal L\otimes\chi)^{I_{54}}=0\),
+\(\dim(\mathcal L\otimes\chi)^{I_{-54}}=1\).
+At infinity, the minimal equation
+\(Y^2=X^3-27z^4X+z^5\), \(z=t^{-1}\), has type \(\mathrm{II}^*\),
+with primitive-sixth-root monodromy \cite[Chapter~IV]{SilvermanAdvanced}.
+Thus the infinity invariant dimension is \(1_{k=6}\).
+Put \(W=\mathcal L\otimes\chi\). Dense \(\operatorname{SL}_2\)
+monodromy gives \(H^0=H^2=0\), including finite character twists.
+The Euler formulas give
+\[
+\chi_c(W)=2(2-3)=-2,\qquad
+\chi(\mathbf P^1,j_*W)=-2+\sum_{t=54,-54,\infty}\dim W^{I_t}.
+\]
+Consequently
+\begin{equation}\label{s15:character-dimensions}
+\dim H^1(\mathbf P^1,j_*(\mathcal L\otimes\chi))
+=\begin{cases}0,&k=1,6,\\1,&k\ne1,6.\end{cases}
+\end{equation}
+For \(k=1\), the local dimensions are \(1,1,0\), giving zero directly.
+
+The fiber types are \(I_n\) at \(0\), \(I_1\) at
+\(\{s:ds^n=-108\}\), and \(I_0\) at \(\infty\). Thus
+\(e(\mathcal X)=n+n=2n\),
+\(\chi(\mathcal O_{\mathcal X})=e(\mathcal X)/12=n/6\).
+The canonical-bundle formula gives the basis
+\begin{equation}\label{s15:forms}
+s^{j-1}ds\wedge dx/y,\qquad1\le j\le n/6-1.
+\end{equation}
+Indeed, \(z=s^{-1},X=z^{n/3}x,Y=z^{n/2}y\) transforms it into
+\(-z^{n/6-j-1}dz\wedge dX/Y\); this is regular exactly in the displayed
+range. Finite-fiber extension follows from the relative dualizing
+differential and nodal resolution. The count equals \(h^{2,0}=n/6-1\).
+
+Writing \(\omega_j=s^{j-1}ds\wedge dx/y\),
+\(\sigma^*\omega_j=\zeta_n^j\omega_j\).
+By \eqref{s15:character-dimensions}, the rational order-\(k\) sector is
+\(V_k\simeq\Q(\zeta_k)\) as an irreducible \(\Q[\sigma]\)-module
+when \(k\ne1,6\). Hence
+\[
+\begin{aligned}
+k>6&\Rightarrow 1\le n/k<n/6
+\Rightarrow 0\ne\omega_{n/k}\in V_{k,\C}\cap H^{2,0},\\
+V_k\cap\operatorname{NS}_\Q\in\{0,V_k\},\quad
+\operatorname{NS}_\Q\subset H^{1,1}
+&\Rightarrow V_k\cap\operatorname{NS}_\Q=0\quad(k>6).
+\end{aligned}
+\]
+For \(k\in\{2,3,4,5\}\), no primitive order-\(k\) exponent lies in
+\((0,n/6)\cup(5n/6,n)\). Lefschetz \((1,1)\) therefore gives
+\[
+V_{k,\C}\subset H^{1,1},\qquad
+E(\bar\Q(s))\otimes\Q\simeq\bigoplus_{k=2}^5\Q(\zeta_k).
+\]
+
+On each \(F_k=\Q(\zeta_k)\)-line, \(g(av)=g(a)g(v)\).
+Choose $0\ne v\in V_k^{G_\Q}$ if this invariant space is nonzero.
+Since $V_k$ has dimension one over $F_k$, every
+$w\in V_k^{G_\Q}$ has a unique expression $w=av$, $a\in F_k$.
+For every $g\in G_\Q$,
+\[
+ av=w=g(w)=g(a)g(v)=g(a)v.
+\]
+Since $v\ne0$, $g(a)=a$ for every $g$. The cyclotomic action of
+$G_\Q$ has fixed field $\Q$, so $a\in\Q$. Thus the invariant space
+is either zero or the rational line $\Q v$. Therefore
+\(\dim_\Q V_k^{G_\Q}\le1\),
+\(\rank E(\Q(s))\le\sum_{k=2}^5 1=4\).
+
+For \(n=60,d=6^6\), take
+\begin{align}
+P_2&=(3,216s^{30}),\qquad P_3=(3-36s^{20},-108s^{20}),\nonumber\\
+P_4&=(36s^{30}-6,6s^{15}(36s^{30}+9)),\nonumber\\
+P_5&=(3+36s^{24},36s^{24}(3+6s^{12})).\label{s15:four-sections}
+\end{align}
+For \(f(x)=(x-3)^2(x+6)\), direct identities are
+\[
+\begin{gathered}
+f(3)=0,\qquad f(3-36z)+6^6z^3=(-108z)^2,\\
+f(36v^2-6)+6^6v^4=36v^2(36v^2+9)^2,\\
+f(3+36w^2)+6^6w^5=1296w^4(3+6w)^2,
+\end{gathered}
+\]
+with \(z=s^{20},v=s^{15},w=s^{12}\).
+Deck action gives $\sigma P_2=-P_2$, $\sigma^3P_3=P_3$,
+$\sigma^2P_4=-P_4$, and $\sigma^5P_5=P_5$; the displayed coordinates
+show that $\sigma P_3\ne P_3$ and $\sigma P_5\ne P_5$.
+In the rational Mordell--Weil group, $\sigma+1$ annihilates $P_2$
+and $\sigma^2+1$ annihilates $P_4$, so these points lie in $V_2,V_4$.
+The factors of $T^3-1$ are $T-1$ and $\Phi_3(T)$, and those of
+$T^5-1$ are $T-1$ and $\Phi_5(T)$. Since $V_1=0$, this places
+$P_3,P_5$ in $V_3,V_5$. Each $P_k$ is an affine point, hence is not
+the zero section. Lemma~\ref{s15:monodromy} excludes nonzero torsion,
+so every $P_k\otimes1$ is nonzero. Applying the four mutually
+orthogonal cyclotomic projectors to a rational relation among these
+points forces each coefficient to vanish. Thus the four points are
+independent.
+The injection induced by \(s\mapsto hs^{n/60}\) preserves this and gives
+coefficient \(6^6h^{60}\). Thus \(\rank E_{n,h}(\Q(s))=4\).
+\end{proof}
+
+\section{Potentially abelian prime means}\label{s15:fermat-section}
+
+Here a geometric representation is a subquotient of a finite direct
+sum of Tate twists of the \(\ell\)-adic cohomology of smooth projective
+varieties over a number field. Such representations are Hodge--Tate.
+A one-dimensional geometric character is therefore locally algebraic
+\cite[Chapter~III, \S1.2]{Serre1968}; global class field theory
+identifies it with an algebraic Hecke character. For weight zero,
+its prime-ideal mean is \(0\) unless it is trivial, when the mean is \(1\)
+\cite[Chapter~I, Appendix~A.2, Theorem~1 and Example~2]{Serre1968}.
+The exceptional unitary characters \(|\cdot|^{it}\), \(t\ne0\), have
+nonalgebraic infinity type and therefore do not occur.
+
+\begin{lemma}\label{s15:potential-character-mean}
+Let \(V\) be geometric, pure of weight zero, and a sum of characters
+after a finite extension of a number field \(k\). Then
+\[
+\lim_{Z\to\infty}Z^{-1}\sum_{N\mathfrak p\le Z}
+\tr(\operatorname{Frob}_{\mathfrak p}\mid V)\log N\mathfrak p
+=\dim V^{G_k}.
+\]
+Finitely many ramified primes are omitted; algebraic traces are embedded
+in \(\C\).
+\end{lemma}
+\begin{proof}
+Choose Galois \(F/k\) splitting \(V\), put \(H=G_F\),
+\(\Delta=\operatorname{Gal}(F/k)\), and extend coefficients algebraically.
+For conjugacy representatives \(g\in\Delta\), let \(f_g=\operatorname{ord}g\),
+\(k_g=F^{\langle g\rangle}\), and \(\delta_g=1_{\{g\}}\) on \(\langle g\rangle\).
+The induction formula gives
+\(\operatorname{Ind}\delta_g=(|C_\Delta(g)|/f_g)1_{[g]}\);
+thus
+\begin{equation}\label{s15:class-induction}
+1=\sum_{[g]}\frac{f_g}{|C_\Delta(g)|}
+\operatorname{Ind}_{\langle g\rangle}^{\Delta}\delta_g.
+\end{equation}
+For \(\chi_V=\operatorname{ch}V\), the projection formula gives
+\[
+\chi_V=\sum_{[g]}\frac{f_g}{|C_\Delta(g)|}
+\operatorname{Ind}_{G_{k_g}}^{G_k}
+\bigl(\delta_g\chi_{V|_{G_{k_g}}}\bigr).
+\]
+
+Write \(V|_H=\bigoplus_\psi V_\psi\). Then
+\(\widetilde gV_\psi=V_{g\psi}\), so \(g\psi\ne\psi\) contributes trace \(0\)
+on \(\widetilde gH\). For \(g\psi=\psi\),
+\[
+\widetilde g^{f_g}|_{V_\psi}=cI,\quad c\ne0,\qquad
+V_\psi=\bigoplus_{\lambda^{f_g}=c}\ker(\widetilde g-\lambda I).
+\]
+Since \(H\) is scalar, these spaces split into \(G_{k_g}\)-stable
+geometric lines. Also
+\[
+\delta_g(h)=\frac1{f_g}\sum_{\xi\in\widehat{\langle g\rangle}}
+\xi(g)^{-1}\xi(h)\quad(h\in\langle g\rangle).
+\]
+Consequently \(\chi_V\in\operatorname{Span}_{\C}
+\{\operatorname{Ind}_{G_{k'}}^{G_k}\psi:\psi\text{ algebraic Hecke of weight }0\}\).
+
+For \(\psi/G_{k'}\) and unramified \(\mathfrak p\),
+\[
+\tr(\operatorname{Frob}_{\mathfrak p}\mid\operatorname{Ind}\psi)
+=\sum_{\substack{\mathfrak P\mid\mathfrak p\\f(\mathfrak P/\mathfrak p)=1}}
+\psi(\operatorname{Frob}_{\mathfrak P}).
+\]
+For \(f\ge2\), \(N\mathfrak P\le Z\Rightarrow N\mathfrak p\le\sqrt Z\).
+Since \(|\psi|=1\), their total logarithmic weight is
+\(O_{k'}(\sqrt Z\log Z)=o(Z)\). Hence
+\[
+\lim_{Z\to\infty}\frac1Z\sum_{N\mathfrak p\le Z}
+\tr(\operatorname{Frob}_{\mathfrak p}\mid\operatorname{Ind}\psi)\log N\mathfrak p
+=1_{\psi=1}
+=\dim(\operatorname{Ind}\psi)^{G_k},
+\]
+by the Hecke theorem and Frobenius reciprocity.
+An \(H\)-equivariant projection \(p_H\) averages to
+\(p_G=|\Delta|^{-1}\sum_{g\in\Delta}gp_Hg^{-1}\), proving semisimplicity.
+Linearity in \(\chi_V\) gives the required mean.
+\end{proof}
+
+\begin{proposition}\label{s15:fermat-transfer}
+If a Fermat surface dominates a nonisotrivial elliptic surface
+\(\mathcal X\to\mathbf P^1_k\) generically finitely after a finite extension,
+then \(\lim_{Z\to\infty}Z^{-1}\sum_{N\mathfrak p\le Z}
+-A_{\mathfrak p}\log N\mathfrak p=\rank E(k(s))\).
+\end{proposition}
+\begin{proof}
+Resolve the map by point blowups and enlarge a finite Galois field \(F/k\)
+for the map, Fermat roots of unity, and exceptional components.
+For \(f:\widetilde{\mathcal F}\to\mathcal X_F\), \(\deg f=e>0\),
+\(e^{-1}f_*f^*=I\). Over \(\bar\Q_\ell\),
+\[
+H^2(\widetilde{\mathcal F},\bar\Q_\ell)(1)
+=\bar\Q_\ell^r\oplus\bigoplus_\chi V_\chi,
+\qquad\dim_{\bar\Q_\ell}V_\chi=1.
+\]
+The first term consists of hyperplane and exceptional classes;
+the \(V_\chi\) are normalized Jacobi-sum characters, algebraic Hecke
+of weight zero by Weil \cite{Weil1952}. Thus
+\(H^2(\mathcal X)(1)\) and \(W_\ell\) are potentially sums of characters.
+
+For finite-order \(V_\chi\), Hodge--Tate comparison gives
+\(\operatorname{HT}_\tau(V_\chi)=0\ (\forall\tau)\), hence unnormalized type
+\((1,1)\). Diagonal projectors agree in Betti, de Rham, and \(\ell\)-adic
+cohomology. Coefficient conjugates also have finite order; their rational
+sum is algebraic by Lefschetz \((1,1)\). Consequently
+\[
+\begin{aligned}
+H^2(\widetilde{\mathcal F})(1)^{G_F}
+&\subset\operatorname{NS}(\widetilde{\mathcal F}_{\bar k})\otimes\Q_\ell,\\
+\alpha\in H^2(\mathcal X)(1)^{G_k}
+&\Rightarrow\alpha=e^{-1}f_*f^*\alpha
+\in\operatorname{NS}(\mathcal X_{\bar k})\otimes\Q_\ell.
+\end{aligned}
+\]
+Cycle compatibility is \cref{s15:cycle-diagram}:
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+\operatorname{NS}(\widetilde{\mathcal F}_{\bar k})\otimes\Q_\ell
+\arrow[r,"\mathrm{cl}"]\arrow[d,"e^{-1}f_*"']&
+H^2(\widetilde{\mathcal F}_{\bar k},\Q_\ell)(1)\arrow[d,"e^{-1}f_*"]\\
+\operatorname{NS}(\mathcal X_{\bar k})\otimes\Q_\ell
+\arrow[r,"\mathrm{cl}"']&H^2(\mathcal X_{\bar k},\Q_\ell)(1).
+\end{tikzcd}
+\)
+\caption{Compatibility of cycle classes with the normalized pushforward.}
+\label{s15:cycle-diagram}
+\end{figure}
+Semisimplicity and finite averaging give
+\[
+\dim W_\ell^{G_k}
+=\dim\operatorname{NS}(\mathcal X_{\bar k})_\Q^{G_k}-\dim T_\ell^{G_k}
+=\rank E(k(s)).
+\]
+Apply Lemmas~\ref{s15:potential-character-mean} and \ref{s15:trace-identity}.
+\end{proof}
+
+\begin{corollary}\label{s15:individual-limit}
+Every \(y^2=x^3-27x+54+ds^n\), \(n\ge1,d\in\Q^\times\), satisfies
+its fixed-surface Nagao prime limit.
+\end{corollary}
+\begin{proof}
+On the Fermat chart \(U^{2n}=V^{2n}+W^{2n}+1\), define
+\begin{equation}\label{s15:fermat-map}
+x-3=9V^{2n},\qquad y=27U^nV^{2n},\qquad
+s=(729/d)^{1/n}W^2V^4.
+\end{equation}
+Substitution gives
+\[
+(x-3)^2(x+6)+ds^n=729V^{4n}(V^{2n}+1+W^{2n})=y^2.
+\]
+On \(UVW\ne0\),
+\(V^{2n}=(x-3)/9\),
+\(W^{2n}=ds^n/(729V^{4n})\), \(U^n=y/(27V^{2n})\).
+Hence \([F(U,V,W):F(x,y,s)]<\infty\),
+\(\operatorname{trdeg}_F F(x,y,s)=2\).
+Also \(d\ne0\Rightarrow j\notin\bar\Q\).
+Apply Proposition~\ref{s15:fermat-transfer}.
+\end{proof}
+
+\section{Simultaneous prime construction}\label{s15:construction-section}
+
+\begin{lemma}\label{s15:good-model}
+For \(60\mid n\), \(d\in\Z\setminus\{0\}\), \(p>3\), \(p\nmid nd\),
+the relatively minimal surface \(y^2=x^3-27x+54+ds^n\) has good
+reduction at \(p\), split \(I_n\) at zero, and smooth
+\(y^2=x^3+d\) at infinity.
+\end{lemma}
+\begin{proof}
+Total-space singularity requires \(y=0,x=\pm3,nd s^{n-1}=0\).
+Since \(nd\in\Z_p^\times\), only \((3,0,0)\) remains.
+Locally \(x+6\) has a square root congruent to \(3\), and
+\[
+X=y-(x-3)\sqrt{x+6},\qquad Y=y+(x-3)\sqrt{x+6},\qquad XY=ds^n.
+\]
+The coordinate determinant is a unit. Rescale \(Y\) to obtain \(XY=s^n\).
+Blowing up \(X=Y=s=0\) gives the smooth \(X\)-chart
+\(Y_1=X^{n-2}s_1^n\), its symmetric \(Y\)-chart, and
+\(X_1Y_1=s^{n-2}\) in the \(s\)-chart.
+Iterate to exponent \(0\) or \(1\). These relative blowups give a smooth
+resolution over \(\Z_p\), with rational nodal tangents and split \(I_n\).
+At infinity, \(z=s^{-1},X=z^{n/3}x,Y=z^{n/2}y\) gives
+\(Y^2=X^3-27z^{2n/3}X+54z^n+d\), smooth at \(z=0\).
+No other total-space singularities occur. The minimal rational-double-point
+resolutions and projective charts give the required smooth proper model.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s15:main}]
+For \(Y\gg1\), put \(\mathcal P_Y=\{p:Y/2<p\le Y\}\),
+\(n=\operatorname{lcm}(60,\{p-1:p\in\mathcal P_Y\})\).
+For \(p,p'\in\mathcal P_Y\), \(p'-1<2p\); divisibility \(p\mid p'-1\)
+would force \(p'=p+1>2\) even. Thus \(p\nmid n\).
+Choose \(u_p^\pm\) by Lemma~\ref{s15:sign-selection}; CRT gives positive
+\(h_\pm\equiv u_p^\pm\pmod p\). Set \(d_\pm=6^6h_\pm^{60}\).
+Lemma~\ref{s15:good-model} gives good reduction throughout the interval;
+Proposition~\ref{s15:rank-four} gives rank four.
+
+Since \(p-1\mid n\), every \(s\in\F_p^\times\) has \(s^n=1\).
+The other traces are \(1\) at zero and \(b_p^\pm\),
+\(|b_p^\pm|\le2\sqrt p\), at infinity. Therefore
+\[
+A_p(\mathcal X_\pm)=\frac{(p-1)a_p^\pm+1+b_p^\pm}{p},\qquad
+|A_p-a_p^\pm|\le4p^{-1/2}+p^{-1}.
+\]
+For \(p\gg1\), take \(c=1/8\). The prime number theorem
+\(\sum_{Y/2<p\le Y}\log p\sim Y/2\), with \(\sqrt p\ge\sqrt{Y/2}\),
+gives the dyadic bounds. Corollary~\ref{s15:individual-limit} gives each
+fixed limit \(4\).
+Finally \(D_Y=M_Y-\tfrac12M_{Y/2}\). A uniform
+\(|M_Z-4|\le C\) would give \(|D_Y|\le2+3C/2\), contradicting the
+constructed \(\sqrt Y\)-bounds.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Deligne1980}
+P.~Deligne, \emph{La conjecture de Weil.~II},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{52} (1980), 137--252.
+\url{https://doi.org/10.1007/BF02684780}.
+
+\bibitem{HindryPacheco2005}
+M.~Hindry and A.~Pacheco,
+\emph{Sur le rang des jacobiennes sur un corps de fonctions},
+Bull. Soc. Math. France \textbf{133} (2005), no.~2, 275--295.
+\url{https://doi.org/10.24033/bsmf.2487}.
+
+\bibitem{RosenSilverman1998}
+M.~Rosen and J.~H.~Silverman, \emph{On the rank of an elliptic surface},
+Invent. Math. \textbf{133} (1998), 43--67.
+\url{https://doi.org/10.1007/s002220050238}.
+
+\bibitem{Serre1968}
+J.-P.~Serre, \emph{Abelian \(\ell\)-adic Representations and Elliptic Curves},
+W.~A.~Benjamin, New York, 1968.
+\url{https://www.math.mcgill.ca/darmon/courses/18-19/gs/serre-mcgill.pdf}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+
+\bibitem{Weil1952}
+A.~Weil, \emph{Jacobi sums as \lq\lq Gr\"ossencharaktere''},
+Trans. Amer. Math. Soc. \textbf{73} (1952), no.~3, 487--495.
+\url{https://doi.org/10.1090/S0002-9947-1952-0051263-0}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,698 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Integral Kummer Systems and Adelic Descent}
+\newcommand{\PaperShortTitle}{Integral Kummer Systems and Adelic Descent}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathop{\rm Sha}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let $A/K$ be an abelian variety of dimension $g$ over a number field,
+and let $P\in A(K)$ be nontorsion. We construct integral Kummer
+systems $U(a)$ of rank $2g+1$, indexed by
+$a\in\prod_p\Z_{\ge0}$. Their rational $p$-adic components are
+isomorphic. Their integral components are isomorphic exactly when
+the exponents agree, and their restricted adelic systems are
+isomorphic exactly when the exponents agree at almost all primes.
+Every finite collection of coefficient levels and reduction maps
+comes from one point of $A(K)$ and extends to finite flat group
+schemes over the good-reduction locus. One point realizes the full
+system exactly when the exponent sequence has finite support.
+The proof uses exact Kummer divisibility and the absence of
+invariant functionals on Tate modules. No condition on the
+endomorphism ring or on the primitivity of $P$ is required.
+\end{abstract}
+
+\maketitle
+
+\section{Kummer systems}\label{sec:s17}
+
+A finite collection of Kummer extensions can come from one rational
+point even when the full collection does not. We determine this
+failure of descent for systems obtained by multiplying one Kummer
+class by separate prime powers. The coefficient ring matters:
+$\mathbb A_f$ permits denominators at only finitely many primes.
+
+Let $K$ be a number field with ring of integers $\mathcal O_K$,
+and let $A/K$ be an abelian variety of dimension $g\ge1$.
+Put $R=A(K)$, $\Gamma=R/R_{\rm tors}$, and fix a nontorsion
+point $P\in R$. The Mordell--Weil theorem makes $R$ finitely
+generated; hence $\Gamma$ is a free abelian group
+\cite[Remark 20.11]{Milne1986}. A nonzero element of $\Gamma$
+is \emph{primitive} if it belongs to a $\Z$-basis. Put
+$G=\operatorname{Gal}(\bar K/K)$ and $\widehat\Z=\prod_p\Z_p$.
+The coefficient ring
+$\mathbb A_f=\widehat\Z\otimes_\Z\Q$ is the ring of finite
+adeles of $\Q$, independently of $K$. Equivalently,
+\[
+ \mathbb A_f=\{(x_p)_p\in\prod_p\Q_p:
+                  x_p\in\Z_p\text{ for almost all }p\}.
+\]
+Every tensor product with $\mathbb A_f$ is over $\widehat\Z$.
+All representations are continuous, and all isomorphisms are
+linear over the indicated coefficient ring and commute with $G$.
+In particular, an adelic isomorphism is $\mathbb A_f$-linear.
+Write $U_{\mathbb A_f}=U\otimes\mathbb A_f$ and
+$\supp(a)=\{p:a_p\ne0\}$ for $a\in\prod_p\Z_{\ge0}$.
+
+For each prime $p$, choose $p^jP_{p,j}=P$ and
+$pP_{p,j+1}=P_{p,j}$. Multiplication by $p$ is surjective on
+$A(\bar K)$, so the choices can be made successively. Define
+\[
+ L_p=T_pA=\varprojlim_jA[p^j],\qquad
+ \rho_p:G\longrightarrow\Aut_{\Z_p}(L_p),\qquad
+ c_p(\sigma)=(\sigma P_{p,j}-P_{p,j})_j.
+\]
+The transition on torsion is multiplication by $p$, and
+$L_p/p^jL_p\simeq A[p^j]$.
+Set $U_p(a)=L_p\oplus\Z_p$ and $U(a)=\prod_pU_p(a)$, with action
+\begin{equation}\label{s17:action}
+ \sigma(t,z)=\bigl(\rho_p(\sigma)t+zp^{a_p}c_p(\sigma),z\bigr).
+\end{equation}
+For $Q\in R$, let $U_p(Q)$ and $U(Q)$ denote this construction
+with $P$ replaced by $Q$ and all exponents zero. In particular,
+$U(\mathbf0)$ means the exponent-zero system attached to the fixed $P$.
+The nontorsion condition is necessary: if $P=0$, all division
+points can be zero, and every system is split and independent of $a$.
+
+\begin{samepage}
+Write $H_{p,j}=H^1(G,A[p^j])$ for continuous Galois cohomology and
+$\kappa_{p,j}:R/p^jR\hookrightarrow H_{p,j}$ for the Kummer map.
+For $x\in H_{p,j}$, define its divisibility depth by
+$\delta_{p,j}(x)=\max\{e\in\{0,\ldots,j\}:x\in p^eH_{p,j}\}$;
+thus $\delta_{p,j}(0)=j$. Put
+\begin{equation}\label{s17:point-depth}
+ d_{p,a}(P)=\max\{e\ge0:p^aP\in p^eR\}.
+\end{equation}
+This maximum is finite because $P$ has nonzero image in $\Gamma$.
+\end{samepage}
+For elliptic Kummer theory, see \cite[Chapter VIII]{SilvermanAEC};
+\cite{LombardoTronto2019} gives effective results on the associated
+division fields. The facts about abelian varieties and schemes used
+here are collected in \cite{Milne1986}.
+
+\begin{theorem}\label{s17:main}
+Let $S\subseteq\Spec\mathcal O_K$ be the good-reduction locus of $A$.
+\begin{enumerate}
+\item Each $U_p(a)/p^j$ is the $G$-module of geometric generic-fiber
+points of a finite flat commutative group scheme over $S$.
+For finite $I$ and $j_p\ge1$,
+\[
+ \exists Q\in R:\quad
+ (U_p(a)/p^j)_{p\in I,\,1\le j\le j_p}
+ \simeq(U_p(Q)/p^j)_{p\in I,\,1\le j\le j_p},
+\]
+compatibly with reduction. These isomorphisms extend over $S$.
+\item For every $p$, one has
+$U_p(a)\otimes\Q_p\simeq U_p(\mathbf0)\otimes\Q_p$. The extension
+class $x_{p,j}=\kappa_{p,j}(p^{a_p}P)$ satisfies
+\[
+ \delta_{p,j}(x_{p,j})=\min\{j,d_{p,a_p}(P)\}.
+\]
+If $[P]\in\Gamma$ is primitive, then $d_{p,a_p}(P)=a_p$.
+\item The integral and restricted adelic classifications are
+\begin{align*}
+ U_p(a)\simeq U_p(b)&\iff a_p=b_p,\\
+ U(a)\simeq U(b)&\iff a=b,\\
+ U(a)_{\mathbb A_f}\simeq U(b)_{\mathbb A_f}
+   &\iff\#\{p:a_p\ne b_p\}<\infty.
+\end{align*}
+\item The following conditions are equivalent:
+\[
+ \begin{gathered}
+ \exists Q\in R:U(a)\simeq U(Q),\qquad
+ \exists Q\in R:U(a)_{\mathbb A_f}\simeq U(Q)_{\mathbb A_f},\\
+ \#\supp(a)<\infty.
+ \end{gathered}
+\]
+\end{enumerate}
+\end{theorem}
+
+\section{Integral and finite realizations}
+
+\begin{proof}[Proof of \cref{s17:main}(1)]
+\emph{The action and its choices.}
+For every $j$, $\sigma P_{p,j}-P_{p,j}\in A[p^j]$, and
+multiplication by $p$ sends this difference to the one at level $j-1$.
+The maps to finite levels are continuous. Hence $c_p$ is a continuous
+map to $L_p$, and
+\[
+ c_p(\sigma\tau)=c_p(\sigma)+\rho_p(\sigma)c_p(\tau)
+\]
+proves that \eqref{s17:action} is a group action. The product action
+on $U(a)$ is continuous in the product topology. The module is free
+of rank $2g+1$ over $\widehat\Z$, after a basis is chosen in each $L_p$.
+Another compatible division system differs by $t_0\in L_p$, so its
+cocycle is $c'_p=c_p+(\rho_p-1)t_0$. Direct substitution gives the
+intertwining isomorphism
+\[
+ (t,z)\longmapsto(t-zp^{a_p}t_0,z).
+\]
+Thus the isomorphism classes do not depend on the division choices.
+
+\emph{The finite flat models.}
+Let $\mathcal A/S$ be the abelian scheme extending $A$. Each rational
+point extends uniquely across every local discrete valuation ring
+of $S$, by properness. Separatedness identifies these extensions
+on their common generic fiber, so they glue and
+$\mathcal A(S)=A(K)$.
+Multiplication $[n]:\mathcal A\to\mathcal A$ is finite flat and
+surjective of degree $n^{2g}$; it is \'etale where $n$ is invertible
+\cite[Proposition 20.7]{Milne1986}.
+For $Q\in R$ and $n\ge1$, define the sheaf for the faithfully flat,
+finitely presented topology by
+\[
+ M_n(Q)=\{(i,X)\in\Z_S\times\mathcal A:[n]X=iQ\}
+                       /\langle(n,Q)\rangle.
+\]
+Here $\Z_S$ is the constant sheaf of integers. Subtracting a unique
+multiple of $(n,Q)$ puts $i$ in $\{0,\ldots,n-1\}$. Consequently
+\[
+ M_n(Q)\simeq\coprod_{i=0}^{n-1}[n]^{-1}(iQ),\qquad
+ \deg(M_n(Q)/S)=n^{2g+1}.
+\]
+Each summand is a base change of $[n]$, so it is finite flat of
+degree $n^{2g}$. Addition on representatives descends to the quotient.
+For $0\le i,k<n$, the group law is explicitly
+\[
+ (i,X)+(k,Y)=
+ \begin{cases}
+ (i+k,X+Y),&i+k<n,\\
+ (i+k-n,X+Y-Q),&i+k\ge n.
+ \end{cases}
+\]
+These are morphisms on the finitely many open and closed summands.
+The identity, inverse, and associativity follow from the original
+abelian sheaf quotient. Also
+$n(i,X)=(ni,[n]X)=(ni,iQ)=i(n,Q)=0$ in $M_n(Q)$.
+The map to $(\Z/n)_S$ is $[(i,X)]\mapsto i\bmod n$.
+Its kernel is $\mathcal A[n]$ via $X\mapsto[(0,X)]$, and it is
+surjective as an fppf sheaf because every fiber is finite flat of
+positive rank. This gives the exact sequence in
+\cref{s17:finite-flat-diagram}.
+
+\begin{figure}[htbp]
+\centering
+\(\begin{tikzcd}[column sep=large]
+0\arrow[r]&\mathcal A[n]\arrow[r,hook]&M_n(Q)
+\arrow[r,two heads]& (\Z/n)_S\arrow[r]&0.
+\end{tikzcd}\)
+\caption{The finite flat extension. The fiber over $1$ is the
+$n$-division torsor $[n]^{-1}(Q)$.}
+\label{s17:finite-flat-diagram}
+\end{figure}
+
+Choose $Q_j\in A(\bar K)$ with $p^jQ_j=Q$. On the geometric
+generic fiber the map
+\[
+ [(i,X)]\longmapsto(X-iQ_j,\ i\bmod p^j)
+\]
+identifies $M_{p^j}(Q)(\bar K)$ with
+$A[p^j]\oplus\Z/p^j$. It is well-defined because adding
+$(p^j,Q)$ leaves $X-iQ_j$ unchanged. Its inverse sends $(t,i)$
+to $[(i,t+iQ_j)]$. Galois acts by
+$(t,i)\mapsto(\rho_p(\sigma)t+i(\sigma Q_j-Q_j),i)$.
+With $Q=p^{a_p}P$ and $Q_j=p^{a_p}P_{p,j}$, this proves
+\[
+ M_{p^j}(p^{a_p}P)(\bar K)\simeq U_p(a)/p^j.
+\]
+For any $Q$, the maps
+\[
+ r_j:M_{p^{j+1}}(Q)\longrightarrow M_{p^j}(Q),\qquad
+ [(i,X)]\longmapsto[(i,pX)]
+\]
+are well-defined: $[p^j](pX)=iQ$, and the relation
+$(p^{j+1},Q)$ maps to $p(p^j,Q)$. With compatible $Q_j$, these
+maps induce the usual coefficient reductions. At a good finite place
+$v$ of residue characteristic different
+from $p$, these models are finite \'etale over $\mathcal O_{K,v}$.
+Their generic fibers are therefore unramified at $v$.
+
+\emph{One point at finitely many levels.}
+For a finite set $I$ and depths $j_p$, the Chinese remainder theorem
+supplies $d\in\Z$ such that
+$d\equiv p^{a_p}\pmod{p^{j_p}}$ for $p\in I$.
+Put $Q=dP$ and
+$R_{p,j}=((d-p^{a_p})/p^j)P\in\mathcal A(S)$ for $j\le j_p$.
+Then $p^jR_{p,j}=Q-p^{a_p}P$ and $R_{p,j}=pR_{p,j+1}$.
+The maps
+\begin{equation}\label{s17:finite-translation}
+ \alpha_{p,j}:M_{p^j}(p^{a_p}P)\xrightarrow{\sim}M_{p^j}(Q),
+ \qquad [(i,X)]\longmapsto[(i,X+iR_{p,j})]
+\end{equation}
+satisfy $[p^j](X+iR_{p,j})=iQ$ and send
+$(p^j,p^{a_p}P)$ to $(p^j,Q)$. They therefore descend to the
+quotients. Subtracting $iR_{p,j}$ gives the inverse over $S$.
+Finally,
+\[
+ p(X+iR_{p,j+1})=pX+iR_{p,j}
+\]
+proves the commutativity in \cref{s17:finite-level-diagram}, and
+hence all required reduction compatibilities.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\(\begin{tikzcd}[column sep=large,row sep=large]
+M_{p^{j+1}}(p^{a_p}P)\arrow[r,"\alpha_{p,j+1}"]\arrow[d,"r_j"']
+ &M_{p^{j+1}}(Q)\arrow[d,"r_j"]\\
+M_{p^j}(p^{a_p}P)\arrow[r,"\alpha_{p,j}"']&M_{p^j}(Q).
+\end{tikzcd}\)
+\caption{The rational point chosen by the Chinese remainder theorem
+realizes every selected coefficient level and its reduction maps.}
+\label{s17:finite-level-diagram}
+\end{figure}
+
+\section{Rational comparison and integral divisibility}
+
+\begin{proof}[Proof of \cref{s17:main}(2)]
+For $D_p=\operatorname{diag}(p^{a_p}I_{2g},1)$, where
+$I_{2g}$ is the identity on $L_p$,
+\[
+ D_p\rho_{U_p(\mathbf0)}(\sigma)=\rho_{U_p(a)}(\sigma)D_p
+ \qquad(\sigma\in G).
+\]
+The determinant is nonzero, so $D_p$ is the required rational
+isomorphism.
+
+The exact sequence
+$0\to A[p^j]\to A(\bar K)\xrightarrow{[p^j]}A(\bar K)\to0$
+gives the injection $\kappa_{p,j}:R/p^jR\hookrightarrow H_{p,j}$.
+For a nontorsion $T\in R$, put
+$e=\max\{h\ge0:T\in p^hR\}$. If $e\ge j$, then
+$\kappa_{p,j}(T)=0$. If $e<j$, choose $T_0\in R$ with
+$T=p^eT_0$. Then
+$\kappa_{p,j}(T)=p^e\kappa_{p,j}(T_0)\in p^eH_{p,j}$.
+Coefficient reduction is induced by
+$[p^{j-e-1}]:A[p^j]\to A[p^{e+1}]$. Compatibility of the
+Kummer maps gives
+\[
+ \pi\kappa_{p,j}(T)=\kappa_{p,e+1}(T)\ne0,
+ \qquad \pi(p^{e+1}H_{p,j})=0.
+\]
+The first assertion holds because $T\notin p^{e+1}R$; the second
+holds because $H_{p,e+1}$ is killed by $p^{e+1}$.
+Thus $\kappa_{p,j}(T)\notin p^{e+1}H_{p,j}$, proving its exact
+depth. Apply this to $T=p^{a_p}P$.
+
+For the final assertion, extend a primitive $[P]$ to a basis of
+$\Gamma$. The first coordinate of $p^a[P]$ is $p^a$; hence
+$p^aP\in p^aR$ but $p^aP\notin p^{a+1}R$, and
+$d_{p,a}(P)=a$. More generally, choose a basis with
+$[P]=m e_1$, $m\ge1$. Projection to its first coordinate gives
+\begin{equation}\label{s17:depth-bounds}
+ a\le d_{p,a}(P)\le a+v_p(m).
+\end{equation}
+In particular, $d_{p,a}(P)=a$ whenever $p\nmid m$.
+We shall also use its strict increase with $a$. For
+$d=d_{p,a}(P)$, choose $T\in R$ with $p^aP=p^dT$.
+Multiplication by $p$ gives $p^{a+1}P=p^{d+1}T$, so
+\begin{equation}\label{s17:depth-increase}
+ d_{p,a+1}(P)\ge d_{p,a}(P)+1.
+\end{equation}
+\end{proof}
+
+The definition \eqref{s17:point-depth} includes torsion in $R$.
+One cannot in general replace it by $a+d_{p,0}(P)$:
+in $R_0=\Z\oplus\Z/p$, the element $x=(p,1)$ has
+$x\notin pR_0$ but $px=(p^2,0)\in p^2R_0$.
+
+At a good finite place $v$ of residue characteristic different
+from $p$, let $A_v/k_v$ be the reduction of $A$ over the residue
+field, and let $F_v$ be arithmetic Frobenius. The point-count formula gives
+\begin{equation}\label{s17:frobenius}
+ \det(\rho_p(F_v)-1)=\#A_v(k_v)\ne0
+\end{equation}
+\cite[Theorem 19.1]{Milne1986}.
+For an extension column $b$, put $w=(\rho_p(F_v)-1)^{-1}b$.
+Then $(-w,1)$ is fixed by $F_v$, since
+$-\rho_p(F_v)w+b=-w$. It gives a rational splitting on the
+decomposition group: inertia is trivial, and Frobenius
+topologically generates the unramified quotient. If
+$p\nmid\#A_v(k_v)$, the inverse matrix is integral, so the
+splitting is integral. A finite set of good places therefore
+admits such integral local splittings at all sufficiently large
+coefficient primes, separately at each decomposition group.
+
+\section{Integral and restricted adelic classification}
+
+\begin{lemma}\label{s17:functionals}
+For every prime $p$, one has $\Hom_G(L_p,\Z_p)=0$.
+\end{lemma}
+\begin{proof}
+Choose a good finite place $v$ of residue characteristic different
+from $p$. An invariant functional $f$ satisfies
+$f(\rho_p(F_v)-1)=0$. By \eqref{s17:frobenius}, the matrix
+$\rho_p(F_v)-1$ is invertible over $\Q_p$. Thus
+$f\otimes\Q_p=0$, and $f=0$ because $\Z_p$ is torsion-free.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s17:main}(3)]
+An equivariant isomorphism $\phi:U_p(a)\to U_p(b)$ sends
+$L_p$ into $L_p$: its composite with the quotient map to $\Z_p$
+vanishes by \cref{s17:functionals}. Applying the same argument
+to $\phi^{-1}$ shows that the restriction is an automorphism.
+The induced map on the quotient is also an automorphism. Hence
+\[
+ \phi(t,z)=(Bt+zw,uz),\qquad
+ B\in\Aut_G(L_p),\quad w\in L_p,\quad u\in\Z_p^\times.
+\]
+The exact sequences and their induced maps are shown in
+\cref{s17:comparison-diagram}.
+
+\begin{figure}[htbp]
+\centering
+\(\begin{tikzcd}[column sep=large]
+0\arrow[r]&L_p\arrow[r]\arrow[d,"B"]
+ &U_p(a)\arrow[r]\arrow[d,"\phi"]
+ &\Z_p\arrow[r]\arrow[d,"u"]&0\\
+0\arrow[r]&L_p\arrow[r]&U_p(b)\arrow[r]&\Z_p\arrow[r]&0.
+\end{tikzcd}\)
+\caption{Every integral isomorphism preserves the Tate submodule.
+Its automorphisms on the end terms preserve cohomological
+$p$-divisibility.}
+\label{s17:comparison-diagram}
+\end{figure}
+
+Equivariance on $(0,1)$ gives
+\[
+ Bp^{a_p}c_p(\sigma)-up^{b_p}c_p(\sigma)
+                    =(\rho_p(\sigma)-1)w.
+\]
+Let $B_j$ be the automorphism of $A[p^j]=L_p/p^jL_p$ induced
+by $B$, and let $B_{j,*}$ be its induced automorphism of $H_{p,j}$.
+Reduction of the last identity gives
+\begin{equation}\label{s17:class-comparison}
+ B_{j,*}\kappa_{p,j}(p^{a_p}P)
+               =u\kappa_{p,j}(p^{b_p}P)\qquad(j\ge1).
+\end{equation}
+For every $e$, linearity and invertibility give
+$B_{j,*}(p^eH_{p,j})=p^eH_{p,j}$. Multiplication by $u$ has
+the same property. The depth formula in \cref{s17:main}(2)
+therefore yields
+\[
+ \min\{j,d_{p,a_p}(P)\}=\min\{j,d_{p,b_p}(P)\}
+ \qquad(j\ge1).
+\]
+Choose $j$ greater than both depths. They are then equal.
+By \eqref{s17:depth-increase}, the function
+$a\mapsto d_{p,a}(P)$ is strictly increasing, so $a_p=b_p$.
+The converse is the identity map.
+
+A $\widehat\Z$-linear map preserves each factor selected by the
+idempotent with value one at $p$ and zero elsewhere. The local
+classification therefore gives $U(a)\simeq U(b)$ exactly when
+$a=b$.
+
+After bases are chosen, an adelic isomorphism is a matrix
+$\phi\in\operatorname{GL}_{2g+1}(\mathbb A_f)$.
+Every entry of $\phi$ and $\phi^{-1}$ is integral at almost all
+primes. There are finitely many entries, so
+\[
+ \phi_p,\phi_p^{-1}\in M_{2g+1}(\Z_p)
+ \quad\text{for all }p\text{ outside one finite set}.
+\]
+At such a prime, $\phi_p$ is an integral equivariant isomorphism,
+and the local result gives $a_p=b_p$.
+Conversely, if $I=\{p:a_p\ne b_p\}$ is finite, set
+\[
+ \phi_p(t,z)=(p^{b_p-a_p}t,z).
+\]
+Direct substitution in \eqref{s17:action} gives
+$\phi_p\rho_{U_p(a)}=\rho_{U_p(b)}\phi_p$.
+For $p\notin I$, $\phi_p=1$. Both $\phi$ and its inverse
+therefore have entries in $\mathbb A_f$, proving the adelic
+classification.
+\end{proof}
+
+\section{Descent to a rational point}
+
+\begin{proof}[Proof of \cref{s17:main}(4)]
+Suppose $U(a)_{\mathbb A_f}\simeq U(Q)_{\mathbb A_f}$.
+Outside a finite set $I$, the isomorphism is integral.
+The filtration argument used in part (3) gives, at each such $p$,
+automorphisms $B_j$ of $A[p^j]$ and a unit $u\in\Z_p^\times$
+such that
+\begin{equation}\label{s17:point-comparison}
+ B_{j,*}\kappa_{p,j}(p^{a_p}P)=u\kappa_{p,j}(Q)
+ \qquad(j\ge1).
+\end{equation}
+We first show that $Q$ is nontorsion. Otherwise let $n\ge1$
+be its order, and choose $p\notin I$ with $p\nmid n$.
+Multiplication by $p^j$ is an automorphism of the cyclic group
+$\langle Q\rangle$, so $Q\in p^jR$ and
+$\kappa_{p,j}(Q)=0$ for every $j$. Choose
+$j>d_{p,a_p}(P)$. The depth formula shows that
+$\kappa_{p,j}(p^{a_p}P)\ne0$, contradicting
+\eqref{s17:point-comparison} and the invertibility of $B_{j,*}$.
+
+Choose a basis of $\Gamma$ with $[Q]=m_Qe_1$, where $m_Q\ge1$.
+For $p\nmid m_Q$, its first free coordinate shows that
+$Q\notin pR$, so $\kappa_{p,1}(Q)\ne0$.
+If $p\notin I$ and $a_p\ge1$, then
+$p^{a_p}P\in pR$, so the left side of
+\eqref{s17:point-comparison} is zero at $j=1$.
+The right side is nonzero when $p\nmid m_Q$, since $u$ is a unit.
+Therefore
+\[
+ \supp(a)\subseteq I\cup\{p:p\mid m_Q\},
+\]
+which is finite.
+
+Conversely, suppose $\supp(a)$ is finite. The product
+$d=\prod_pp^{a_p}$ is a positive integer. Put $Q=dP$ and choose
+the compatible division points $Q_{p,j}=dP_{p,j}$.
+Then $c_p(Q)=d c_p(P)$ and
+\[
+ U_p(a)\xrightarrow{\sim}U_p(Q),\qquad
+ (t,z)\longmapsto\left(\frac d{p^{a_p}}t,z\right).
+\]
+The scalar $d/p^{a_p}$ is a unit of $\Z_p$, and multiplication
+of the extension column by this scalar gives $d c_p(P)$.
+Hence the displayed map and its inverse are integral and
+equivariant. Their product is a $\widehat\Z$-linear isomorphism
+$U(a)\simeq U(Q)$. Tensoring gives an adelic isomorphism.
+All three conditions are therefore equivalent.
+\end{proof}
+
+\begin{corollary}\label{s17:splitting-set}
+Put $I_P=\{p:P\in pR\}$. This set is finite. For any prime set
+$I$, the system with $a_p=\mathbf1_I(p)$ has residual splitting
+set $I\cup I_P$, and
+\[
+ U(\mathbf1_I)_{\mathbb A_f}\simeq U(\mathbf1_J)_{\mathbb A_f}
+ \iff\#(I\triangle J)<\infty.
+\]
+Here residual splitting means that
+$0\to A[p]\to U_p(a)/p\to\F_p\to0$ has an equivariant section,
+and $I\triangle J=(I\setminus J)\cup(J\setminus I)$.
+There are uncountably many adelic isomorphism classes.
+If $[P]\in\Gamma$ is primitive, then $I_P=\varnothing$ and
+every prime set occurs exactly as a residual splitting set.
+\end{corollary}
+\begin{proof}
+If $P\in pR$, then $m e_1=[P]\in p\Gamma$, so $p\mid m$;
+thus $I_P$ is finite. The residual extension splits exactly when
+$\kappa_{p,1}(p^{a_p}P)=0$, or equivalently when
+$p^{a_p}P\in pR$. For $a_p=1$ this always holds; for $a_p=0$
+it holds exactly when $p\in I_P$. This proves the splitting set.
+The equivalence of adelic classes is \cref{s17:main}(3).
+The prime set is countably infinite, so its power set is uncountable.
+For fixed $I$, its finite-difference class is countable: every
+member is $I\triangle F$ for a finite prime set $F$.
+A countable union of countable classes would be countable;
+hence there are uncountably many classes. Finally, primitive
+$[P]$ has $m=1$, so no prime divides $m$ and $I_P$ is empty.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{LombardoTronto2019}
+D. Lombardo and S. Tronto, Effective Kummer theory for elliptic
+curves, \emph{Int. Math. Res. Not. IMRN} \textbf{2022} (2022),
+no. 22, 17662--17712.
+\href{https://doi.org/10.1093/imrn/rnab216}{doi:10.1093/imrn/rnab216}.
+
+\bibitem{Milne1986}
+J. S. Milne, Abelian varieties, in \emph{Arithmetic Geometry}
+(G. Cornell and J. H. Silverman, eds.), Springer, New York, 1986,
+pp. 103--150.
+\href{https://www.jmilne.org/math/xnotes/AVs.pdf}{Corrected author's text, 2022}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{doi:10.1007/978-0-387-09494-6}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,753 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Three Equal Elliptic Quotients}
+\newcommand{\PaperShortTitle}{Three Equal Elliptic Quotients}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We classify genus-three $(\Z/2\Z)^2$-covers $X\to\mathbb P^1_\Q$ with three intermediate curves isomorphic to one elliptic curve $E$. Given $E(\Q)/2E(\Q)$, a quadratic cross-ratio equation and square-class tests give a finite classification. Rational points satisfy an image-intersection criterion, decidable in rank zero. No cover exists for $E:y^2=x^3-x$. An explicit infinite family of smooth plane quartics has rational points and three equal elliptic quotients. Under full rational two-torsion, hyperellipticity forces $j(E)=35152/9$ and $X(\R)=\varnothing$.
+\end{abstract}
+
+\maketitle
+
+\section{Branch data and equal quotients}\label{sec:s23}
+
+Let $X/\Q$ be smooth, projective, geometrically connected, and
+$X\to\mathbb P^1_\Q$ a finite Galois cover with constant group
+$V=(\Z/2\Z)^2$.
+Assume $g(X/H)=1$ for $|H|=2$. Intermediate isomorphisms are unpointed.
+We ask when $X/H\simeq_\Q E$ for all three subgroups.
+The branch pairs reduce this condition to finitely many cross-ratios
+and rational square classes; they also give point tests and the
+hyperelliptic obstruction.
+For Jacobian decompositions, see \cite{KaniRosen1989,Paulhus2008}.
+
+\begin{lemma}\label{s23:branch-structure}
+One has $g(X)=3$. The branch locus consists of disjoint Galois-stable
+pairs $A,B,C$, with intermediate branch sets
+$A\cup B,A\cup C,B\cup C$. If their Jacobians are $E_1,E_2,E_3$,
+quotient pushforwards give a $\Q$-isogeny
+\begin{equation}\label{s23:jacobian}
+ J(X)\longrightarrow E_1\times E_2\times E_3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Inertia is cyclic, hence has order two. Label branch values by the
+three nontrivial inertia subgroups. Riemann--Hurwitz gives
+\[
+ a+b=a+c=b+c=4\Longrightarrow a=b=c=2,
+ \qquad2g(X)-2=4(-2)+6\cdot2=4.
+\]
+Rational deck transformations make the labels Galois-invariant.
+The three nonzero differential pullbacks occupy distinct nontrivial
+$V$-character lines. Their dimensions sum to $3=g(X)$, so the
+Jacobian pushforward has invertible differential and is an isogeny.
+\end{proof}
+
+Write $Y_{IJ}$ for the intermediate curve with
+$\operatorname{Br}(Y_{IJ}/\mathbb P^1)=I\cup J$,
+$I,J\in\{A,B,C\}$, $I\ne J$. In \cref{s23:quotient-diagram}, each
+arrow has degree two and
+$\operatorname{Br}(Y_{AB})\cap\operatorname{Br}(Y_{AC})=A$.
+This intersection gives the normalization below.
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ &X\arrow[dl,"2"']\arrow[d,"2"]\arrow[dr,"2"]&\\
+ Y_{AB}\arrow[dr,"2"']&Y_{AC}\arrow[d,"2"]&Y_{BC}\arrow[dl,"2"]\\
+ &\mathbb P^1_\Q&
+\end{tikzcd}
+\)
+\caption{The three intermediate double covers of the base line.}
+\label{s23:quotient-diagram}
+\end{figure}
+
+\subsection{Finite classification}
+
+\begin{theorem}\label{s23:classification}
+Given $E/\Q$ and a complete finite set
+$\mathcal T\subset E(\Q)$ of representatives for $E(\Q)/2E(\Q)$,
+a finite exact procedure lists,
+possibly with repetition,
+\[
+ \{X\to\mathbb P^1_\Q:X/H\simeq_\Q E\ (|H|=2)\}/\operatorname{PGL}_2(\Q),
+\]
+without an assumption on $X(\Q)$.
+\end{theorem}
+
+For $\lambda\ne0,1$, put
+\begin{equation}\label{s23:anharmonic}
+ \mathcal L(\lambda)=\left\{\lambda,\lambda^{-1},1-\lambda,
+ (1-\lambda)^{-1},\frac\lambda{\lambda-1},\frac{\lambda-1}\lambda\right\}.
+\end{equation}
+
+\begin{proof}
+Every automorphism $\iota$ of $E$ has a unique expression
+$\iota=t_T\circ\epsilon$, where $T=\iota(O)$, $t_T(P)=P+T$,
+and $\epsilon$ fixes $O$ \cite[Chapter III]{SilvermanAEC}.
+If $\iota$ is a nonidentity involution, its linear part satisfies $\epsilon^2=1$.
+The ring $\End(E)$ embeds in $\End(E)\otimes\Q$, a division algebra
+in characteristic zero, so $(\epsilon-1)(\epsilon+1)=0$ implies
+$\epsilon=1$ or $\epsilon=-1$. Since $\iota$ is defined over $\Q$,
+$T\in E(\Q)$. If $\epsilon=1$, it is a free
+$2$-torsion translation. A nonzero translation has no fixed point:
+$P+T=P$ implies $T=O$. Hence its quotient map has degree two and is
+unramified; Riemann--Hurwitz gives $0=2(2g'-2)$, so $g'=1$.
+For $\epsilon=-1$, the fixed-point equation $[2]P=T$ has four distinct
+geometric solutions. Riemann--Hurwitz gives $0=2(2g'-2)+4$, so $g'=0$.
+Thus the rational
+quotients are
+\[
+ \rho_T:E\to E/\langle\iota_T\rangle\simeq\mathbb P^1_\Q,
+ \qquad\iota_T(P)=T-P,\qquad T\in E(\Q).
+\]
+The point $\rho_T(O)$ makes the genus-zero quotient rational.
+Translation conjugacy $\iota_T\sim\iota_{T+2R}$ reduces $T$ to the
+supplied finite set $\mathcal T$.
+Choose a stable branch partition and normalize over $\bar\Q$:
+$A=\{\infty,0\}$, $B=\{1,\lambda\}$, $C=\{x,\mu x\}$, $|A\cup B\cup C|=6$.
+Then
+\begin{equation}\label{s23:legendre-j}
+ j(\lambda)=256\frac{(1-\lambda+\lambda^2)^3}
+ {\lambda^2(1-\lambda)^2}.
+\end{equation}
+A branch origin identifies the involution with $[-1]$.
+Hence geometric isomorphism is equivalence under branch projectivities,
+i.e. equality of $\mathcal L$-orbits, including $j=0,1728$.
+Thus $\mu\in\mathcal L(\lambda)$, and $(1,\lambda,x)\mapsto(\infty,0,1)$ gives
+\[
+ \nu=\frac{(\mu x-\lambda)(x-1)}{(\mu x-1)(x-\lambda)}
+ \in\mathcal L(\lambda).
+\]
+Equivalently,
+\begin{equation}\label{s23:quadratic}
+ \mu(1-\nu)x^2+[-\mu-\lambda+\nu(\mu\lambda+1)]x+
+ \lambda(1-\nu)=0.
+\end{equation}
+Since $\mu(1-\nu)\ne0$, at most $36\cdot2$ candidates arise.
+Retain $|A\cup B\cup C|=6$ and Galois-stable $C$ in the original coordinate.
+For a rational branch set $B'$, enumerate
+\[
+ \mathcal Q(B')=\{\phi\circ\rho_{T'}:T'\in\mathcal T,
+ \ \phi\in\operatorname{PGL}_2(\Q),\ \phi(\operatorname{Br}\rho_{T'})=B'\}.
+\]
+Three images determine $\phi$, so $|\mathcal Q(B')|\le24|\mathcal T|$.
+For $q\in\mathcal Q(B')$, let $[g_q]$ be the square class of the
+square of a trace-zero element; put $\mathcal S(B')=\{[g_q]\}_q$.
+Choose $[g_1]$ for $A\cup B$ and $[g_2]\in\mathcal S(A\cup C)$;
+require $[g_1g_2]\in\mathcal S(B\cup C)$. Distinct branch sets make $[g_1],[g_2]$
+independent over $\bar\Q(t)$, hence give the required connected cover.
+Factorization tests equality: even factor valuations and a square
+residual rational constant. Conversely every cover yields exactly
+these involutions, branch data, projectivities, and product class.
+\end{proof}
+
+\begin{proposition}\label{s23:point-test}
+Outside the branch locus, a rational base point lifts iff it belongs
+to both rational images of the first two quotient maps.
+At a rational branch point, it lifts iff its unique unramified
+intermediate fibre has a rational point. Thus supplied finite $E(\Q)$
+gives a finite decision procedure for $X(\Q)\ne\varnothing$.
+\end{proposition}
+\begin{proof}
+Over the branch complement $B^\circ$, the Cartesian square
+in \cref{s23:fibre-square}
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ X^\circ\arrow[r]\arrow[d]&E_1^\circ\arrow[d,"\rho_1"]\\
+ E_2^\circ\arrow[r,"\rho_2"']&B^\circ
+\end{tikzcd}
+\)
+\caption{The fibre product on the complement of the branch locus.}
+\label{s23:fibre-square}
+\end{figure}
+gives the first criterion. At a branch point, choose radicands
+$u,zv\in\Q((z))^\times$ with units $u,v$.
+Their residue extension is $\Q(\sqrt{\bar u})$: adjoining $\sqrt{zv}$
+is totally ramified. Thus a rational lift exists iff $\bar u\in\Q^2$.
+Finite supplied $E(\Q)$ makes both image sets and branch tests finite.
+For positive rank, no image-intersection decision is asserted.
+\end{proof}
+
+\begin{lemma}\label{s23:quadratic-branch-field}
+If $E[2]\subset E(\Q)$, all six branch points are rational, or the
+three inertia pairs split over one quadratic field.
+\end{lemma}
+\begin{proof}
+Equivariantly, $\operatorname{Br}(\rho_T)\simeq[2]^{-1}(T)$,
+a torsor under constant $E[2]$. The translation image $H\le E[2]$
+preserves the pair partition, so $|H|\le2$.
+For $|H|=1$, the points are rational; for $|H|=2$, its two orbits
+split over the same quadratic field. A nontrivial translation in the constant group $E[2]$ fixes no
+point of its torsor. Hence, when $H$ has order two, each invariant
+pair is an orbit of size two, and its splitting field is the fixed
+field of the kernel of the same Galois character. In particular the
+splitting field of the common pair $A$ equals that of both
+$A\cup B$ and $A\cup C$. If $A$ is rational, the translation image
+is trivial for both covers. These two cases give the assertion for
+all three inertia pairs.
+\end{proof}
+
+\subsection{A nonexistence theorem}
+
+\begin{theorem}\label{s23:e-zero-obstruction}
+For $E_0:y^2=x^3-x$, no $V$-cover has all three intermediate curves
+$\Q$-isomorphic to $E_0$.
+\end{theorem}
+
+\begin{lemma}\label{s23:e-zero-points}
+$E_0(\Q)=\{O,(0,0),(1,0),(-1,0)\}$.
+\end{lemma}
+\begin{proof}
+For $y\ne0$, the lengths $|(x^2-1)/y|,|2x/y|,|(x^2+1)/y|$
+give a rational right triangle of area $|x(x^2-1)/y^2|=1$.
+Clearing denominators and taking primitive sides preserves square area;
+$\Q^2\cap\Z=\Z^2$. Choose the least hypotenuse. Then
+\[
+ (A,B,C)=(2mn,m^2-n^2,m^2+n^2),\quad
+ m>n>0,\quad\gcd(m,n)=1,\quad m\not\equiv n\pmod2.
+\]
+Since $\gcd(m+n,m-n)\mid2$ and $m\pm n$ are odd,
+$mn(m+n)(m-n)\in\Z^2$ with pairwise coprime factors implies
+\[
+ m=a^2,\quad n=b^2,\quad m+n=c^2,\quad m-n=d^2.
+\]
+Odd $c,d$ give $2b^2=c^2-d^2\equiv0\pmod8$, so $2\mid b$.
+But $((c+d)/2,(c-d)/2,a)$ is an integer right triangle of area
+$b^2/4$ and smaller hypotenuse $a<m^2+n^2$; its primitive reduction
+contradicts minimality. Thus $y=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s23:e-zero-obstruction}]
+By \cref{s23:e-zero-points}, $\mathcal T=E_0[2]$.
+For $T=O$, $\rho_T=x$ has split branch set.
+For $T=(r,0)$, $X=x-r$, $y^2=X(X^2+aX+b)$, and
+$(t)_\infty=O+T$ for $t=y/X$.
+The branch equation $(t^2-a)^2-4b=0$ has roots, for $r=0,1,-1$,
+\[
+ \{\pm1\pm i\},\qquad\{\pm1\pm\sqrt2\},\qquad
+ \{\pm i(1\pm\sqrt2)\}.
+\]
+In the last set, every root generates $\Q(i,\sqrt2)$ of degree four;
+there is no stable pair.
+Since $j(E_0)=1728$, normalized parameters lie in $\{2,1/2,-1\}$.
+For $(\mu,\nu)$ in this order, define
+\begin{equation}\label{s23:discriminant}
+ D(\lambda;\mu,\nu)=[-\mu-\lambda+\nu(\mu\lambda+1)]^2
+ -4\mu\lambda(1-\nu)^2.
+\end{equation}
+Substitution gives
+\begin{equation}\label{s23:special-discriminants}
+ (D(2;\mu,\nu))=
+ \begin{pmatrix}20&-7/4&17\\-7/4&5/4&17/4\\17&17/4&32\end{pmatrix},
+ \quad
+ (D(-1;\mu,\nu))=
+ \begin{pmatrix}17&17/4&32\\17/4&17/16&8\\32&8&-16\end{pmatrix}.
+\end{equation}
+Their square classes are $\{5,-7,17,2\}$ and $\{17,2,-1\}$.
+None is trivial over $\Q$; reversing $B$ gives $1/2\mapsto2$.
+Thus \cref{s23:quadratic-branch-field} excludes the split case.
+
+For $\Q(i)$, pairs $(1+i,1-i),(-1-i,-1+i)$ give $\lambda=2$.
+Since $\Q^\times\cap\Q(i)^{\times2}=\Q^{\times2}\cup-\Q^{\times2}$,
+none of the discriminants becomes a square; no required $C$ exists.
+For $q=\sqrt2$, order the pairs as $(1+q,1-q)$, $(-1+q,-1-q)$.
+The inverse normalization
+\[
+ \psi(z)=\frac{(1+q)z-1}{z+1+q}
+\]
+sends $(\infty,0,1,-1)$ to these points, so $\lambda=-1$.
+Now $\Q^\times\cap\Q(\sqrt2)^{\times2}
+=\Q^{\times2}\cup2\Q^{\times2}$.
+Only discriminant class $2$ qualifies. The quadratic formula gives
+\[
+ C=\{q/2,q\},\ {-q/2,-q},\ {-3+2q,3-2q},\ {-3-2q,3+2q}.
+\]
+Their $\psi$-images are roots of
+$7t^2-6t+1,t^2+6t+7,7t^2+6t+1,t^2-6t+7$.
+Set $F_A=t^2-2t-1$, $F_B=t^2+2t-1$;
+all six discriminants equal $8$. For
+$F_C=(7t^2-6t+1,7t^2+6t+1,t^2-6t+7,t^2+6t+7)$,
+\begin{equation}\label{s23:resultants}
+ \begin{aligned}
+ (\operatorname{Res}(F_A,F_C),\operatorname{Res}(F_B,F_C))
+ &=(128,-16),(-16,128),(-16,128),(128,-16),\\
+ \operatorname{Res}(F_A,F_B)&=-16.
+ \end{aligned}
+\end{equation}
+Indeed, the remainders modulo $F_A$ are
+$8t+8,20t+8,8-4t,8t+8$, with norm $N(at+b)=b^2+2ab-a^2$;
+modulo $F_B$ they are $8-20t,8-8t,8-8t,4t+8$, with norm
+$b^2-2ab-a^2$. Also $F_B\bmod F_A=4t$.
+Thus the six branch roots remain distinct modulo $13$.
+
+The radicands are $c_1F_AF_B,c_2F_AF_C,c_1c_2F_BF_C$.
+The untwisted quartics have unit leading coefficients and squarefree
+reduction at $13$. Their Jacobians therefore have good reduction.
+Twisting by $c$ changes Tate-module descent by $[-1]$;
+odd $v_{13}(c)$ gives ramified inertia, contradicting good reduction
+of $E_0$ by N\'eron--Ogg--Shafarevich \cite[Chapter VII]{SilvermanAEC}.
+Thus $v_{13}(c_i)\in2\Z$; choose unit representatives.
+The branch divisors are disjoint and \'etale over $\Z_{13}$.
+After an \'etale base change, the normalized cover is locally
+$z^2=tu$, with $u$ a unit; off the branch locus it is \'etale.
+Thus the unit twists give a smooth proper $V$-cover over $\Z_{13}$.
+Each intermediate curve has generic Jacobian $E_0$; smooth proper
+base change identifies its reduced $\ell$-adic $H^1$, $\ell\ne13$,
+with that of $E_0/\F_{13}$, including Frobenius action.
+The zeros of $x^3-x$ are $0,1,12$; nonzero-square values occur only
+at $5,8$. Hence $\#E_0(\F_{13})=3+4+1=8$, and each intermediate
+curve has eight points by the cohomological trace formula.
+At an unramified base value, with quadratic character $\chi$,
+\[
+ (1+\chi(g_1))(1+\chi(g_2))
+ =(1+\chi(g_1))+(1+\chi(g_2))+(1+\chi(g_1g_2))-2.
+\]
+At branch values the fibre counts are $1,1,n$, and the normalized
+count is $n$ by \cref{s23:point-test}. Thus
+$\#X(\F_{13})=3\cdot8-2\cdot14=-4$, impossible.
+\end{proof}
+
+\subsection{A pointed infinite family}
+
+\begin{theorem}\label{s23:positive-family}
+For $s\in\Q$, $|s|>1$, put
+\begin{equation}\label{s23:family-parameters}
+ v=s+s^{-1},\quad h=\frac{s^2(s^2+2)}{2s^2+1},\quad
+ \alpha=-h-h^{-1}=-\frac{v^4+2}{1+2v^2},\quad\lambda=h+h^{-1}-1.
+\end{equation}
+The smooth genus-three quartic
+\begin{equation}\label{s23:quartic}
+ X_s:\ X^4+Y^4+Z^4+\alpha(X^2Y^2+Y^2Z^2+Z^2X^2)=0
+\end{equation}
+has $(1:1:v)\in X_s(\Q)$. Coordinate signs give a $V$-cover of a
+rational conic with all intermediate curves $\Q$-isomorphic to
+\begin{equation}\label{s23:elliptic-family}
+ E_h:\ y^2=hx(x-1)(x-\lambda).
+\end{equation}
+Thus $J(X_s)\sim_\Q E_h^3$ and $E_h[2]\subset E_h(\Q)$.
+\end{theorem}
+\begin{proof}
+For $z=s^2>1$, $z(z+2)-(2z+1)=z^2-1>0$, so $h>1$, $\alpha<-2$.
+The identity for $\alpha$ follows from
+\[
+ \begin{aligned}
+ h+h^{-1}&=\frac{z^4+4z^3+8z^2+4z+1}{z(z+2)(2z+1)},\\
+ v^4+2&=\frac{z^4+4z^3+8z^2+4z+1}{z^2},\qquad
+ 1+2v^2=\frac{(z+2)(2z+1)}z.
+ \end{aligned}
+\]
+Thus $2+v^4+\alpha(1+2v^2)=0$.
+For three nonzero coordinates, the singularity equations have matrix
+$M$ with diagonal $2$, off-diagonal $\alpha$, and
+$\det M=(2+2\alpha)(2-\alpha)^2\ne0$.
+For two nonzero coordinates the determinant is $4-\alpha^2\ne0$;
+for one, its partial derivative is nonzero. Thus $X_s$ is smooth,
+and adjunction gives $g=3$.
+The sign quotient is
+\begin{equation}\label{s23:base-conic}
+ U^2+V^2+W^2+\alpha(UV+VW+WU)=0,
+ \qquad(U:V:W)=(X^2:Y^2:Z^2).
+\end{equation}
+The matrix $M$ gives smoothness; $(0:h:1)$ gives rationality.
+Coordinate sections have disjoint root pairs of ratios $h,h^{-1}$.
+On $W=1$, their simple zeros make $[U],[V]$ independent modulo squares.
+Thus the group is $V$, each character branches at four values, and
+each quotient has genus one. Coordinate permutations identify them.
+
+Parameterize the conic by $V=h+mU$. Its equation becomes
+\[
+ U\bigl((m-h)(m-h^{-1})U+(h-h^{-1})(m-m_0)\bigr)=0,
+ \qquad m_0=(h^2+1)/(h-1).
+\]
+For the residual intersection, set $x=(m-m_0)/(h-m_0)$. Since
+$h-m_0=-(h+1)/(h-1)$ and
+$(h^{-1}-m_0)/(h-m_0)=\lambda$,
+\[
+ \begin{gathered}
+ U=\frac{(h-1)^2}{h}\frac{x}{(x-1)(x-\lambda)},\qquad
+ z^2=U,\quad y=\frac h{h-1}z(x-1)(x-\lambda),\\
+ y^2=hx(x-1)(x-\lambda).
+ \end{gathered}
+\]
+Smooth properness extends this birational isomorphism.
+Since $\lambda-1=(h-1)^2/h>0$, $0,1,\lambda$ give rational $2$-torsion.
+Use \cref{s23:branch-structure}.
+\end{proof}
+
+\begin{proposition}\label{s23:distinct-family}
+Positive integers $s\equiv2\pmod7$ give infinitely many distinct $j(E_h)$,
+none equal to $j(\lambda_u)$ for
+$\lambda_u=u^2+u^{-2}-1$, $u\in\Q^\times\setminus\{\pm1\}$.
+For $s=2$, the models are
+\[
+ 24(X^4+Y^4+Z^4)-73(X^2Y^2+Y^2Z^2+Z^2X^2)=0,
+ \qquad y^2=x(x-24)(x-49),
+\]
+with quartic point $(2:2:5)$.
+\end{proposition}
+\begin{proof}
+Since $(s^2+2)/(2s^2+1)\equiv3\pmod7$, $h\notin\Q^{\times2}$.
+The composite nonconstant rational function
+$s\mapsto h\mapsto\lambda\mapsto j(\lambda)$ has finite fibres;
+hence infinitely many values on this infinite progression.
+Here $\lambda>1$ and $\lambda-1=(h-1)^2/h$ is nonsquare.
+The only members of $\mathcal L(\lambda)$ above one are
+$\lambda,\lambda/(\lambda-1)$, with differences from one
+$\lambda-1,(\lambda-1)^{-1}$. Both are nonsquare, whereas
+$\lambda_u-1=(u-u^{-1})^2>0$. Thus the orbits differ.
+For $s=2$, $(h,v,\alpha,\lambda)=(8/3,5/2,-73/24,49/24)$;
+multiply the quartic by $24$ and use $(X,Y)=(24x,72y)$ on $E_h$.
+\end{proof}
+
+\subsection{Hyperelliptic covers}
+
+\begin{theorem}\label{s23:hyperelliptic}
+If $E[2]\subset E(\Q)$ and a hyperelliptic $V$-cover has all
+intermediate curves $\Q$-isomorphic to $E$, then
+\begin{equation}\label{s23:exceptional-j}
+ j(E)=35152/9,\qquad X(\R)=\varnothing.
+\end{equation}
+\end{theorem}
+
+\begin{lemma}\label{s23:hyperelliptic-condition}
+For normalized $A=\{\infty,0\}$, $B=\{1,\lambda\}$,
+$C=\{x,\mu x\}$ satisfying \cref{s23:quadratic},
+\[
+ X\text{ geometrically hyperelliptic}
+ \iff\mu x^2=\lambda\iff D(\lambda;\mu,\nu)=0.
+\]
+\end{lemma}
+\begin{proof}
+The unique central hyperelliptic involution $\sigma\notin V$ induces
+a nontrivial base involution $\bar\sigma$.
+Since $|\operatorname{Fix}\sigma|=8$ and $|\operatorname{Fix}\bar\sigma|=2$,
+both degree-four fibres are unramified and fixed pointwise.
+Centrality preserves inertia labels; thus $\bar\sigma$ exchanges every
+pair. Exchanging $0,\infty$ and $1,\lambda$ forces
+$\bar\sigma(t)=\lambda/t$, so $\mu x^2=\lambda$.
+Conversely, over $\bar\Q$ write
+\[
+ u^2=t(t-1)(t-\lambda),\quad v^2=t(t-x)(t-\mu x).
+\]
+If $\mu x^2=\lambda$, both radicands acquire the factor
+$\lambda^2/t^4$ under $t\mapsto\lambda/t$. Therefore
+$(t,u,v)\mapsto(\lambda/t,\lambda u/t^2,\lambda v/t^2)$
+is an involution fixing the eight points over $t=\pm\sqrt\lambda$.
+These values are unbranched since each branch pair is exchanged.
+Riemann--Hurwitz gives $4=2(2g'-2)+8$, so $g'=0$.
+Finally the two roots of \cref{s23:quadratic} have product
+$\lambda/\mu\ne0$; $x^2=\lambda/\mu$ iff they coincide,
+equivalently $D=0$.
+\end{proof}
+
+\begin{lemma}\label{s23:rational-discriminant-zeros}
+For $\lambda\in\Q\setminus\{0,1\}$ and
+$\mu,\nu\in\mathcal L(\lambda)$, $D(\lambda;\mu,\nu)=0$ implies
+$\lambda\in\{-3,-1/3\}$. Up to $\lambda\mapsto\lambda^{-1}$,
+$\lambda=-3$ and $C=\{-1,3\}$.
+\end{lemma}
+\begin{proof}
+Write $\mu_i=a_i/d_i$ in the order \cref{s23:anharmonic}, with
+\[
+ (a_i)=(\lambda,1,1-\lambda,-1,\lambda,\lambda-1),\qquad
+ (d_i)=(1,\lambda,1,\lambda-1,\lambda-1,\lambda).
+\]
+Then $N_{ij}=d_i^2d_j^2D(\lambda;\mu_i,\mu_j)$ equals
+\begin{equation}\label{s23:cleared-discriminant}
+ [-a_id_j-\lambda d_id_j+a_j(a_i\lambda+d_i)]^2
+ -4a_i\lambda d_i(d_j-a_j)^2.
+\end{equation}
+Define
+\begin{align*}
+ F_1&=(\lambda-1)(\lambda+3),&F_2&=-(\lambda-1)(3\lambda+1),\\
+ F_3&=(\lambda-1)(\lambda^3+\lambda^2+3\lambda-1),&
+ F_4&=5\lambda^2-2\lambda+1,\\
+ F_5&=\lambda^2-2\lambda+5,&
+ F_6&=(\lambda-1)(\lambda^3-3\lambda^2-\lambda-1),\\
+ F_7&=\lambda(\lambda^3-4\lambda^2+8\lambda-4),&F_8&=5\lambda^2-8\lambda+4,\\
+ F_9&=\lambda^6-2\lambda^5+\lambda^4-2\lambda^3+6\lambda^2-4\lambda+1,\\
+ F_{10}&=\lambda^6-4\lambda^5+6\lambda^4-2\lambda^3+\lambda^2-2\lambda+1,\\
+ F_{11}&=4\lambda^2-8\lambda+5,&F_{12}&=-(4\lambda^3-8\lambda^2+4\lambda-1).
+\end{align*}
+Direct multiplication in \cref{s23:cleared-discriminant} gives
+$N_{ij}=T_{ij}^2F_{M_{ij}}$, where
+\begin{equation}\label{s23:factor-indices}
+ M=\begin{pmatrix}
+ 1&2&3&4&5&6\\2&1&4&3&6&5\\3&4&7&8&9&10\\
+ 4&3&8&7&10&9\\5&6&9&10&11&12\\6&5&10&9&12&11
+ \end{pmatrix}
+\end{equation}
+and, for $a=\lambda-1$,
+\begin{equation}\label{s23:square-factors}
+ T=\begin{pmatrix}
+ \lambda a&a&a&a&\lambda a&a\\a&\lambda a&a&a&a&\lambda a\\
+ a&a&\lambda&\lambda&1&1\\a&a&\lambda&\lambda&1&1\\
+ \lambda a&a&1&1&\lambda&1\\a&\lambda a&1&1&1&\lambda
+ \end{pmatrix}.
+\end{equation}
+These specify all $36$ identities; e.g.
+$N_{11}=\lambda^2(\lambda-1)^3(\lambda+3)$.
+All $d_i,T_{ij}$ are nonzero for $\lambda\ne0,1$.
+The quadratics $F_4,F_5,F_8,F_{11}$ have discriminant $-16$.
+For the remaining factors, the rational-root test gives:
+\begin{equation}\label{s23:root-values}
+ \begin{array}{c|c|c}
+ \text{factor}&\text{positive candidates}&\text{values}\\\hline
+ F_3/(\lambda-1),\ F_6/(\lambda-1)&1&4,-4\\
+ F_7/\lambda&1,2,4&1,4,28\\
+ F_9,F_{10}&1&1,1\\
+ -F_{12}&1,1/2,1/4&-1,-1/2,-7/16
+ \end{array}
+\end{equation}
+For the negative candidates corresponding to \cref{s23:root-values}: the first cubics take $-4$ at $-1$;
+$F_7/\lambda,-F_{12}<0$ on $\lambda<0$; $F_9(-1)=F_{10}(-1)=17$.
+Thus only $F_1,F_2$ give roots, $\lambda=-3,-1/3$.
+Invert if necessary. At $\lambda=-3$, $M$ permits only
+$(i,j)=(1,1)$ or $(2,2)$. \Cref{s23:quadratic} gives
+$(\mu,x)=(-3,-1)$ or $(-1/3,3)$; both yield $C=\{-1,3\}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s23:hyperelliptic}]
+For geometric $2P=T$, translation by $-P$ makes $\iota_T=[-1]$.
+Then $E[2]\subset E(\Q)$ gives rational branch cross-ratios.
+Hence $\lambda\in\Q$; \cref{s23:hyperelliptic-condition,s23:rational-discriminant-zeros}
+give
+\[
+ A=\{0,\infty\},\quad B=\{1,-3\},\quad C=\{-1,3\},
+ \qquad j=256\cdot13^3/(9\cdot16)=35152/9.
+\]
+By \cref{s23:quadratic-branch-field}, only an imaginary quadratic
+splitting field could obstruct real normalization. Conjugation would
+then exchange all pairs, hence act by $t\mapsto-3/\bar t$.
+Its fixed equation $|t|^2=-3$ has no solution, and $0,\infty$ interchange;
+this contradicts $\mathbb P^1(\R)\ne\varnothing$. Thus normalization is real.
+
+In real coordinates set
+\[
+ f_1=t(t-1)(t+3),\quad f_2=t(t+1)(t-3),\quad
+ f_3=(t^2-1)(t^2-9).
+\]
+The radicands are $c_1f_1,c_2f_2,c_1c_2f_3$ up to squares.
+Since $f_2(-t)=-f_1(t)$ and
+\[
+ (x+1)^4f_3\left(\frac{x-3}{x+1}\right)=64x(x-1)(x+3),
+\]
+the second and third twists relative to the first have signs $-1,+1$.
+Since $j\notin\{0,1728\}$, $c_6\ne0$; real Weierstrass isomorphisms
+multiply $c_6$ by positive sixth powers, negative twists reverse its sign.
+Translation reduces unpointed isomorphisms to pointed ones. Hence
+\[
+ \operatorname{sgn}(c_1)=-\operatorname{sgn}(c_2)
+ =\operatorname{sgn}(c_1c_2)\Longrightarrow c_1<0<c_2.
+\]
+Positive rescaling gives $-f_1,f_2$, with
+$\{-f_1>0\}=(-\infty,-3)\cup(0,1)$ and
+$\{f_2>0\}=(-1,0)\cup(3,\infty)$, disjoint.
+At branch values:
+\begin{equation}\label{s23:real-fibres}
+ \begin{array}{c|c|c}
+ \text{pair}&\text{unramified radicand}&\text{residue values}\\\hline
+ (0,\infty)&-f_3&(-9,-1)\\
+ (1,-3)&f_2&(-4,-36)\\
+ (-1,3)&-f_1&(-4,-36)
+ \end{array}
+\end{equation}
+(the value at infinity is its unit after removing the fourth power
+of a uniformizer). All entries in \cref{s23:real-fibres} are negative. The real version of
+\cref{s23:point-test} therefore excludes every branch fibre as well.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{KaniRosen1989}
+E.~Kani and M.~Rosen, \emph{Idempotent relations and factors of
+Jacobians}, Math. Ann. \textbf{284} (1989), no.~2, 307--327.
+
+\bibitem{Paulhus2008}
+J.~Paulhus, \emph{Decomposing Jacobians of curves with extra
+automorphisms}, Acta Arith. \textbf{132} (2008), no.~3, 231--244.
+\url{https://www.jenpaulhus.com/research/PaulhusActaArith08.pdf}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+\end{thebibliography}
+\end{document}

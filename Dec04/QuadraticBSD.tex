@@ -1,0 +1,926 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{An Exact Quadratic Birch--Swinnerton-Dyer Formula}
+\newcommand{\PaperShortTitle}{An Exact Quadratic BSD Formula}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+\newcommand{\Sha}{\mathcal{X}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For $E:y^2+xy+y=x^3-x^2$ and $K=\Q(\sqrt{-3})$, we prove $E(K)\simeq\Z^2$, $\operatorname{Sha}(E/K)=0$, and $L''(E/K,1)/2=\Omega_K\operatorname{Reg}_K(E)$, with an explicit integral basis and normalized periods and heights. Rational rank-one BSD at conductors $53,477$, an integral two-descent, and index-two saturation determine the arithmetic factors. Exact derivative, period, and height bounds complete the formula.
+\end{abstract}
+
+\maketitle
+
+\section{Statement and normalizations}\label{sec:s19}
+
+Fix
+\[
+ E:y^2+xy+y=x^3-x^2,\qquad
+ F:y^2+xy=x^3-x^2+3x-10.
+\]
+Set $K=\Q(z)$, $z^2=-3$, $\operatorname{Im}z>0$.
+Write $G_L=\operatorname{Gal}(\overline L/L)$,
+$V_\ell(A)=\bigl(\varprojlim_n A[\ell^n]\bigr)\otimes_{\Z_\ell}\Q_\ell$,
+and $\chi_{-3}:G_\Q\to\{\pm1\}$ for the character of $K/\Q$.
+Let $\sigma\in\operatorname{Gal}(K/\Q)\setminus\{1\}$ and
+$\operatorname{Sha}(A/L)=\ker(H^1(L,A)\to\prod_vH^1(L_v,A))$.
+We use the finite Hasse--Weil $L$-function. The height convention below
+is the one attached to the divisor $2(O)$; the factor $[L:\Q]$
+in the regulator converts the absolute height to the number-field
+normalization in the BSD formula.
+Write $c_v(A/L)$ for the Tamagawa number at $v$.
+For the absolute logarithmic Weil height $h$, with $x(O)=\infty$ and
+$h(\infty)=0$, set
+\[
+ q_A(T)=\lim_{n\to\infty}4^{-n}h(x(2^nT)),\qquad
+ b_A(T,U)=\tfrac12(q_A(T+U)-q_A(T)-q_A(U)).
+\]
+For a basis $(T_i)$ of $A(L)/A(L)_{\mathrm{tors}}$, define
+$\operatorname{Reg}_L(A)=\det([L:\Q]b_A(T_i,T_j))$.
+Put $\omega=dx/(2y+x+1)$, $\omega_F=dx/(2y+x)$,
+$\Omega_\Q(A)=\int_{A(\R)}|\omega_A|$, with $\omega_E=\omega$, and
+$\Omega_K=3^{-1/2}\int_{E(\C)}|\omega\wedge\bar\omega|$.
+The quadratic BSD formula depends on the index of the rational
+eigenspaces in the integral Mordell--Weil lattice. We determine that index and the
+two-primary Selmer group, then combine the two rational rank-one formulas.
+
+\begin{theorem}\label{s19:main}
+For $a=(1+z)/2$ and $H=(a,-a)$,
+\[
+ E(K)=\Z H\oplus\Z\sigma H,\qquad
+ \operatorname{Sha}(E/K)=0,\qquad
+ \operatorname{ord}_{s=1}L(E/K,s)=2,
+\]
+\begin{equation}\label{s19:BSD}
+ \frac{L''(E/K,1)}2=\Omega_K\operatorname{Reg}_K(E).
+\end{equation}
+Moreover, $\forall v\nmid\infty$, $c_v(E/K)=1$.
+\end{theorem}
+
+The external input is the rank-zero and rank-one BSD formula in
+\cite[Theorem 1.2 and Table 9]{Miller2011}, with the exceptions specified
+there; see also \cite{CreutzMiller2012,LawsonWuthrich2018}.
+Neither conductor $53$ nor conductor $477$ occurs among those exceptions.
+We establish the analytic ranks below before applying that theorem.
+
+\section{Models and analytic factors}
+
+\begin{lemma}\label{s19:models}
+Both models are globally minimal, with
+\[
+ (\Delta_E,N_E,w_E)=(-53,53,-1),\qquad
+ (\Delta_F,N_F,w_F)=(-53\cdot3^6,477,-1).
+\]
+There is $\phi:F_K\xrightarrow{\sim}E_K$ with
+$\sigma\phi=[-1]\phi$, $\phi^*\omega=z\omega_F$, and
+\begin{equation}\label{s19:Lfactor}
+ L(E/K,s)=L(E/\Q,s)L(F/\Q,s).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $E$, the standard quantities are
+$(b_2,b_4,b_6,b_8)=(-3,1,1,-1)$; for $F$ they are
+$(-3,6,-40,21)$. Substituting them into
+\[
+\Delta=-b_2^2b_8-8b_4^3-27b_6^2+9b_2b_4b_6
+\]
+gives $\Delta_E=-53$ and $\Delta_F=-53\cdot3^6$.
+An integral change to a smaller discriminant would decrease its
+valuation by a positive multiple of twelve. Since all valuations
+here are less than twelve, both models are minimal at every prime.
+At $53$, $E$ has type $I_1$ and
+$-c_6(E)=297\notin(\F_{53}^\times)^2$.
+Thus $w_{53}(E)=1$, $w_\infty(E)=-1$, and $N_E=53$.
+
+Substitution gives
+\begin{equation}\label{s19:twist-map}
+ x_F=z^2x_E+1,\qquad
+ y_F=z^3y_E+\frac{z-1}{2}z^2x_E+\frac{-3z-1}{2}.
+\end{equation}
+Hence $\phi^*\omega=z\omega_F$.
+Conjugation sends $z$ to $-z$; faithfulness of the differential
+action on origin-preserving automorphisms gives $\sigma\phi=[-1]\phi$.
+
+For $F$, the local criteria of \cite[Chapter IV]{SilvermanAdvanced} give
+type $I_1$, $c_{53}=1$.
+At $3$, translation and completion of the square give
+$(a_2,a_4,a_6)=(9/4,9/2,-27/4)$.
+The $I_0^*$ polynomial is $g(T)=T^3+2T+2$:
+\[
+ g(0)=g(1)=g(2)=2,\qquad g'=2\quad\text{in }\F_3[T].
+\]
+The cubic is separable and has no root over $\F_3$. The $I_0^*$
+step of Tate's algorithm therefore gives the type $I_0^*$ and
+Tamagawa number $1+\#\{g=0\}=1$. The conductor exponent is
+$v_3(\Delta_F)+1-5=6+1-5=2$, because this fiber has five geometric
+components. Thus $c_3=1$ and $v_3(N_F)=2$.
+Therefore $N_F=477$ and
+$w(F)=\chi_{-3}(-53)w(E)=-1$.
+
+Finally,
+\[
+ \operatorname{Ind}_{G_K}^{G_\Q}\mathbf1
+ =\mathbf1\oplus\chi_{-3},\qquad
+ \operatorname{Ind}_{G_K}^{G_\Q}V_\ell(E_K)
+ =V_\ell(E)\oplus V_\ell(F).
+\]
+Taking inertia invariants and Frobenius determinants gives
+\cref{s19:Lfactor}: each induced-coset cycle contributes the local
+Euler factor of its corresponding place, including above $3$.
+\end{proof}
+
+\begin{lemma}\label{s19:analytic-rank}
+\begin{gather*}
+ \operatorname{ord}_{s=1}L(E/\Q,s)
+ =\operatorname{ord}_{s=1}L(F/\Q,s)=1,\\
+ 0<L'(E/\Q,1)<9/10,\quad0<L'(F/\Q,1)<4.
+\end{gather*}
+\end{lemma}
+\begin{proof}
+For either curve, set $c=2\pi/\sqrt N$, $q=e^{-c}$.
+For its modular coefficients $a_n$, Mellin inversion gives
+\begin{equation}\label{s19:derivative-series}
+ \frac{L'(1)}2=\sum_{n\ge1}\frac{a_n}{n}E_1(cn),\qquad
+ E_1(x)=\int_x^\infty e^{-t}\frac{dt}{t}.
+\end{equation}
+Indeed, splitting at $1$ and using $w=-1$ gives
+$t^{s-1}-t^{1-s}$; its derivative at $1$ is $2\log t$.
+Integration by parts gives
+$\int_1^\infty e^{-cnt}\log t\,dt=E_1(cn)/(cn)$,
+and the completed factor cancels $1/c$.
+
+For $\tau(n)=\sum_{d\mid n}1$, Hasse and the Euler recurrences give
+$|a_n|\le\sqrt n\,\tau(n)\le2n$.
+Since $E_1(x)=e^{-x}\int_0^\infty e^{-u}(x+u)^{-1}\,du$,
+Jensen gives
+\[
+ \frac{e^{-x}}{x+1}\le E_1(x)\le\frac{e^{-x}}x,\qquad
+ \left|\sum_{n\ge31}\frac{a_n}{n}E_1(cn)\right|
+ \le\frac{2q^{31}}{31c(1-q)}.
+\]
+For \cref{s19:coefficients}, use multiplicativity and
+\[
+ a_p=p+1-\#A(\F_p),\quad
+ a_{p^j}=a_pa_{p^{j-1}}-pa_{p^{j-2}}\quad(p\nmid N),
+\]
+with the bad Euler factors. Explicitly, for odd $p$,
+\[
+ \#A(\F_p)=1+\sum_{x\in\F_p}
+ \{1+\chi_p((a_1x+a_3)^2+4(x^3+a_2x^2+a_4x+a_6))\};
+\]
+Here $\chi_p$ is the quadratic character with $\chi_p(0)=0$;
+at $2$, substitute the four affine pairs.
+
+\begin{table}[htbp]
+\centering
+\caption{Modular coefficients.}\label{s19:coefficients}
+\begin{tabular}{@{}c*{10}{r}@{}}
+\toprule
+$n$&1&2&3&4&5&6&7&8&9&10\\
+\midrule
+$a_n(E)$&1&-1&-3&-1&0&3&-4&3&6&0\\
+$a_n(F)$&1&1&0&-1&0&0&-4&-3&0&0\\
+\midrule
+$n$&11&12&13&14&15&16&17&18&19&20\\
+$a_n(E)$&0&3&-3&4&0&-1&-3&-6&-5&0\\
+$a_n(F)$&0&0&-3&-4&0&-1&3&0&-5&0\\
+\midrule
+$n$&21&22&23&24&25&26&27&28&29&30\\
+$a_n(E)$&12&0&7&-9&-5&3&-9&4&-7&0\\
+$a_n(F)$&0&0&-7&0&-5&-3&0&4&7&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The bounds $3.14159<\pi<3.14160$ and
+$0<e^c-\sum_{j=0}^{12}c^j/j!<(14/13)c^{13}/13!$ for $0<c<1$
+give \cref{s19:intervals}.
+
+\begin{table}[ht]
+\centering
+\caption{Intervals $(c_-,c_+)$ and $(q_-,q_+)$.}\label{s19:intervals}
+\begin{tabular}{ccc}
+\toprule
+Curve&$c$&$q$\\
+\midrule
+$E$&$(8630/10^4,8631/10^4)$&$(4218/10^4,4220/10^4)$\\
+$F$&$(2876/10^4,2878/10^4)$&$(7499/10^4,7501/10^4)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Consequently,
+\[
+ \frac{L'(A,1)}2\ge B_A:=
+ \sum_{\substack{n\le30\\a_n>0}}\frac{a_nq_-^n}{n(c_+n+1)}
+ +\sum_{\substack{n\le30\\a_n<0}}\frac{a_nq_+^n}{c_-n^2}
+ -\frac{2q_+^{31}}{31c_-(1-q_+)}.
+\]
+Clearing positive denominators gives $B_E>14/100$, $B_F>63/100$.
+The functional equation with sign $-1$ makes the central value
+zero. The positive lower bounds give $L'(A,1)\ne0$ for both curves.
+Thus the first nonzero Taylor term has degree one, proving simple
+vanishing; no rank assertion is used in this step.
+
+Splitting the shifted integral at $u=1$ gives
+\[
+ E_1(x)\le e^{-x}\{\log(1+1/x)+e^{-1}/(1+x)\}.
+\]
+Positive exponential partial sums give
+\[
+ \log(1+1/.8630)<.78,\quad
+ \log(1+1/.2876)<1.51,\quad
+ \log(1+1/.5752)<1.01,\quad e^{-1}<.368.
+\]
+For example, $\sum_{j=0}^{12}r^j/j!>1+1/x$ for the three
+pairs $(r,x)$ above. Dropping negative terms and using $|a_n|\le2n$ yields
+\begin{align*}
+ L'(E,1)&<
+ 2\left\{.4220\left(.78+\frac{.368}{1+.8630}\right)
+       +\frac{2(.4220)^6}{6(.8630)(1-.4220)}\right\}<9/10,\\
+ L'(F,1)&<
+ 2\left\{.7501\left(1.51+\frac{.368}{1+.2876}\right)
+ +\frac{(.7501)^2}{2}\left(1.01+\frac{.368}{1+2(.2876)}\right)\right.\\
+ &\qquad\left.
+ +\frac{2(.7501)^{17}}{17(.2876)(1-.7501)}\right\}<4.
+\end{align*}
+Terminating decimals denote exact rationals.
+\end{proof}
+
+\section{Integral two-descent}
+
+For $A/L$, define
+\begin{equation}\label{s19:selmer-definition}
+ \operatorname{Sel}_2(A/L)=
+ \ker\!\left(H^1(L,A[2])\longrightarrow
+                  \prod_vH^1(L_v,A)[2]\right).
+\end{equation}
+The Kummer sequence gives
+\begin{equation}\label{s19:selmer-kummer}
+ 0\longrightarrow A(L)/2A(L)
+ \longrightarrow\operatorname{Sel}_2(A/L)
+ \longrightarrow\operatorname{Sha}(A/L)[2]\longrightarrow0.
+\end{equation}
+
+\begin{lemma}\label{s19:torsion}
+$E(K)_{\mathrm{tors}}=0$,
+$P=(0,-1)\notin2E(\Q)$, and $Q=(2,0)\notin2F(\Q)$.
+\end{lemma}
+\begin{proof}
+The split good primes $7,13$ give
+$\#E(\F_7)=12$, $\#E(\F_{13})=17$.
+Prime-to-residue-characteristic torsion injects under reduction:
+\[
+ \ell\ne7,13\Rightarrow\#E(K)[\ell^\infty]\mid\gcd(12,17)=1;
+ \quad7\nmid17,\quad13\nmid12.
+\]
+For $\ell\notin\{7,13\}$ the order of the $\ell$-primary torsion
+subgroup divides both $12$ and $17$, hence is one. For $\ell=7$
+use reduction at $13$; for $\ell=13$ use reduction at $7$.
+This accounts for every prime and proves $E(K)_{\mathrm{tors}}=0$.
+The subgroups $E(\Q)$ and $\phi F(\Q)$ are therefore torsion-free
+as well.
+At $2$, $\#E(\F_2)=4$, $\bar P\ne-\bar P$, while
+$\#F(\F_2)=2$, $\bar Q\ne O$.
+Thus $\bar P$ has order four and generates $E(\F_2)$; its image
+cannot belong to the subgroup $2E(\F_2)$, whose elements have
+order at most two. The group $F(\F_2)$ has order two, so its
+nonzero point $\bar Q$ is not a double either.
+Reduction commutes with multiplication by two. A rational half
+of either point would reduce to a half of its reduction, which is
+impossible.
+\end{proof}
+
+\begin{proposition}\label{s19:rational-selmer}
+$\dim_{\F_2}\operatorname{Sel}_2(E/\Q)=1$, $\rank E(\Q)=1$, and
+$\operatorname{Sha}(E/\Q)[2^\infty]=0$.
+\end{proposition}
+\begin{proof}
+Write $(y+(x+1)/2)^2=f(x)$,
+$f=x^3-3x^2/4+x/2+1/4$, $f(\alpha)=0$, $B=\Q(\alpha)$.
+The polynomial of $4\alpha$ is $t^3-3t^2+8t+16$, irreducible
+modulo $3$. The exact sequence
+\[
+ 0\to E[2]\to\operatorname{Res}_{B/\Q}\mu_2
+ \xrightarrow{\mathrm{Nm}}\mu_2\to0
+\]
+and surjectivity on rational $\mu_2$ give
+\[
+ H^1(\Q,E[2])=
+ \ker(B^\times/B^{\times2}\xrightarrow{\mathrm{Nm}}
+                         \Q^\times/\Q^{\times2}).
+\]
+The Kummer function is $x-\alpha$ because
+$\operatorname{div}(x-\alpha_i)=2(T_i)-2(O)$.
+At its zeros use the locally constant extension.
+
+Let $h(T)=T^3-T^2+4T-2$, $h(\theta)=0$.
+Then $4\alpha=-\theta^2+2\theta-2$ and $B=\Q(\theta)$.
+Now $\operatorname{disc}(h)=-212$.
+At $53$, the discriminant valuation is one; at $2$,
+\[
+ h\bmod2=T^2(T-1),\qquad
+ (h-T^2(T-1))/2=2T-1\perp T\pmod2.
+\]
+Dedekind's criterion gives $\mathcal O_B=\Z[\theta]$.
+Minkowski gives $(4/\pi)(6/27)\sqrt{212}<5$.
+Furthermore,
+\[
+ (2)=\mathfrak p^2\mathfrak q,\quad
+ f(\mathfrak p/2)=f(\mathfrak q/2)=1,\quad
+ \mathfrak p=(\theta),\quad\mathrm{Nm}(\theta)=2.
+\]
+The ideal $(\theta)$ has norm two and is the prime $\mathfrak p$.
+The relation $(2)=\mathfrak p^2\mathfrak q$ then gives
+$\mathfrak q=(2/\theta^2)$, so the other prime over two is principal.
+Irreducibility of $h$ modulo three makes three inert, with prime
+ideal norm $3^3=27$. Every ideal of norm strictly less than five
+therefore factors into primes over two and is principal.
+Minkowski's bound gives an ideal of such norm in every ideal class.
+Consequently every class is trivial.
+
+At every odd prime, the N\'eron fiber is connected.
+Over the maximal unramified extension, $[2]$ is surjective on that
+fiber and invertible on the formal kernel.
+Hence local Kummer classes are unramified, with even valuations
+in every factor of $B\otimes\Q_\ell$.
+
+At $2$, the Newton slopes for $4\alpha$ are $-2,-2,0$.
+Hensel at $t\equiv1\bmod2$ gives
+$B\otimes\Q_2=\Q_2\times L$, with $L/\Q_2$ ramified quadratic;
+$v_2(\alpha_{\Q_2})=-2$, $\alpha_L\in\mathcal O_L$.
+For a local point, $v_2(x)<0\Rightarrow v_2(x)\in2\Z$,
+which gives \cref{s19:dyadic-valuations}:
+\begin{equation}\label{s19:dyadic-valuations}
+ \begin{array}{c|c}
+ v_2(x)\ge0&v_2(x-\alpha_{\Q_2})=-2\\
+ v_2(x)\le-4&v_2(x-\alpha_{\Q_2})=v_2(x)\in2\Z\\
+ v_2(x)=-2&v_L(x-\alpha_L)=-4
+ \end{array}
+\end{equation}
+For $B\otimes\Q_2=\Q_2\times L$, the valuation of a norm is
+$v_2(c_{\Q_2})+v_L(c_L)$, because both residue degrees are one.
+In each row of \eqref{s19:dyadic-valuations}, one summand is even.
+The product $\mathrm{Nm}(x-\alpha)=f(x)$ is a square, so their
+sum is even and the other summand is even too.
+At the points excluded from the affine formula, take a sufficiently
+small neighborhood on which the Kummer class is constant; this is
+possible because $2E(\Q_2)$ is open. Every such neighborhood
+contains ordinary affine points. Hence the same valuation statement
+holds at $O$ and at local two-torsion.
+
+Thus every Selmer class has even valuations. Since $\operatorname{Cl}(B)=0$,
+it is represented by a unit. Set $U_B=\mathcal O_B^\times/(\mathcal O_B^\times)^2$.
+Signature $(1,1)$ and $\mu(B)=\{\pm1\}$ give
+\[
+ \dim_{\F_2}U_B=2,\qquad
+ \mathrm{Nm}(-1)=-1,\qquad
+ \dim_{\F_2}\ker(\mathrm{Nm}:U_B\to\{\pm1\})=1.
+\]
+The norm map on the two-dimensional unit squareclass space is
+surjective, because $\mathrm{Nm}(-1)=-1$ is the nontrivial sign.
+Its kernel therefore has dimension one, and every Selmer class lies
+in this kernel. The nonzero Kummer class of $P$ gives the opposite
+inequality. Thus the Selmer dimension is one.
+Torsion-freeness and $P\notin2E(\Q)$ give rank at least one;
+\eqref{s19:selmer-kummer} bounds it above by one and forces
+$\operatorname{Sha}(E/\Q)[2]=0$.
+If a nonzero element of the primary group had order $2^a$, multiplying
+it by $2^{a-1}$ would give a nonzero element of order two. Therefore
+the whole two-primary group is zero.
+\end{proof}
+
+\begin{lemma}\label{s19:local-descent}
+Under $E[2]=F[2]$,
+\[
+ \operatorname{Sel}_2(F/\Q)=\operatorname{Sel}_2(E/\Q)
+ \xrightarrow[\mathrm{res}]{\sim}
+ \operatorname{Sel}_2(E/K)^{\langle\sigma\rangle}.
+\]
+\end{lemma}
+\begin{proof}
+For $M=E[2]$, the cubic roots satisfy
+$[\Q(\alpha_i):\Q]=3\nmid[K:\Q]=2$.
+Thus $E(K)[2]=0=M^{G_K}$.
+Inflation--restriction gives
+$H^1(\Q,M)\simeq H^1(K,M)^{\langle\sigma\rangle}$.
+Put
+\[
+ \operatorname{Kum}_A(k)=\im\bigl(A(k)/2A(k)\to H^1(k,A[2])\bigr).
+\]
+
+At $3$, $\#E(\F_3)=7$ gives $H^0(\Q_3,M)=0$.
+The Weil pairing identifies $M$ with its Cartier dual, so local
+duality identifies $H^2(\Q_3,M)$ with the dual of $H^0(\Q_3,M)$.
+It is zero. Since the residue characteristic is three and $|M|$ is
+a power of two, the local Euler characteristic is one:
+$|H^0|\,|H^2|/|H^1|=1$. Both outside groups have order one, hence
+$H^1(\Q_3,M)=0$.
+At $\infty$, the cubic has one real root, so conjugation has one
+unipotent Jordan block. Thus $\ker(1+\sigma)=\im(\sigma-1)$ and
+$H^1(\R,M)=0$.
+At split places restriction preserves the local condition.
+
+At every other nonsplit place, $K_v/\Q_v$ is unramified and the
+reduction is connected. For residue Frobenius $T$, Lang gives
+$T^2-1$ surjective, hence $T+1$ surjective. If $TP=P$, choose
+$(T+1)Q=P$; then $(T^2-1)Q=0$.
+Thus the residue norm is onto.
+On each successive quotient of the formal-group filtration the
+norm is the residue trace. The extension is unramified, so that
+trace is surjective, including in residue characteristic two.
+After choosing a lift of the required residue point, correct its
+norm at the first formal level, then at each subsequent level.
+The corrections tend to zero. Completeness gives a limiting point
+with the required norm. Hence
+$N:E(K_v)\twoheadrightarrow E(\Q_v)$.
+Local duality \cite{MilneADT} therefore makes
+$H^1(\Q_v,E)\to H^1(K_v,E)$ injective.
+The Kummer rows imply
+$\mathrm{res}^{-1}\operatorname{Kum}_E(K_v)=\operatorname{Kum}_E(\Q_v)$,
+proving the invariant assertion.
+
+Over $K_v$, $\phi$ identifies the $E$- and $F$-Kummer groups;
+on $2$-torsion its sign disappears. Thus
+$\operatorname{Kum}_F(\Q_v)\subset\operatorname{Kum}_E(\Q_v)$.
+For a nonarchimedean local field $k$,
+\[
+ |A(k)/2A(k)|=|2|_k^{-1}|A(k)[2]|.
+\]
+This follows from $[U:2U]=|2|_k^{-1}$ on an open formal subgroup
+and the snake lemma on $A(k)/U$.
+The common two-torsion module gives
+$|E(k)[2]|=|F(k)[2]|$, while the local absolute value $|2|_k$
+is the same for both curves. Thus their Kummer images have equal
+finite orders. Their containment is therefore equality at every
+nonarchimedean place. The real cohomology group is zero as above,
+and complex cohomology is zero. Intersecting these local conditions
+inside the common global cohomology group proves the assertion.
+\end{proof}
+
+\begin{proposition}\label{s19:K-selmer}
+$\rank F(\Q)=1$, $\rank E(K)=2$, and
+$\operatorname{Sha}(F/\Q)[2^\infty]
+=\operatorname{Sha}(E/K)[2^\infty]=0$.
+\end{proposition}
+\begin{proof}
+By \cref{s19:rational-selmer,s19:local-descent},
+$\dim\operatorname{Sel}_2(F/\Q)=1$.
+The class of $Q$ is nonzero, giving rank one and two-primary vanishing.
+Moreover,
+\[
+ E(K)\otimes\Q=
+ (E(\Q)\otimes\Q)\oplus\phi(F(\Q)\otimes\Q),\qquad\rank E(K)=2.
+\]
+For $U=\operatorname{Sel}_2(E/K)$, the preceding restriction
+isomorphism gives $\dim U^\sigma=1$. In characteristic two,
+$(\sigma-1)^2=\sigma^2-2\sigma+1=0$, so
+$\im(\sigma-1)\subseteq\ker(\sigma-1)$.
+Rank--nullity therefore gives
+$\dim U=\dim\ker(\sigma-1)+\dim\im(\sigma-1)
+\le2\dim\ker(\sigma-1)$. Thus
+\[
+ 2=\dim E(K)/2E(K)\le\dim U
+ \le2\dim\ker(\sigma-1)=2.
+\]
+Kummer gives $\operatorname{Sha}(E/K)[2]=0$, hence the assertion.
+\end{proof}
+
+The local argument permits restriction of the exact rows in
+\cref{s19:kummer-diagram} to Selmer groups.
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large]
+ E(\Q)/2E(\Q)\arrow[r,hook]\arrow[d]&
+ H^1(\Q,E[2])\arrow[r]\arrow[d,"\mathrm{res}"]&
+ H^1(\Q,E)[2]\arrow[d,"\mathrm{res}"]\\
+ E(K)/2E(K)\arrow[r,hook]&
+ H^1(K,E[2])\arrow[r]&H^1(K,E)[2].
+\end{tikzcd}
+\)
+\caption{Restriction on the global Kummer sequences.}
+\label{s19:kummer-diagram}
+\end{figure}
+
+\section{Periods and integral lattices}
+
+\begin{lemma}\label{s19:period-regulator}
+The differential $\omega$ is minimal over $K$,
+$c_v(E/K)=1$ for $v\nmid\infty$, and
+\[
+ \Omega_K=\Omega_\Q(E)\Omega_\Q(F),\qquad
+ \operatorname{Reg}_K(E)=\operatorname{Reg}_\Q(E)\operatorname{Reg}_\Q(F),
+ \qquad E(K)=\Z H\oplus\Z\sigma H.
+\]
+\end{lemma}
+\begin{proof}
+Good reduction persists above $3$ and away from $53$.
+At $53$, unramified base change preserves type $I_1$.
+Thus $\omega$ stays minimal and $c_v=1$.
+
+The rational generators of the minimal models $53a1$, $477a1$ are
+$-P=(0,0)$ and $Q=(2,0)$ \cite[Table 2]{Cremona1997}.
+\Cref{s19:twist-map} gives
+$\phi(Q)=(-1/3,z/9-1/3)$.
+Since $a^2=a-1$, $H=(a,-a)\in E(K)$.
+The tangent and chord slopes are $-a-2$ and $-2-z/3$, yielding
+\begin{equation}\label{s19:halfpoint}
+ 2H=P+\phi(Q)=(z+3,2z+2).
+\end{equation}
+
+For a free lattice $\Gamma$ with involution,
+\[
+ \Gamma/(\Gamma^++\Gamma^-)\hookrightarrow\Gamma^+/2\Gamma^+,
+ \qquad[x]\mapsto[(1+\sigma)x],
+\]
+because $(1+\sigma)x=2y$, $y\in\Gamma^+$ implies $x-y\in\Gamma^-$.
+Here $\Gamma=E(K)$, $\Gamma^+=\Z P$, $\Gamma^-=\Z\phi(Q)$,
+so the index is $\le2$. \Cref{s19:halfpoint} and
+\cref{s19:torsion} give $H\notin\Gamma^++\Gamma^-$.
+If $H$ belonged to the eigensum, writing
+$H=uP+v\phi(Q)$ and multiplying by two would give
+$2u=2v=1$, impossible for integers. Thus the index is exactly two.
+Conjugating \eqref{s19:halfpoint} and adding gives
+$2(H+\sigma H)=2P$; torsion-freeness implies
+$H+\sigma H=P$. Subtracting gives
+$H-\sigma H=\phi(Q)$. Therefore the subgroup generated by
+$H,\sigma H$ contains the eigensum and a representative of its
+nonzero quotient class. It is all of $\Gamma$.
+The two points are independent, since their sum and difference
+are the independent eigenvectors $P,\phi(Q)$.
+
+For $T\in\Gamma^+$ and $U\in\Gamma^-$, Galois invariance gives
+$b_E(T,U)=b_E(\sigma T,\sigma U)=-b_E(T,U)$, so the pairing is zero.
+The heights attached to isomorphic elliptic curves agree, giving
+$q_E(\phi Q)=q_F(Q)$. Passing from $\Q$ to $K$ multiplies each
+pairing entry by two. Thus the regulator on the eigensum is four
+times the product of the rational regulators. Passing to a
+superlattice of index two divides a regulator by the square of that
+index, because the Gram matrix transforms by $G\mapsto C^tGC$.
+Hence
+\[
+ \operatorname{Reg}_K(E)
+ =\frac{2^2}{[\Gamma:\Gamma^++\Gamma^-]^2}
+       \operatorname{Reg}_\Q(E)\operatorname{Reg}_\Q(F).
+\]
+For primitive real and imaginary periods $a_0,ib_0$,
+$a_0,b_0>0$, the negative discriminant gives $E(\R)$ connected.
+The involution bound above makes the period eigensum index $\le2$.
+Index one gives a rectangular lattice and two real components;
+thus
+\[
+ \Lambda=\Z a_0+\Z(a_0+ib_0)/2,\qquad
+ \int_{E(\C)}|\omega\wedge\bar\omega|=2\operatorname{area}(\C/\Lambda)=a_0b_0.
+\]
+Since $\phi^*\omega=z\omega_F$ and $F(\R)$ is connected,
+$\Omega_\Q(E)=a_0$, $\Omega_\Q(F)=b_0/\sqrt3$.
+This proves the period identity.
+\end{proof}
+
+\begin{lemma}\label{s19:regulator-bounds}
+\[
+ \Omega_\Q(E)>29/10,\quad\Omega_\Q(F)>1,\quad
+ \operatorname{Reg}_\Q(E)>2/25,\quad\operatorname{Reg}_\Q(F)>1.
+\]
+\end{lemma}
+\begin{proof}
+The completed-square cubics
+$f_E=x^3-3x^2/4+x/2+1/4$ and $f_F=x^3-3x^2/4+3x-10$
+are strictly increasing. For their real roots $r_A$,
+$\Omega_\Q(A)=\int_{r_A}^\infty f_A(x)^{-1/2}\,dx$.
+Now
+\[
+ r_E<-1/4,\quad f_E|_{[-1/4,0]}\le1/4,\quad
+ f_E(x)\le(x+2/3)^3\ (x\ge0),
+\]
+so $\Omega_\Q(E)\ge1/2+2\sqrt{3/2}>29/10$.
+Also $r_F<2$, $f_F(x)\le(7/4)x^3$ for $x\ge2$;
+hence $\Omega_\Q(F)\ge\sqrt{8/7}>1$.
+
+For duplication $[X:Z]\mapsto[U:V]$,
+\[
+ U=X^4-b_4X^2Z^2-2b_6XZ^3-b_8Z^4,\qquad
+ V=4X^3Z+b_2X^2Z^2+2b_4XZ^3+b_6Z^4.
+\]
+At infinity $U(1,0)=1$. On the affine chart,
+\[
+ V(x,1)=4f_A(x),\qquad
+ U(x,1)=f_A'(x)^2-(2x+b_2/4)V(x,1).
+\]
+Hence $U(x,1)=V(x,1)=0\Rightarrow f_A(x)=f_A'(x)=0$,
+contrary to $\Delta_A\ne0$. Thus $\gcd(U,V)=1$ in $\Q[X,Z]$.
+Thus $SU+TV=0$ with $\deg S,\deg T\le3$ implies
+$U\mid T$, hence $T=S=0$.
+The map $(S,T)\mapsto SU+TV$ from two binary cubics to binary septics
+is therefore an isomorphism between spaces of dimension eight.
+Its integral $8\times8$ matrix has determinant $D\ne0$.
+If its entries are bounded by $M$, its adjugate entries are
+$\le7!M^7$. Set $C=8\cdot7!M^7$.
+For $\gcd(X,Z)=1$, put $R=\max(|X|,|Z|)$ and $g=\gcd(U(X,Z),V(X,Z))$.
+The adjugate identities give
+\[
+ |D|R^7\le CR^3\max(|U|,|V|),\qquad
+ g\mid DX^7,\ DZ^7\ \Longrightarrow\ g\mid D.
+\]
+Therefore
+\[
+ \max(|U|,|V|)\ge|D|R^4/C,\qquad \gcd(U,V)\mid D.
+\]
+After cancellation,
+\begin{equation}\label{s19:height-recursion}
+ h(x(2T))\ge4h(x(T))-\log C.
+\end{equation}
+Here $(b_2,b_4,b_6,b_8)=(-3,1,1,-1)$ or $(-3,6,-40,21)$,
+so $M\le80$, $C<2^{64}$, $\log C<64$.
+Starting at $(X_0,Z_0)=(0,1)$ and $(2,1)$, respectively, use
+\[
+ (X_{n+1},Z_{n+1})=
+ \frac{(U(X_n,Z_n),V(X_n,Z_n))}{\gcd(U(X_n,Z_n),V(X_n,Z_n))}.
+\]
+The denominator is positive. For
+$2^{b_n-1}\le\max(|X_n|,|Z_n|)<2^{b_n}$,
+\[
+ (b_1,\ldots,b_6)=
+ \begin{cases}
+ (1,3,9,35,138,550)&\text{on }E,\\
+ (8,29,113,453,1812,7248)&\text{on }F.
+ \end{cases}
+\]
+Thus, by \cref{s19:height-recursion} and $\log2>69/100$,
+\[
+ q(T)\ge4^{-6}(h(x(2^6T))-64/3),\quad
+ q_E(P)>\frac{107243}{1228800}>\frac2{25},\quad
+ q_F(Q)>\frac{1493729}{1228800}>1.
+\]
+The height inequality follows by iteration of
+\eqref{s19:height-recursion}: for $j\ge0$,
+\[
+4^{-j}h(x(2^jT))\ge h(x(T))
+          -64\sum_{i=1}^j4^{-i}
+>h(x(T))-64/3.
+\]
+Apply this to $2^6T$ and multiply by $4^{-6}$, then take the limit.
+The displayed bit lengths and $\log2>69/100$ give the stated
+rational lower bounds. Since $P$ and $Q$ are the rational generators,
+their heights are the rank-one regulators in the chosen convention.
+\end{proof}
+
+\section{The leading coefficient}
+
+\begin{proof}[Proof of \cref{s19:main}]
+By \cref{s19:analytic-rank}, the quoted rational BSD theorem applies:
+\[
+ L'(A/\Q,1)=\Omega_\Q(A)\operatorname{Reg}_\Q(A)
+          |\operatorname{Sha}(A/\Q)|,\qquad A\in\{E,F\}.
+\]
+The rational BSD input makes both groups finite. The estimates give
+\[
+|\operatorname{Sha}(E/\Q)|
+ <\frac{9/10}{(29/10)(2/25)}=\frac{225}{58}<4,
+\qquad
+|\operatorname{Sha}(F/\Q)|<\frac4{1\cdot1}=4.
+\]
+Their perfect alternating Cassels--Tate pairings make both orders
+squares. The only positive square strictly below four is one.
+Hence both groups are trivial.
+
+For odd $\ell$, restriction and corestriction preserve local triviality,
+with composites $2$ and $1+\sigma$.
+Multiplication by two is invertible on every odd-primary torsion
+group, so $e_+=(1+\sigma)/2$ and $e_-=(1-\sigma)/2$ are
+defined, satisfy $e_++e_-=1$ and $e_+e_-=0$, and project onto
+the invariant and anti-invariant parts. Restriction and half the
+corestriction are mutually inverse on the invariant part.
+After the twist isomorphism $\phi$, the same statement identifies
+the anti-invariant part with the primary group of $F/\Q$.
+The maps preserve local triviality. Therefore
+\[
+ \operatorname{Sha}(E/K)[\ell^\infty]
+ \simeq\operatorname{Sha}(E/\Q)[\ell^\infty]
+       \oplus\operatorname{Sha}(F/\Q)[\ell^\infty]=0.
+\]
+The $2$-primary part vanishes by \cref{s19:K-selmer}.
+Weil--Chatelet groups are torsion; thus $\operatorname{Sha}(E/K)=0$.
+
+The rank, basis, and local factors are in
+\cref{s19:K-selmer,s19:period-regulator}.
+Finally, \cref{s19:Lfactor} gives
+\[
+ \operatorname{ord}_{s=1}L(E/K,s)=2,\qquad
+ \frac{L''(E/K,1)}2=L'(E/\Q,1)L'(F/\Q,1)
+ =\Omega_K\operatorname{Reg}_K(E).
+\]
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{Cremona1997}
+J.~E.~Cremona, \emph{Algorithms for Modular Elliptic Curves},
+second ed., Cambridge University Press, Cambridge, 1997.
+\url{https://johncremona.github.io/book/fulltext/index.html}.
+
+\bibitem{CreutzMiller2012}
+B.~Creutz and R.~L.~Miller,
+\emph{Second isogeny descents and the Birch and Swinnerton-Dyer
+conjectural formula}, J. Algebra \textbf{372} (2012), 673--701.
+\url{https://doi.org/10.1016/j.jalgebra.2012.09.029}.
+
+\bibitem{LawsonWuthrich2018}
+T. Lawson and C. Wuthrich, Vanishing of some Galois cohomology groups
+for elliptic curves, in \emph{Elliptic Curves, Modular Forms and
+Iwasawa Theory} (D. Loeffler and S. L. Zerbes, eds.), Springer
+Proceedings in Mathematics and Statistics, vol. 188, Springer,
+2016, pp. 373--399.
+\href{https://doi.org/10.1007/978-3-319-45032-2_11}{doi:10.1007/978-3-319-45032-2\_11}.
+
+\bibitem{Miller2011}
+R.~L.~Miller, \emph{Proving the Birch and Swinnerton-Dyer conjecture
+for specific elliptic curves of analytic rank zero and one},
+LMS J. Comput. Math. \textbf{14} (2011), 327--350.
+\url{https://arxiv.org/abs/1010.2431}.
+
+\bibitem{MilneADT}
+J.~S.~Milne, \emph{Arithmetic Duality Theorems},
+second ed., BookSurge, Charleston, 2006.
+\url{https://www.jmilne.org/math/Books/ADTnot.pdf}.
+
+\bibitem{SilvermanAdvanced}
+J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic
+Curves}, Graduate Texts in Mathematics, vol. 151, Springer-Verlag,
+New York, 1994.
+\end{thebibliography}
+\end{document}

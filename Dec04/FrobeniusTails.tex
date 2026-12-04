@@ -1,0 +1,760 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Frobenius Descent and Power Equations}
+\newcommand{\PaperShortTitle}{Frobenius Descent and Power Equations}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let $U=C\setminus S$ over $\F_q$ of characteristic $p$. For primitive $x_1^{e_1}+x_2^{e_2}=x_3^{e_3}$ with tame hyperbolic signature, every nonconstant ratio is $\rho^{p^j}$ from an effective finite set with $\deg\rho\le42(2g(C)-2+\deg S)$. Its realizable levels form an explicitly determined empty set or tail. Divisor classes and unit cosets determine the first level and the exact number of scalar classes. Every first level occurs. For arbitrary exponents, contact divisibility, divisor principality, and unit solvability give three independent delays of unbounded size.
+\end{abstract}
+
+\maketitle
+
+\section{Frobenius levels and scalar realizations}\label{sec:s05}
+
+Fix $k=\F_q$, $\operatorname{char}k=p$, a smooth projective geometrically
+integral curve $C/k$, and a finite set $S\subset C^{(1)}$.
+Put $g=g(C)$, $U=C\setminus S$, $K=k(C)$,
+$R=\Gamma(U,\mathcal O_U)$, $\deg S=\sum_{P\in S}[k(P):k]$, and
+$\operatorname{Pic}(U)=\operatorname{Div}(U)/\operatorname{div}_U(K^\times)$.
+A nonconstant $\rho\in K$ is separable iff $C\xrightarrow{\rho}\mathbb P^1$
+is separable. We determine the possible separable ratios and the
+Frobenius levels at which they come from primitive power equations.
+Ramification bounds the ratios; divisor classes and unit cosets
+determine the levels. Frobenius finiteness for Diophantine equations is studied
+in \cite{DerksenMasser2012,Koymans2022,KoymansPagano2017}.
+
+\begin{definition}\label{s05:primitive}
+A signature $\boldsymbol e=(e_1,e_2,e_3)\in\Z_{\ge2}^3$ is
+\emph{tame} iff $p\nmid\prod_i e_i$, and \emph{hyperbolic} iff
+$\sum_i e_i^{-1}<1$. A primitive realization is
+$\boldsymbol x\in(R\setminus\{0\})^3$ satisfying
+\begin{equation}\label{s05:equation}
+ x_1^{e_1}+x_2^{e_2}=x_3^{e_3},\qquad
+ \operatorname{supp}(x_i)_0|_U\cap\operatorname{supp}(x_h)_0|_U
+ =\varnothing\quad(i\ne h).
+\end{equation}
+Its ratio is $\tau=x_1^{e_1}/x_3^{e_3}$. Set
+$J(\rho,\boldsymbol e)=\{j\ge0:\rho^{p^j}\text{ has a primitive realization}\}$.
+\end{definition}
+
+\begin{theorem}\label{s05:tame}
+An effective finite $\mathcal P\subset K\setminus K^p$ satisfies
+\[
+ p\nmid\prod_i e_i,\quad\sum_i e_i^{-1}<1,\quad
+ \boldsymbol x\text{ primitive},\quad\tau\notin k
+ \Longrightarrow
+ \exists(\rho,j)\in\mathcal P\times\Z_{\ge0}:\tau=\rho^{p^j},
+\]
+with
+\begin{equation}\label{s05:degree-bound}
+ \deg\rho\le B:=42(2g-2+\deg S)\qquad(\rho\in\mathcal P).
+\end{equation}
+If $B\le0$, no such nonconstant ratio exists.
+
+For separable $\rho$ and tame $\boldsymbol e$, put
+$Z_1=(\rho)_0|_U$, $Z_2=(1-\rho)_0|_U$, $Z_3=(\rho)_\infty|_U$.
+Then $J(\rho,\boldsymbol e)=\varnothing$ unless
+\[
+ D_i:=Z_i/e_i\in\operatorname{Div}(U),\qquad
+ [D_i]\in\operatorname{Pic}(U)[p^\infty]\quad(1\le i\le3).
+\]
+Otherwise define
+$j_0=\min\{j\ge0:p^j[D_i]=0\ (1\le i\le3)\}$,
+choose $\operatorname{div}_U(f_i)=p^{j_0}D_i$, and set
+\begin{equation}\label{s05:units}
+ (t_1,t_2,t_3)=(\rho^{p^{j_0}},(1-\rho)^{p^{j_0}},1),
+ \qquad\eta_i=\frac{f_i^{e_i}}{f_3^{e_3}t_i}\in R^\times.
+\end{equation}
+Then
+\begin{equation}\label{s05:unit-test}
+ J(\rho,\boldsymbol e)=
+ \begin{cases}
+ \Z_{\ge j_0},&
+ \eta_i/\eta_h\in(R^\times)^{\gcd(e_i,e_h)}\quad(1\le i,h\le3),\\
+ \varnothing,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Pairwise coprime $e_i$ make all unit conditions automatic.
+For $\tau\in k\setminus\{0,1\}$, every primitive coordinate is a unit;
+use the same criterion with $f_i=1$, $(t_1,t_2,t_3)=(\tau,1-\tau,1)$.
+\end{theorem}
+
+\subsection{Separable ratios}
+
+\begin{lemma}\label{s05:valuation}
+Every nonconstant $\tau\in K$ has a unique expression
+$\tau=\rho^{p^j}$ with $j\ge0$ maximal and $\rho\notin K^p$.
+Then $\rho$ is separable. A primitive realization of ratio
+$\rho^{p^j}$ satisfies
+\begin{equation}\label{s05:coordinate-divisors}
+ \operatorname{div}_U(x_i)=p^jZ_i/e_i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\tau=\rho^{p^j}\Rightarrow\deg\tau=p^j\deg\rho\ge p^j$,
+so maximal $j$ exists; Frobenius injectivity gives uniqueness.
+Indeed $p^j\le\deg\tau$ bounds the nonnegative integer $j$.
+For the largest such $j$, its unique $p^j$-th root cannot itself
+belong to $K^p$, since that would increase $j$.
+Since $k$ is perfect,
+$\rho\notin K^p=\ker(d:K\to\Omega^1_{K/k})\Rightarrow d\rho\ne0$;
+hence $K/k(\rho)$ is separable. For
+$\pi_j([X:Y])=[X^{p^j}:Y^{p^j}]$,
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ C\arrow[r,"\rho"]\arrow[dr,"\tau"']&
+ \mathbb P^1_k\arrow[d,"\pi_j"]\\
+ &\mathbb P^1_k.
+\end{tikzcd}
+\)
+\caption{The separable ratio and its Frobenius power.}
+\label{s05:frobenius-factorization}
+\end{figure}
+In \cref{s05:frobenius-factorization}, $\deg\pi_j=p^j$ and
+$1-\rho^{p^j}=(1-\rho)^{p^j}$. For $P\in U$,
+\begin{equation}\label{s05:contact-local}
+ \begin{aligned}
+ x_1(P)=0&\Longrightarrow v_P(\tau)=e_1v_P(x_1),\\
+ x_2(P)=0&\Longrightarrow v_P(1-\tau)=e_2v_P(x_2),\\
+ x_3(P)=0&\Longrightarrow-v_P(\tau)=e_3v_P(x_3).
+ \end{aligned}
+\end{equation}
+Primitivity makes the other coordinates units; if $v_P(x_i)=0$ for all $i$,
+then $v_P(\tau)=v_P(1-\tau)=0$. Thus \cref{s05:coordinate-divisors} holds;
+if $p\nmid e_i$, then $e_i\mid p^jm\iff e_i\mid m$.
+\end{proof}
+
+\begin{lemma}\label{s05:rh-bound}
+For separable $\rho$ and hyperbolic $\boldsymbol e$ with integral $Z_i/e_i$,
+\begin{equation}\label{s05:rh}
+ \deg\rho\left(1-\sum_{i=1}^3e_i^{-1}\right)\le2g-2+\deg S,
+ \qquad\deg\rho\le B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $d=\deg\rho$, $(a_1,a_2,a_3)=(0,1,\infty)$, and $m_P=e_P(\rho)$.
+For $P\in\rho^{-1}(a_i)\setminus S$, $m_P\ge e_i$. Hence
+\[
+ \sum_{\rho(P)=a_i}m_P[k(P):k]=d,\qquad
+ \sum_{\rho(P)=a_i}[k(P):k]
+ \le d/e_i+\sum_{P\in S\cap\rho^{-1}(a_i)}[k(P):k].
+\]
+Riemann--Hurwitz and $\operatorname{Diff}_P(\rho)\ge m_P-1$
+\cite[Chapter IV]{Hartshorne1977}\cite{Stichtenoth2009} give
+\[
+ 2g-2+2d=\deg\operatorname{Diff}(\rho)
+ \ge3d-\sum_i d/e_i-\deg S.
+\]
+For $e_1\le e_2\le e_3$ and $\sum_i e_i^{-1}<1$,
+\begin{equation}\label{s05:gap-table}
+ \begin{array}{c|cccc}
+ (e_1,e_2)&e_1\ge3&(2,3)&(2,4)&(2,e_2\ge5)\\\hline
+ \sum_i e_i^{-1}\le&11/12&41/42&19/20&9/10.
+ \end{array}
+\end{equation}
+If $e_1\ge3$, the triple $(3,3,3)$ is excluded; all other
+ordered triples have $e_3\ge4$. If $e_1=2$, then $e_2=2$ is excluded
+because $1/e_1+1/e_2=1$. For $e_2=3$, hyperbolicity requires
+$1/e_3<1/6$, and for $e_2=4$ it requires $1/e_3<1/4$.
+For $e_2\ge5$, both remaining exponents are at least $5$.
+The minimal triples in \cref{s05:gap-table} are therefore
+$(3,3,4)$, $(2,3,7)$, $(2,4,5)$, $(2,5,5)$.
+Thus $1-\sum_i e_i^{-1}\ge1/42$.
+Because $\deg\rho>0$ and the factor on the left of
+\cref{s05:rh} is positive, its right side must be positive.
+This proves the assertion for $B\le0$ as well as the numerical
+bound when $B>0$.
+\end{proof}
+
+For $B>0$, the finite sets $C(\F_{q^a})$, $a\le\lfloor B\rfloor$,
+determine
+\[
+ \mathcal D_B=\{D\ge0:\deg D\le B\},\qquad
+ \mathcal P=\left(\bigcup_{D\in\mathcal D_B}H^0(C,\mathcal O_C(D))\right)
+              \setminus K^p.
+\]
+Riemann--Roch computes these finite spaces.
+By \cref{s05:valuation,s05:rh-bound}, every required $\rho$ has
+$(\rho)_\infty\in\mathcal D_B$, hence $\rho\in\mathcal P$.
+
+\subsection{Divisor and unit conditions}
+
+\begin{lemma}\label{s05:cosets}
+For an abelian group $A$, $a_i\in A$, and positive integers $e_i$,
+\begin{equation}\label{s05:pairwise-cosets}
+ \bigcap_i(a_i+e_iA)\ne\varnothing
+ \iff a_i-a_h\in\gcd(e_i,e_h)A\quad(\forall i,h).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Necessity: $e_iA+e_hA=\gcd(e_i,e_h)A$.
+Set $M=\operatorname{lcm}_i e_i$. Chinese remainder idempotents give
+$A/MA=\bigoplus_{\ell\mid M}A_\ell$, where
+$e_iA_\ell=\ell^{v_\ell(e_i)}A_\ell$.
+Choose $i_\ell\in\argmax_i v_\ell(e_i)$. The assumed differences give
+\[
+ (a_{i_\ell}-a_i)_\ell\in
+ \ell^{\min(v_\ell(e_{i_\ell}),v_\ell(e_i))}A_\ell=e_iA_\ell.
+\]
+Lift $((a_{i_\ell})_\ell)_\ell$ to $a\in A$.
+Then $a-a_i\in e_iA+MA=e_iA$ $(\forall i)$.
+Here the inverse image of $e_i(A/MA)$ under $A\to A/MA$ is
+$e_iA+MA$. Since $e_i\mid M$, one has $MA\subset e_iA$.
+Thus lifting from the finite-exponent quotient creates no additional
+compatibility condition, and the same $a$ belongs to every coset.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s05:tame}]
+The finite-set assertion is proved above. By \cref{s05:coordinate-divisors},
+$J\ne\varnothing\Rightarrow D_i\in\operatorname{Div}(U)$.
+For integral $D_i$,
+\[
+ \exists x_i:\operatorname{div}_U(x_i)=p^jD_i\ (\forall i)
+ \iff p^j[D_i]=0\ (\forall i)
+ \iff j\ge j_0,
+\]
+with no solution unless $[D_i]\in\operatorname{Pic}(U)[p^\infty]$.
+Effectivity gives $f_i\in R$.
+The identities
+\[
+ \operatorname{div}_U(t_i)=e_ip^{j_0}D_i-e_3p^{j_0}D_3,
+ \qquad x_i=f_iu_i\ (u_i\in R^\times)
+\]
+give $\eta_i\in R^\times$ and
+\[
+ \text{specified ratio and \cref{s05:equation}}
+ \iff\eta_1u_1^{e_1}=\eta_2u_2^{e_2}=\eta_3u_3^{e_3}=:c.
+\]
+Indeed,
+$x_1^{e_1}+x_2^{e_2}=f_3^{e_3}c(t_1+t_2)=f_3^{e_3}ct_3=x_3^{e_3}$;
+conversely, divide by $x_3^{e_3}$.
+Disjoint $\operatorname{supp}D_i$ give primitivity. Apply
+\cref{s05:cosets} multiplicatively to $R^\times$.
+For $f_i'=f_iv_i$, $v_i\in R^\times$,
+\[
+ \eta_i'=\eta_i v_i^{e_i}v_3^{-e_3},\qquad
+ \bigcap_i\eta_i'(R^\times)^{e_i}
+ =v_3^{-e_3}\bigcap_i\eta_i(R^\times)^{e_i}.
+\]
+
+At level $j_0+n$, use $f_i^{p^n}$, giving $\eta_i^{p^n}$.
+For $d_{ih}=\gcd(e_i,e_h)$, choose $ap\equiv1\pmod{d_{ih}}$.
+On $R^\times/(R^\times)^{d_{ih}}$,
+$[u]\mapsto[u^p]$ has inverse $[u]\mapsto[u^a]$.
+Thus the tests are independent of $n$.
+If a test fails at $j_0$, its class is nontrivial in a group of
+exponent dividing $d_{ih}$. Since multiplication by $p$ is invertible
+on that group, no later Frobenius power can make it trivial.
+If every test holds, the realization at $j_0$ and its $p$-th powers
+give all levels $j\ge j_0$. The divisor obstruction excludes every
+smaller level. This proves both alternatives in \cref{s05:unit-test}.
+For $\tau\in k\setminus\{0,1\}$ and $P\in U$,
+\[
+ e_1v_P(x_1)=e_2v_P(x_2)=e_3v_P(x_3),\qquad
+ \min_i v_P(x_i)=0\Longrightarrow v_P(x_i)=0\quad(\forall i).
+\]
+Hence $x_i\in R^\times$.
+\end{proof}
+
+\begin{proposition}\label{s05:effective}
+Effective curve data over $k$ determine all divisor and unit tests,
+and all primitive realizations modulo \cref{s05:weighted}.
+The procedure includes empty $Z_i$ and arbitrary supplied $e_i$.
+\end{proposition}
+\begin{proof}
+Choose $P_0\in C^{(1)}$, $\delta=\deg P_0$, $d_r\ge2g$,
+$d_r\equiv r\pmod\delta$. Modulo $\Z[P_0]$, Riemann--Roch gives
+effective representatives of degrees $d_r$. Enumerate these finite sets. For $\deg D=0$,
+$D\sim0\iff H^0(C,\mathcal O_C(D))\ne0$.
+Thus linear-equivalence tests select representatives $E_a$ for
+$\operatorname{Pic}(C)/\Z[P_0]$ and compute every relation
+\[
+ [E_a]+[E_b]=[E_c]+m[P_0],\qquad
+ \deg(E_a+E_b-mP_0)=d_{\deg(E_a+E_b)\bmod\delta}.
+\]
+These give a finite presentation. Quotient by $[P]$, $P\in S$,
+and use Smith normal form for $\operatorname{Pic}(U)$ and $p$-orders.
+There are only finitely many effective divisors of each selected
+degree over a finite field. For a degree-zero divisor $D$, any
+nonzero section in $H^0(C,\mathcal O_C(D))$ makes
+$D+\operatorname{div}(f)$ effective of degree zero, hence zero.
+This proves the stated linear-equivalence test and shows why every
+relation in the finite presentation can be decided.
+Moreover,
+\begin{equation}\label{s05:unit-lattice}
+ R^\times/k^\times\simeq
+ \ker\!\left(\bigoplus_{P\in S}\Z[P]\to\operatorname{Pic}(C)\right).
+\end{equation}
+Integer linear algebra gives a kernel basis; Riemann--Roch recovers
+functions with these principal divisors. Together with a generator
+of $k^\times$, they give coordinates
+\[
+ \theta:R^\times\xrightarrow{\sim}(\Z/(q-1))\oplus\Z^h,\quad
+ \theta(u)=(c,\boldsymbol n),\qquad
+ u\in(R^\times)^e
+ \iff\gcd(e,q-1)\mid c,\quad\boldsymbol n\in e\Z^h.
+\]
+For principal $D_i$ on $U$, the presentation supplies an $S$-supported
+divisor making its extension principal on $C$; Riemann--Roch recovers
+$f_i$. The constructive coset proof supplies $u_i$.
+If $Z_i=0$, take $f_i=1$; the remaining calculations still terminate.
+\end{proof}
+
+\subsection{Scalar classes}
+
+\begin{theorem}\label{s05:fibre-count}
+Fix a signature and a primitively realizable ratio. For
+$M=\operatorname{lcm}(e_1,e_2,e_3)$, the action
+\begin{equation}\label{s05:weighted}
+ (x_i)\longmapsto(u^{M/e_i}x_i),\qquad u\in R^\times,
+\end{equation}
+has exactly
+\begin{equation}\label{s05:count}
+ \frac{\prod_{i=1}^3\gcd(e_i,q-1)}
+ {\operatorname{lcm}_{i=1}^3\gcd(e_i,q-1)}
+\end{equation}
+classes, including constant ratios and $p\mid\prod_i e_i$.
+\end{theorem}
+\begin{proof}
+Fixed ratio and primitivity determine the coordinate divisors.
+The realization set is therefore a torsor under
+\[
+ H=\{(u_i)\in(R^\times)^3:u_1^{e_1}=u_2^{e_2}=u_3^{e_3}\}.
+\]
+Set $w_i=M/e_i$. Since
+$\min_i v_\ell(w_i)=v_\ell(M)-\max_i v_\ell(e_i)=0$, one has
+$\gcd_iw_i=1$. Choose $\sum_i b_iw_i=1$; then
+$u=\prod_i(u^{w_i})^{b_i}$ proves injectivity.
+Geometric integrality gives
+$n\ge1,\ u^n\in k^\times\Rightarrow u\in K\cap\bar k=k$;
+hence $A=R^\times/k^\times$ is torsion-free. In $A\otimes\Q$,
+\[
+ e_iv_i=z\ (\forall i)\Longrightarrow
+ v_i=w_it,\qquad t=z/M=\sum_i b_iv_i\in A.
+\]
+Lift $t$ and divide out its weighted tuple; the remainder is constant.
+Conversely, $(u^{w_i})\in(k^\times)^3\Rightarrow
+u=\prod_i(u^{w_i})^{b_i}\in k^\times$. Thus
+\[
+ H/\{(u^{w_i}):u\in R^\times\}
+ \simeq H(k^\times)/\{(u^{w_i}):u\in k^\times\}.
+\]
+For $g_i=\gcd(e_i,q-1)$, cyclicity gives
+\[
+ \left|\bigcap_i(k^\times)^{e_i}\right|
+ =\frac{q-1}{\operatorname{lcm}_ig_i},\qquad
+ |H(k^\times)|=\frac{(q-1)\prod_i g_i}{\operatorname{lcm}_ig_i}.
+\]
+The weighted subgroup has order $q-1$.
+It is a subgroup of $H(k^\times)$ because
+$(u^{M/e_i})^{e_i}=u^M$ for every $i$. Its parameter map is
+injective by $\gcd_i(M/e_i)=1$, already proved. Division of the
+displayed order of $H(k^\times)$ by $q-1$ gives \cref{s05:count}.
+No inverse to $p$ was used in this group calculation, so it also
+applies to signatures divisible by the characteristic.
+\end{proof}
+
+\subsection{Prescribed first level}
+
+\begin{theorem}\label{s05:arbitrary-delay}
+For prime $p$, tame hyperbolic $\boldsymbol e$, and $N\ge1$,
+$\exists k/\F_p$ finite, $C,S$, and $\rho\in k(C)\setminus k(C)^p$:
+$J(\rho,\boldsymbol e)=\Z_{\ge N}$.
+\end{theorem}
+\begin{proof}
+Set $Q=p^N$. Choose ordinary elliptic $B/\bar\F_p$ with origin $O$.
+Its geometric $p^N$-torsion contains a point $P$ of order $Q$
+\cite[Chapter V]{SilvermanAEC}. Over a finite field of definition, set
+$L=\mathcal O_B(P-O)$ and fix $\phi:L^{\otimes Q}\simeq\mathcal O_B$.
+For $B^\circ=B\setminus\{O\}$,
+\[
+ \ker(\operatorname{Pic}(B)\to\operatorname{Pic}(B^\circ))=\Z[O],
+ \qquad\deg L=0\Longrightarrow\operatorname{ord}(L|_{B^\circ})=Q.
+\]
+Choose $d\ge3$ divisible by all $e_i$, and set
+\[
+ \mathcal M=L(dO),\quad e_ia_i\equiv1\pmod Q,\quad a_i>0,
+ \quad c_i=(e_ia_i-1)/Q,\quad N_i=L^{a_i}((d/e_i)O).
+\]
+Then $\phi^{c_i}$ specifies $\sigma_i:N_i^{e_i}\simeq\mathcal M$.
+Put $s_3=s_1+s_2$. Over $\bar k$, $V=H^0(B,\mathcal M)$ has dimension $d$,
+and
+\[
+ h^0(\mathcal M(-2P))=d-2,
+ \quad\dim\{(P,s):v_P(s)\ge2\}=d-1<\dim V;
+\]
+\[
+ \dim\{(P,s_1,s_2):s_1(P)=s_2(P)=0\}=2d-1<\dim V^2.
+\]
+Properness closes the incidence images; the maps
+$(s_1,s_2)\mapsto s_i$ are onto. Thus
+\[
+ \Omega=\{(s_1,s_2)\in V^2:s_i(O)\ne0,\ v_P(s_i)\le1,
+                  \min(v_P(s_1),v_P(s_2))=0\ \ (\forall i,P)\}
+\]
+is nonempty open, with $\Omega(k')\ne\varnothing$ for finite $k'/k$.
+The relation $s_3=s_1+s_2$ gives
+$(s_i)_0\cap(s_h)_0\subset(s_1)_0\cap(s_2)_0=\varnothing$ for $i\ne h$.
+
+Let $\pi:C\to B$ be the smooth projective normal model of the compositum
+of $\sigma_i(v_i^{e_i})=s_i$. The local root algebra is
+$\bigoplus_{r=0}^{e_i-1}N_i^{-r}$. At $(s_i)_0$, the other tame unit-root extensions are unramified;
+the $i$th polynomial is Eisenstein. Successive adjunction gives
+\[
+ [\bar k(C):\bar k(B)]=\prod_i e_i,
+ \qquad e_P(\pi)=e_i\quad(P\mid(s_i)_0).
+\]
+Thus $C$ is geometrically integral, smooth over the perfect field,
+and each $v_i$ extends as a regular section of $\pi^*N_i$.
+Put $U=C\setminus\pi^{-1}(O)$ and $\rho=\pi^*(s_1/s_3)$.
+Its zero orders are $e_1$, prime to $p$; hence $d\rho\ne0$.
+Since $1-\rho=\pi^*(s_2/s_3)$,
+\[
+ D_i=Z_i/e_i=(v_i)_0|_U,\qquad[D_i]=[\pi^*N_i],
+ \qquad N_i|_{B^\circ}=L^{a_i},\quad\gcd(a_i,p)=1.
+\]
+The norm identity
+$\operatorname{Nm}_\pi\pi^*L=L^{\prod_i e_i}$ implies
+\[
+ p^r\pi^*L=0\Longrightarrow p^r(\prod_i e_i)L=0
+ \Longrightarrow r\ge N.
+\]
+Hence all $[D_i]$ have exact order $Q$.
+The norm here is taken on the finite map
+$U\to B^\circ$. The identity
+$\operatorname{Nm}_\pi\pi^*L=L^{\deg\pi}$ holds for line bundles
+on these open curves as well as on their projective completions.
+Its degree $\prod_i e_i$ is prime to $p$. Pullback is therefore
+injective on the cyclic subgroup of order $Q$ generated by $L$:
+if $\pi^*L^h$ were trivial, then $Q\mid h\prod_i e_i$, so $Q\mid h$.
+Since each $a_i$ is prime to $p$, the same order statement holds
+for $\pi^*L^{a_i}=[D_i]$.
+On $U$, the trivialization $\phi^{a_i}$ defines $b_i=\phi^{a_i}(v_i^Q)$.
+Locally choose a generator $\ell$ of $L$ and write
+$\phi(\ell^Q)=u$, $s_i=f_i\ell$, $v_i=z_i\ell^{a_i}$.
+Then
+\[
+ z_i^{e_i}u^{c_i}=f_i,\quad b_i=z_i^Qu^{a_i},\quad
+ b_i^{e_i}=f_i^Qu^{a_ie_i-Qc_i}=f_i^Qu.
+\]
+Thus $f_1+f_2=f_3\Rightarrow b_1^{e_1}+b_2^{e_2}=b_3^{e_3}$,
+with ratio $\rho^Q$ and disjoint zero divisors.
+Taking $p$th powers gives $j\ge N$; the exact orders exclude $j<N$.
+All curves, line bundles, sections, and trivializations in this
+construction involve finitely many coefficients in $\bar\F_p$.
+They are therefore defined over one finite extension $k/\F_p$.
+This supplies the finite constant field required by the theorem.
+\end{proof}
+
+\subsection{Arbitrary exponents}
+
+\begin{theorem}\label{s05:wild}
+Write $e_i=p^{a_i}d_i$, $a_i\ge0$, $p\nmid d_i$, and fix separable
+nonconstant $\rho$. If $d_i\nmid Z_i$ for some $i$, then $J=\varnothing$.
+Otherwise set
+\begin{equation}\label{s05:first-contact}
+ j_1=\max\bigl(\{0\}\cup\{a_i-v_p(m):m>0
+ \text{ a coefficient of }Z_i\}\bigr),\qquad
+ D_i'=p^{j_1}Z_i/e_i.
+\end{equation}
+If $[D_i']\notin\operatorname{Pic}(U)[p^\infty]$ for some $i$, then
+$J=\varnothing$. Otherwise put
+$n=\min\{r\ge0:p^r[D_i']=0\ (1\le i\le3)\}$ and $j_2=j_1+n$.
+Choose $\operatorname{div}_U(f_i)=p^nD_i'$ and define $\eta_i$ by
+\cref{s05:units} at level $j_2$. Put
+\[
+ c_{ih}=[\eta_i/\eta_h]\in R^\times/(R^\times)^{\gcd(e_i,e_h)}.
+\]
+If some $c_{ih}$ has non-$p$-power order, then $J=\varnothing$.
+Otherwise, for $j_3=\min\{r\ge0:c_{ih}^{p^r}=1\ (\forall i,h)\}$,
+\begin{equation}\label{s05:wild-tail}
+ J(\rho,\boldsymbol e)=\Z_{\ge j_2+j_3}.
+\end{equation}
+Every nonempty fibre has \cref{s05:count} scalar classes.
+If $\sum_i d_i^{-1}<1$, the separable ratios belong to the effective
+finite set of degree at most $B$.
+\end{theorem}
+\begin{proof}
+For every positive coefficient $m$ of $Z_i$,
+\[
+ e_i\mid p^jm\iff d_i\mid m\ \text{ and }\ j\ge a_i-v_p(m).
+\]
+Thus contact integrality is equivalent to $j\ge j_1$.
+For $j\ge j_1$, the coordinate divisors are $p^{j-j_1}D_i'$ and
+\[
+ p^{j-j_1}[D_i']=0\ (\forall i)\iff j\ge j_2.
+\]
+At $j=j_2+r$, use $f_i^{p^r}$. By \cref{s05:cosets},
+\[
+ j_2+r\in J\iff c_{ih}^{p^r}=1\ (\forall i,h)\iff r\ge j_3.
+\]
+If $j_2$ or $j_3$ does not exist, $J=\varnothing$.
+Each unit quotient has finite exponent dividing $\gcd(e_i,e_h)$.
+A class is killed by a power of $p$ exactly when its order is a
+$p$-power. If its order is $p^b$, its successive powers become
+trivial exactly for $r\ge b$. Taking the maximum over the finitely
+many pairs gives the asserted single tail, rather than a union of
+separate level sets.
+Apply \cref{s05:fibre-count}, which needs no tameness.
+For hyperbolic $(d_i)$, apply \cref{s05:rh-bound} to $d_i\mid Z_i$.
+\end{proof}
+
+\begin{proposition}\label{s05:independent-delays}
+For $N\ge1$, every value
+$(j_1,j_2-j_1,j_3)\in\{(N,0,0),(0,N,0),(0,0,N)\}$ is realizable.
+\end{proposition}
+\begin{proof}
+\Cref{s05:arbitrary-delay} gives $(j_1,j_2-j_1,j_3)=(0,N,0)$.
+Choose pairwise coprime $d_i\ge2$, prime to $p$, with
+$\sum_i d_i^{-1}<1$. For $C=\mathbb P^1$, $\rho=t^{d_1}$, take
+\begin{equation}\label{s05:contact-example-open}
+ U=\mathbb P^1\setminus(\{\infty\}\cup\{t:t^{d_1}=1\}),
+ \qquad\boldsymbol e=(p^Nd_1,d_2,d_3).
+\end{equation}
+Here $Z_1=d_1[0]$, $Z_2=Z_3=0$, so $j_1=N$.
+Since $R$ is a localization of $k[t]$, $\operatorname{Pic}(U)=0$;
+thus $j_2=j_1$. Pairwise coprime $e_i$ give $j_3=0$.
+Finally take $\rho=t$, $U=\mathbb P^1\setminus\{0,1,\infty\}$,
+and $\boldsymbol e=(p^Nd_1,p^Nd_2,p^Nd_3)$. Then
+\[
+ Z_i=0,\quad j_1=j_2=0,\quad R^\times=k^\times t^\Z(1-t)^\Z,
+ \quad\gcd(e_i,e_h)=p^N\ (i\ne h).
+\]
+With $f_i=1$, $(\eta_1,\eta_2,\eta_3)=(t^{-1},(1-t)^{-1},1)$.
+All pairwise classes are killed by $p^N$; $[t^{-1}]$ has exact order
+$p^N$ by its $t$-exponent $-1$. Hence $j_3=N$.
+In the contact example, $p\nmid d_1d_2d_3$ and pairwise
+coprimality give $\gcd(p^Nd_1,d_2)=\gcd(p^Nd_1,d_3)
+=\gcd(d_2,d_3)=1$, so every unit test is automatic.
+In the final example all coordinate divisors vanish on $U$,
+while the free unit exponent of $t$ is $-1$ modulo $p^N$.
+Thus the three displayed examples isolate, respectively, the
+contact, divisor-class, and unit conditions.
+\end{proof}
+
+\begin{example}\label{s05:necessity-tame-gap}
+Hyperbolic $\boldsymbol e$ need not give bounded separable ratios when
+its tame parts are not hyperbolic. Fix $Q=p^a\ge4$, $U=\mathbb A^1_k$,
+and $\boldsymbol e=(Q,Q,Q)$. For $r\ge1$, $p\nmid r$,
+\[
+ (x_1,x_2,x_3)=(t^r,1,t^r+1),\quad
+ \tau=\rho_r^Q,\quad\rho_r=\frac{t^r}{1+t^r},\quad
+ d\rho_r=\frac{rt^{r-1}}{(1+t^r)^2}\,dt\ne0,
+ \quad\deg\rho_r=r.
+\]
+These triples are primitive and satisfy \cref{s05:equation}; the
+separable degrees are unbounded, while $d_1=d_2=d_3=1$.
+\end{example}
+
+
+\begin{thebibliography}{99}
+\bibitem{DerksenMasser2012}
+H.~Derksen and D.~Masser, \emph{Linear equations over multiplicative groups,
+recurrences, and mixing I}, Proc. London Math. Soc. (3)
+\textbf{104} (2012), no.~5, 1045--1083.
+\url{https://doi.org/10.1112/plms/pdr040}.
+
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry},
+Graduate Texts in Mathematics, vol.~52,
+Springer-Verlag, New York, 1977.
+
+\bibitem{Koymans2022}
+P.~Koymans, \emph{The generalized Catalan equation in positive
+characteristic}, Int. J. Number Theory \textbf{18} (2022), no.~2,
+269--276.
+\url{https://doi.org/10.1142/S179304212250018X}.
+
+\bibitem{KoymansPagano2017}
+P.~Koymans and C.~Pagano, \emph{On the equation \(x_1+x_2=1\) in
+finitely generated multiplicative groups in positive characteristic},
+Q. J. Math. \textbf{68} (2017), no.~3, 923--934.
+\url{https://doi.org/10.1093/qmath/hax007}.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+
+\bibitem{Stichtenoth2009}
+H.~Stichtenoth, \emph{Algebraic Function Fields and Codes},
+second ed., Graduate Texts in Mathematics, vol.~254,
+Springer-Verlag, Berlin, 2009.
+\end{thebibliography}
+\end{document}

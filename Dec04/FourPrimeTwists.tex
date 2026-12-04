@@ -1,0 +1,798 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Rational Points from Four Primes}
+\newcommand{\PaperShortTitle}{Rational Points from Four Primes}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For every squarefree $m>0$, we construct
+$\gg X^{1/2}/(\log X)^4$ squarefree congruent integers $m'\le X$
+with $m'/m$ a product of four distinct primes congruent to $3$ modulo $8$.
+The quotient is a square at any prescribed finite set of places, and
+$m'\equiv m$ modulo any prescribed positive integer. Four is the least
+number of new primes that suffices for every $m$ under these conditions.
+Four affine prime forms and an explicit rational triangle give the count;
+a complete two-descent gives the obstruction with fewer primes.
+For an elliptic curve with full rational two-torsion, the same construction
+gives positive-rank twists by adjoining four new primes to any fixed
+nonzero squarefree integer, of either sign. The new primes can lie in any
+fixed odd residue class modulo
+$8$, with the same count and local conditions.
+\end{abstract}
+
+\maketitle
+
+\section{Four-prime extensions}\label{sec:s09}
+
+A positive rational number $m$ is \emph{congruent} if it is the area of a
+right triangle with positive rational sides:
+\[
+ m\text{ is congruent}\quad\Longleftrightarrow\quad
+ \exists A,B,C\in\Q_{>0}:\quad A^2+B^2=C^2,\quad AB=2m.
+\]
+For squarefree $m\in\Z_{>0}$, put $E_m:y^2=x^3-m^2x$.
+Write $\operatorname{Pl}(\Q)=\{\infty\}\cup\{p:p\text{ prime}\}$,
+$\Q_\infty=\R$, and $\Q_v^{\times2}=\{z^2:z\in\Q_v^\times\}$.
+The valuation $v_p$ is normalized by $v_p(p)=1$.
+The notation $F(X)\gg_{\mathcal D}G(X)$ means that
+$F(X)\ge c_{\mathcal D}G(X)$ for all sufficiently large $X$, for a
+constant $c_{\mathcal D}>0$ depending only on the fixed data $\mathcal D$.
+All asymptotic parameters below tend to infinity through positive real values.
+
+\begin{theorem}\label{s09:four-primes}
+Fix squarefree $m>0$, finite $S\subset\operatorname{Pl}(\Q)$,
+$M\in\Z_{>0}$, and $B\in\R$. There are
+$\gg_{m,S,M,B}X^{1/2}/(\log X)^4$ squarefree congruent integers $m'\le X$
+such that
+\begin{equation}\label{s09:four-count}
+\begin{gathered}
+ m'=m\prod_{i=1}^4q_i,\qquad q_i>B\text{ distinct primes},\qquad
+ q_i\equiv3\pmod8,\qquad q_i\nmid m,\\
+ m'\equiv m\pmod M,\qquad
+ m'/m\in\Q_v^{\times2}\quad
+ \bigl(v\in S\cup\{2\}\cup\{p:p\mid m\}\bigr).
+\end{gathered}
+\end{equation}
+Four is the least number of new primes that suffices for every $m$
+under these conditions.
+\end{theorem}
+
+The construction uses two integer parameters. Four linear forms give
+four distinct primes; their product is the area of an explicit rational
+triangle after multiplication by $m$. A fixed congruence modulus imposes
+all local conditions. The theorem on linear equations in primes of
+Green and Tao supplies the count \cite{GreenTao2010}.
+Counts of quadratic twists from values of binary forms are also studied
+in \cite{StewartTop1995}. Section~\ref{s09:full-two-section} gives the
+construction for every elliptic curve with full rational two-torsion,
+including both signs of the twist parameter.
+
+\begin{samepage}
+\section{The obstruction with fewer primes}
+
+\begin{lemma}\label{s09:congruent-rank}
+For squarefree $m>0$, one has
+$E_m(\Q)_{\mathrm{tors}}=E_m[2]$ and
+\[
+ m\text{ is congruent}\quad\Longleftrightarrow\quad
+ \rank E_m(\Q)>0.
+\]
+Here $E_m[2]=\{O,(-m,0),(0,0),(m,0)\}$.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+For a prime $p\nmid2m$ with $p\equiv3\pmod8$, let $\chi_p$ be the
+quadratic character of $\F_p$, extended by $\chi_p(0)=0$.
+The polynomial $f(x)=x^3-m^2x$ satisfies $f(-x)=-f(x)$, and
+$\chi_p(-1)=-1$. Thus the terms indexed by $x$ and $-x$ cancel in
+$\sum_x\chi_p(f(x))$, including the zero term. Consequently
+\[
+ \#E_m(\F_p)=p+1,\qquad v_2(p+1)=2.
+\]
+Reduction is injective on rational torsion of order prime to $p$
+\cite[Proposition VII.3.1(b)]{SilvermanAEC}. Hence
+$\#E_m(\Q)[2^\infty]\le4$. The four displayed two-torsion points
+show that equality holds.
+
+Fix an odd prime $\ell$. The Chinese remainder theorem gives a
+reduced residue class with $p\equiv3\pmod8$ and $p\equiv1\pmod\ell$.
+Dirichlet's theorem \cite[Chapter 4]{Davenport1980} supplies infinitely
+many primes in it, so choose one with $p\nmid2m\ell$.
+Then $p+1\equiv2\pmod\ell$, and reduction injectivity gives
+$E_m(\Q)[\ell]=0$. A finite torsion group with a nonzero
+$\ell$-primary part contains an element of order $\ell$. Thus all
+odd-primary parts vanish, proving the torsion assertion.
+
+Suppose $A^2+B^2=C^2$ and $AB=2m$. Set
+$x=m(A+C)/B$ and $y=2mx/B$. Since
+$(A+C)(C-A)=B^2$, direct substitution gives
+\[
+ x^2-m^2
+ =\frac{m^2((A+C)^2-B^2)}{B^2}
+ =\frac{2Am^2(A+C)}{B^2}=Ay,
+ \qquad xyB=2mx^2.
+\]
+Therefore
+$x(x^2-m^2)=Axy=2Amx^2/B=4m^2x^2/B^2=y^2$, using $AB=2m$.
+Both $x,y$ are nonzero, so this point has infinite order.
+
+Conversely, a non-torsion rational point has $y\ne0$ and gives
+\[
+ A=\left|\frac{x^2-m^2}{y}\right|,\quad
+ B=\left|\frac{2mx}{y}\right|,\quad
+ C=\left|\frac{x^2+m^2}{y}\right|.
+\]
+The curve equation implies $x(x^2-m^2)\ne0$, so all three numbers
+are positive. The identity
+$(x^2-m^2)^2+(2mx)^2=(x^2+m^2)^2$ proves $A^2+B^2=C^2$, while
+$AB/2=m|x(x^2-m^2)|/y^2=m$. Mordell--Weil finiteness identifies
+positive rank with the existence of a non-torsion rational point.
+\end{proof}
+
+\begin{lemma}\label{s09:two-prime-obstruction}
+The integers $1$ and $pq$, for distinct primes $p,q\equiv3\pmod8$,
+are noncongruent.
+\end{lemma}
+\begin{proof}
+Write $n=\prod_{i=1}^kp_i$, where $k\in\{0,2\}$ and each
+$p_i\equiv3\pmod8$. The empty product is $1$; in both cases
+$n\equiv1\pmod8$.
+
+\emph{Kummer classes.}
+For a field $F$ of characteristic zero, put
+\[
+ \mathcal H(F)=\{(c_1,c_2,c_3)\in(F^\times/F^{\times2})^3:
+ c_1c_2c_3=1\}.
+\]
+Products in this group are coordinatewise. Complete two-descent gives
+$H^1(F,E_n[2])\simeq\mathcal H(F)$ and an injective Kummer map
+\[
+ \kappa_F:E_n(F)/2E_n(F)\hookrightarrow\mathcal H(F),\qquad
+ (x,y)\longmapsto(x+n,x,x-n).
+\]
+At a root, replace its zero coordinate by the product of the other two;
+set $\kappa_F(O)=(1,1,1)$. These formulas follow from
+$\operatorname{div}(x-e)=2(e,0)-2O$ and the Weil pairing; see
+\cite[Proposition X.1.4]{SilvermanAEC}. In particular, the two torsion
+classes used below are
+\[
+ \tau_1=\kappa_F(-n,0)=(2,-n,-2n),\qquad
+ \tau_2=\kappa_F(0,0)=(n,-1,-n).
+\]
+Define
+$\operatorname{Sel}_2(E_n/\Q)=
+\{c\in\mathcal H(\Q):c_v\in\im\kappa_{\Q_v}\ \forall v\}$.
+The maps in Figure~\ref{s09:kummer-diagram} express this definition.
+
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ \operatorname{Sel}_2(E_n/\Q)\arrow[r,hook]\arrow[d]
+ &\mathcal H(\Q)\arrow[d,"\mathrm{loc}"]\\
+ \displaystyle\prod_v E_n(\Q_v)/2E_n(\Q_v)
+ \arrow[r,hook,"\prod_v\kappa_{\Q_v}"']
+ &\displaystyle\prod_v\mathcal H(\Q_v).
+\end{tikzcd}
+\)
+\caption{The Selmer group is the inverse image of all local Kummer images.
+The left map is localization followed by the inverse of each Kummer injection.}
+\label{s09:kummer-diagram}
+\end{figure}
+
+\emph{Local sizes.}
+For a finite prime $p$, choose a sufficiently small open formal subgroup
+$U\subset G=E_n(\Q_p)$. The formal logarithm \cite[Chapter IV]{SilvermanAEC} identifies $U$ with
+$p^j\Z_p$ for some $j$; in particular, $U[2]=0$ and
+$|U/2U|=|2|_p^{-1}$, where $|p|_p=p^{-1}$.
+The quotient $G/U$ is finite. The kernel--cokernel sequence for
+multiplication by $2$ in $0\to U\to G\to G/U\to0$, together with
+$|(G/U)[2]|=|(G/U)/2(G/U)|$, gives
+\begin{equation}\label{s09:local-index}
+ |E_n(\Q_p)/2E_n(\Q_p)|=|E_n(\Q_p)[2]|\,|U/2U|
+ =\begin{cases}4,&p>2,\\8,&p=2.\end{cases}
+\end{equation}
+
+\emph{Odd primes away from $n$.}
+If $p\nmid2n$ and $x$ is not a root, then
+\[
+\begin{aligned}
+ v_p(x)\ge0&\ \Longrightarrow\
+ \#\{e\in\{-n,0,n\}:v_p(x-e)>0\}\le1,\\
+ v_p(x)<0&\ \Longrightarrow\
+ v_p(x-e)=v_p(x)\quad(e=-n,0,n).
+\end{aligned}
+\]
+In the first case the product is a square, so its only possible positive
+valuation is even. In the second case $3v_p(x)$ is even, so all three
+valuations are even. The root classes also have even valuations.
+Thus every local image class is unramified, meaning that every coordinate
+has even valuation. There are four such product-one classes, since
+$\Z_p^\times/\Z_p^{\times2}$ has order two. Equation~\eqref{s09:local-index}
+shows that they exhaust the image.
+
+\emph{Primes dividing $n$.}
+At $p_i$, the valuation pairs of the first two coordinates of
+$\tau_1,\tau_2$ are $(0,1)$ and $(1,0)$ modulo $2$.
+They are independent. They generate four classes, which again exhaust
+the image by \eqref{s09:local-index}.
+
+\emph{The dyadic and real places.}
+An odd $2$-adic unit is a square exactly when it is $1$ modulo $8$.
+Since $n\equiv1\pmod8$, the two torsion classes at $2$ become
+$(2,-1,-2)$ and $(1,-1,-1)$. The choice $x=1/4$ gives
+$y^2=(1-16n^2)/64$, which is a square in $\Q_2$ because
+$1-16n^2\equiv1\pmod8$. Its Kummer class is
+\[
+ (1+4n,1,1-4n)=(5,1,5)=:\varepsilon_2.
+\]
+If $\tau_1^u\tau_2^v\varepsilon_2^w=1$ with $u,v,w\in\F_2$,
+the first coordinate is $2^u5^w$. Its valuation gives $u=0$;
+its odd unit class gives $w=0$. The second coordinate then gives
+$(-1)^v=1$ in $\Q_2^\times/\Q_2^{\times2}$, so $v=0$.
+The three independent classes exhaust the image of size eight.
+Over $\R$, the inequality $x(x^2-n^2)\ge0$ forces
+$x\in[-n,0]\cup[n,\infty)$. Thus the first Kummer coordinate is
+positive, including the root classes. The class $\tau_2$ realizes
+the nontrivial choice of the second sign. Thus this
+positivity condition is also sufficient. Table~\ref{s09:local-table}
+summarizes the local images just proved.
+
+\begin{table}[htbp]
+\centering
+\caption{Local Kummer images for $n=1$ or $n=pq$ as above.}
+\label{s09:local-table}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Place & Size & Image or defining condition\\
+\midrule
+$p\nmid2n$ & $4$ & All unramified product-one triples\\
+$p\mid n$ & $4$ & $\langle\tau_1,\tau_2\rangle$\\
+$2$ & $8$ & $\langle\tau_1,\tau_2,\varepsilon_2\rangle$\\
+$\infty$ & $2$ & First coordinate positive\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Global equations.}
+The conditions away from $2n$ and at infinity give representatives for
+the first two coordinates of every Selmer class of the form
+\[
+ c_1=2^a\prod_i p_i^{b_i},\qquad
+ c_2=(-1)^s2^A\prod_i p_i^{B_i},
+ \qquad a,A,s,b_i,B_i\in\F_2.
+\]
+At $2$, each $p_i$ has square class $-5$. Thus
+$c_1=2^a(-5)^{\sum b_i}$ and
+$c_2=(-1)^s2^A(-5)^{\sum B_i}$ in the dyadic squareclass group.
+The generators above allow first coordinate $2^u5^w$ and second
+coordinate $(-1)^{u+v}$. Independence of the classes $-1,2,5$
+therefore gives exactly
+\begin{equation}\label{s09:dyadic-conditions}
+ A=0,\qquad \sum_i b_i=0,\qquad \sum_i B_i=0.
+\end{equation}
+Conversely these conditions give the local class
+$\tau_1^a\tau_2^{s+a}$, so no further dyadic constraint occurs.
+
+For $i\ne j$, define $L_{ij}\in\F_2$ by
+$(-1)^{L_{ij}}=(p_j/p_i)$, where $(\cdot/p_i)$ is the Legendre symbol.
+Put $L_{ii}=\sum_{j\ne i}L_{ij}$ and
+$\mathbf1=(1,\ldots,1)^t\in\F_2^k$; thus $L\mathbf1=0$.
+At $p_i$, the prescribed valuation pair $(b_i,B_i)$ selects
+$\tau_1^{B_i}\tau_2^{b_i}$. The unit part of $n$ is
+$n/p_i=\prod_{j\ne i}p_j$. Since $(2/p_i)=(-1/p_i)=-1$,
+comparison of the first and second unit parts gives, respectively,
+\begin{align*}
+ a+\sum_{j\ne i}L_{ij}b_j&=B_i+L_{ii}b_i,\\
+ s+\sum_{j\ne i}L_{ij}B_j&=b_i+(1+L_{ii})B_i.
+\end{align*}
+For odd $p_i$, valuation parity and the Legendre symbol determine a
+squareclass, so these equations are necessary and sufficient. In vectors,
+\begin{equation}\label{s09:descent-matrix}
+ B=a\mathbf1+Lb,\qquad b=s\mathbf1+(I+L)B.
+\end{equation}
+Substitution and $L\mathbf1=0$ give
+$(I+L+L^2)b=(s+a)\mathbf1$. Therefore all solutions have the form
+\[
+ b=(s+a)\mathbf1+z,\qquad B=a\mathbf1+Lz,
+ \qquad (I+L+L^2)z=0.
+\]
+For $k=2$, quadratic reciprocity gives
+\[
+ L=\begin{pmatrix}e&e\\1+e&1+e\end{pmatrix},\qquad
+ e\in\F_2,\qquad L^2=L.
+\]
+Hence $I+L+L^2=I$, so $z=0$. The two parity sums in
+\eqref{s09:dyadic-conditions} vanish because $k=2$.
+For $k=0$, the vectors are empty and $(a,s)\in\F_2^2$ are again
+the only parameters. Thus in both cases all four choices of $(a,s)$
+give the Selmer group, and
+\[
+ \dim_{\F_2}\operatorname{Sel}_2(E_n/\Q)=2.
+\]
+By Lemma~\ref{s09:congruent-rank} and the global Kummer injection,
+\[
+ \rank E_n(\Q)+2
+ =\dim_{\F_2}E_n(\Q)/2E_n(\Q)
+ \le\dim_{\F_2}\operatorname{Sel}_2(E_n/\Q)=2.
+\]
+Thus the rank is zero, and the same lemma proves noncongruence.
+\end{proof}
+
+\section{Four linear prime forms}
+
+We use the following special case of \cite[Corollary 1.7]{GreenTao2010}.
+Let $\psi_1,\ldots,\psi_4:\Z^2\to\Z$ be fixed affine-linear forms
+whose homogeneous parts are pairwise nonproportional. Let
+$K_T\subset[-CT,CT]^2$ be a convex region, with fixed $C>0$, such
+that each $\psi_i\asymp T>0$ throughout $K_T$. Then
+\begin{equation}\label{s09:prime-pattern}
+\begin{split}
+ \sum_{z\in K_T\cap\Z^2}\prod_{i=1}^4\Lambda(\psi_i(z))
+ &=\operatorname{area}(K_T)\prod_p\beta_p+o(T^2),\\
+ \beta_p&=\frac{\#\{z\in\F_p^2:\prod_i\psi_i(z)\ne0\}}
+ {p^2(1-1/p)^4}.
+\end{split}
+\end{equation}
+Here $\Lambda(p^j)=\log p$ for a prime $p$ and $j\ge1$, and
+$\Lambda(u)=0$ for every other integer $u$.
+This four-form case is unconditional: for each form the other three
+forms can be partitioned into singletons, and no chosen form lies in
+the affine-linear span of any singleton. This is the complexity-at-most-two
+condition in the cited corollary. All coefficients and congruence moduli
+are fixed while $T\to\infty$.
+
+\begin{proof}[Proof of Theorem~\ref{s09:four-primes}]
+\emph{Congruences and ordering.}
+Let $S_f$ be the finite primes in $S$. Choose a positive integer $Q$
+divisible by $24mM\prod_{p\in S_f}p$, and put $\delta=mQ^2$.
+For every monitored odd prime $p$, one has
+$1+Q\Z_p\subset1+p\Z_p\subset\Q_p^{\times2}$ by Hensel's lemma.
+At $2$, the inclusion follows from $8\mid Q$ and the dyadic square
+criterion. Thus this single $Q$ imposes every required local square
+condition.
+
+Choose $c\in(\Z/Q\Z)^\times$ with $c\equiv3$ modulo the full
+power of $2$ dividing $Q$, and $c\equiv1$ modulo each odd prime-power
+factor of $Q$. The Chinese remainder theorem supplies $c$.
+Put $d_0=c^{-3}\in(\Z/Q\Z)^\times$. Both $c,d_0$ are $3$ modulo $8$.
+For integer representatives of these classes, use
+\begin{equation}\label{s09:rectangle}
+ a\equiv c\pmod Q,\qquad b\equiv d_0\pmod Q,\qquad
+ 4\delta T\le a\le5\delta T,\qquad T\le b\le2T.
+\end{equation}
+Since $\delta>1$, these inequalities imply
+\[
+ 0<b<a-\delta b<a<a+\delta b.
+\]
+All four numbers are $3$ modulo $8$. Their product
+$P=ab(a-\delta b)(a+\delta b)$ satisfies
+$P\equiv c^3d_0=1\pmod Q$, because $Q\mid\delta$.
+
+\emph{Prime values.}
+Write $a=c+Qz_1$ and $b=d_0+Qz_2$. The four forms, in increasing
+order, are $b,a-\delta b,a,a+\delta b$; their homogeneous vectors are
+\[
+ Q(0,1),\quad Q(1,-\delta),\quad Q(1,0),\quad Q(1,\delta).
+\]
+They are pairwise nonproportional. The progression-coordinate region
+$K_T$ has area $\delta T^2/Q^2$, lies in a fixed multiple of
+$[-T,T]^2$, and all four forms have size comparable to $T$.
+
+For $p\mid Q$, all four values are units modulo $p$, and
+$\beta_p=(1-1/p)^{-4}$. If $p\nmid Q$, then $p\ge5$ and
+$p\nmid\delta$. The affine change $(z_1,z_2)\mapsto(a,b)$ is a
+bijection of $\F_p^2$. In these coordinates the four zero sets are
+distinct lines through the origin. Each contains $p$ points, and any
+two meet only at the origin. Their union therefore has
+$1+4(p-1)=4p-3$ points. Hence
+\begin{equation}\label{s09:local-factor}
+ \beta_p=\frac{1-4/p+3/p^2}{(1-1/p)^4}
+ =\frac{p^2(p-3)}{(p-1)^3}>0,\qquad
+ \beta_p=1+O(p^{-2}).
+\end{equation}
+The sum of the absolute deviations from $1$ converges, so the product
+of these positive factors converges to a positive number.
+Equation~\eqref{s09:prime-pattern} gives a positive main term of order $T^2$.
+
+There are $O(\sqrt T\log T)$ proper prime powers at most a fixed
+multiple of $T$. For a fixed form and a fixed value, its integer fiber
+inside $K_T$ has $O(T)$ points: after choosing one coordinate there is
+at most one choice for the other. Taking the union over the four forms,
+the weighted contribution with a proper prime-power value is at most
+$O(T^{3/2}(\log T)^5)=o(T^2)$. When all four values are prime, their
+weight is $(\log T)^4(1+O(1/\log T))$. Consequently
+\begin{equation}\label{s09:prime-pair-count}
+ \#\{(a,b)\text{ in \eqref{s09:rectangle}}:
+ b,a-\delta b,a,a+\delta b\text{ prime}\}
+ \sim C_Q\frac{T^2}{(\log T)^4},
+\end{equation}
+where the fixed constant
+\[
+ C_Q=\frac\delta{Q^2}
+ \prod_{p\mid Q}(1-1/p)^{-4}
+ \prod_{p\nmid Q}\frac{p^2(p-3)}{(p-1)^3}
+\]
+is positive.
+
+\emph{The triangle and the count.}
+Put $u=a$, $v=\delta b$, and
+\[
+ \tau(a,b)=\frac1Q(u^2-v^2,2uv,u^2+v^2).
+\]
+The three coordinates are positive, and the identity
+$(u^2-v^2)^2+(2uv)^2=(u^2+v^2)^2$ gives a right triangle.
+Its area is
+\begin{equation}\label{s09:area}
+ \frac{uv(u-v)(u+v)}{Q^2}
+ =\frac\delta{Q^2}ab(a-\delta b)(a+\delta b)=mP.
+\end{equation}
+Define $\mathcal U=\{(a,b)\in\Q^2:a>\delta b>0\}$ and
+$\mathcal T=\{(A,B,C)\in\Q_{>0}^3:A^2+B^2=C^2\}$.
+Figure~\ref{s09:triangle-diagram} records the area identity.
+
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ \mathcal U\arrow[r,"\tau"]\arrow[d,"P"']
+ &\mathcal T\arrow[d,"{(A,B,C)\mapsto AB/2}"]\\
+ \Q_{>0}\arrow[r,"z\mapsto mz"']&\Q_{>0}.
+\end{tikzcd}
+\)
+\caption{The product of four prime forms gives the area after multiplication by $m$.}
+\label{s09:triangle-diagram}
+\end{figure}
+
+The four primes are distinct by their strict ordering. They are prime
+to $Q$, while every prime of $m$ divides $Q$. Since $m$ is squarefree,
+$m'=mP$ is squarefree. The congruence $P\equiv1\pmod Q$ gives
+$m'\equiv m\pmod M$ and all finite local square conditions. At the
+real place $P>0$, so it is a square in $\R^\times$.
+All four primes tend to infinity with $T$, and thus exceed $B$ for
+large $T$.
+
+The ordered prime factors of $m'/m$ recover $b$ as the first and $a$
+as the third. Thus different pairs in \eqref{s09:prime-pair-count}
+give different integers $m'$. Furthermore,
+\[
+ mP=mab(a^2-\delta^2b^2)\le ma^3b\le250m\delta^3T^4.
+\]
+Taking $T=(X/(250m\delta^3))^{1/4}$ gives $m'\le X$ and
+$T^2/(\log T)^4\gg_{m,Q}X^{1/2}/(\log X)^4$.
+
+\emph{Minimality.}
+Take $m=1$. If $r$ new primes are all $3$ modulo $8$, their product
+is $3^r$ modulo $8$. The local square condition at $2$ makes this
+residue $1$, so $r$ is even. For $0\le r<4$, the only possibilities
+are $r=0$ and $r=2$. They give $m'=1$ and $m'=pq$, respectively.
+Both are noncongruent by Lemma~\ref{s09:two-prime-obstruction}.
+\end{proof}
+
+\section{Full rational two-torsion}\label{s09:full-two-section}
+
+For $E:y^2=f(x)$ and $d\in\Q^\times$, use the twist convention
+$E^{(d)}:dy^2=f(x)$. Replacing $d$ by $du^2$, $u\in\Q^\times$,
+gives a $\Q$-isomorphic curve. A nonzero integer is called squarefree
+when its absolute value is squarefree.
+
+\begin{theorem}\label{s09:full-two}
+Let $E/\Q$ be elliptic with $E[2]\subset E(\Q)$. Fix a nonzero
+squarefree integer $m$, a finite set $S\subset\operatorname{Pl}(\Q)$,
+$M\in\Z_{>0}$, $B\in\R$, and $\eta\in\{1,3,5,7\}$.
+There are $\gg_{E,m,S,M,B,\eta}X^{1/2}/(\log X)^4$ squarefree integers
+$d$ with $0<|d|\le X$ such that
+\[
+\begin{gathered}
+ d=m\prod_{i=1}^4q_i,\qquad q_i>B\text{ distinct primes},\qquad
+ q_i\equiv\eta\pmod8,\qquad q_i\nmid m,\\
+ d\equiv m\pmod M,\qquad d/m\in\Q_v^{\times2}\quad
+ \bigl(v\in S\cup\{2\}\cup\{p:p\mid m\}\bigr),\qquad
+ \rank E^{(d)}(\Q)>0.
+\end{gathered}
+\]
+In particular, the construction preserves the sign of the prescribed
+squarefree parameter $m$.
+\end{theorem}
+\begin{proof}
+\emph{A split integral cubic.}
+Complete the square in a rational Weierstrass equation for $E$.
+Its three roots are rational and distinct because all three nonzero
+points of order two are rational. Translation of the smallest root
+makes one root zero and the other two positive. Multiplying the
+$x$-coordinate by $s^2$ and the $y$-coordinate by $s^3$, for a
+sufficiently divisible positive integer $s$, clears the root denominators.
+Thus, up to a fixed $\Q$-isomorphism, we may use
+\[
+ E:y^2=x(x-e_2)(x-e_3),\qquad 0<e_2<e_3,\qquad e_2,e_3\in\Z.
+\]
+The same rational coordinate changes identify the corresponding
+$d$-twists, so this replacement does not change their ranks.
+
+Let $S_f$ be the finite primes in $S$. Choose a positive $Q$ divisible by
+$24|m|M\prod_{p\in S_f}p$ and by every prime dividing
+$e_2e_3(e_3-e_2)$. Put
+\[
+ \delta=mQ^2,\qquad D=|\delta|,\qquad L=e_3+1.
+\]
+As before, choose $c\in(\Z/Q\Z)^\times$ with $c\equiv\eta$ at the
+full $2$-part and $c\equiv1$ at every odd prime-power factor. Set
+$d_0=c^{-3}$ and use
+\begin{equation}\label{s09:signed-rectangle}
+ a\equiv c,\quad b\equiv d_0\pmod Q,\qquad
+ 4LDT\le a\le5LDT,\qquad T\le b\le2T.
+\end{equation}
+Since $\eta^2\equiv1\pmod8$, one has $d_0\equiv\eta\pmod8$.
+The four forms are $b,a,a-e_2\delta b,a-e_3\delta b$. Their order is
+\begin{equation}\label{s09:signed-order}
+\begin{cases}
+ b<a-e_3Db<a-e_2Db<a,&m>0,\\
+ b<a<a+e_2Db<a+e_3Db,&m<0.
+\end{cases}
+\end{equation}
+For the first line, $a-e_3Db\ge(2e_3+4)DT>2T\ge b$;
+all other inequalities follow from $0<e_2<e_3$.
+Every form is positive, congruent to $\eta$ modulo $8$, and a unit
+modulo $Q$. Their product
+$P=ab(a-e_2\delta b)(a-e_3\delta b)$ is $1$ modulo $Q$.
+
+\emph{Prime values and distinct parameters.}
+The homogeneous vectors in progression coordinates are
+$Q(0,1)$, $Q(1,0)$, $Q(1,-e_2\delta)$, and $Q(1,-e_3\delta)$.
+They are pairwise nonproportional over $\Q$. For $p\nmid Q$,
+the four zero lines remain distinct because
+$p\nmid e_2e_3(e_3-e_2)\delta$. Thus their local factors are exactly
+\eqref{s09:local-factor}; for $p\mid Q$ all four values are units.
+The progression-coordinate area is $LDT^2/Q^2$.
+Applying \eqref{s09:prime-pattern}, and removing proper prime powers
+as in the preceding proof, gives
+\[
+ \#\{(a,b)\text{ in \eqref{s09:signed-rectangle}}:
+ b,a,a-e_2\delta b,a-e_3\delta b\text{ prime}\}
+ \sim\frac{LD}{Q^2}\left(\prod_p\beta_p\right)
+             \frac{T^2}{(\log T)^4}.
+\]
+Set $d=mP$. The strict order in \eqref{s09:signed-order} gives distinct
+primes. Their coprimality to $Q$ makes them prime to $m$, so $d$ is
+squarefree. For fixed sign of $m$, the ordered factors of $d/m$ recover
+$b$ as the smallest and $a$ as either the largest or the second smallest.
+The map $(a,b)\mapsto d$ is therefore injective.
+
+\emph{A point of infinite order.}
+The rational point
+\begin{equation}\label{s09:twist-point}
+ (x,y)=\left(\frac a{\delta b},\frac1{m^2Q^3b^2}\right)
+\end{equation}
+lies on $E^{(d)}$, since
+\[
+ \frac{x(x-e_2)(x-e_3)}d
+ =\frac1{m\delta^3b^4}
+ =\frac1{m^4Q^6b^4}=y^2.
+\]
+This identity holds for either sign of $m$.
+Under the isomorphism over $\Q(\sqrt d)$, its image on the fixed curve
+$E$ is $(x,\sqrt d\,y)$. The prime $a$ is prime to $Q$, and $|m|\mid Q$, so $a\nmid\delta$.
+It is distinct from the prime $b$, so $\gcd(a,\delta b)=1$.
+Since $a>Db$, its absolute logarithmic height is
+$h(x)=\log\max(a,Db)=\log a\to\infty$.
+For the canonical height $\widehat h_E$ there is a constant $C_E$
+valid for every point of $E(\overline\Q)$ such that
+\[
+ \left|2\widehat h_E(P)-h(x(P))\right|\le C_E
+ \qquad\text{\cite[Theorem VIII.9.3]{SilvermanAEC}}.
+\]
+Thus the image of \eqref{s09:twist-point} has positive canonical height
+for large $T$. A torsion point has canonical height zero, by
+$\widehat h_E([r]P)=r^2\widehat h_E(P)$ and $[r]P=O$.
+An isomorphism preserves point order, so the original rational point
+on $E^{(d)}$ is non-torsion. Hence $\rank E^{(d)}(\Q)>0$.
+
+Finally, each of $a-e_i\delta b$ is at most $7LDT$ in absolute value,
+while $a\le5LDT$ and $b\le2T$. Their product is positive, so
+\[
+ |d|\le490|m|L^3D^3T^4\le500|m|L^3D^3T^4.
+\]
+Take $T=(X/(500|m|L^3D^3))^{1/4}$. The prime-pair asymptotic gives
+the stated lower count with $|d|\le X$. The congruence $P\equiv1\pmod Q$
+gives $d\equiv m\pmod M$ and every finite local square condition;
+$P>0$ gives the real condition. All four primes exceed $B$ for large $T$.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{Davenport1980}
+H.~Davenport, \emph{Multiplicative Number Theory}, second ed.,
+revised by H.~L.~Montgomery, Graduate Texts in Mathematics,
+vol.~74, Springer-Verlag, New York, 1980.
+\url{https://doi.org/10.1007/978-1-4757-5927-3}.
+
+\bibitem{GreenTao2010}
+B.~Green and T.~Tao, \emph{Linear equations in primes},
+Ann. of Math. (2) \textbf{171} (2010), no.~3, 1753--1850.
+\url{https://doi.org/10.4007/annals.2010.171.1753}.
+
+\bibitem{SilvermanAEC}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol.~106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+
+\bibitem{StewartTop1995}
+C.~L.~Stewart and J.~Top,
+\emph{On ranks of twists of elliptic curves and power-free values of binary forms},
+J. Amer. Math. Soc. \textbf{8} (1995), no.~4, 943--973.
+\url{https://www.math.rug.nl/~top/StewartTop.pdf}.
+\end{thebibliography}
+\end{document}

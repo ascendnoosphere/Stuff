@@ -1,0 +1,798 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Büchi Runs with Repeated Profiles}
+\newcommand{\PaperShortTitle}{Büchi Runs with Repeated Profiles}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 3, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% No macros beyond the supplied template are required by these papers.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Outside $\{2,3,5\}$, repeated factor profiles occur in exactly eleven normalized nontrivial four-square integer Büchi runs and in no five-square run. A finite divisor reconstruction proves the classification without a height bound. Over fixed $S$-integers, repeated-profile runs of length $\ge5$ are effectively finite; length four has one explicit reflection exception. For fixed factor ratio, the normalized curve has genus $1+2^{m-2}(B-4)$, where $m$ is the branch-incidence rank and $B$ the branch count. Rational finiteness starts at length seven, sharply; five equally spaced rational offsets with rational ratio $r\ne0,\pm1$ give genus five. Six such offsets give finiteness for every algebraic $r\ne0,\pm1$.
+\end{abstract}
+
+\maketitle
+
+\section{Normalization and profiles}\label{sec:s13}
+
+We classify integer runs with a repeated factor profile by finite divisor
+reconstruction. Unit equations extend finiteness to number fields;
+the associated quadratic covers determine the rational boundary.
+
+Put \(\mathcal S=\{z^2:z\in\Z_{\ge0}\}\).
+A B\"uchi run \((a_i)_{i=0}^{L-1}\), \(L\ge3\), satisfies \(a_i\in\mathcal S\),
+\(a_{i+2}-2a_{i+1}+a_i=2\). Our hypothesis is profile repetition;
+\cite{Xiao2025} announces unrestricted length-five nonexistence.
+Summation gives \(a_i=i^2+ui+v\).
+If \(2\nmid u\), consecutive squares have equal parity, hence
+\(a_i\equiv a_{i+1}\equiv a_{i+2}\pmod4\), contradicting
+\(a_{i+2}-2a_{i+1}+a_i=2\).
+Thus \(u=2c\), \(a_i=(c+i)^2-K\), \(K=c^2-v\).
+For \(K=0\), the run is consecutive. If \(K<0\),
+\(|(\sqrt{x^2-K})'|<1\) gives
+\(0<|\sqrt{(j+1)^2-K}-\sqrt{j^2-K}|<1\) for \(j\in\Z\),
+contrary to integrality. Hence \(K>0\). Reversal and negation give
+\begin{equation}\label{s13:normalized}
+y_i^2=(s+i)^2-K,\qquad s\ge\sqrt K,\quad y_i\ge0.
+\end{equation}
+Indeed, every $c+i$ lies in
+$(-\infty,-\sqrt K]\cup[\sqrt K,\infty)$. Consecutive integers
+cannot cross the omitted interval when $K\ge1$. Thus all $c+i$
+have the same sign. If they are negative, reversal replaces
+$c+i$ by $-(c+L-1-i)$ and gives the positive normalization.
+Even and odd inputs imply \(4\mid K\). Therefore
+\begin{equation}\label{s13:factors}
+N=K/4,\quad A_i=(s+i-y_i)/2,\quad B_i=(s+i+y_i)/2,
+\qquad A_iB_i=N,\quad A_i+B_i=s+i.
+\end{equation}
+Conversely, \(A_iB_i=N\), \(A_i+B_i=s+i\), \(B_i\ge A_i>0\)
+give \eqref{s13:normalized} with \(y_i=B_i-A_i\).
+
+\begin{definition}\label{s13:profile}
+For a finite prime set \(S\), the outside-\(S\) profile is
+\[
+\pi_S(i)=\{(v_p(A_i))_{p\notin S},(v_p(B_i))_{p\notin S}\}.
+\]
+The unordered pair permits only simultaneous exchange of the vectors.
+An allocation at \(p\) is \emph{pure} if
+\(\{v_p(A_i),v_p(B_i)\}=\{0,v_p(N)\}\).
+\end{definition}
+
+\begin{theorem}\label{s13:integer-main}
+For \(S=\{2,3,5\}\), every nontrivial length-five integer run satisfies
+\(i\ne j\Rightarrow\pi_S(i)\ne\pi_S(j)\).
+Consequently none exists if
+\[
+\#\{p>5:p\mid K\}\le2,\qquad\text{or}\qquad
+\sum_{p>5}v_p(K)\le3,
+\]
+or if \(\#\{p>5:p\mid K\}=3\) with pure allocations. At length four, the repeated-profile runs are precisely
+Table~\ref{s13:eleven}.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Normalized repeated-profile runs, \(L=4\), \(S=\{2,3,5\}\).}
+\label{s13:eleven}
+\begin{tabular}{@{}rr@{\qquad}rr@{}}
+\toprule
+\(s\)&\(K\)&\(s\)&\(K\)\\
+\midrule
+246&60480&1689&2851200\\
+3656&13366080&6492&42134400\\
+9651&93139200&18495&342014400\\
+26161&684391680&102636&10534043520\\
+129683&16817673600&171384&29371507200\\
+300987&90591177600&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Two-row reconstruction}
+
+\begin{theorem}\label{s13:reconstruction}
+Fix finite \(S\), \(L\ge3\), \(i<j\). Then
+\(\{(s,K):\eqref{s13:normalized},\ \pi_S(i)=\pi_S(j)\}\)
+is finite and effective.
+\end{theorem}
+\begin{proof}
+\emph{Matched factors.}
+Orient the matched factors so that \(X_j/X_i=u/v>1\), with
+\((u,v)=1\) and \(u,v\) positive \(S\)-smooth integers.
+Since \(s+i\ne s+j\), the ratio is \(\ne1\). Uniquely,
+\[
+(X_i,Y_i)=(gv,hu),\quad(X_j,Y_j)=(gu,hv),\quad
+\Delta=j-i=(u-v)(g-h).
+\]
+For the integral factorization, $vX_j=uX_i$ and $\gcd(u,v)=1$
+give $X_i=gv$, $X_j=gu$ for an integer $g>0$.
+Since $X_iY_i=X_jY_j=N$, one has $vY_i=uY_j$, so
+$Y_i=hu$, $Y_j=hv$ for an integer $h>0$. Exchanging both factor
+orientations replaces the ratio by its reciprocal, so it makes
+$u>v$ whenever the ratio is not one.
+Put \(d=u-v\mid\Delta\), \(T=\Delta/d\), \(w=u+v\),
+\(h=g-T\), \(z=Y_i-X_i=dg-Tu\). Thus
+\(s+i=wg-Tu\), \(K=4uvg(g-T)\).
+For \(k\notin\{i,j\}\), \(\eta=k-i\), expansion of
+\(y_k^2=z^2+2\eta(s+i)+\eta^2\), using \(w^2-d^2=4uv\), gives
+\begin{equation}\label{s13:factor-identity}
+(dz+\eta w)^2-(dy_k)^2=4uv\eta(\eta-\Delta)=C\ne0.
+\end{equation}
+The cancellation is explicit:
+$dz\,w-d^2(s+i)=-2uv\Delta$ and $w^2-d^2=4uv$.
+After expansion, the coefficients of $\eta$ and $\eta^2$ are
+$-4uv\Delta$ and $4uv$, respectively. Since
+$\eta\notin\{0,\Delta\}$, $C$ is nonzero.
+For \(F\in\Z\), \(F\mid C\), put \(G=C/F\); retain
+\begin{equation}\label{s13:reconstruction-values}
+\begin{gathered}
+2d\mid G-F,\qquad g=\frac{F+G-2\eta w+2dTu}{2d^2}\in\Z_{>T},\\
+s=wg-Tu-i>0,\qquad K=4uvg(g-T),
+\end{gathered}
+\end{equation}
+subject to \((s+r)^2-K\in\mathcal S\) for \(0\le r<L\).
+Then \((X_i,Y_i)=(gv,(g-T)u)\),
+\((X_j,Y_j)=(gu,(g-T)v)\), and \(\pi_S(i)=\pi_S(j)\).
+Conversely,
+\(F=dz+\eta w-dy_k\), \(G=dz+\eta w+dy_k\).
+
+For each \(d\mid\Delta\), solve
+\(v/u+d/u=1\) in the units outside \(S\cup\{p:p\mid d\}\).
+The effective unit theorem \cite{EvertseGyory2015} gives finitely many
+\((v/u,d/u)\), hence \(u=d/(d/u)\), \(v=u(v/u)\).
+Retain \(u,v\in\Z_{>0}\), \((u,v)=1\), \(\operatorname{supp}(uv)\subset S\).
+Each \(C\ne0\) has finitely many divisors.
+There are finitely many divisors $d$ of $\Delta$ and finitely many
+row pairs. The unit equation gives a finite list before the divisor
+step starts. The reconstruction and the final square predicates
+therefore terminate, and the two directions above prove completeness.
+\end{proof}
+
+\section{Integer classification}
+
+\begin{lemma}\label{s13:ratios}
+For \(S=\{2,3,5\}\), \(1\le d\le4\), the coprime positive
+\(S\)-smooth solutions of \(u-v=d\) are Table~\ref{s13:ratio-table}.
+\end{lemma}
+
+\begin{table}[htbp]
+\centering
+\caption{Coprime \(\{2,3,5\}\)-smooth pairs, \(u-v=d\).}
+\label{s13:ratio-table}
+\begin{tabular}{@{}cl@{}}
+\toprule
+\(d\)&\((v,u)\)\\
+\midrule
+1&\((1,2),(2,3),(3,4),(4,5),(5,6)\)\\
+ &\((8,9),(9,10),(15,16),(24,25),(80,81)\)\\
+2&\((1,3),(3,5),(25,27)\)\\
+3&\((1,4),(2,5),(5,8),(125,128)\)\\
+4&\((1,5),(5,9)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For \(d=1,2\), write \(uv=Dt^2\), \(D>1\) squarefree and \(S\)-supported.
+For \(D=1\), \(d=1\) gives \(x^2-y^2=1\), \(x,y>0\);
+\(d=2\) gives \((v+1)^2-t^2=1\), \(t>0\): both impossible.
+Use \eqref{s13:pell-substitution}.
+\begin{equation}\label{s13:pell-substitution}
+\begin{array}{c|c|c}
+d&(U,V)&\text{parity}\\ \hline
+1&(2v+1,2t)&U\text{ odd},\ V\text{ even}\\
+2&(v+1,t)&U\text{ even}
+\end{array}
+\end{equation}
+Then \(U^2-DV^2=1\), and
+\(\operatorname{supp}(uv)\subset S\iff\operatorname{supp}V\subset S\).
+Let \(\varepsilon=U_1+V_1\sqrt D>1\) be least. For any positive solution,
+\((U+V\sqrt D)\varepsilon^{-\lfloor\log_\varepsilon(U+V\sqrt D)\rfloor}\)
+is an integral norm-one unit in \([1,\varepsilon)\), hence \(1\).
+Thus \(U_n+V_n\sqrt D=\varepsilon^n\), with
+\[
+(U_{n+1},V_{n+1})=(U_1U_n+DV_1V_n,V_1U_n+U_1V_n).
+\]
+Put \(r_p=\min\{n\ge1:p\mid V_n\}\).
+In \((\F_p[X]/(X^2-D))^\times\), the condition is
+\(\varepsilon^n\in\F_p^\times\), so \(p\mid V_n\iff r_p\mid n\).
+For \(U+V\sqrt D=\varepsilon^{r_p}\), binomial expansion gives
+\(v_p(V_{r_pm})=v_p(V_{r_p})+v_p(m)\):
+for odd \(p\), \(v_p(pU^{p-1}V)=1+v_p(V)\) is strictly least;
+\(p\nmid m\Rightarrow v_p(V_{r_pm})=v_p(V)\).
+For \(p=2\), \(V_2=2UV\), \(2\mid V\Rightarrow2\nmid U\).
+Thus smooth \(V_n\) obey \(V_n\le Bn\),
+\(B=\prod_{p\in S}p^{v_p(V_{r_p})}\).
+Table~\ref{s13:pell} gives \((r_p,e_p=v_p(V_{r_p}),B,n_0)\), with
+\(1+DV^2\notin\mathcal S\) for \(1\le V<V_1\), and \(V_{n_0}>Bn_0\).
+Since \(V_{n+1}>2V_n\), \(V_{n+1}/(n+1)>V_n/n\).
+Hence \(n<n_0\); parity and support give Table~\ref{s13:ratio-table}.
+For completeness, \cref{s13:pell-values} lists every $V_n$ with
+$1\le n<n_0$. The recurrence gives each entry directly. The discarded
+values contain a prime among $7,11,19,31$. The parity condition then
+selects the required pairs from the smooth entries.
+
+\begin{table}[htbp]
+\centering
+\caption{Pell values before the exponential bound excludes all later indices.}
+\label{s13:pell-values}
+\begin{tabular}{@{}rll@{}}
+\toprule
+$D$ & $(V_1,\ldots,V_{n_0-1})$ & $\{2,3,5\}$-smooth values\\
+\midrule
+2 & $2,12,70$ & $2,12$\\
+3 & $1,4,15,56,209$ & $1,4,15$\\
+5 & $4,72$ & $4,72$\\
+6 & $2,20,198$ & $2,20$\\
+10 & $6$ & $6$\\
+15 & $1,8,63,496$ & $1,8$\\
+30 & $2,44$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Pell data; \(V_{n_0}>Bn_0\).}
+\label{s13:pell}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\(D\)&\(U_1\)&\(V_1\)&\((r_2,e_2)\)&\((r_3,e_3)\)&\((r_5,e_5)\)&\(B\)&\(n_0\)\\
+\midrule
+2&3&2&\((1,1)\)&\((2,1)\)&\((3,1)\)&30&4\\
+3&2&1&\((2,2)\)&\((3,1)\)&\((3,1)\)&60&6\\
+5&9&4&\((1,2)\)&\((2,2)\)&\((5,1)\)&180&3\\
+6&5&2&\((1,1)\)&\((3,2)\)&\((2,1)\)&90&4\\
+10&19&6&\((1,1)\)&\((1,1)\)&\((5,1)\)&30&2\\
+15&4&1&\((2,3)\)&\((3,2)\)&\((5,1)\)&360&5\\
+30&11&2&\((1,1)\)&\((3,1)\)&\((5,1)\)&30&3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(d=3\), \(3\nmid uv\).
+If \(v=1\), \((v,u)=(1,4)\); otherwise
+\(\{u,v\}=\{2^a,5^b\}\), \(a,b\ge1\).
+If \(a\le3\) or \(b=1\), \((v,u)\in\{(2,5),(5,8)\}\).
+For \(a\ge4,b\ge2\), the successive reductions are
+\eqref{s13:residue-chain}:
+\begin{equation}\label{s13:residue-chain}
+\begin{array}{c|l}
+8&2^a-5^b=3\\
+16&b\equiv3\pmod4\\
+25&a\equiv7\pmod{20}\\
+17&2^a\equiv8\text{ or }9;\quad8\Rightarrow b\equiv1\pmod{16}\text{ impossible};\\
+ &b\equiv3\pmod{16},\quad a\equiv7\pmod8\\
+257&2^a\equiv128\text{ or }129,\quad5^b\equiv125\text{ or }126.
+\end{array}
+\end{equation}
+Modulo \(257\), the last alternatives have sixteenth powers \(128,225\);
+\(b\equiv3\pmod{16}\) excludes \(126\).
+Since \(5^{128}\equiv-1\pmod{257}\), \(\operatorname{ord}_{257}(5)=256\),
+so \(b\equiv3\pmod{256}\).
+Now \(\operatorname{ord}_{256}(5)\mid64\) gives
+\(2^a=5^b+3\equiv128\pmod{256}\), hence \(a=7,b=3\).
+
+For \(d=4\), \(2\nmid uv\).
+If \(v=1\), \((v,u)=(1,5)\); otherwise \(\{u,v\}=\{3^a,5^b\}\).
+If \(5^b-3^a=4\), then \(2\mid b\) modulo \(3\), and
+\((5^{b/2}-2)(5^{b/2}+2)=3^a\) has positive factors of gcd \(1\), so \(5^{b/2}-2=1\), impossible.
+If \(3^a-5^b=4\), reduction modulo \(5\) gives \(a\equiv2\pmod4\), and
+\((3^{a/2}-2)(3^{a/2}+2)=5^b\) forces \(a=2,b=1\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{s13:integer-main}]
+For \(L\in\{4,5\}\), \(0\le i<j<L\), set \(\Delta=j-i\).
+Choose \(k\notin\{i,j\}\) minimizing \((|(k-i)(k-j)|,k)\)
+lexicographically, and put \(\eta=k-i\).
+For \(d\mid\Delta\), take \((v,u)\) from Table~\ref{s13:ratio-table}; set
+\(T=\Delta/d,w=u+v,C=4uv\eta(\eta-\Delta)\).
+Apply \eqref{s13:reconstruction-values} to every signed \(F\mid C\),
+\(G=C/F\), and retain exactly
+\begin{equation}\label{s13:square-predicate}
+N_r=(s+r)^2-K\ge0,\qquad
+\lfloor\sqrt{N_r}\rfloor^2=N_r\quad(0\le r<L).
+\end{equation}
+Let \(\mathcal D_{ij}\) be the set of triples \((u,v,F)\) with
+\(d=u-v\mid\Delta\), \((v,u)\) in Table~\ref{s13:ratio-table}, and
+\(F\mid C\) a nonzero signed divisor. Write \(\mathcal D'_{ij}\)
+for the subset satisfying \eqref{s13:reconstruction-values}. The row sums are
+\[
+ n_{ij}=\sum_{(u,v,F)\in\mathcal D'_{ij}}1,\qquad
+ \mathcal R_{ij}=\bigcup_{(u,v,F)\in\mathcal D'_{ij}}
+ \{(s,K):\text{\eqref{s13:square-predicate} holds}\}.
+\]
+For each positive divisor \(f\) of \(|C|\), use \(F=f,-f\) and
+\(G=C/F\). For example, \((i,j,k)=(0,1,2)\) and \((v,u)=(1,2)\)
+give \(d=T=1\), \(w=3\), \(C=16\), and \(g=(F+16/F-8)/2\).
+The positive divisors \(1,2,4,8,16\) give respectively
+\(9/2,1,0,1,9/2\); the negative divisors give negative values.
+None belongs to \(\Z_{>1}\). Apply the same substitution to the remaining
+pairs in Table~\ref{s13:ratio-table}. Table~\ref{s13:row-counts} records the
+row sums and retained first coordinates. The corresponding \(K\)'s are
+in Table~\ref{s13:eleven}; for $L=5$ all retained sets are empty.
+Taking unions gives Table~\ref{s13:certificate}.
+The converse of \eqref{s13:factor-identity} proves exhaustiveness.
+Every repeated-profile run determines a row pair, a pair $(v,u)$
+from the complete ratio table, and a signed divisor $F$ of its
+nonzero $C$. It therefore occurs in this finite union. Conversely,
+each retained $(s,K)$ has nonnegative square values, and reconstruction
+gives positive matched factors with the same outside-$S$ profile.
+Thus the union is an equality of sets.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Signed-divisor reconstruction by row pair; dashes denote the empty set or an absent row.}
+\label{s13:row-counts}
+\begin{tabular}{@{}rrr r r l@{}}
+\toprule
+$i$&$j$&$k$&$n_{ij}$ ($L=4$)&$n_{ij}$ ($L=5$)&Retained $s$ ($L=4$)\\
+\midrule
+0&1&2&132&132&246, 1689, 6492, 171384\\
+0&2&1&136&136&246, 1689\\
+0&3&1&220&220&246, 1689, 26161\\
+0&4&1&---&256&---\\
+1&2&0&197&197&246, 1689, 102636\\
+1&3&2&136&136&246, 1689, 3656, 9651\\
+1&4&2&---&220&---\\
+2&3&1&197&197&246, 1689, 6492, 18495,\\
+ &&&&&129683, 300987\\
+2&4&3&---&136&---\\
+3&4&2&---&197&---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Divisor certificate: pairs with \(s>0\), including repetitions.}
+\label{s13:certificate}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\(L\)&\(\Delta=1\)&\(\Delta=2\)&\(\Delta=3\)&\(\Delta=4\)&distinct pairs&retained runs\\
+\midrule
+4&526&272&220&---&419&11\\
+5&723&408&440&256&775&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Put \(r=\#\{p>5:p\mid N\}\).
+Since \(p\mid\gcd(A_i,B_i)\Rightarrow p\mid s+i\),
+\(\#\{i:p\mid\gcd(A_i,B_i)\}\le1\).
+Thus at least \(5-r\) rows are pure, with at most
+\(2^r/2=2^{r-1}\) profiles for \(r\ge1\).
+Now \(1\le r\le2\Rightarrow5-r>2^{r-1}\); \(r=0\) gives one profile.
+For \(r=3\) with pure allocations, \(5>2^{r-1}=4\).
+If \(\sum_{p>5}v_p(N)\le3\), either \(r\le2\), or
+\(r=3\) and \(v_p(N)=1\), hence purity.
+Finally \((s,K)=(246,60480)\), with roots \((6,23,32,39)\), has
+\(K=2^6 3^3 5\cdot7\), and \(7\nmid246\cdot247\cdot248\cdot249\).
+Thus length four is sharp.
+\end{proof}
+
+\section{Rings of \texorpdfstring{\(S\)}{S}-integers}
+
+\begin{theorem}\label{s13:number-field}
+Let \(F\) be a number field, \(R=\mathcal O_{F,\Sigma}\), and fix distinct
+\(\lambda_0,\ldots,\lambda_{L-1}\in R\). Consider
+\begin{equation}\label{s13:spaced}
+y_m^2=(s+\lambda_m)^2-K,\qquad
+s,K,y_m\in R,\quad K\ne0.
+\end{equation}
+Use unordered outside-\(\Sigma\) profiles of
+\(X_m=(s+\lambda_m-y_m)/2\), \(Y_m=(s+\lambda_m+y_m)/2\).
+For \(L\ge5\), repeated-profile runs form an effectively computable
+finite set. For \(L=4\), the sole exception is matched ratio \(-1\) with
+\begin{equation}\label{s13:reflection}
+\lambda_i+\lambda_j=\lambda_k+\lambda_l.
+\end{equation}
+Its parameterization is \eqref{s13:reflection-parameter}; it is infinite
+if \(2\in R^\times\), \(\#R^\times=\infty\).
+\end{theorem}
+\begin{proof}
+Enlarge \(\Sigma\) above \(2\); retain original integrality afterward. Orient matched rows with \(r=X_j/X_i\in R^\times\).
+Then \(Y_j=Y_i/r\) and
+\(\Delta=\lambda_j-\lambda_i=(r-1)(X_i-Y_i/r)\ne0\).
+Thus \(r\ne1\),
+\(r,r-1\in\mathcal O_{F,\Sigma\cup\operatorname{supp}\Delta}^{\times}\).
+At a place outside this enlarged set, $X_i-Y_i/r$ is integral and
+$v(\Delta)=0$. The product identity therefore forces $v(r-1)=0$.
+The unit equation applies to $(r,1-r)$, including negative and
+nonreal ratios.
+The effective unit theorem gives \(\#\{r\}<\infty\).
+Fix one; set \(d=r-1,T=\Delta/d,w=r+1,g=X_i\). Then
+\[
+Y_i=r(g-T),\qquad s+\lambda_i=wg-rT,\qquad K=4rg(g-T).
+\]
+For \(t=\lambda_k-\lambda_i\notin\{0,\Delta\}\),
+\begin{equation}\label{s13:quadratic}
+(dy_k)^2=P_t(g):=(d^2g-drT+tw)^2-C_t,\qquad C_t=4rt(t-\Delta)\ne0.
+\end{equation}
+Here \(\operatorname{disc}P_t\ne0\), and for \(t\ne u\),
+\(P_t=P_u\iff w=0,\ t+u=\Delta\).
+Thus \(\#\{P_t\}\ge2\), except at \(L=4,r=-1\) under
+\eqref{s13:reflection}.
+
+If their roots are disjoint, \(P_tP_u\) is a separable quartic and
+\(Z^2=P_t(g)P_u(g)\).
+The effective hyperelliptic theorem \cite{BercesEvertseGyory2013} gives
+\(\#\{(x,y)\in R^2:f(x)=by^2\}<\infty\) for
+\(\operatorname{disc}f\ne0\), \(\deg f\ge3\), \(b\ne0\).
+Apply it to \(f=P_tP_u,b=1\); recover \((g,s,K)\), then all rows.
+
+Otherwise \(\deg(P_t-P_u)=1\) gives the common root \(a\in F\).
+Write \(P_t=d^4(g-a)(g-b)\), \(P_u=d^4(g-a)(g-c)\),
+with \(a,b,c\in F\) pairwise distinct. Check \(g=a\) directly. For \(g\ne a\), set
+\(U=dy_k/(d^2(g-a))\), \(V=dy_l/(d^2(g-a))\). Then
+\[
+U^2=\frac{g-b}{g-a},\quad V^2=\frac{g-c}{g-a},\quad
+(c-a)U^2-(b-a)V^2=c-b.
+\]
+Projection from \((1,1)\) gives \(C\simeq\mathbf P^1\).
+For \(g=a+(a-b)/(U^2-1)\), \(\operatorname{Pole}(g)=\{(\pm1,\pm1)\}\).
+Send three poles to \(0,1,\infty\); then \(g=A(q)/B(q)\),
+\((A,B)=1\), \(B(0)=B(1)=0\), \(A(0)A(1)\ne0\), \(\deg A>\deg B\).
+Enlarge \(\Sigma\) for coefficients and relevant leading/constant units.
+Outside it,
+\[
+v(q)>0\ \text{or}\ v(q-1)>0\ \text{or}\ v(q)<0
+\quad\Longrightarrow\quad v(g)<0.
+\]
+For the first two, \(v(A(q))=0<v(B(q))\); for the third,
+\(v(g)=(\deg A-\deg B)v(q)<0\).
+Hence \(q,1-q\in R^\times\); effective unit finiteness applies.
+Each value of $q$ determines $g$, and each coordinate square has at
+most two roots. Restoring the original integrality and $K\ne0$
+therefore leaves a finite effective list. The separately treated
+branch values also contribute only finitely many possibilities.
+
+For \(r=-1\), \(s=-(\lambda_i+\lambda_j)/2\).
+Put \(B_0=(s+\lambda_i)^2-(s+\lambda_k)^2\ne0\).
+Factoring \(y_i^2-y_k^2=B_0\) gives exactly
+\begin{equation}\label{s13:reflection-parameter}
+UV=B_0,\quad y_i=(U+V)/2,\quad y_k=(V-U)/2,\quad
+ y_j^2=y_i^2,\quad y_l^2=y_k^2,\quad K=(s+\lambda_i)^2-y_i^2,
+\end{equation}
+with original integrality, \(K\ne0\), and independent root signs.
+Reflected pairs satisfy \(\{X_j,Y_j\}=\{-X_i,-Y_i\}\);
+orienting them gives ratio \(-1\).
+The bounds \(0\le v(U)\le v(B_0)\), \(v\notin\Sigma\), give finitely
+many \(R^\times\)-orbits. If \(2\in R^\times\) and
+\(\#R^\times=\infty\), take \((U,V)=(B_0\varepsilon,\varepsilon^{-1})\).
+Fixed \(K\) fixes \((U+B_0/U)^2\), hence at most four \(U\).
+Therefore \(\#\{K\ne0\}=\infty\).
+\end{proof}
+
+\section{Fixed-ratio curves}
+
+\begin{theorem}\label{s13:genus}
+Fix a number field \(F\), distinct offsets, and
+\(r\in F\setminus\{0,1\}\). Put
+\(C_r:\ z_t^2=P_t(g)\ (t\notin\{0,\Delta\})\), over the remaining offsets.
+Let \(\Omega_r\) be the union of roots of the remaining \(P_t\),
+\(B=|\Omega_r|\), and \(m\) the \(\F_2\)-rank of their root-incidence
+vectors. Every smooth projective normalization \(\widetilde C\) of a component
+of \(C_r\) has degree \(2^m\) over
+\(\mathbf P^1_g\), with \(2^m\) rational unramified points above infinity, and
+\begin{equation}\label{s13:genus-formula}
+g(\widetilde C)=1+2^{m-2}(B-4).
+\end{equation}
+For \(L\ge7\), the \(F\)-rational runs at fixed ratio are finite; seven
+is sharp, even for consecutive rational offsets.
+For \(\lambda_i=a+ib\), \(a,b\in\Q\), \(b\ne0\),
+\[
+\begin{aligned}
+L=5,\ r\in\Q\setminus\{0,\pm1\}&\Rightarrow g=5,\\
+L=6,\ r\in F\setminus\{0,\pm1\}&\Rightarrow\#\widetilde C(F)<\infty.
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Put \(A=d^2g-drT\). Then
+\begin{equation}\label{s13:offset-polynomial}
+P_t(g)=A^2+(2Aw+4r\Delta)t+d^2t^2.
+\end{equation}
+For \(\epsilon_t\in\F_2\),
+\(\prod_tP_t^{\epsilon_t}\in F(g)^{\times2}\iff
+\sum_t\epsilon_t1_{\{P_t=0\}}=0\): root valuations give necessity;
+even valuations and square leading coefficient give a Galois-invariant
+monic square root. A basis gives a geometrically connected \(2^m\)-cover;
+dependent roots give isomorphic components indexed by signs. Let \(D_t\) be the smooth projective model of \(z^2=P_t(g)\).
+\Cref{s13:cover-diagram} records \(F(g)(\sqrt{P_t})\):
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+\widetilde C\arrow[r,"2^{m-1}"]\arrow[dr,"2^m"']&
+D_t\arrow[d,"2"]\\
+&\mathbf P^1_g.
+\end{tikzcd}
+\)
+\caption{Quadratic subcover of the multiquadratic curve; arrow labels denote degrees.}
+\label{s13:cover-diagram}
+\end{figure}
+At branch roots, \(\overline F[[z]]^\times\subset\overline F((z))^{\times2}\),
+so \(e=2\). At infinity,
+\(P_t=d^4g^2(1+O(g^{-1}))\in F((1/g))^{\times2}\),
+hence \(2^m\) rational points with \(e=1\). Riemann--Hurwitz gives
+\(2g-2=-2\cdot2^m+B2^{m-1}\), proving \eqref{s13:genus-formula}.
+At each geometric branch point there are $2^{m-1}$ points above it,
+each with ramification index two. Their contribution is $2^{m-1}$;
+the $B$ branch points give the second term. Every radicand is a
+square in $F((1/g))$, so the fiber at infinity consists of $2^m$
+$F$-rational unramified points.
+
+Since \(\deg_tP_t(g)=2\),
+\(\#\{t:P_t(a)=0\}\le2\); hence \(2B\ge2(L-2)\).
+For \(L\ge7\), \(B\ge5\), \(g\ge2\); Faltings \cite{Faltings1983}
+gives finiteness on each component. Branch fibers are finite too.
+
+For \(\lambda_i=a+ib\), replace \((s,y,K)\) by
+\(((s+a)/b,y/b,K/b^2)\); the ratio and genus are unchanged.
+Thus take \(\lambda_i=i\), with matched \(i<j\);
+exchanging the matched rows sends \((r,g)\) to \((r^{-1},rg)\).
+For \(r\ne-1\), a shared root of \(P_t,P_u\) lies in \(\Q(r)\),
+since \(\deg(P_t-P_u)=1\). At that root,
+\begin{equation}\label{s13:shared-root-squares}
+tu=(A/d)^2,\qquad(t-\Delta)(u-\Delta)=((A+\Delta w)/d)^2.
+\end{equation}
+For \(L=5\), \(r\in\Q\setminus\{0,\pm1\}\), these are rational squares,
+and the offsets lie in \([-3,4]\setminus\{0,\Delta\}\).
+For distinct \(t,u\), \(tu\in\Q_{>0}^2\) forces
+\(\{t,u\}=\{1,4\}\), \(i=0\), \(\Delta\in\{2,3\}\);
+then \((t-\Delta)(u-\Delta)<0\). Thus \(B=6,m=3,g=5\).
+
+For \(L=6\), \(r\in F\setminus\{0,\pm1\}\), four distinct quadratics
+have eight root incidences; each root belongs to at most two.
+If \(B=4\), their root pairs form a simple graph with four vertices,
+four edges, and all vertex degrees two. Thus it is a four-cycle;
+so is the graph whose vertices are offsets and whose edges denote a shared root.
+For neighbors \(u,v\) of \(t\), the two
+shared-root \(A\)-coordinates are
+\(-[4r\Delta+d^2(t+u)]/(2w)\),
+\(-[4r\Delta+d^2(t+v)]/(2w)\).
+Their sum is \(-2tw\), giving
+\(8r\Delta+d^2(u+v)=(4w^2-2d^2)t\).
+Opposite offsets are distinct and have the same neighbors. Subtraction gives
+\[
+4w^2-2d^2=0\Rightarrow r^2+6r+1=0,
+\qquad d^2=-8r,\quad w^2=-4r,\quad u+v=\Delta.
+\]
+Hence \(\Q(r)\subset\R\), and \eqref{s13:shared-root-squares} gives
+\(tu>0\) on every edge. Connectedness makes all four offsets have the
+same sign. Opposite pairs sum to \(\Delta=j-i>0\), so they are positive.
+Also
+\[
+\sum_{k\notin\{i,j\}}(k-i)=15-5i-j=2\Delta
+\Rightarrow i+j=5.
+\]
+If \(i>0\), the remaining offset \(-i<0\), a contradiction.
+Thus \((i,j)=(0,5)\), and the remaining offsets are \(1,2,3,4\).
+The neighbors of \(1\) sum to \(5\), so they are \(2,3\).
+For any edge \(\{t,u\}\), its shared-root coordinate satisfies
+\[
+A=-\frac{4r\Delta+d^2(t+u)}{2w},\quad
+A^2=d^2tu
+\quad\Rightarrow\quad(\Delta-2(t+u))^2=8tu.
+\]
+The edge \(\{1,2\}\) would give \(1=16\). Therefore \(B\ge5\),
+and Faltings applies.
+
+For sharpness, take offsets \(0,\ldots,5\), \(s=-5/2\), \(r=-1\)
+on reflected rows, and \(E:Y^2=X(X+2)(X+6)\).
+The good reductions satisfy \(\#E(\F_5)=8\), \(\#E(\F_7)=12\).
+Prime-to-characteristic torsion injectivity \cite[Chapter~VII]{SilvermanAEC} gives
+\(\#E(\Q)_{\mathrm{tors}}\mid4\), exhausted by \(E[2]\);
+thus \(P=(2,8)\) is nontorsion. For roots \(e,e',e''\), the tangent
+formula on the translated cubic gives
+\[
+X(2Q)-e=\left(\frac{(X(Q)-e)^2-(e-e')(e-e'')}{2Y(Q)}\right)^2.
+\]
+Hence \(X_n=x(2nP)\), \(X_n+2\), \(X_n+6\) are squares.
+For \(n,m\ge1\), \(X_n=X_m\Rightarrow2nP=\pm2mP\Rightarrow n=m\).
+For \(K=1/4-X_n\), the six values are
+\((X_n+6,X_n+2,X_n,X_n,X_n+2,X_n+6)\).
+At most one \(K=0\); reflected factors have ratio \(-1\).
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\bibitem{BercesEvertseGyory2013}
+A.~B\'erczes, J.-H.~Evertse, and K.~Gy\H{o}ry,
+\emph{Effective results for hyper- and superelliptic equations over number fields},
+Publ. Math. Debrecen \textbf{82} (2013), 727--756.
+\url{https://arxiv.org/abs/1301.7168}.
+
+\bibitem{EvertseGyory2015}
+J.-H.~Evertse and K.~Gy\H{o}ry,
+\emph{Unit Equations in Diophantine Number Theory},
+Cambridge Studies in Advanced Mathematics, vol.~146,
+Cambridge University Press, Cambridge, 2015.
+
+\bibitem{Faltings1983}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern},
+Invent. Math. \textbf{73} (1983), 349--366;
+erratum, \textbf{75} (1984), 381.
+
+\bibitem{SilvermanAEC}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, New York, 2009.
+
+\bibitem{Xiao2025}
+S.~Y.~Xiao, \emph{Hilbert's tenth problem for systems of diagonal quadratic forms, and B\"uchi's problem},
+preprint, arXiv:2412.16740v3, 2025.
+\url{https://arxiv.org/abs/2412.16740v3}.
+\end{thebibliography}
+\end{document}

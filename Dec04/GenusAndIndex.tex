@@ -1,0 +1,677 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+% ----------------------------------------------------------------------
+% 1. Page geometry and typography
+% ----------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+% Preserve the native AMS article structure, theorem styles, proof marks,
+% list spacing, and captions. Use page numbers only, with no running heads.
+\pagestyle{plain}
+
+% Keep the title close to the body size; retain the other template settings.
+% Reduce the extra space above the native AMS title.
+% Move the date from the AMS administrative footnote to the title block.
+% The ordinary \date command remains the single source of the date.
+\usepackage{etoolbox}
+\usepackage{textcase}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+% ----------------------------------------------------------------------
+% 2. Mathematics, figures, tables, diagrams
+% ----------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+% Keep the native tikz-cd math-style arrowheads for commutative diagrams.
+% Optional packages (uncomment only when needed):
+% \usepackage{enumitem}
+% \usepackage{placeins}
+% \usepackage{csquotes}
+
+% ----------------------------------------------------------------------
+% 3. Article metadata (edit before writing)
+% ----------------------------------------------------------------------
+\newcommand{\PaperTitle}{Index and Covering Genus}
+\newcommand{\PaperShortTitle}{Index and Covering Genus}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 4, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+% ----------------------------------------------------------------------
+% 4. Hyperlinks and references (cleveref must follow hyperref)
+% ----------------------------------------------------------------------
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Right-hand equation numbers; reset at each section.
+\numberwithin{equation}{section}
+% Optional: number figures and tables within sections, too.
+% \numberwithin{figure}{section}
+% \numberwithin{table}{section}
+
+% ----------------------------------------------------------------------
+% 5. Theorems (AMS styles; one counter per section)
+% ----------------------------------------------------------------------
+% Alias counters preserve distinct names in cleveref while sharing the
+% theorem sequence, e.g. Definition 2.1, Lemma 2.2, Theorem 2.3.
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+% ----------------------------------------------------------------------
+% 6. Common mathematical notation (extend as needed)
+% ----------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+% Use \norm{x} for ordinary size, or \norm*{\frac{x}{y}} for automatic size.
+
+% ======================================================================
+% DOCUMENT
+% ======================================================================
+
+% Additional mathematical notation.
+% The geometry papers use only macros supplied by the AMS template.
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let $K$ be an infinite field of characteristic different from two, and
+let $X/K$ be a smooth proper geometrically integral curve of genus one.
+If $I(X)$ is its index, the genera $g\ge2$ of smooth proper
+geometrically integral curves admitting a nonconstant map to $X$ are
+exactly $1+I(X)\Z_{\ge1}$. Every permitted genus is attained by a
+separable double cover. The determinant of the integral pushforward
+gives the obstruction; a geometrically reduced section of a square
+line bundle gives attainment. Over number fields, locally soluble
+torsors satisfy $I(X)=\operatorname{ord}[X]$. Hence bounded covering
+genus for the locally soluble torsors of a fixed elliptic curve is
+equivalent to finiteness of its Tate--Shafarevich group.
+\end{abstract}
+
+\maketitle
+
+\section{Index and covering genus}\label{sec:s16}
+
+Unless stated otherwise, $K$ is infinite and $\operatorname{char}K\ne2$.
+A curve is smooth, proper, and geometrically integral over its field
+of definition. Its genus is $g(X)=\dim_K H^1(X,\mathcal O_X)$.
+For a curve $X$ of genus one, we determine the genera of curves
+$Y$ with a nonconstant $K$-morphism $Y\to X$.
+The answer is an arithmetic progression determined by the degrees
+of the closed points of $X$.
+
+Write $X^{(1)}$ for those closed points and $K(P)$ for the residue
+field of $P$. The index and divisor group are
+\begin{equation}\label{s16:index}
+ I(X)=\gcd_{P\in X^{(1)}}[K(P):K],\qquad
+ \operatorname{Div}(X)=\bigoplus_{P\in X^{(1)}}\Z[P],\qquad
+ \deg\operatorname{Div}(X)=I(X)\Z.
+\end{equation}
+Here $\deg(\sum_P b_PP)=\sum_P b_P[K(P):K]$.
+The group $\operatorname{Pic}(X)$ consists of line bundles up to
+isomorphism, with tensor product as its operation. A nonzero rational
+section of a line bundle $L$ gives a divisor $D$ with
+$L\simeq\mathcal O_X(D)$. Since principal divisors have degree zero,
+$\deg L:=\deg D$ is well defined and belongs to $I(X)\Z$.
+
+Degree-two maps also occur in Sharif's period-and-index
+constructions \cite[Proposition~3.1]{Sharif2018}.
+Here the target $X/K$ is fixed. The determinant of a finite
+pushforward gives a necessary congruence, and a square line bundle
+realizes every term of that congruence.
+
+\begin{theorem}\label{s16:main}
+Let $g(X)=1$, $I=I(X)$, and $g\in\Z_{\ge2}$. Then
+\[
+ \begin{aligned}
+ &\exists\,f:Y\to X\text{ nonconstant with }g(Y)=g\\
+ &\qquad\Longleftrightarrow I\mid g-1\\
+ &\qquad\Longleftrightarrow
+ \exists\,f:Y\to X\text{ separable of degree two with }g(Y)=g.
+ \end{aligned}
+\]
+Consequently,
+\begin{equation}\label{s16:minimal}
+ G(X):=\min\{g(Y)\ge2:\exists\,f:Y\to X\text{ nonconstant}\}=1+I.
+\end{equation}
+\end{theorem}
+
+\subsection{The integral obstruction}
+
+The next statement holds over every field; the morphism need not
+be separable. For a vector bundle $V$ of rank $n$, its determinant
+is the line bundle $\det V=\bigwedge^nV$.
+
+\begin{lemma}\label{s16:determinant}
+Let $K$ be any field. For a nonconstant morphism $f:Y\to X$ of
+curves, put $n=[K(Y):K(X)]$. Then $f_*\mathcal O_Y$ is locally
+free of rank $n$, and
+\begin{equation}\label{s16:det-degree}
+ \deg\det(f_*\mathcal O_Y)=1-g(Y)-n(1-g(X)).
+\end{equation}
+In particular,
+\begin{equation}\label{s16:general-congruence}
+ g(Y)-1\equiv n(g(X)-1)\pmod{I(X)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The image of the proper morphism $f$ is closed. It has dimension one
+because $f$ is nonconstant, so it is all of $X$. Every fibre has
+dimension zero: a positive-dimensional fibre would contain the
+integral curve $Y$ and make $f$ constant. Thus $f$ is proper and
+quasi-finite, hence finite.
+
+Set $V=f_*\mathcal O_Y$. Its stalk at a closed point $P$ embeds in
+$K(Y)$. Multiplication by a nonzero element of the discrete valuation
+ring $\mathcal O_{X,P}$ is therefore injective on $V_P$.
+A finite torsion-free module over a discrete valuation ring is free.
+Its rank is the dimension of its generic fibre, namely
+$\dim_{K(X)}K(Y)=n$. Hence $V$ is locally free of rank $n$.
+
+For completeness, the vector-bundle Riemann--Roch formula follows
+from the line-bundle formula. Choose a line in the generic fibre of
+$V$ and saturate its intersection with $V$. The resulting subsheaf
+is a line bundle, and its quotient is torsion-free, hence locally
+free on the smooth curve. Repeating this step gives line-bundle
+quotients $A_1,\ldots,A_n$ in a filtration of $V$. Additivity of
+Euler characteristic and multiplicativity of determinants give
+\[
+ \begin{aligned}
+ \chi(X,V)&=\sum_{j=1}^n\chi(X,A_j),&
+ \det V&\simeq\bigotimes_{j=1}^nA_j,\\
+ \chi(X,V)&=\deg\det V+n(1-g(X)),&&
+ \end{aligned}
+\]
+where $\chi(X,F)=\dim_KH^0(X,F)-\dim_KH^1(X,F)$ and the last
+line uses Riemann--Roch \cite[Chapter~IV, Section~1]{Hartshorne1977}.
+Since $f$ is finite, $R^if_*\mathcal O_Y=0$ for $i>0$, so
+\[
+ 1-g(Y)=\chi(Y,\mathcal O_Y)=\chi(X,V)
+       =\deg\det V+n(1-g(X)).
+\]
+This proves \eqref{s16:det-degree}. The degree of $\det V$ belongs
+to $I(X)\Z$, and rearrangement gives
+\eqref{s16:general-congruence}.
+\end{proof}
+
+For $g(X)=1$, the determinant gives $I(X)\mid g(Y)-1$.
+The canonical-divisor degree alone gives only
+$I(X)\mid2(g(Y)-1)$, by pushing that divisor from $Y$ to $X$.
+
+\subsection{Attainment by double covers}
+
+A zero divisor is geometrically reduced if each of its points has
+multiplicity one after extension to an algebraic closure $\bar K$.
+
+\begin{lemma}\label{s16:reduced-section}
+Suppose $K$ is infinite, $\operatorname{char}K\ne2$, and $g(X)=1$.
+If $M\in\operatorname{Pic}(X)$ has degree $d>0$, then some
+$s\in H^0(X,M^{\otimes2})$ has a geometrically reduced zero divisor
+of degree $2d$.
+\end{lemma}
+\begin{proof}
+Put $L=M^{\otimes2}$, $N=\deg L=2d$, and $W=H^0(X,L)$.
+A nonzero differential on a genus-one curve has an effective zero
+divisor of degree $2g(X)-2=0$. It has no zero, so
+$\omega_X\simeq\mathcal O_X$. Riemann--Roch and Serre duality give,
+for every positive-degree line bundle $A$,
+\[
+ H^1(X,A)\simeq H^0(X,A^{-1})^\vee=0,\qquad
+ \dim_KH^0(X,A)=\deg A.
+\]
+The vanishing follows because a nonzero section of a negative-degree
+line bundle would have an effective divisor of negative degree.
+The same formulas hold on $X_{\bar K}$, and cohomology commutes
+with the field extension. In particular, $\dim_KW=N$.
+
+First let $N=2$. For each $P\in X(\bar K)$, the line bundle
+$L_{\bar K}(-P)$ has degree one, so its first cohomology vanishes.
+The sequence for evaluation at $P$ gives a surjection
+$W\otimes_K\bar K\to L|_P$. Thus the complete linear system of
+$L$ has no base point. Any $K$-basis $s_0,s_1$ of $W$ defines
+\[
+ \phi=[s_0:s_1]:X\to\mathbb P^1_K,\qquad
+ \phi^*\mathcal O(1)=L,\qquad \deg\phi=2.
+\]
+A nontrivial inseparable degree is a power of the characteristic.
+Since $\operatorname{char}K\ne2$, this degree-two map is separable.
+Its geometric branch locus is finite. Choose $\lambda\in K$ outside
+that locus; this is possible because $K$ is infinite. Then
+$s=s_0-\lambda s_1$ vanishes on the reduced fibre
+$\phi^{-1}([\lambda:1])$.
+
+Now let $N\ge4$. For $P\in X(\bar K)$, let
+$\mathfrak m_P$ be its maximal ideal and write
+$L|_{2P}:=L\otimes\mathcal O_{X_{\bar K},P}/\mathfrak m_P^2$.
+This is a two-dimensional $\bar K$-vector space. The exact sequence
+\[
+ 0\longrightarrow L_{\bar K}(-2P)\longrightarrow L_{\bar K}
+ \longrightarrow L|_{2P}\longrightarrow0
+\]
+and $\deg L(-2P)=N-2>0$ show that evaluation
+$W\otimes_K\bar K\to L|_{2P}$ is surjective. Its kernel has
+dimension $N-2$.
+Let $\mathbb P(W)$ parametrize one-dimensional subspaces of $W$.
+The incidence variety
+\[
+ Z=\{(P,[s])\in X\times\mathbb P(W):s|_{2P}=0\}
+\]
+is defined by the value and first-order term of a section in a local
+parameter. These equations are unchanged by a change of frame or
+parameter, so they define a closed subscheme over $K$.
+Its geometric fibre over $P$ is $\mathbb P^{N-3}$; therefore
+\[
+ \dim Z_{\bar K}=1+(N-3)=N-2
+ <N-1=\dim\mathbb P(W).
+\]
+Projection to $\mathbb P(W)$ is proper because $X$ is proper.
+Its image is consequently a proper closed subset. The complementary
+open subset $U\subset\mathbb P(W)$ parametrizes sections with no
+double zero over $\bar K$. Since $K$ is infinite,
+$\mathbb P(W)(K)$ is Zariski dense: a nonzero polynomial cannot
+vanish at every point of affine space over an infinite field.
+Thus $U(K)\ne\varnothing$. Choose a representative $s\in W$ of
+such a point. Its zero divisor is geometrically reduced and has
+degree $\deg L=2d$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{s16:main}]
+The determinant congruence proves necessity, and a degree-two
+morphism is nonconstant. It remains to construct the double cover
+when $g-1=aI$, $a\in\Z_{\ge1}$.
+The equality $\deg\operatorname{Div}(X)=I\Z$ gives finitely many
+closed points $P_j$ and integers $b_j$ such that
+\[
+ D=\sum_jb_jP_j,\qquad \deg D=\sum_jb_j[K(P_j):K]=I.
+\]
+Put $M=\mathcal O_X(aD)$, so $\deg M=aI>0$, and choose
+$s\in H^0(X,M^{\otimes2})$ by \cref{s16:reduced-section}.
+
+Define an $\mathcal O_X$-algebra
+\[
+ \mathcal A=\mathcal O_X\oplus M^{-1},\qquad
+ M^{-1}\otimes M^{-1}\xrightarrow{\ s\ }\mathcal O_X,\qquad
+ Y=\operatorname{Spec}_X\mathcal A.
+\]
+The first summand contains the unit; the displayed map specifies
+multiplication on the second summand. A local frame of $M$ writes
+this algebra as $\mathcal O_X[z]/(z^2-s)$. Hence
+$f:Y\to X$ is finite flat of rank two and is proper.
+For a line bundle $A$, write
+$\mathbf V(A)=\operatorname{Spec}_X(\operatorname{Sym}A^\vee)$.
+Figure~\ref{s16:cover-square} records the same construction.
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ Y\arrow[r]\arrow[d,"f"']&
+ \mathbf V(M)\arrow[d,"v\mapsto v^{\otimes2}"]\\
+ X\arrow[r,"s"']&\mathbf V(M^{\otimes2}).
+\end{tikzcd}
+\)
+\caption{The cover is the pullback of the squaring map along the section $s$.
+Its points are local square roots of $s$.}
+\label{s16:cover-square}
+\end{figure}
+
+We check smoothness over $\bar K$. Away from the zero divisor of
+$s$, the element $z$ is invertible, so $2z$ is invertible and the
+cover is \emph{\'etale}. At a zero of $s$, choose a local parameter
+$t$ and write $s=tu$ with $u$ a unit. At the point $t=z=0$,
+\[
+ \left.\frac{\partial(z^2-tu)}{\partial t}\right|_{t=z=0}=-u(P)\ne0.
+\]
+Thus the local equation is smooth there as well. This proves
+geometric smoothness.
+
+The zero divisor has positive degree. Choose one of its geometric
+points $P$ and a rational frame $e$ of $M_{\bar K}$ that is regular
+and nonzero at $P$. Write $s=\eta e^{\otimes2}$. Then
+$v_P(\eta)=1$, whereas every square in $\bar K(X)^\times$ has even
+valuation. Hence $T^2-\eta$ is irreducible and separable over
+$\bar K(X)$. Its quotient is the geometric generic function field
+of $Y$. On each affine open of $X_{\bar K}$, the algebra
+$\mathcal A_{\bar K}$ is locally free, hence torsion-free, and
+injects into this field. It is therefore a domain. These affine
+opens show that $Y_{\bar K}$ is integral.
+
+Finally,
+$f_*\mathcal O_Y=\mathcal O_X\oplus M^{-1}$ gives
+$\det(f_*\mathcal O_Y)=M^{-1}$. Applying
+\eqref{s16:det-degree} with $g(X)=1$ yields
+\[
+ 1-g(Y)=\deg M^{-1}=-aI,\qquad g(Y)=1+aI=g.
+\]
+This proves the equivalences and the minimum $G(X)=1+I$.
+\end{proof}
+
+\begin{example}[A finite-field boundary]\label{s16:finite-field}
+The infinite-field condition cannot be omitted from the double-cover
+assertion. Over $\F_3$, let $E:y^2=x^3-x$ with origin $O$.
+Then $E(\F_3)=\{O,(0,0),(1,0),(2,0)\}=E[2](\F_3)$.
+Every degree-one line bundle $M$ is $\mathcal O_E(P)$ for a unique
+$P\in E(\F_3)$, by Riemann--Roch. Since $2(P-O)=0$ in
+$\operatorname{Pic}^0(E)$,
+$M^{\otimes2}\simeq\mathcal O_E(2O)$.
+The space $H^0(E,\mathcal O_E(2O))$ has basis $1,x$.
+All its rational projective sections have double zero divisors,
+as Table~\ref{s16:finite-fibres} shows.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Section & $1$ & $x$ & $x-1$ & $x-2$\\
+\midrule
+Zero divisor in $|2O|$ & $2O$ & $2(0,0)$ & $2(1,0)$ & $2(2,0)$\\
+\bottomrule
+\end{tabular}
+\caption{Every $\F_3$-rational fibre of the degree-two map $x:E\to\mathbb P^1$ is ramified.}
+\label{s16:finite-fibres}
+\end{table}
+If a smooth genus-two curve admitted a degree-two map to $E$, the
+trace map, divided by two, would split its pushforward as
+$\mathcal O_E\oplus M^{-1}$. The determinant formula would give
+$\deg M=1$. A trace-zero local generator satisfies $z^2=s$;
+its multiplication therefore defines a nonzero global section of
+$M^{\otimes2}$. A zero of multiplicity at least two makes both
+partial derivatives vanish at $t=z=0$ after base change, which
+contradicts smoothness. The table excludes every possible section.
+\end{example}
+
+\subsection{Locally soluble torsors}
+
+Let now $K$ be a number field and $E/K$ an elliptic curve.
+An $E$-torsor is a curve with an action of $E$ that becomes free
+and transitive on geometric points. Such torsors are classified by
+$H^1(K,E):=H^1(\operatorname{Gal}(\bar K/K),E(\bar K))$.
+The Tate--Shafarevich group is
+\[
+ \operatorname{Sha}(E/K)=\ker\!\left(H^1(K,E)\to\prod_vH^1(K_v,E)\right),
+\]
+where $v$ runs over all places of $K$ and $K_v$ is the completion.
+A torsor $X$ represents a class $\xi$ in this group precisely when
+$X(K_v)\ne\varnothing$ for every $v$.
+Its period is $d=\operatorname{ord}(\xi)$, with $\operatorname{ord}(0)=1$.
+Every torsor class has finite order: a finite extension containing a
+closed point kills the class, and restriction followed by
+corestriction is multiplication by that extension degree.
+
+Write $\operatorname{Pic}^a_{X/K}$ for the degree-$a$ component of
+the Picard scheme. Its $K$-points are Galois-invariant geometric
+line-bundle classes; they need not be line bundles defined over $K$.
+The distinction is measured by the Brauer group
+$\operatorname{Br}(S)=H^2_{\mathrm{\acute et}}(S,\mathbb G_m)_{\mathrm{tors}}$,
+where $\mathbb G_m$ is the sheaf of invertible regular functions.
+The following period--index equality is due to Cassels
+\cite[Theorem~1.3]{Cassels1962}.
+
+\begin{proposition}\label{s16:period-index}
+For a locally soluble $E$-torsor $X/K$ of period $d$,
+\begin{equation}\label{s16:period-genus}
+ I(X)=d,\qquad G(X)=1+d.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose $o\in X(\bar K)$ and put $c_\sigma=\sigma(o)-o\in E(\bar K)$.
+The identity $c_{\sigma\tau}=c_\sigma+\sigma(c_\tau)$ shows that
+$(c_\sigma)$ is a cocycle representing $\xi$.
+Using $o$ as origin, a degree-$a$ divisor class is represented in
+$E(\bar K)$ by the sum of its points with multiplicities. Under
+$\sigma$, this coordinate changes as
+\[
+ \sum_i n_i(x_i-o)\longmapsto
+ \sigma\!\left(\sum_i n_i(x_i-o)\right)+a c_\sigma,\qquad
+ \sum_i n_i=a.
+\]
+Thus the torsor $\operatorname{Pic}^a_{X/K}$ has class $a\xi$.
+In particular,
+\begin{equation}\label{s16:pic-period}
+ \operatorname{Pic}^a_{X/K}(K)\ne\varnothing
+ \quad\Longleftrightarrow\quad a\xi=0.
+\end{equation}
+For a closed point $P$ of degree $e$, the line bundle
+$\mathcal O_X(P)$ gives such a point in degree $e$.
+Therefore $d\mid e$ for every closed point and $d\mid I(X)$.
+
+Conversely, $d\xi=0$ supplies
+$\alpha\in\operatorname{Pic}^d_{X/K}(K)$ by \eqref{s16:pic-period}.
+The descent sequence is exact and compatible with field extension:
+\begin{equation}\label{s16:picard-brauer}
+ 0\longrightarrow\operatorname{Pic}(X)\longrightarrow
+ \operatorname{Pic}_{X/K}(K)\xrightarrow{\delta}
+ \operatorname{Br}(K)\longrightarrow\operatorname{Br}(X).
+\end{equation}
+This is the low-degree sequence for Picard descent
+\cite{ColliotSkorobogatov2021}. Concretely, isomorphisms between
+Galois conjugates of a line bundle representing $\alpha$ may fail the
+cocycle condition by scalars. Those scalars give the class
+$\delta(\alpha)$. Its vanishing allows the isomorphisms to satisfy the
+cocycle condition and descend the line bundle to $X$.
+
+For each place $v$, choose $P_v\in X(K_v)$ and let
+$\pi_v:X_{K_v}\to\operatorname{Spec}K_v$ be the structure map.
+Functoriality gives $P_v^*\pi_v^*=1$ on $\operatorname{Br}(K_v)$,
+so $\pi_v^*$ is injective. By exactness of the local descent
+sequence, $\pi_v^*\delta(\alpha|_{K_v})=0$. Therefore
+\[
+ \delta(\alpha)|_{K_v}=\delta(\alpha|_{K_v})=0
+ \qquad\text{for every place }v.
+\]
+Figure~\ref{s16:descent-square} displays these maps.
+
+The Brauer--Hasse--Noether theorem gives injectivity of
+\[
+ \operatorname{Br}(K)\longrightarrow\prod_v\operatorname{Br}(K_v)
+\]
+\cite[Section~6.5]{GilleSzamuely2017}. Hence $\delta(\alpha)=0$.
+Exactness of \eqref{s16:picard-brauer} gives a line bundle
+$L\in\operatorname{Pic}(X)$ of degree $d$. Its degree belongs to
+$I(X)\Z$, so $I(X)\mid d$. Combining this with $d\mid I(X)$ gives
+$I(X)=d$, and \cref{s16:main} gives $G(X)=1+d$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\(
+\begin{tikzcd}[column sep=large,row sep=large]
+ \operatorname{Pic}_{X/K}(K)\arrow[r,"\delta"]\arrow[d]&
+ \operatorname{Br}(K)\arrow[r]\arrow[d]&\operatorname{Br}(X)\arrow[d]\\
+ \operatorname{Pic}_{X_{K_v}/K_v}(K_v)\arrow[r,"\delta_v"']&
+ \operatorname{Br}(K_v)\arrow[r,"\pi_v^*"']&
+ \operatorname{Br}(X_{K_v})\arrow[l,bend right=35,"P_v^*"'].
+\end{tikzcd}
+\)
+\caption{Restriction of the descent obstruction. The local rational point
+provides the retraction $P_v^*\pi_v^*=1$.}
+\label{s16:descent-square}
+\end{figure}
+
+\begin{corollary}\label{s16:uniform-genus}
+For a fixed elliptic curve $E$ over a fixed number field $K$,
+\[
+ |\operatorname{Sha}(E/K)|<\infty
+ \quad\Longleftrightarrow\quad
+ \exists B\in\Z_{\ge2}\ \forall\xi\in\operatorname{Sha}(E/K),
+ \quad G(X_\xi)\le B,
+\]
+where $X_\xi$ is a torsor representing $\xi$.
+\end{corollary}
+\begin{proof}
+If $\operatorname{Sha}(E/K)$ is finite, its finite set of element
+orders has a maximum. Taking
+$B=1+\max_\xi\operatorname{ord}(\xi)$ gives the bound by
+\eqref{s16:period-genus}; the identity class ensures $B\ge2$.
+
+Conversely, suppose such a bound $B$ exists. Then every class has
+order at most $B-1$. Put $N=\operatorname{lcm}(1,\ldots,B-1)$.
+Every such order divides $N$, and therefore
+\[
+ \operatorname{Sha}(E/K)=\operatorname{Sha}(E/K)[N].
+\]
+Here $A[N]=\{a\in A:Na=0\}$ for an abelian group $A$.
+The $N$-Selmer group is
+\[
+ \operatorname{Sel}_N(E/K)=
+ \ker\!\left(H^1(K,E[N])\longrightarrow\prod_vH^1(K_v,E)\right),
+\]
+where the maps are restriction followed by the inclusion $E[N]\to E$.
+The Kummer sequence for multiplication by $N$ gives
+\begin{equation}\label{s16:selmer}
+ 0\longrightarrow E(K)/NE(K)\longrightarrow\operatorname{Sel}_N(E/K)
+ \longrightarrow\operatorname{Sha}(E/K)[N]\longrightarrow0.
+\end{equation}
+Indeed, a class in $H^1(K,E)[N]$ lifts to $H^1(K,E[N])$.
+If it is locally trivial, each local image of the lift lies in the
+local Kummer image, so the lift belongs to $\operatorname{Sel}_N$.
+The kernel is the global Kummer image $E(K)/NE(K)$.
+Finally, the Selmer finiteness theorem
+\cite[Theorem~X.4.2]{SilvermanAEC} gives
+\[
+ |\operatorname{Sha}(E/K)|
+ =|\operatorname{Sha}(E/K)[N]|
+ \le|\operatorname{Sel}_N(E/K)|<\infty.
+\]
+For $N=1$ both groups in the last expression are trivial, so the
+same conclusion holds in that case.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{Cassels1962}
+J.~W.~S.~Cassels, \emph{Arithmetic on curves of genus 1.
+IV. Proof of the Hauptvermutung},
+J. Reine Angew. Math. \textbf{211} (1962), 95--112.
+\url{https://doi.org/10.1515/crll.1962.211.95}.
+
+\bibitem{ColliotSkorobogatov2021}
+J.-L.~Colliot-Th\'el\`ene and A.~N.~Skorobogatov,
+\emph{The Brauer--Grothendieck Group}, Ergebnisse der Mathematik
+und ihrer Grenzgebiete, 3. Folge, vol.~71, Springer, Cham, 2021.
+\url{https://doi.org/10.1007/978-3-030-74248-5}.
+
+\bibitem{GilleSzamuely2017}
+P.~Gille and T.~Szamuely, \emph{Central Simple Algebras and Galois
+Cohomology}, second ed., Cambridge Studies in Advanced Mathematics,
+vol.~165, Cambridge University Press, Cambridge, 2017.
+\url{https://doi.org/10.1017/9781316661277}.
+
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry},
+Graduate Texts in Mathematics, vol.~52,
+Springer-Verlag, New York, 1977.
+\url{https://doi.org/10.1007/978-1-4757-3849-0}.
+
+\bibitem{Sharif2018}
+S.~Sharif, \emph{Period and index for higher genus curves},
+J. Number Theory \textbf{186} (2018), 259--268.
+\url{https://doi.org/10.1016/j.jnt.2017.10.005}.
+
+\bibitem{SilvermanAEC}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, second ed.,
+Graduate Texts in Mathematics, vol.~106, Springer, New York, 2009.
+\url{https://doi.org/10.1007/978-0-387-09494-6}.
+\end{thebibliography}
+\end{document}
