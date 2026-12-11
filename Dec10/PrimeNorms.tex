@@ -1,0 +1,775 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Prime Norms and Elliptic Denominators over Varying Fields}
+\newcommand{\PaperShortTitle}{Prime Norms over Varying Fields}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(f_i\in\Z[T]\) be pairwise nonassociate primitive irreducibles of positive degree.
+For each \(D\ge\sum_i\deg f_i\) we construct degree-\(D\) algebraic integers \(\alpha\)
+whose values \(f_i(\alpha)\) have distinct rational prime norms.
+Resultants allow us to prescribe these norms through separate ray classes,
+while retaining compatible local congruences and linear disjointness for \(D\ge2\).
+For prime indices \(\ell\ge5\), the construction gives primitive prime elliptic
+denominators over fields of every degree \(D\ge\sum_\ell(\ell^2-1)/2\).
+Over varying fields the finite sets that admit distinct prime denominators
+of good reduction are exactly the divisibility antichains.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Simultaneous prime values at rational integers face local restrictions \cite{Schinzel}.
+For instance, \(T(T+1)(T+2)\) is always even there. For a root \(\alpha\) of the
+Eisenstein cubic \(g=T^3+3T^2+3\), the corresponding absolute norms are
+\((|g(0)|,|g(-1)|,|g(-2)|)=(3,5,7)\).
+The variable here is the field \(\Q(\alpha)\) as well as \(\alpha\).
+We prescribe the norms by interpolation in the fields of the roots of the \(f_i\).
+
+Everest, Miller and Stephens study prime denominator terms along
+multiples of a fixed rational point \cite{EMS}. Everest, McLaren
+and Ward study primitive divisors in the same setting \cite{EMW}.
+Myerson asks how often a rational point on a fixed curve has a
+prime denominator \cite{myerson}. We vary the curve, point, and field together.
+A prime denominator at a prescribed index is imposed by the norm of a division factor.
+Divisibility among the indices determines which prescriptions can coexist.
+
+\section{Ray classes and interpolation}
+
+Write \(\mathcal O_K\) for the integer ring of a number field \(K\),
+\(\mathcal N\mathfrak a\) for the positive absolute ideal norm, and \(N_{K/L}\)
+for the element norm. A family of fields of degree \(D\) over \(K\) is linearly
+disjoint if each \(h\)-member compositum has degree \(D^h\) over \(K\).
+
+\begin{lemma}[Ray replacement]\label{lem:ray}
+Let \(f_i\in K[T]\) be distinct up to associates, irreducible of positive degrees,
+let \(L_i=K(\theta_i)\) for roots \(\theta_i\), and put \(m=\sum_i\deg f_i\).
+Let \(S\) be a finite set of primes of \(K\) large enough for the lattice equality
+in \cref{eq:lattice}. Fix \(y_i\in L_i^\times\) integral outside \(S\) and depths
+\(e_{\mathfrak p}\ge1\) at \(\mathfrak p\in S\).
+Decompose \((y_i)=J_i A_i\), with \(J_i\) supported above \(S\) and
+\(A_i\) coprime to \(S\).
+For any chosen set of indices there are distinct degree-one prime ideals
+\(\mathfrak q_i\) above distinct rational primes outside any fixed finite set,
+and a polynomial
+\[
+ U\in\left(\prod_{\mathfrak p\in S}\mathfrak p^{e_{\mathfrak p}}\right)[T]_{<m}
+\]
+such that \(h_i=y_i+U(\theta_i)\) satisfies
+\((h_i)=J_i\mathfrak q_i\) on chosen indices and \(h_i=y_i\) on the others.
+\end{lemma}
+\begin{proof}
+Polynomial Chinese remaindering gives
+\(\Xi:K[T]_{<m}\overset{\sim}{\longrightarrow}\bigoplus_i L_i\),
+\(U\mapsto(U(\theta_i))_i\). Both integral lattices have full rank.
+Clearing denominators of generators in both directions gives
+\begin{equation}\label{eq:lattice}
+  \Xi(\mathcal O_{K,\mathfrak p}[T]_{<m})
+      =\bigoplus_i \bigl(\mathcal O_{L_i}\otimes_{\mathcal O_K}
+                                \mathcal O_{K,\mathfrak p}\bigr)
+      \qquad(\mathfrak p\notin S).
+\end{equation}
+Here \(\mathcal O_{K,\mathfrak p}\) is localization. At the completions over \(S\),
+\(\Xi^{-1}\) and multiplication by \(y_i\) are continuous. Thus finite ray moduli
+\(\mathfrak m_i\) supported above \(S\) can be chosen so that
+\[
+ \lambda_i\equiv1\bmod\mathfrak m_i\ \text{for all }i
+ \quad\Longrightarrow\quad
+ \Xi^{-1}\big((y_i(\lambda_i-1))_i\big)
+       \in\mathfrak p^{e_{\mathfrak p}}\mathcal O_{K,\mathfrak p}[T]_{<m}
+ \quad(\mathfrak p\in S).
+\]
+For each chosen \(i\), take \(\mathfrak q_i\) in the ray class of \(A_i\).
+Chebotarev for the ray class field counts \(\sim \operatorname{Li}(X)/h_{\mathfrak m_i}\)
+prime ideals of norm at most \(X\) in that class, where \(h_{\mathfrak m_i}\) is the
+ray class number \cite[Chs.~VI--VII]{Neukirch}. Those of degree at least two
+lie over rational primes at most \(\sqrt X\), so there are \(O_{L_i}(\sqrt X)\).
+Choose degree-one \(\mathfrak q_i\) away from previous and forbidden norms and
+from the primes below \(S\). The class equality gives
+\[
+ (\lambda_i)=\mathfrak q_i A_i^{-1},
+ \qquad \lambda_i\equiv1\bmod\mathfrak m_i,
+ \qquad h_i=y_i\lambda_i .
+\]
+Take \(\lambda_i=1\) on the other indices. The \(h_i-y_i\) are integral outside
+\(S\), because both summands are integral there. Apply \cref{eq:lattice}
+outside \(S\) and the depth inequalities inside \(S\) to the same inverse image
+\(U=\Xi^{-1}((h_i-y_i)_i)\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.9em,row sep=1.65em]
+ K[T]_{<m} \arrow[r,"\Xi","\sim"'] & \displaystyle\bigoplus_i L_i\\
+ U \arrow[r,mapsto] \arrow[d,mapsto]
+   & (h_i-y_i)_i \arrow[d,mapsto]\\
+ g_0+U \arrow[r,mapsto] & (h_i)_i
+\end{tikzcd}
+\caption{Inverse evaluation turns the independent ray-class corrections into
+one coefficient correction of degree less than \(m\).}
+\label{fig:evaluation}
+\end{figure}
+
+\begin{theorem}\label{thm:prime-norms}
+Let \(f_i\in\Z[T]\) be a nonempty list of pairwise nonassociate primitive
+irreducibles of positive degrees \(d_i\), and \(D\ge\sum_i d_i\).
+At finitely many primes \(p\in S_0\), fix a monic degree-\(D\) polynomial
+\(g_p\in\Z_p[T]\) with reduction coprime to every \(\overline f_i\),
+and a depth \(N_p\ge1\).
+There are infinitely many degree-\(D\) algebraic integers \(\alpha\)
+whose monic minimal polynomials satisfy
+\[
+ g\equiv g_p\bmod p^{N_p}\quad(p\in S_0),\qquad
+ |N_{\Q(\alpha)/\Q}(f_i(\alpha))|=q_i .
+\]
+The \(q_i\) are distinct rational primes outside any fixed finite set.
+Each \(f_i(\alpha)\) generates a prime ideal of residue degree and valuation one.
+For \(D\ge2\) the fields can be chosen linearly disjoint.
+\end{theorem}
+\begin{proof}
+Enlarge \(S_0\) to \(S\) as in \cref{lem:ray}, also including the primes dividing
+the leading coefficients \(c_i\) and the forbidden primes.
+At each additional prime \(p\), choose a coprime monic reduction of degree \(D\).
+If \(D=\max_i d_i\), the list has just one polynomial.
+\[
+ \begin{array}{c|l}
+ \text{condition}&\text{choice}\\ \hline
+ D>\max_i d_i&\text{irreducible of degree }D\\
+ D=d_1\ge2,\ \overline f_1\text{ irreducible of degree }D&
+                           \text{power of a linear polynomial}\\
+ D=d_1\ge2,\ \text{other reduction}&\text{irreducible of degree }D\\
+ D=d_1=1&\text{linear polynomial avoiding any root of }\overline f_1
+ \end{array}
+\]
+Primitivity ensures \(\overline f_i\ne0\). Choose \(r\in\Z\) with
+\(\prod_i f_i(r)\ne0\) and a fresh prime \(b\) away from its divisors and \(S\).
+Include \(b\) with depth two and local condition \(g\equiv(T-r)^D+b\bmod b^2\).
+At the other added primes use depth one. Coefficientwise Chinese remaindering
+gives one monic \(g_0\) meeting all conditions.
+
+For \(y_i=g_0(\theta_i)\) and \(p\in S\), multiplication by \(f_i\) is invertible
+on \(\F_p[T]/(\overline g_0)\). Its determinant is the reduced resultant even
+when \(f_i\) drops degree. The root formula therefore gives
+\begin{equation}\label{eq:val}
+ |\operatorname{Res}(g_0,f_i)|=|c_i|^D|N_{L_i/\Q}(y_i)|,\qquad
+ v_p(N_{L_i/\Q}(y_i))=-D v_p(c_i).
+\end{equation}
+Thus \(y_i\ne0\), \(y_i\) is integral outside \(S\), and
+\(\mathcal N J_i=|c_i|^{-D}\).
+Apply \cref{lem:ray} to every \(i\). With \(g=g_0+U\), the degree bound
+preserves monicity and the local condition at \(b\) makes \(g(T+r)\) Eisenstein.
+For a root \(\alpha\), \cref{fig:evaluation} gives \(g(\theta_i)=h_i\), so
+\[
+ |N_{\Q(\alpha)/\Q}(f_i(\alpha))|
+ =|c_i|^D|N_{L_i/\Q}(h_i)|
+ =|c_i|^D\mathcal N(J_i)\mathcal N(\mathfrak q_i)
+ =q_i .
+\]
+Ideal factorization proves the residue and valuation claim.
+Repeat with fresh \(q_i\) and with \(b\) unramified in the preceding compositum.
+There \(b\) is still a uniformizer locally, so the translated polynomial remains
+Eisenstein. Each new degree is \(D\) over the compositum.
+\end{proof}
+
+\begin{corollary}\label{cor:Sd}
+For \(D\ge2\), the normal closures can be chosen linearly disjoint with Galois group \(S_D\).
+\end{corollary}
+\begin{proof}
+At a fresh large odd prime \(p\), unramified in the old compositum \(M\), choose
+distinct residues \(a,a_1,\ldots,a_{D-2}\) away from all \(\overline f_i\)-roots.
+Prescribe
+\[
+ g\equiv ((T-a)^2+p)\prod_j(T-a_j)\pmod{p^2}.
+\]
+Hensel lifts the coprime factors, with quadratic discriminant
+\(-4p\bmod p^2\). The quadratic gives ramified inertia, while the other roots
+are \(\Q_p\)-rational. Hence inertia contains a transposition \(\sigma\).
+For \(D\ge3\) choose another large prime with squarefree factor degrees \((D-1,1)\).
+The line avoids at most \(m\) roots, and there are
+\(p'^{\,D-1}/(D-1)+O_D(p'^{(D-1)/2})\) irreducibles of degree \(D-1\),
+so both factors can avoid the \(\overline f_i\).
+The resulting Frobenius \((D-1)\)-cycle is transitive off its fixed letter.
+Irreducibility gives transitivity, hence double transitivity and all conjugates
+of \(\sigma\), which generate \(S_D\). For \(D=2\), \(\sigma\) suffices.
+The restriction to \(L\cap M\) for the new normal closure \(L\) kills inertia
+at \(p\) since \(M\) is unramified. Its normal kernel contains all
+transpositions. Hence \(L\cap M=\Q\) and the Galois compositum has product degree.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.7em]
+ \langle \sigma\rangle \arrow[r,hook] \arrow[dr,"1"']
+ & \operatorname{Gal}(L/\Q)=S_D
+      \arrow[d,two heads,"\mathrm{res}"]\\
+ & \operatorname{Gal}(L\cap M/\Q)
+\end{tikzcd}
+\caption{A fresh ramified transposition is killed on the old compositum
+\(M\). Its normal closure is \(S_D\).}
+\label{fig:inertia}
+\end{figure}
+The field-intersection step is pictured in \cref{fig:inertia}.
+
+\section{Division factors}
+
+For an integral Weierstrass equation minimal at each finite place,
+define \(v_{\mathfrak p}(\mathfrak B_n)=
+\max(0,-v_{\mathfrak p}(x([n]P))/2)\) when \([n]P\ne O\).
+Indeed if \(v(x)<0\), the right side of the equation has valuation \(3v(x)\).
+The alternative \(v(y)\ge v(x)\) gives valuation at least \(2v(x)>3v(x)\)
+on the left. Thus \(v(y)<v(x)\), the least term on the left is \(y^2\),
+and \((v(x),v(y))=(-2e,-3e)\). An integral \(x\) forces integral \(y\)
+by the same least-term test. At good reduction,
+\[
+ v_{\mathfrak p}(\mathfrak B_n)>0
+ \ \Longleftrightarrow\ [n]\overline P=O ;
+\]
+in the negative-valuation case \([x:y:1]\) reduces to \([0:1:0]\)
+after multiplication by a uniformizer to the power \(3e\).
+A prime at index \(n\) is primitive if it divides no earlier denominator.
+
+Use the integral division polynomials of the Weierstrass equation
+\cite[Ch.~III]{Silverman}. If the characteristic is prime to \(n\),
+\(\operatorname{div}(\psi_n)=[n]^*(O)-n^2(O)\) on the smooth curve.
+The nonzero \(n\)-torsion zeros are simple. We use
+\begin{gather}\label{eq:xmult}
+ x([n]P)=\frac{\phi_n(P)}{\psi_n(P)^2},\qquad
+ \phi_n=x\psi_n^2-\psi_{n-1}\psi_{n+1},\\
+ \begin{aligned}
+ \psi_1&=1,\qquad \psi_2=2y+a_1x+a_3,\\
+ \psi_3&=3x^4+b_2x^3+3b_4x^2+3b_6x+b_8,\\
+ \psi_4/\psi_2&=2x^6+b_2x^5+5b_4x^4+10b_6x^3
+          +10b_8x^2+(b_2b_8-b_4b_6)x+b_4b_8-b_6^2 .
+ \end{aligned}\notag\\
+ \begin{aligned}
+ \psi_{2h+1}&=\psi_{h+2}\psi_h^3-\psi_{h-1}\psi_{h+1}^3 \quad(h\ge2),\\
+ \psi_{2h}&=(\psi_h/\psi_2)
+       (\psi_{h+2}\psi_{h-1}^2-\psi_{h-2}\psi_{h+1}^2) \quad(h\ge3).
+ \end{aligned}\label{eq:division-rec}
+\end{gather}
+
+\begin{lemma}[Exact-order factors]\label{lem:order}
+For the characteristic-zero short family \(Y^2=X^3+AX+B\) with
+\(B=y^2-x^3-Ax\) and mark \((x,y)\), the exact-order-\(n\) locus on smooth
+curves has geometrically irreducible closure of codimension one.
+The discriminant locus in the marked space is irreducible.
+If \(\psi_n\) is nonzero at one singular mark, its factors are exactly
+the reduced exact-order-\(d\) divisors for \(d\mid n,\ d\ge2\).
+\end{lemma}
+\begin{proof}
+Use the periods \((\omega,\omega\tau)\in\C^\times\times\mathbb H\)
+with \(\mathbb H\) the upper half-plane. The Weierstrass uniformization
+\cite[Ch.~VI]{Silverman} depends only on the lattice \(\Lambda\).
+A path from a basis to its \(S\in\operatorname{SL}_2(\Z)\)-change
+projects to a loop in the smooth coefficient space (\cref{fig:monodromy}).
+Torsion labels of exact order \(n\) satisfy \(\gcd(u,v,n)=1\).
+Choose a nonzero integral representative \(v\). At primes dividing \(v\) but
+not \(n\), avoid the one forbidden residue of \(j\) for \(u+jn\).
+At primes dividing \(\gcd(v,n)\), \(u+jn\) is automatically a unit.
+Then \((u+jn,v)\) is primitive over \(\Z\) and extends to a determinant-one matrix.
+Thus the monodromy on primitive labels is transitive. The finite \'etale
+cover is connected and smooth, hence irreducible, of dimension two.
+
+The singular marked locus is the image of the parametrization
+\[
+ (e,z)\longmapsto (A,x,y)=(-3e^2,z^2-2e,(z^2-3e)z),\qquad B=2e^3.
+\]
+For \(x\ne e\), take \(z=y/(x-e)\), and for \(x=e\) take \(z^2=3e\).
+The image is irreducible. The smooth-fiber divisor formula gives
+the exact-order components with multiplicity one. Any remaining
+factor would vanish on the discriminant, contradicted by the chosen mark.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.9em,row sep=1.5em]
+ (\omega,\omega\tau) \arrow[r,dashed,"\text{path}"] \arrow[d,mapsto]
+   & S(\omega,\omega\tau) \arrow[d,mapsto]\\
+ (A,B) \arrow[r,equal,"\text{same coefficients}"']
+   & (A,B)\\[-0.2em]
+ (u,v)\bmod n \arrow[r,mapsto] & (u',v')\bmod n
+\end{tikzcd}
+\caption{The period basis changes while the lattice and coefficients return.
+Transport permutes the primitive labels on the exact-order cover.}
+\label{fig:monodromy}
+\end{figure}
+
+\begin{lemma}[Integral line specialization]\label{lem:line}
+Fix an integral mark \(s_0\in\mathcal O_K^3\).
+Finitely many irreducibles \(F_i(s)\in K[s]\) nonzero at \(s_0\) remain
+irreducible of positive degree on a common integral line \(s=s_0+Tu\).
+Finitely many coprime pairs with at least one nonzero value at \(s_0\)
+can remain coprime. The slope can lie in any prescribed congruence class
+\(u_\ast+\gamma\mathcal O_K^3\), \(\gamma\ne0\).
+\end{lemma}
+\begin{proof}
+With \(u\) indeterminate the Laurent substitution is invertible:
+\(s=s_0+Tu\), \(u=(s-s_0)/T\). No \(T\)-factor is shared by a prescribed pair
+or divides a prescribed \(F_i\). The top homogeneous part in \(s\)
+gives a nonzero top \(T\)-coefficient, so every \(F_i\) has positive \(T\)-degree.
+Gauss's lemma gives irreducibility in \(K(u)[T]\) and the pairwise resultants
+are nonzero there. Put \(u=u_\ast+\gamma u'\) and apply integral Hilbert
+irreducibility \cite{FJ,Serre}, avoiding the zeros of those resultants and
+leading coefficients.
+\end{proof}
+
+\section{Prime indices in every prescribed degree}
+
+\begin{theorem}\label{thm:ell}
+Let \(I\) be a finite nonempty set of primes \(\ell\ge5\).
+For every \(D\ge\sum_{\ell\in I}(\ell^2-1)/2\), infinitely many linearly
+disjoint degree-\(D\) fields have a globally minimal elliptic Weierstrass
+equation and an integral point \(P\) of infinite order for which each
+\(\mathfrak B_\ell\), \(\ell\in I\), is primitive of good reduction and
+distinct rational prime norm. These curves give infinitely many \(j\)-invariants.
+\end{theorem}
+\begin{proof}
+Use \(Y^2+Y=X^3+aX+b\), \(s=(a,x,y)\), \(b=y^2+y-x^3-ax\), and \(d=4b+1\).
+Then
+\[
+ (c_4,c_6,\Delta)=(-48a,-216d,-64a^3-27d^2).
+\]
+Write \(F_\ell(s)=\psi_\ell(P)\). Completing the square gives short coordinates
+with weights \(2,4,6\) on \(x,a,b+1/4\), so \(\psi_\ell\) has weight \(\ell^2-1\)
+and leading \(x\)-term \(\ell x^{(\ell^2-1)/2}\) by scaling.
+At the cusp \(Y^2=X^3,\ P=(1,1)\) its value is \(\ell\).
+By \cref{lem:order}, the \(F_\ell\) are absolutely irreducible,
+pairwise coprime and coprime to \(\Delta\). Also \(\gcd(a,d)=1\)
+since \(d|_{a=0}=(2y+1)^2-4x^3\).
+
+Choose \(s_0=(-18,3,1)\), \(s_1=(1,0,0)\). At \(s_0\) we have
+\[
+ (b_2,b_4,b_6,b_8)=(0,-36,117,-324),\qquad \Delta_0=3^6\cdot5 .
+\]
+For \(D_n=\psi_n(s_0)\), \cref{eq:division-rec} gives
+\((D_1,D_2,D_3,D_4)=(1,3,0,-243)\) and the following cases.
+\[
+ \begin{array}{c|ccc}
+ h\bmod3&0&1&2\\ \hline
+ 2h+1\text{ surviving term}&2&-&1\\
+ 2h\text{ surviving term in bracket}&D_h=0&2&1
+ \end{array}
+\]
+The recurrences give inductively \(D_n=0\) for \(3\mid n\), and a signed
+power of \(3\) otherwise. Each surviving operation uses only such powers
+and division by \(D_2=3\), with integral result. Thus \(F_\ell(s_0)\) is
+a unit away from \(3\). At \(s_1\), \(\Delta_1=-91\).
+The counts for \(y^2+y=x^3+x\) over \(\F_3,\F_5\) give
+\[
+ \begin{array}{c|c|c}
+ p & \#\{y:\ y^2+y=x^3+x\}_{x=0,\ldots,p-1} &\#E(\F_p)\\\hline
+ 3&(2,1,0)&4\\
+ 5&(2,2,2,2,0)&9
+ \end{array}
+\]
+so \(F_\ell(s_1)\) is a unit at both primes when \(p\ne\ell\).
+At \(p=\ell=5\), the values \((\psi_2,\psi_3,\psi_4)=(1,-1,-3)\)
+give \(\psi_5=-2\) there.
+
+Apply \cref{lem:line} through \(s_0\) with slope \(u\equiv (19,-3,-1)\bmod15\)
+and \(u_a\ne0\). Preserve the coprimalities above.
+Write \(f_\ell=F_\ell(s_0+Tu)\).
+The evaluations at \(T=0,1\) prove primitivity
+(\(f_\ell(0)=\pm3^j\) and \(3\nmid f_\ell(1)\)).
+The degrees in \(T\) of \(x,a,b+1/4\) are at most \(1,1,3\),
+so the weight bound gives \(\deg f_\ell\le(\ell^2-1)/2\).
+
+In \cref{thm:prime-norms}, take \(R=\operatorname{Res}_T(a,d)\ne0\).
+Prescribe \((T-1)^D\) at \(3,5\) and \(T^D\) at \(2\) and the other primes
+dividing \(R\).
+Forbid norms \(q_\ell\le1+\max I\) and the prime divisors
+of the nonzero resultants \(\operatorname{Res}_T(\Delta,f_\ell)\).
+The resulting degree-\(D\) fields have prime ideals
+\(\mathfrak p_\ell=(f_\ell(\alpha))\), with
+\[
+ v_{\mathfrak p_\ell}(\psi_\ell(P))=1,\qquad
+ v_{\mathfrak p_\ell}(\Delta(\alpha))=0 .
+\]
+In particular the discriminant is nonzero. At \(2\) it is odd.
+At \(3,5\) it reduces to \(-91\), and at other primes dividing \(R\)
+to \(3^6\cdot5\). Elsewhere \(R\) ensures \(a,d\) cannot both be nonunits,
+and \(p>3\) so one of \(c_4,c_6\) is a unit. An integral model of smaller
+discriminant would require positive scaling valuation and positive valuations
+of both old invariants \cite[Ch.~VII, \S1]{Silverman}. This proves global minimality.
+
+At \(\mathfrak p_\ell\), the reduction of \(P\) has exact order \(\ell\),
+and \(q_\ell>\ell+1\). Thus \(\psi_{\ell\pm1}(P)\) are units there.
+The identity \eqref{eq:xmult} gives valuation \(-2\) at this place and
+nonnegative valuation elsewhere. Hence \(\mathfrak B_\ell=\mathfrak p_\ell\),
+primitive by the reduction order. If \(P\) were torsion, \(\ell\) would
+divide its order. At a place above \(3\), the \(\ell\)-primary part injects
+under reduction since the formal multiplication has unit linear term.
+But \(\overline P\in E_{s_1}(\F_3)\), of order dividing \(4\).
+Thus \(P\) has infinite order. The integral coordinates give \(\mathfrak B_1=(1)\).
+Finally \(a(T)\) is nonconstant and coprime to \(d(T)\);
+\(j(T)=c_4(T)^3/\Delta(T)\) vanishes where \(a(T)=0\) but is nonzero generically.
+Its fibers are finite, giving infinitely many \(j\)-invariants.
+\end{proof}
+
+
+\begin{corollary}
+For all sufficiently large \(D\), one degree-\(D\) field supports an elliptic
+divisibility sequence with at least \(cD^{1/3}(\log D)^{-2/3}\) such prime
+denominators, for an absolute \(c>0\).
+\end{corollary}
+\begin{proof}
+The first \(k\) primes at least five have maximum \(O(k\log(2k))\).
+Then the degree threshold is \(O(k^3\log^2(2k))\).
+Use \(k=\lfloor c_0D^{1/3}(\log D)^{-2/3}\rfloor\) with \(c_0\) small.
+\end{proof}
+
+\section{Divisibility antichains}
+
+\begin{theorem}\label{thm:anti}
+A finite nonempty set \(I\subseteq\Z_{\ge2}\) admits distinct prime denominators
+of good reduction on a globally minimal elliptic equation over a number field,
+with an integral point of infinite order, if and only if no two members
+divide each other. For an antichain, the primes can be primitive of distinct
+rational prime norms and the proper-divisor denominators can be units.
+There are a number field \(K_0\) and \(D_0\) depending on \(I\) such that
+these conditions hold over infinitely many linearly disjoint extensions
+of \(K_0\) of every degree \(D\ge D_0\).
+\end{theorem}
+
+\begin{lemma}[Prime and unit norms]\label{lem:units}
+Over a number field \(K_0\), let \(f_i\in\mathcal O_{K_0}[T]\) be pairwise
+coprime irreducibles of positive degree with \(f_i(0)=1\).
+Mark each for a unit or prime. At each \(D>\sum_i\deg f_i\) there is an integral
+\(\alpha\) of degree \(D\) over \(K_0\) with the assigned values \(f_i(\alpha)\)
+units or of distinct rational prime norms outside any fixed finite set.
+One may prescribe zero reduction of \(\alpha\) over finitely many primes
+of \(K_0\), and, with at least one prime mark, obtain infinitely many linearly
+disjoint fields over \(K_0\).
+\end{lemma}
+\begin{proof}
+In \cref{lem:ray} take \(y_i=\theta_i^D\). Include in \(S\) the prescribed
+and forbidden primes and all leading-coefficient divisors.
+At a fresh prime \(\mathfrak b\) also in \(S\), use depth two, and elsewhere
+use depth one. Correct the prime-marked indices only.
+Since \((y_i)\) has support above \(S\) by \(f_i(0)=1\), we have
+\((h_i)=(y_i)\mathfrak q_i\) on prime marks and equality on unit marks.
+Choose \(\beta\) of \(\mathfrak b\)-valuation one and divisible by all other
+primes in \(S\) by ideal Chinese remaindering. Then
+\[
+ g(T)=T^D+U(T)+\beta\prod_i f_i(T),\qquad
+ g(\theta_i)=h_i,\qquad
+ g\equiv T^D\bmod\mathfrak p\quad(\mathfrak p\in S\setminus\{\mathfrak b\}).
+\]
+The strict degree bound makes \(g\) monic. At \(\mathfrak b\), its constant
+term is \(\beta\bmod\mathfrak b^2\) and the nonleading coefficients vanish
+modulo \(\mathfrak b\). Thus \(g\) is Eisenstein.
+For a root \(\alpha\), the product of the conjugates of \(\theta_i\) is
+\(\pm1/c_i\). The resultant calculation over \(K_0\) followed by absolute norms gives
+\[
+ |N_{K_0(\alpha)/\Q}(f_i(\alpha))|
+  =|N_{K_0/\Q}(c_i)|^D |N_{L_i/\Q}(h_i)|
+  =\begin{cases}1&\text{unit mark},\\\mathcal N\mathfrak q_i&\text{prime mark}.\end{cases}
+\]
+Repeat with fresh norms and with \(\mathfrak b\) unramified in the previous
+compositum, where \(g\) remains Eisenstein.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:anti}]
+At good reduction, \(u\mid v\) gives
+\([u]\overline P=O\Longrightarrow[v]\overline P=O\).
+Distinct prime denominators therefore force an antichain.
+
+Let \(M=p_1p_2\) for distinct primes \(p_j>\max I\), and put
+\(K_0=\Q(\zeta)\) for a primitive \(M\)-th root \(\zeta\).
+Every \(1-\zeta^j\) for \(1\le j\le\max I\) is a unit, since \(\zeta^j\)
+is primitive and
+\[
+ \Phi_M(1)=\lim_{T\to1}
+     \frac{(T^M-1)(T-1)}{(T^{p_1}-1)(T^{p_2}-1)}=1.
+\]
+On \(Y^2+XY=X^3\), write \(x=h(h+1)\), \(y=h^2(h+1)\) and \(w=h/(h+1)\).
+The smooth group is multiplicative in \(w\).
+Indeed a general line \(Y=b+mX\) yields a monic cubic
+\(h(h+1)(h-m)-b\), with products \(\prod h_i=\prod(h_i+1)=b\).
+Hence \(\prod w_i=1\), and negation sends \(h\) to \(-h-1\), so \(w\) to \(w^{-1}\).
+This identifies the chord law on a dense open and then on the whole smooth locus.
+The mark at \(w=\zeta\) is integral:
+\[
+ (x_0,y_0)=\left(\frac{\zeta}{(1-\zeta)^2},
+                   \frac{\zeta^2}{(1-\zeta)^3}\right).
+\]
+
+On the nodal cubic the recurrences give
+\begin{equation}\label{eq:nodal}
+ \psi_j(w)=w^{j(j-1)/2}\frac{1-w^j}{(1-w)^{j^2}}.
+\end{equation}
+For \(j\le4\) use \(b_2=1,\ b_4=b_6=b_8=0\) in \cref{eq:division-rec}.
+For larger indices, with \(u=w^h\), the bracket identities are
+\[
+ \begin{aligned}
+ (1-uw^2)(1-u)^3-(1-u/w)(1-uw)^3
+   &=(u/w)(1-w)^3(1-u^2w),\\
+ (1-uw^2)(1-u/w)^2-(1-u/w^2)(1-uw)^2
+   &=(u/w^2)(1-w)^2(1-w^2)(1+u).
+ \end{aligned}
+\]
+In the odd recurrence the common prefactor is
+\(w^{2h^2+1}(1-w)^{-4h^2-4h-4}\).
+In the even bracket it is \(w^{(3h^2-3h+6)/2}(1-w)^{-3h^2-6}\).
+The outer factor \(\psi_h/\psi_2\) cancels \(1-w^2\) and supplies \(1-u\),
+leaving \(1-u^2\) in the numerator. These factors give \cref{eq:nodal} by
+induction. Thus \(\psi_j(\zeta)\) is a unit for \(1\le j\le\max I\).
+
+Deform in \(Y^2+XY=X^3+aX+b\), \(b=y^2+xy-x^3-ax\),
+with seed \(s_0=(0,x_0,y_0)\). Completing the square and translating \(X\)
+gives the marked short family. Let \(J=\{d\ge2:d\mid n,\ n\in I\}\).
+By \cref{lem:order}, the exact-order factors \(F_d(s)\) normalized at
+\(F_d(s_0)=1\) satisfy
+\begin{equation}\label{eq:fact}
+ \psi_n(s)/\psi_n(s_0)=\prod_{d\mid n,\,d\ge2} F_d(s)\qquad(n\in J).
+\end{equation}
+The divisor and normalization are Galois invariant, giving coefficients in \(K_0\).
+At a finite place the minimum coefficient valuation of each factor is
+\(\le0\), since its value at \(s_0\) is one. This minimum is additive
+under multiplication by reduction after scaling. The left side of
+\cref{eq:fact} has minimum zero. Hence each \(F_d\) is integral.
+
+Here \(c_4=1-48a,\ c_6=-1+72a-864b\) are coprime, since \(c_6|_{a=1/48}\)
+is nonconstant, and \(c_4(s_0)=1,\ c_6(s_0)=-1\).
+Use \cref{lem:line} preserving this pair, the \(F_d\), and their
+coprimalities with one another and \(\Delta\).
+Write \(f_d(T)\) for the restrictions. In \cref{lem:units} mark \(d\in I\)
+for primes and \(d\in J\setminus I\) for units. Prescribe zero reduction
+at the divisors of \(\operatorname{Res}_T(c_4,c_6)\) and one extra prime
+of residue characteristic prime to \(M\prod_{n\in I}n\).
+Forbid norms \(\le1+\max I\) and the rational primes below the divisors
+of \(\operatorname{Res}_T(\Delta,f_n)\). Take \(D_0=1+\sum_{d\in J}\deg f_d\).
+
+At prescribed zero reductions \(c_4\) is a unit. Elsewhere the resultant
+ensures a unit among \(c_4,c_6\), hence minimality as in \cref{thm:ell}.
+The prime \(\mathfrak p_n=(f_n(\alpha))\) has good reduction by its resultant
+condition. All proper divisors of \(n\in I\) are unit-marked or equal to one.
+Consequently \(\psi_n(P)\) generates \(\mathfrak p_n\), and
+\(\psi_d(P)\) is a unit at proper divisors \(d\) of \(n\).
+At \(\mathfrak p_n\), the order of \(\overline P\) is exactly \(n\).
+Since the residue characteristic exceeds \(n+1\), \(\psi_{n\pm1}(P)\) are units.
+The identity \eqref{eq:xmult} then gives
+\(\mathfrak B_n=\mathfrak p_n\), primitive, and \(\mathfrak B_d=(1)\)
+for proper divisors \(d\).
+
+If \(P\) were torsion, its order would be divisible by some \(\ell\mid n\).
+At the extra nodal place its smooth reduction has \(w=\overline\zeta\)
+of order \(M\), since prime-to-residue-characteristic roots of unity
+inject under reduction. The formal group kernel has no torsion of order
+prime to the residue characteristic by the unit linear term
+\cite[Ch.~VII, \S2]{Silverman}. Thus \(\ell\mid M\), a contradiction.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.5em,row sep=1.55em]
+ \mathbf P^1\setminus\{0,-1\} \arrow[r,"w=h/(h+1)","\sim"']
+                 \arrow[dr,"\nu"'] & \mathbf G_m\arrow[d,"\nu_w"]\\
+ & (Y^2+XY=X^3)_{\mathrm{sm}}
+\end{tikzcd}
+\caption{The normalization \(\nu\) and multiplicative parametrization
+\(\nu_w\) used for the unit seed. Both \(h=\infty\) and \(w=1\) give the identity.}
+\label{fig:nodal}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.9cm,y=0.62cm, every node/.style={inner sep=2pt}]
+ \node (u3) at (-3,1) {\(F_3\)};
+ \node (p6) at (-1.6,1) {\(F_6\)};
+ \node (u2) at (0,1) {\(F_2\)};
+ \node (p10) at (1.6,1) {\(F_{10}\)};
+ \node (u5) at (3,1) {\(F_5\)};
+ \node (d6) at (-1.6,-0.4) {\(\psi_6/\psi_6(s_0)\)};
+ \node (d10) at (1.6,-0.4) {\(\psi_{10}/\psi_{10}(s_0)\)};
+ \draw[->] (u3)--(d6);\draw[->] (u2)--(d6);
+ \draw[->] (u5)--(d10);\draw[->] (u2)--(d10);
+ \draw[->,very thick] (p6)--(d6);\draw[->,very thick] (p10)--(d10);
+\end{tikzpicture}
+\caption{Factor incidences for \(I=\{6,10\}\). Thin arrows mark unit factors
+and bold arrows mark the factors of distinct rational prime norms.}
+\label{fig:factor-marks}
+\end{figure}
+The nodal coordinate in \cref{fig:nodal} supplies units before
+deformation. The exact-order factors then separate the two prime
+assignments even at a shared proper divisor (\cref{fig:factor-marks}).
+
+\FloatBarrier
+\begin{thebibliography}{99}
+
+\bibitem{EMS}
+G.~Everest, V.~Miller, and N.~Stephens,
+Primes generated by elliptic curves,
+\emph{Proc. Amer. Math. Soc.} \textbf{132} (2004), 955--963.
+\href{https://doi.org/10.1090/S0002-9939-03-07311-8}{DOI}.
+
+\bibitem{EMW}
+G.~Everest, G.~McLaren, and T.~Ward,
+Primitive divisors of elliptic divisibility sequences,
+\emph{J. Number Theory} \textbf{118} (2006), 71--89.
+\href{https://doi.org/10.1016/j.jnt.2005.08.002}{DOI}.
+
+\bibitem{myerson}
+S.~L.~R.~Myerson,
+A question about points on an elliptic curve with prime denominator,
+preprint, 2023.
+\href{https://arxiv.org/abs/2307.09406v1}{arXiv:2307.09406v1}.
+
+\bibitem{FJ}
+M.~D.~Fried and M.~Jarden,
+\emph{Field Arithmetic}, 4th ed.,
+Ergebnisse der Mathematik und ihrer Grenzgebiete,
+vol.~11, Springer, Cham, 2023.
+\href{https://doi.org/10.1007/978-3-031-28020-7}{DOI}.
+
+\bibitem{Neukirch}
+J.~Neukirch,
+\emph{Algebraic Number Theory},
+Grundlehren der mathematischen Wissenschaften,
+vol.~322, Springer, Berlin, 1999.
+\href{https://doi.org/10.1007/978-3-662-03983-0}{DOI}.
+
+\bibitem{Schinzel}
+A.~Schinzel and W.~Sierpi\'nski,
+Sur certaines hypoth\`eses concernant les nombres premiers,
+\emph{Acta Arith.} \textbf{4} (1958), 185--208.
+
+\bibitem{Serre}
+J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed.,
+Research Notes in Mathematics, vol.~1,
+A K Peters, Wellesley, MA, 2008.
+
+\bibitem{Silverman}
+J.~H.~Silverman,
+\emph{The Arithmetic of Elliptic Curves}, 2nd ed.,
+Graduate Texts in Mathematics, vol.~106,
+Springer, New York, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+
+\end{thebibliography}
+\end{document}

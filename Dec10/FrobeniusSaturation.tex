@@ -1,0 +1,485 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Product Length and Extremal Dimension under Frobenius}
+\newcommand{\PaperShortTitle}{Extremal dimensions under Frobenius}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(A\) be a finite-dimensional commutative nilpotent algebra in
+characteristic \(p\), \(q=p^a\), and \(r=\dim\Span_k\{x^q:x\in A\}\).
+If \(A^q=\Span_k\{x^q:x\in A\}\), then \(A^{q+2}=0\) and
+\(\dim(A^i/A^{i+1})\ge r\) for \(1\le i<q\), so \(\dim A\ge qr\).
+We determine all attainable dimensions and indices. For a monogenic
+Frobenius image over a perfect field, we compute the minimum dimension
+at each index and classify equality by monic divisors of \(z^q\).
+\end{abstract}
+\maketitle
+
+\section{Frobenius and product powers}
+
+Let \(k\) have characteristic \(p>0\) and let \(q=p^a\), \(a\ge1\).
+All algebras \(A\) below are finite-dimensional, commutative,
+associative and nilpotent, without an adjoined unit. Write \(A^j\)
+for the span of \(j\)-fold products and \(B=\Span_k\{x^q:x\in A\}\).
+Call \(A\) saturated at \(q\) if \(B=A^q\).
+For \(q=p\), Eggert's conjecture asks for \(\dim A\ge p\dim B\)
+over perfect fields without saturation \cite{bergman}. Korbel\'a\v r
+proves that bound when \(q=p\) and \(B\) has at most two algebra
+generators \cite{korbelar}. Bergman's homogeneous argument gives
+lower bounds on all layers of a degree-one generated graded algebra
+when \((A_2)^{(p)}=0\), where \({}^{(p)}\) denotes the image of
+the \(p\)-th power map \cite[Lemma~3 and Corollary~4]{bergman}.
+Saturation bounds the radical layers in a filtered algebra,
+including when some \(q\)-th powers lie in \(A^{q+1}\).
+For a monogenic \(B\), we also determine the least dimension
+for each index without saturation.
+
+For a \(k\)-basis \(e_j\) of \(A\), the elements \(e_j^q\) span \(B\).
+Products of basis elements span \(A^j\). These descriptions show that
+the spaces and the equality \(B=A^q\) commute with field extension.
+Over a perfect field, each element of \(B\) is a single \(q\)-th power.
+
+\begin{lemma}\label{lem:det}
+Let \(\mu:V^q\to W\) be a symmetric \(q\)-linear map of finite-dimensional
+\(k\)-spaces whose diagonal values span \(W\). If \(|k|\ge q\), some
+\(x\in V\) makes \(y\mapsto\mu(x,\ldots,x,y)\) surjective.
+\end{lemma}
+\begin{proof}
+If \(W=0\) take \(x=0\). Otherwise put \(b=\dim W\), and choose \(e_i\)
+so that \(f_i=\mu(e_i,\ldots,e_i)\), \(1\le i\le b\), is a basis.
+Let \(u=\sum_i X_i e_i\), and take the \(j\)-th column of \(M\) to be
+\(\mu(u,\ldots,u,e_j)\) in the \(f_i\)-basis. The mixed diagonal terms
+have zero multinomial coefficient in \(k\), by the polynomial identity
+\((\sum_i X_i)^q=\sum_i X_i^q\). Thus \(M X=(X_i^q)_i\).
+
+\emph{Determinant.}
+Over \(S=k[X_1,\ldots,X_b]\) let \(K_q,K_1\) be the Koszul complexes
+on the \(X_i^q\) and \(X_i\), respectively \cite{eisenbud}. The rows of \(M\) and of
+\(\operatorname{diag}(X_i^{q-1})\) define two maps \(K_q\to K_1\)
+in degree one. Taking exterior powers extends them to chain maps, since
+both images of the \(i\)-th generator have differential \(X_i^q\).
+They agree in degree zero. In each positive degree their difference
+minus the already constructed homotopy composed with the source
+differential is a cycle in \(K_1\). Lift this cycle on a free basis
+using exactness of \(K_1\) in positive degree. In degree \(b\) there
+is no further target term, and the source differential has entries in
+\((X_i^q)_i\). The degree-\(b\) homotopy identity gives
+\[
+ \det M\equiv\prod_i X_i^{q-1}\pmod{(X_1^q,\ldots,X_b^q)}.
+\]
+
+\emph{Evaluation.} For infinite \(k\) the congruence already implies
+that \(\det M\) has a nonzero value. For \(|k|=Q\ge q\), reduce the
+determinant modulo \(X_i^Q-X_i\) in each variable. It is homogeneous
+of total degree \(b(q-1)\), so every monomial that needs reduction loses
+total degree. Hence the coefficient \(1\) of \(\prod_i X_i^{q-1}\)
+survives. A polynomial of degree less than \(Q\) in each variable
+that vanishes on \(k^b\) is zero, by successive univariate
+interpolation. A nonzero value therefore exists in this case as well.
+\end{proof}
+
+\section{Saturation and the sharp index bound}
+\begin{theorem}\label{th:vanish}
+A saturated algebra satisfies \(A^{q+2}=0\).
+\end{theorem}
+\begin{proof}
+Extend scalars to \(\bar k\) and write \(A\) for the extended algebra. Suppose \(n\ge q+2\) is maximal with \(A^n\ne0\).
+Choose a product \(a_1\cdots a_n\) and a linear functional \(\ell:A\to\bar k\)
+nonzero on that product. Set
+\[
+ R=\{b\in B:\ell(b A^{n-q})=0\},\qquad W=B/R .
+\]
+Apply \cref{lem:det} to multiplication modulo \(R\). Fix \(x\) such
+that \(T(y)=x^{q-1}y\bmod R\) maps onto \(W\). Write
+\(K=\{y:y^q\in R\}\).
+
+\emph{Kernel comparison.} For \(y\in\ker T\), test \(\ell(yu_2\cdots u_n)\). Replace the
+product of any \(q\) of the other factors by \(x^{q-1}z\) modulo
+\(R\). The error pairs with \(n-q\) factors and contributes zero.
+Regroup \(x^{q-1}y\in R\) with the remaining \(n-q\) factors to
+obtain zero again. Thus \(y A^{q-1}\subset R\). In particular
+\(\ker T\subset K\). The linear map \(T\) and the surjective
+semilinear map \(y\mapsto y^q\bmod R\) have the same rank and therefore the same nullity over the perfect field.
+The inclusion is an equality. We have proved \(K A^{q-1}\subset R\). Every
+\(r\in R\) is \(y^q\) for some \(y\in K\), by saturation. Consequently
+the products of \(q\) elements of \(K\) span \(R\).
+
+\emph{Radical comparison.} On \(K\times K\) put \(P(y,z)=\ell(y^q z)\). Its right radical
+consists of the \(z\) with \(\ell(K^q z)=0\), where \(K^q\) denotes
+the product span. If \(z\) is in the right radical and \(y\in K\), then
+\(z^{q-1}y\in K^q\), so \(\ell(z^q y)=0\). Thus the right radical
+lies in the left radical. The two radicals have equal
+dimension: in coordinates \(P(y,z)=(y_i^q)_i^{\,t}D(z_j)_j\),
+and Frobenius is bijective on scalars. Thus they coincide.
+
+\emph{Contradiction.} The element \(b=a_1\cdots a_{n-1}\) belongs to \(R\), since
+\((n-1)+(n-q)>n\). Write \(b=y^q\) with \(y\in K\).
+For \(z\in K\), the product \(bz\) contains
+\(za_1\cdots a_{q-1}\in R\) and \(n-q\) remaining factors. Hence
+\(P(y,z)=0\). The radical equality gives \(P(z,y)=0\) for every
+\(z\in K\). Yet \(y^{q-1}a_n\in R\), so \(y^{q-1}a_n=z^q\)
+for some \(z\in K\), and
+\(P(z,y)=\ell(a_1\cdots a_n)\ne0\). This contradiction proves the claim.
+\end{proof}
+
+\section{Layer bounds and attainable triples}
+\begin{theorem}\label{th:layer}
+Put \(r=\dim B\). If \(A\) is saturated, then
+\(\dim(A^i/A^{i+1})\ge r\) for \(1\le i<q\). In particular
+\(\dim A\ge qr\), with equality precisely when all these layers have
+dimension \(r\).
+\end{theorem}
+\begin{proof}
+Over \(\bar k\), \cref{lem:det} supplies \(x\) with \(x^{q-1}A=B\).
+Choose \(U\subset A\) of dimension \(r\) on which Frobenius is
+injective. Let \(H=U\cap\operatorname{Ann}(B)\). Fix \(1\le i<q\).
+Pair \(G_i=A^i/A^{i+1}\) with \(A^{q+1-i}\) by multiplication.
+The product is well defined by \cref{th:vanish}. Write \(T_i\) for
+its left radical. The map \(u\mapsto x^{i-1}u\bmod T_i\) from
+\(U\) into \(G_i/T_i\) has kernel \(H\). Indeed, pairing with
+\(x^{q-i}a\) tests \(uB=0\); conversely every pairing contains
+\(u\) times a product of \(q\) factors. Exponent zero here denotes
+an omitted factor.
+
+For \(u\in H\) the symbol of \(u^i\) lies in \(T_i\), for the same
+annihilation reason. If \(u^i\in A^{i+1}\), then \(u^{q-1}\in A^q\)
+and \(u^q=0\), so \(u=0\). The coordinates of the homogeneous map
+\(H\to T_i\) thus have only the origin as a common zero.
+The dimension argument of \cite[Lemma~3]{bergman} applies to
+these coordinate polynomials. By the Nullstellensatz their ideal
+in \(\bar k[H]\) has radical the maximal ideal of the origin.
+The height theorem \cite{eisenbud} gives
+\(\dim T_i\ge\dim H\). Adding the quotient bound gives
+\(\dim G_i\ge r\). Finally \(\dim A=\sum_{i<q}\dim G_i+\dim A^q\),
+where the sum starts at \(i=1\).
+\end{proof}
+
+\begin{corollary}\label{cor:attainable}
+For \(m=\dim A\ge1\) and \(N=\min\{i:A^i=0\}\), the attainable
+triples are exactly
+\[
+\begin{array}{c|c|c}
+ N&r&m\\ \hline
+ 2\le N\le q&0&m\ge N-1\\
+ q+1&r\ge1&m\ge qr\\
+ q+2&r\ge2&m\ge qr .
+\end{array}
+\]
+The span of the \(q^2\)-th powers is zero in every case.
+\end{corollary}
+\begin{proof}
+If \(A^i=A^{i+1}\), then \(A^i=A^{i+j}\) for every \(j\ge0\) by
+multiplication. Nilpotence gives \(A^i=0\). Hence \(m\ge N-1\).
+Since \(r=\dim A^q\), the strict filtration gives \(r=0\) for
+\(N\le q\) and \(r\ge N-q\) for \(N>q\).
+\Cref{th:vanish,th:layer} give \(N\le q+2\) and \(m\ge qr\).
+Also \(q^2\ge q+2\), so every \(q^2\)-th power vanishes.
+For existence let a chain of length \(j\) be the ideal \((x)\)
+in \(k[x]/(x^{j+1})\). Use one chain of length \(N-1\) in the first
+row and \(r\) chains of length \(q\) in the second. In the third
+row use \(r-2\) chains of length \(q\) and the radical of
+\[
+ k[x,y]/(xy,\ x^{q+2},\ y^q-x^{q+1}).
+\]
+The two chains have a common annihilating endpoint
+\(y^q=x^{q+1}\). Their positive basis is \(x,\ldots,x^{q+1},
+y,\ldots,y^{q-1}\): truncated chain multiplication on these symbols,
+with zero mixed products, gives the inverse to the presentation.
+The product power has basis \(x^q,x^{q+1}=y^q\) and the
+index is \(q+2\). In every row add a direct summand of the required
+excess dimension with zero multiplication.
+\end{proof}
+
+
+\Cref{fig:chains} shows the two-chain summand at \(q=5\).
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.91\linewidth]{Figures/FrobeniusChains.pdf}
+ \caption{Multiplication by \(x\) along the upper chain and by \(y\)
+ along the lower chain. The two filled vertices are the Frobenius values
+ \(x^5\) and \(y^5=x^6\). The merger at \(x^6\) makes the index \(7\)
+ while the Frobenius rank stays \(2\).}
+ \label{fig:chains}
+\end{figure}
+
+\section{The monogenic extremal problem}
+
+Suppose now that \(k\) is perfect and \(B\) is generated by a single
+element, with \(r=\dim B>0\). Define \(L\) by \(A^L\ne0=A^{L+1}\).
+One generator already forces \(L\ge qr\). In the saturated case
+\cref{th:vanish} gives \(L\le q+1\), and \cref{cor:attainable}
+then forces \(r=1\) and \(L=q\). Without saturation \(L\) can be
+arbitrarily large for fixed \(r\).
+
+\begin{theorem}\label{th:box}
+Set \(M=(r+1)q-1\). Necessarily \(L\ge qr\). The minimum
+\(D(L)=\min\dim A\) for each such \(L\) is
+\[
+ D(L)=
+ \begin{cases}
+ L,& qr\le L\le M,\\
+ (M+1)q^s(h+1)-1,& L=M+s(q-1)+h>M,\quad 0\le h<q-1 .
+ \end{cases}
+\]
+Every dimension above the minimum also occurs.
+\end{theorem}
+\begin{proof}
+\emph{Choice of generators.} For a generator \(b\) of \(B\), its positive powers through \(b^r\)
+are a basis: the first vanishing power bounds the spanning list,
+and a dependence among earlier powers, multiplied up to the last
+nonzero degree, is impossible. Choose \(x^q=b\). Then
+\(x^{qr}\ne0\), \(x^{M+1}=0\). The \(q\)-th power map carries
+\(A^2\) onto \(B^2\) by multiplicativity, additivity and perfection.
+On \(A/A^2\) choose the class of \(x\) and complete it by a basis
+of the kernel of the induced map to \(B/B^2\). For each new lift
+\(y\), subtract an element of \(A^2\) with \(q\)-th power \(y^q\).
+The new lifts \(y_i\) satisfy \(y_i^q=0\). Together with \(x\) they
+generate \(A\): successive substitution modulo \(A^j\) terminates
+by nilpotence.
+
+\emph{Lower bound.} Pass to the associated graded algebra of the unitization, filtered
+by the powers of \(A\). The symbols give polynomial generators, with
+relations \(X^{M+1}=Y_i^q=0\). For any homogeneous initial ideal
+the standard monomials are a graded basis. Degree \(L\) contains
+a standard monomial with exponents \((e_0,e_1,\ldots)\), where
+\(e_0\le M,\ e_i\le q-1\) for \(i>0\). Its divisors are all standard.
+Hence
+\[
+ 1+\dim A\ge\prod_i(1+e_i),\qquad \sum_i e_i=L .
+\]
+If \(e_0\) is smaller than another entry, interchange them. With
+\(e_0\) largest, moving one unit from any positive entry \(u\) to
+an unfilled larger entry \(v\) strictly decreases the product, since
+\((u+1)(v+1)-u(v+2)=v-u+1>0\). Fill \(e_0\) to
+\(\min(M,L)\), then fill other entries to \(q-1\), with at most
+one remainder. At a minimum \(e_0\ge q\) since \(L\ge qr\ge q\);
+thus the initial swap cannot give an additional optimal configuration.
+This proves the bound and uniqueness of the minimizing exponent
+list up to permutation of the \(Y_i\).
+
+\emph{Attainment.} Use the radical of a polynomial ring truncated in each variable
+at one more than the indicated exponent, omitting entries of
+exponent zero. All divisors of the top monomial form a basis of the
+unitization. The \(q\)-th powers span exactly
+\(x^q,x^{2q},\ldots,x^{rq}\) because every other variable has zero
+\(q\)-th power. The top degree is \(L\). A zero-product direct
+summand gives any excess dimension without changing \(L\) or \(B\).
+\end{proof}
+
+The count of divisors in \cref{fig:exponent-box} gives the lower
+bound and its attainment in a single example.
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.74\linewidth]{Figures/FrobeniusDivisors.pdf}
+ \caption{Exponent box for \(q=3,r=1,L=8\). Each lattice point is
+ a divisor of \(x^5y^2z\). Shading separates the \(z\)-exponent
+ layers \(0\) and \(1\). The box has \(6\cdot3\cdot2=36\)
+ lattice points, including the unit.}
+ \label{fig:exponent-box}
+\end{figure}
+
+
+\section{Algebras at equality}
+\begin{theorem}
+For \(qr\le L\le M\) the unique extremal unitization is
+\(k[x]/(x^{L+1})\). For \(L>M\) put
+\[
+ C=k[x,y_1,\ldots,y_s]/(x^{M+1},y_1^q,\ldots,y_s^q).
+\]
+If \(h=0\), the unique extremal unitization is \(C\).
+If \(h>0\), write \(d=h+1\). The extremal unitizations are exactly
+\(C[z]/(f)\) with
+\[
+ f=z^d-\sum_{j<d}c_jz^j,\qquad c_j\in\mathfrak m_C^{d-j},\quad
+ f\mid z^q\quad\text{in }C[z]\qquad(0\le j<d).
+\]
+Two such parameters give isomorphic algebras exactly when their
+ideals in \(U=C[z]/(z^q)\) lie in the same \(\operatorname{Aut}_k(U)\)-orbit.
+\end{theorem}
+\begin{proof}
+\emph{Filtered basis.} At equality every divisor of the degree-\(L\) standard monomial
+is a basis element and these exhaust the associated graded basis.
+Their lifts to \(A\) are a filtered basis, by successive subtraction
+of leading symbols. In the one-variable range the single lift
+generates and \(A^{L+1}=0\). With all exponents at capacity, the
+relations on the chosen lifts in the preceding proof give a
+surjection from \(C\) and the dimensions agree.
+
+\emph{Monic presentation.} With a remainder let \(z\) lift the last variable. The filtered
+basis shows that \(C\) embeds and \(1,z,\ldots,z^{d-1}\) is a free
+\(C\)-basis. Expansion of \(z^d\) in this basis contains only
+monomials of total degree at least \(d\). This gives the coefficient
+conditions. Monic division, followed by independence of the basis,
+shows that \(f\) generates the relation ideal and divides \(z^q\).
+Conversely a monic \(f\) of this form gives precisely that free basis.
+Reducing \(z^d\) decreases its \(z\)-exponent without decreasing
+total degree. Hence every monomial above degree \(L\) vanishes.
+The degree-\(L\) basis monomial survives. The only nonzero Frobenius
+directions are the specified powers of \(x\).
+
+\emph{Isomorphism classes.} An automorphism of \(U\) carrying one
+ideal to the other induces a quotient isomorphism. Conversely lift the
+generator images to \(\mathfrak m_U\). The free basis ensures that
+\(\Span(x^q,\ldots,x^{rq})\) injects into each quotient. All \(q\)-th
+powers in \(U\) lie in that span, so the lifts of \(y_i,z\) have zero
+\(q\)-th power and the lift of \(x\) has zero \((r+1)q\)-th power.
+Thus the lifts define an endomorphism of \(U\). Both relation ideals
+are in \(\mathfrak m_U^2\), so the map on \(\mathfrak m_U/\mathfrak m_U^2\)
+is invertible. Successive substitution modulo \(\mathfrak m_U^j\)
+gives surjectivity. The automorphism transports the ideals.
+\end{proof}
+
+For \(q=2,r=1\), the dimensions \(D(2),\ldots,D(5)\) are \(2,3,7,15\).
+For \(q=p\ge5,r=1,L=2p\), the divisors \(z^2,z^2-x^p\) of \(z^p\)
+over \(C=k[x]/(x^{2p})\) give distinct rings. In the second quotient
+\(z^p=x^{p(p-1)/2}z=0\). In the first quotient \(z\) is square-zero
+with nonzero linear part. In the second, \((az+b)^2=0\) for a
+radical element implies \(b^p=(az+b)^p=0\), hence \(b\in(x^2)\).
+A nonzero linear part forces \(a\in C^\times\). The coefficient
+\(2ab=0\) gives \(b=0\), in which case \((az+b)^2=a^2x^p\ne0\).
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bergman} G. M. Bergman, Thoughts on Eggert's conjecture,
+Contemp. Math. \textbf{609} (2014), 1--17.
+\href{https://doi.org/10.1090/conm/609/12101}{DOI}.
+\bibitem{eisenbud} D. Eisenbud, \emph{Commutative Algebra with a View
+Toward Algebraic Geometry}, Graduate Texts in Mathematics
+\textbf{150}, Springer, 1995.
+\bibitem{korbelar} M. Korbel\'a\v r, 2-generated nilpotent algebras and
+Eggert's conjecture, J. Algebra \textbf{324} (2010), 1558--1576.
+\href{https://doi.org/10.1016/j.jalgebra.2010.04.026}{DOI}.
+\end{thebibliography}
+\end{document}

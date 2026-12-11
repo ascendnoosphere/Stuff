@@ -1,0 +1,488 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Sharp Error Bounds for Associativity}
+\newcommand{\PaperShortTitle}{Sharp Error Bounds for Associativity}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+A nine-dimensional block records \(uv=w\) as one associativity
+equation. Products between distinct blocks vanish, so any finitely
+presented affine scheme occurs as an associative locus in a marked
+affine chart. For \(m\) blocks in \(m\) real coordinates with a finite
+complex associative locus, the best uniform local repair exponent is
+\(2^{-m}\). Successive squares attain it.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a based multiplication \(\mu\), write
+\begin{equation}\label{eq:assoc}
+ \mathcal A_\mu(a,b,c)=\mu(\mu(a,b),c)-\mu(a,\mu(b,c)).
+\end{equation}
+The associator gives the deformation equations \cite{Gerstenhaber}
+and the equations of Poonen's scheme of based commutative algebras
+\cite[Proposition~1.1]{Poonen}. Jelisiejew realizes every singularity
+type up to retraction on a Hilbert scheme of points
+\cite[Theorem~1.3]{Jelisiejew}. Here a fixed multiplication block
+realizes prescribed equations on an affine-linear slice of the space
+of laws, with the scheme and three radical-layer dimensions specified.
+P\l{}oski's isolated-zero bounds \cite[Propositions~1.3 and~3.1]{Ploski}
+and the global estimates of \cite{JKS} concern polynomial residuals.
+We realize the sharp isolated-zero degree bound by associator entries.
+
+\section{One multiplication constraint}\label{sec:one}
+
+Over a commutative unital ring \(S\), take \(A=S1\oplus I\) and
+\(I=I_1\oplus I_2\oplus I_3\) with ordered bases
+\[
+ I_1=(a,b,c),\qquad I_2=(p,s,t,q,h),\qquad I_3=(r).
+\]
+Define the commutative law \(\mu\) by the unit \(1\) and
+\cref{tab:products}, with parameters \(u,v,w\in S\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}l*{5}{c}@{}}
+\toprule
+Pair & \(ab\) & \(bb\) & \(ac\) & \(bc\) & \(cc\)\\
+Product & \(s+up\) & \(p\) & \(t\) & \(q\) & \(h\)\\
+\midrule
+Pair & \(cp\) & \(bq\) & \(bt\) & \(aq\) & \(ch\)\\
+Product & \(vr\) & \(vr\) & \(wr\) & \(wr\) & \(r\)\\
+\bottomrule
+\end{tabular}
+\caption{Block products. Reverse pairs agree and omitted pairs in \(I\) vanish.}
+\label{tab:products}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=normal]
+ & I_2\otimes I_1 \arrow[dr,"\mu_{21}"] & \\
+ I_1^{\otimes 3}
+   \arrow[ur,"\mu_{11}\otimes 1"]
+   \arrow[dr,"1\otimes\mu_{11}"']
+ & & I_3\\
+ & I_1\otimes I_2 \arrow[ur,"\mu_{12}"'] &
+\end{tikzcd}
+\caption{On \(a\otimes b\otimes c\) the upper composition gives \(uvr\)
+and the lower one gives \(wr\). Here \(\mu_{ij}=\mu|_{I_i\otimes I_j}\).}
+\label{fig:gate}
+\end{figure}
+
+\begin{lemma}\label{lem:gate}
+The associator coefficients generate \((uv-w)\subseteq S\).
+Over \(\R\), their maximum absolute value is \(|uv-w|\).
+For an associative block,
+\(I^2=I_2\oplus I_3\), \(I^3=I_3\), and \(I^4=0\).
+\end{lemma}
+\begin{proof}
+Triples containing \(1\) give zero associator, as do triples in
+\(I\) of total degree \(\ge4\). By commutativity, every other
+basis triple uses bracketings in \cref{tab:triples}. Their
+differences have coefficients \(0,\pm(uv-w)\);
+\cref{fig:gate} gives the positive sign. For the powers,
+\[
+ (b^2,ab-ub^2,ac,bc,c^2,ch)=(p,s,t,q,h,r),\qquad c(c^2)=r.
+\]
+Thus \(I^2\supseteq I_2\oplus I_3\) and \(I^3\supseteq I_3\).
+The reverse inclusions and \(I^4=0\) follow by degree.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\((x,y,z)\) & \((xy)z\) & \((xz)y\) & \((yz)x\)\\
+\midrule
+\(aaa,aab,aac,abb,acc,bbb,bcc\) & \(0\) & \(0\) & \(0\)\\
+\(abc\) & \(uvr\) & \(wr\) & \(wr\)\\
+\(bbc\) & \(vr\) & \(vr\) & \(vr\)\\
+\(ccc\) & \(r\) & \(r\) & \(r\)\\
+\bottomrule
+\end{tabular}
+\caption{All unordered triples in the degree-one basis.}
+\label{tab:triples}
+\end{table}
+
+\section{Charts of associative laws}\label{sec:charts}
+
+Over a commutative unital ring \(k\), choose \(g\ge1\) blocks
+with one unit and zero cross products:
+\[
+  A=k1\oplus J,\qquad J=\bigoplus_{j=1}^g I^{(j)},\qquad
+  J_d=\bigoplus_{j=1}^g I_d^{(j)}.
+\]
+Use affine forms \(U_j(X),V_j(X),W_j(X)\) in independent coordinates
+\(X\). A \emph{marked affine chart} requires a closed affine-linear
+embedding \(X\mapsto\mu_X\) into the based laws. By
+\cref{lem:gate} and the zero cross products, the associator ideal is
+\begin{equation}\label{eq:polynomials}
+  (G_1,\ldots,G_g),\qquad G_j=U_jV_j-W_j .
+\end{equation}
+
+\begin{theorem}\label{thm:universal}
+Every \(B=k[Z_1,\ldots,Z_n]/(f_1,\ldots,f_\ell)\) is the
+coordinate ring of such an associative locus. At field-valued
+associative points the radical layers have dimensions
+\((3g,5g,g)\). Throughout the chart,
+\[
+ \det(T\operatorname{id}_A-L_{\lambda1+x})=(T-\lambda)^{9g+1},
+ \qquad x\in J,\qquad L_y(z)=\mu_X(y,z).
+\]
+\end{theorem}
+\begin{proof}
+Write each \(f_i\) using inputs, constants, addition and multiplication.
+Traverse the expressions from inputs to outputs. Inputs and constants
+are affine. Add affine terms directly. At product \(j\), substitute
+a new \(Y_j\) for \(U_jV_j\), with
+\[
+ H_j=Y_j-U_jV_j,\qquad U_j,V_j\in k[Z,Y_1,\ldots,Y_{j-1}]_{\le1},
+\]
+where \({}_{\le1}\) denotes degree at most one. Thus the terminal forms
+\(F_i(Z,Y)\) are affine. Take one block per relation
+\[
+ U_jV_j=Y_j,\qquad F_i\cdot1=0,\qquad Z_i\cdot1=Z_i.
+\]
+Use \(1\cdot1=1\) if the list is empty. The marked \(w\)-entries of
+the product blocks and \(u\)-entries of the input blocks read
+\(Y_j,Z_i\) directly. The remaining entries are affine in them,
+so the chart is a closed graph.
+
+Recursively let \(y_j(Z)=U_j(Z,y_{<j})V_j(Z,y_{<j})\).
+Then \(F_i(Z,y(Z))=f_i(Z)\) by construction, and
+\[
+ \begin{aligned}
+ C&=k[Z,Y]/(H_j,F_i),\\
+ C&\xrightarrow{\;\; Z\mapsto Z,\ Y_j\mapsto y_j(Z)\;\;}B,
+ &B&\xrightarrow{\;\;Z\mapsto Z\;\;}C .
+ \end{aligned}
+\]
+In \(C\), \(Y_j=y_j(Z)\) by induction on \(j\), so the maps
+are inverse over every coefficient ring.
+\Cref{fig:graph} shows the corresponding maps of schemes.
+
+By \cref{lem:gate},
+\[
+ J^2=J_2\oplus J_3,\qquad J^3=J_3,\qquad J^4=0 .
+\]
+Over a field of coefficients \(F\), \(J_F\) is nilpotent and
+\(A_F/J_F=F\), so \(J_F\) is the radical. For \(x\in J\),
+\(L_x\) raises degree. Thus \(L_{\lambda1+x}=\lambda\operatorname{id}+L_x\)
+is triangular with diagonal \(\lambda\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=normal]
+ \Spec B \arrow[r,"\operatorname{graph}(y)","\sim"']
+     \arrow[d,hook] & \Spec C \arrow[d,hook]\\
+ \mathbb A^n_k & \mathbb A^{n+e}_k \arrow[l,"\operatorname{pr}_Z"]
+\end{tikzcd}
+\caption{The \(e\) product coordinates form a graph over the input
+scheme. Projection recovers the input, including nilpotents.}
+\label{fig:graph}
+\end{figure}
+
+\section{The local exponent}\label{sec:error}
+
+Let \(\|\cdot\|_\infty\) be the maximum basis coefficient in
+absolute value. On a real chart set
+\begin{equation}\label{eq:defect}
+ D(\mu_X)=\|\mathcal A_{\mu_X}\|_\infty=\max_j |G_j(X)|,\qquad
+ \Delta(\mu_X)=\inf_{\nu:\,\mathcal A_\nu=0}\|\mu_X-\nu\|_\infty ,
+\end{equation}
+where \(\nu\) ranges over the real laws of the same chart.
+
+\begin{theorem}\label{thm:upper}
+Use \(m\) blocks in \(m\) real coordinates and assume the complex
+associative locus is finite. At a real associative point \(a\), set
+\[
+ \mathfrak m_a=(X_i-a_i)_i,\qquad
+ A_a=\C[X]_{\mathfrak m_a}/(G_1,\ldots,G_m),\qquad
+ \ell_a=\dim_\C A_a .
+\]
+Let \(e_i\) be the least positive integer such that
+\((X_i-a_i)^{e_i}=0\) in \(A_a\). Put \(e_a=\max_i e_i\).
+There is \(C_a>0\) such that near \(a\),
+\begin{equation}\label{eq:upper}
+  \Delta(\mu_X)\le C_a D(\mu_X)^{1/e_a}
+                \le C_a D(\mu_X)^{1/\ell_a}\le C_a D(\mu_X)^{2^{-m}} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{Local length.} No \(G_j\) is constant: \(G_j(a)=0\) for all \(j\), and \(m-1\)
+equations cannot isolate \(a\) by the height theorem. Affine
+B\'ezout \cite[Ch.~8]{Fulton} gives
+\(1\le\ell_a\le\prod_j\deg G_j\le2^m\).
+
+Write \(\mathfrak n\) for the maximal ideal of \(A_a\).
+If \(M=\mathfrak n^j=\mathfrak n^{j+1}\), then for a finite
+generating column \(z\) of \(M\),
+\[
+  M=\mathfrak n M
+  \ \Longrightarrow\ (\operatorname{id}-H)z=0,\quad H\in\operatorname{Mat}(\mathfrak n)
+  \ \Longrightarrow\ z=0
+\]
+because \(\det(\operatorname{id}-H)\equiv1\bmod\mathfrak n\). Thus powers strictly
+decrease until zero, and \(\mathfrak n^{\ell_a}=0\).
+\emph{Coordinate bounds.} In particular \(e_a\le\ell_a\).
+Clear denominators using \((X_i-a_i)^{e_a}=0\) in \(A_a\):
+\[
+   Q_i(X)(X_i-a_i)^{e_a}=\sum_j H_{ij}(X)G_j(X),
+   \qquad Q_i(a)\ne0.
+\]
+Near \(a\), take \(D\le1\) and \(\sum_j|H_{ij}/Q_i|\le M_a\)
+for all \(i\), using \(Q_i(a)\ne0\) and continuity.
+By affine dependence, some \(L>0\) satisfies
+\[
+ \Delta(\mu_X)\le \|\mu_X-\mu_a\|_\infty
+ \le L\|X-a\|_\infty
+ \le L M_a^{1/e_a}D(\mu_X)^{1/e_a}.
+\]
+For \(D\le1\) the last two inequalities follow from \(e_a\le\ell_a\le2^m\).
+\end{proof}
+
+\section{Sharp repair}\label{sec:sharp}
+
+\begin{theorem}\label{thm:sharp}
+For each \(m\ge1\) an \(m\)-block chart in \(m\) real coordinates
+has one associative law and \(\Delta\le 2D^{2^{-m}}\) for \(D\le1\).
+For \(\alpha>2^{-m}\) and \(C>0\), the inequality
+\(\Delta\le CD^\alpha\) fails arbitrarily close to that law.
+\end{theorem}
+\begin{proof}
+For \(0\le j<m\), use \(u_j=v_j=x_j\), \(w_j=x_{j+1}\), with
+\(x_m=0\). The \(u\)-entries read every coordinate. All varying
+coefficients are copies of coordinates.
+By \cref{eq:defect},
+\begin{equation}\label{eq:chainD}
+ D=\max_{0\le j<m}|x_j^2-x_{j+1}|,\qquad
+ D=0\ \Longrightarrow\ x_{m-1}=\cdots=x_0=0,\qquad
+ \Delta=\max_{0\le j<m}|x_j|.
+\end{equation}
+The last equality uses the unique exact law at the origin.
+Successive substitution gives \(x_j=x_0^{2^j}\) in the
+associative coordinate ring \(k[x_0]/(x_0^{2^m})\), for
+\(k=\R,\C\). \Cref{fig:powers} compares its maximal ideal with
+the radical of the exact algebra.
+
+For \(0<D\le1\), put \(\gamma_j=2^{-(m-j)}\).
+Then \(2\gamma_j=\gamma_{j+1}\le1\) for \(j<m-1\).
+\Cref{eq:chainD} gives \(|x_{m-1}|\le D^{\gamma_{m-1}}\) and
+\[
+ \begin{aligned}
+ |x_{j+1}|\le2D^{\gamma_{j+1}}
+ &\ \Longrightarrow\ |x_j|^2\le |x_{j+1}|+D
+ \le 3D^{2\gamma_j}\\
+ &\ \Longrightarrow\ |x_j|\le 2D^{\gamma_j}.
+ \end{aligned}
+\]
+Descending induction gives \(\Delta\le2D^{\gamma_0}\).
+For \(D=0\) the bound is immediate. For \(0<t<1\),
+\[
+ x_j=t^{2^j}\ \Longrightarrow\ (\Delta,D)=(t,t^{2^m})
+ \ \Longrightarrow\ \frac{\Delta}{D^\alpha}=t^{1-2^m\alpha}
+       \xrightarrow[t\downarrow0]{}\infty\quad(\alpha>2^{-m}).
+\]
+\Cref{fig:correction} shows the switching set of the two residuals
+and the sharp path in the two-coordinate chart.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=small,row sep=small]
+  & J \arrow[r] & J^2\arrow[r] & J^3\arrow[r] & J^4=0 &\\
+  & \mathfrak n\arrow[r] & \mathfrak n^2\arrow[r] &
+    \mathfrak n^3\arrow[r] & \cdots\arrow[r] &
+    \mathfrak n^7\arrow[r] & \mathfrak n^8=0
+\end{tikzcd}
+\caption{At \(m=3\), the algebra radical \(J\) has index four.
+The coordinate ideal \(\mathfrak n=(\bar x_0)\) has index eight.
+Arrows give successive powers. All terms before zero are nonzero.}
+\label{fig:powers}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.95\linewidth]{Figures/AssociatorValley.pdf}
+\caption{The two-block defect \(D=\max(|x_0^2-x_1|,x_1^2)\).
+The dashed switching curves bound the region where \(D=x_1^2\).
+The solid path \(x_1=x_0^2\) has height \(D=x_0^4\).
+Darker contours correspond to larger defects.}
+\label{fig:correction}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Fulton}
+W.~Fulton, \emph{Intersection Theory}, 2nd ed.,
+Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~2,
+Springer, Berlin, 1998.
+\href{https://doi.org/10.1007/978-1-4612-1700-8}{DOI}.
+
+\bibitem{Gerstenhaber}
+M.~Gerstenhaber, On the deformation of rings and algebras,
+\emph{Ann. of Math.} (2) \textbf{79} (1964), no.~1, 59--103.
+\href{https://doi.org/10.2307/1970484}{DOI}.
+
+\bibitem{JKS}
+S.~Ji, J.~Koll\'ar, and B.~Shiffman,
+A global \L{}ojasiewicz inequality for algebraic varieties,
+\emph{Trans. Amer. Math. Soc.} \textbf{329} (1992), no.~2,
+813--818.
+\href{https://doi.org/10.1090/S0002-9947-1992-1046016-6}{DOI}.
+
+\bibitem{Jelisiejew}
+J.~Jelisiejew, Pathologies on the Hilbert scheme of points,
+\emph{Invent. Math.} \textbf{220} (2020), 581--610.
+\href{https://doi.org/10.1007/s00222-019-00939-5}{DOI}.
+
+\bibitem{Ploski}
+A.~P\l{}oski, Multiplicity and the \L{}ojasiewicz exponent,
+\emph{Banach Center Publ.} \textbf{20} (1988), 353--364.
+\href{https://doi.org/10.4064/-20-1-353-364}{DOI}.
+
+\bibitem{Poonen}
+B.~Poonen, The moduli space of commutative algebras of finite rank,
+\emph{J. Eur. Math. Soc.} \textbf{10} (2008), 817--836.
+\href{https://doi.org/10.4171/JEMS/131}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

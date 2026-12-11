@@ -1,0 +1,359 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Minimal Products of Elliptic Quotients Embedding Generalized Fermat Curves}
+\newcommand{\PaperShortTitle}{Elliptic quotient embeddings}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(C\) be a split exponent-two generalized Fermat cover with \(n\) branch points over a field of characteristic different from two. For \(n\ge6\), exactly \(\lceil n(n-2)/(n-4)\rceil\) canonical elliptic quotients are needed to embed \(C\) in their product. For four or five branch points such an embedding is impossible. A binary rank test at each branch gives the lower bound. A period-four construction attains it for every branch configuration.
+\end{abstract}
+\maketitle
+
+\section{Separation at the branches}
+Let \(n=m+1\), and let \(C\) be the smooth projective model of
+\(k(t)(\sqrt{1+a_1t},\ldots,\sqrt{1+a_mt})\), where the \(a_i\)
+are distinct and nonzero and \(\operatorname{char}k\ne2\).
+The branch set \(D\) consists of the \(m\) roots and infinity.
+These are generalized Fermat curves of exponent two. Hidalgo
+constructs their projective embeddings using regular differentials
+\cite{hidalgo}. Carvacho, Hidalgo and Quispe give the cyclic
+quotients in the Jacobian decomposition over \(\C\)
+\cite[Theorem~4.4]{chq}. Mart\'inez-N\'u\~nez identifies their factors
+in a decomposition by inertia supports \cite[Theorems~1.1--1.2]{mn}.
+We use the genus-one quotients from this list. We determine which
+subfamilies separate the curve itself and the least size of such
+a subfamily.
+
+Over the algebraic closure the radicands are independent modulo
+squares by their separate odd valuations at the finite roots.
+The deck group \(G\) is binary of rank \(m\); the inertia generators
+\(v_i\) at finite roots are the coordinate sign changes. At infinity
+all radicands have odd valuation and the inertia generator reverses
+all signs. Thus the only relation on the \(n\) generators is their
+sum. A character is an even subset of \(D\), its support being the
+branches where it takes value one on inertia. By tame
+Riemann--Hurwitz the double cover of a nontrivial character has genus
+\((|\supp|-2)/2\). Genus one therefore corresponds exactly to
+the \(\binom n4\) four-subsets \(A\) of \(D\). Each quotient has a
+\(k\)-point above \(t=0\)
+given by choosing all square roots equal to one.
+
+\begin{lemma}\label{lem:branch}
+Let \(V\) be the even-weight subspace of \(\F_2^D\),
+\(V_i=\{u\in V:u_i=0\}\). A family \(\mathcal L\) of four-subsets
+gives a closed immersion into the product of its character quotients
+if and only if
+\[
+ \Span\{\mathbf1_A:A\in\mathcal L,\ i\notin A\}=V_i
+ \quad\text{for all }i\in D .
+\]
+\end{lemma}
+\begin{proof}
+\emph{Point separation.} Work geometrically. The fiber at \(i\) is \(G/\langle v_i\rangle\).
+Characters nonzero on \(v_i\) are ramified there and distinguish
+no points of this fiber. The others evaluate on the quotient; they
+separate its points exactly when they span its dual \(V_i\).
+
+Conversely two distinct \(V_i\) span \(V\), so the characters separate
+points in every unramified fiber as well. Each quotient retains the
+base coordinate, separating different fibers. \emph{Tangent separation.} At \(i\), choose \(j\ne i\); some member of the spanning list for
+\(V_j\) is nonzero on \(v_i\). Both \(C\) and its selected double
+quotient then have index two at this branch over the base. Their
+relative index is one, giving an injective tangent map. Off the
+branches the quotient maps are already unramified. \emph{Closed immersion.} The product is proper, unramified and universally injective: point separation
+holds over every algebraically closed extension. Its diagonal
+is a surjective open immersion, hence an isomorphism. A proper
+monomorphism is a closed immersion; this conclusion descends to \(k\).
+\end{proof}
+
+\section{An optimal family of four-subsets}
+\begin{theorem}\label{th:minimum}
+For \(n\ge6\) the minimum number of factors is
+\(\lceil n(n-2)/(n-4)\rceil\). An optimal family depends only on an
+ordering of the branch labels. For \(n=4,5\), there is no such family.
+\end{theorem}
+\begin{proof}
+\emph{Lower bound.} Each branch needs \(n-2=\dim V_i\) rows that omit it. Every row
+omits \(n-4\) labels, so \((n-4)|\mathcal L|\ge n(n-2)\). For \(n=4\) no
+four-subset omits a given branch. For \(n=5\) only one does.
+In both cases \(\dim V_i=n-2\) exceeds the number of such rows.
+
+\emph{The residual rank.} Write \(Z_n\) for the \(n\) cyclic intervals of length four on
+\(0,\ldots,n-1\). After deleting \(i\), the surviving intervals
+are the consecutive four-blocks in the linear list beginning
+at \(i+1\). A vector annihilating these rows is periodic with
+period four, by subtracting adjacent equations. Its four values
+have even sum. Constants annihilate all even rows. Thus the residual
+space is the two-dimensional
+\[
+W=\{w\in\F_2^4:\textstyle\sum w_j=0\}/\langle(1,1,1,1)\rangle .
+\]
+The orthogonal complement of the even-weight subspace in
+\(\F_2^4\) is the line of constants, so the induced dot
+product on \(W\) is nondegenerate. For an extra row \(A\) avoiding
+\(i\), place each label in the linear list, with first position zero.
+Its four residue counts modulo two define a class in \(W\).
+The test of \cref{lem:branch} holds at \(i\) exactly when at least
+two such classes are nonzero and distinct.
+
+\emph{Insertion.} Insert four labels after \(n-1\), retain the extra rows and use
+\(Z_{n+4}\). For an old omitted branch, old positions change by
+zero or four. For a new omitted branch \(n+r\), the extra rows that
+used to omit \(n-1\) have positions shifted by \(3-r\) from their old
+list. A common cyclic permutation acts invertibly on \(W\). Thus
+all omission ranks persist, and the row count increases by four.
+A four-block of old labels with no inserted label is also a
+four-block in the old order, so no old extra row is duplicated.
+
+\emph{Initial families.} For \(n=6\), label the branches by the
+vertices of an octahedron and take the complements of its edges
+(\cref{fig:seeds}(a)). At \(i\) the four surviving rows in the five
+remaining coordinates are \(\mathbf1+e_j\) for \(j\ne i,\bar i\),
+where \(\bar i\) is the antipode. A dependence tested at \(\bar i\) has coefficient
+sum zero; testing at each \(j\) makes its own coefficient zero.
+For the remaining seeds use \cref{tab:seed}.
+\Cref{fig:seeds}(b) shows the rank test at branch zero for \(n=8\).
+A word lists one row
+in increasing label order; \(a,b,c,d,e,f,g\) stand for \(10\) through
+\(16\). The rows at 7 and 13 are complete, and the other rows augment
+\(Z_n\).
+\begin{table}[!htbp]\centering\footnotesize
+\begin{tabular}{rl}\toprule
+\(n\)& Four-subsets\\\midrule
+7&\texttt{0123 0124 0135 0146 0245 0345 0356 1236 1346 1456 2356 2456}\\
+8&\texttt{0135 1246 2467 0357}\\
+9&\texttt{2357 2347 0158 0148}\\
+10&\texttt{0126 3479 1245 3567}\\
+11&\texttt{469a 2346 0138 0159}\\
+12&\texttt{0124 3569 78ab}\\
+13&\texttt{245b 056b 178a 016c 024b 34ac 023b 3589 356c 129c 179a 035c 2489 78ab 167a 6789}\\
+14&\texttt{57bc 034a 1289}\\
+15&\texttt{89ad 467e 13bc}\\
+17&\texttt{578c 049a bdfg}\\\bottomrule
+\end{tabular}
+\caption{Finite certificates for the omission ranks.}\label{tab:seed}
+\end{table}
+Write \(A,B,C\) for the classes of \(1100,1010,0110\) in \(W\).
+For each omission \(i\), the following entries list the distinct
+nonzero classes of the surviving extra rows, in order of \(i\).
+\[
+\begin{array}{r@{\quad}l}
+ 8& AC\ AC\ AC\ AC\ AC\ AC\ AC\ AC\\
+ 9& AB\ BC\ AB\ BC\ BC\ AB\ BC\ AB\ BC\\
+10& ABC\ AC\ AC\ BC\ AC\ AC\ BC\ AB\ ABC\ ABC\\
+11& AC\ AC\ AC\ AC\ AC\ AB\ BC\ AB\ BC\ AB\ ABC\\
+12& BC\ AB\ BC\ BC\ BC\ BC\ AB\ AC\ AC\ BC\ AC\ AC\\
+14& BC\ AC\ AC\ AB\ BC\ BC\ AB\ BC\ AC\ AC\ BC\ AB\ BC\ AB\\
+15& ABC\ BC\ AB\ BC\ BC\ AB\ BC\ AB\ BC\ AB\ BC\ BC\ AB\ BC\ AB\\
+17& BC\ AB\ BC\ AB\ BC\ AC\ AC\ AC\ AC\ AC\ AC\ AC\ BC\ AB\ BC\ AB\ BC
+\end{array}
+\]
+For example, at \(n=8,i=0\) the two extra rows are \(1246,2467\).
+Their residue vectors are \(1001,0011\), giving \(C,A\).
+Each entry has at least two classes.
+
+For \(n=7,13\), delete the column of \(i\) and the largest
+remaining label from the rows avoiding \(i\). The latter
+coordinate is redundant on the even-weight subspace.
+Discard row 10 in the case \(n=7,i=2\) and row 15 in
+the case \(n=13,i=4\), counting rows of the corresponding
+family from one. The resulting integer determinants are
+\[
+\begin{array}{r@{\quad}l}
+ 7& -3,-1,-1,1,-1,-1,1,\\
+13& -1,-3,-1,-3,-1,3,-3,-3,-3,-1,-3,-1,5 .
+\end{array}
+\]
+Every determinant is odd, so these minors have full rank over
+\(\F_2\). The seed counts attain the lower bound.
+For \(n\ge12\) the bound equals \(n+3\), since the unrounded ratio is
+\(n+2+8/(n-4)\). The cyclic seeds \(12,17,14,15\), one in each
+residue class, cover all \(n\ge14\) by insertion. The exceptional
+initial value \(13\) is in the table.
+\end{proof}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{minipage}[c]{.34\linewidth}
+ \centering
+ \begin{tikzpicture}[scale=.88]
+  \coordinate (T) at (0,1.40);
+  \coordinate (B) at (0,-1.40);
+  \coordinate (X) at (1.65,-.18);
+  \coordinate (x) at (-1.65,.18);
+  \coordinate (Y) at (.58,.55);
+  \coordinate (y) at (-.58,-.55);
+  \fill[black!6] (T)--(x)--(y)--cycle;
+  \fill[black!14] (T)--(y)--(X)--cycle;
+  \draw[black!46,densely dashed] (x)--(Y)--(X) (Y)--(B);
+  \draw[black!59] (x)--(y)--(X) (x)--(B)--(X) (y)--(B);
+  \draw[black!70,densely dashed,thick] (T)--(Y);
+  \draw[thick] (T)--(x) (T)--(y) (T)--(X);
+  \foreach \p in {B,X,x,Y,y}
+    \draw[fill=white] (\p) circle[radius=2pt];
+  \fill (T) circle[radius=2.5pt];
+  \node[above=2pt] at (T) {\(i\)};
+  \node[below=2pt] at (B) {\(\bar i\)};
+ \end{tikzpicture}
+ \par\smallskip\textup{(a)}
+ \end{minipage}\hfill
+ \begin{minipage}[c]{.62\linewidth}
+ \centering
+ \includegraphics[width=\linewidth]{Figures/EllipticOmission.pdf}
+ \par\smallskip\textup{(b)}
+ \end{minipage}
+ \caption{(a) The four complements at \(i\) contain its antipode.
+ (b) The rows omitting branch zero. The last two have distinct
+ nonzero classes in the residual space of the first four.}
+ \label{fig:seeds}
+\end{figure}
+
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{hidalgo} R. A. Hidalgo, Holomorphic differentials of generalized
+Fermat curves, J. Number Theory \textbf{217} (2020), 78--101.
+\href{https://doi.org/10.1016/j.jnt.2020.05.014}{doi:10.1016/j.jnt.2020.05.014}.
+\bibitem{chq}
+M.~Carvacho, R.~A.~Hidalgo and S.~Quispe, Jacobian variety of
+generalized Fermat curves, Quart.~J.~Math.
+\textbf{67} (2016), 261--284.
+\href{https://arxiv.org/abs/1507.02903v1}{arXiv:1507.02903v1}.
+\bibitem{mn}
+G.~Mart\'inez-N\'u\~nez, Decomposition of Jacobians of generalized
+Fermat curves, Adv.~Geom.~\textbf{26} (2026), 135--148.
+\href{https://arxiv.org/abs/2303.18056v3}{arXiv:2303.18056v3}.
+\end{thebibliography}
+\end{document}

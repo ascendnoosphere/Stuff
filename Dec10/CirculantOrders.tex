@@ -1,0 +1,579 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+\usepackage{placeins}
+
+\newcommand{\PaperTitle}{Existence and Enumeration of Circulant Weighing Matrices at Fixed Weight}
+\newcommand{\PaperShortTitle}{Circulant Weighing Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For fixed square weight \(k>1\), we compute a list of divisors at most
+\(D_k=\lfloor6^{(k-1)/2}\rfloor\). Every admissible circulant order is a multiple
+of a listed divisor, and every such multiple above \(\binom{k}{2}D_k\) is
+admissible. A Smith-form sum counts labelled words at every order and determines
+the finite exceptions. The proofs separate torsion constraints from collisions
+in free coordinates and count by the exact equality partition of signed
+differences.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A weighing word has orthogonal cyclic shifts. Its signed differences must
+balance modulo the order. Eades--Hain~\cite{EH} classify weight four, and
+Ang--Arasu--Ma--Strassler~\cite{AAMS} classify proper weight nine.
+A word is \emph{proper} if its support lies in no coset of a proper
+subgroup~\cite[Section~6]{AGZ}. Leung--Schmidt~\cite{LS} prove
+proper finiteness at fixed odd-prime-power weight. Subgroup embeddings
+then recover all orders at those weights. The support
+\(\{0,1,n/2,1+n/2\}\) in \cref{prop:four} gives a proper example at
+each even \(n\ge4\).
+
+We bound eventual divisors at arbitrary fixed weight, even with infinite
+proper families. For counts, each balanced equality pattern imposes a system
+of congruences with exclusions, as in integral arrangement
+counting~\cite{KTT}. For existence, opposite-sign matches give a smaller
+determinant bound.
+
+\begin{theorem}\label{thm:main}
+For every square \(k>1\) there is a computable
+\(\mathcal D_k\subseteq\{2,\ldots,D_k\}\). Set
+\[
+ D_k=\lfloor6^{(k-1)/2}\rfloor,\quad N_k=\binom{k}{2}D_k,\quad
+ E_k=\lfloor8^{(k-1)/2}\rfloor,\quad L_k=\operatorname{lcm}(1,\ldots,E_k).
+\]
+If \(\mathcal O_k\) denotes the admissible orders and \(A_k(n)\) counts
+labelled words of positive augmentation, then
+\[
+ \begin{aligned}
+ \mathcal O_k&\subseteq\bigcup_{d\in\mathcal D_k}d\Z_{>0},\\
+ \mathcal O_k&=\{n\le N_k:A_k(n)>0\}
+   \cup\{n>N_k:\exists d\in\mathcal D_k,\ d\mid n\}.
+ \end{aligned}
+\]
+\Cref{eq:count} gives \(A_k(n)\) at all orders. On each residue class modulo
+\(L_k\), it is a polynomial in \(n\).
+\end{theorem}
+
+\section{Support equations}\label{sec:templates}
+
+Write \(C_n=\Z/n\Z\), with basis elements \([x]\in\Z[C_n]\),
+\([x][y]=[x+y]\), \([x]^*=[-x]\) and augmentation
+\(\varepsilon([x])=1\). For \(A=\sum_x a_x[x]\), \(a_x\in\{0,1,-1\}\), the
+circulant \(W(A)_{ij}=a_{j-i}\) satisfies
+\[
+ (W(A)W(A)^{\mathsf T})_{ij}
+ =\sum_{t}a_{t-i}a_{t-j}=\operatorname{coeff}_{j-i}(AA^*).
+\]
+Hence weight \(k\) means \(AA^*=k[0]\), which yields
+\(\#\supp A=k=\varepsilon(A)^2\). Nonsquare weights are impossible.
+Weight one gives the \(2n\) words \(\pm[x]\).
+
+For square \(k\), take \(h=\sqrt{k}\), \(p=(k+h)/2\), \(q=(k-h)/2\).
+They are integral since \(h^2\equiv h\pmod2\), and count the positive
+and negative positions at augmentation \(h\). Fix \(p\) labels with
+sign \(+1\), then \(q\) with sign \(-1\), denoted \(\sigma_i\).
+For \(\mathcal E=\{(i,j):1\le i,j\le k,\ i\ne j\}\), set
+\[
+ \begin{aligned}
+ P&=\{(i,j)\in\mathcal E:\sigma_i\sigma_j=1\},&
+ M&=\{(i,j)\in\mathcal E:\sigma_i\sigma_j=-1\},\\
+ \#P-\#M&=\sum_{i\ne j}\sigma_i\sigma_j=(p-q)^2-k=0.
+ \end{aligned}
+\]
+For distinct \(x_i\) and \(A=\sum_i\sigma_i[x_i]\),
+\begin{equation}\label{eq:autocorrelation}
+ AA^*=k[0]+\sum_{(i,j)\in P}[x_i-x_j]-\sum_{(u,v)\in M}[x_u-x_v].
+\end{equation}
+A match can use unequal integer lifts of the same residue
+(\cref{fig:wrap}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=0.70cm,font=\small,>=Stealth]
+ \draw[black!40] (-3.35,1.6)--(3.35,1.6);
+ \draw[black!40] (-3.35,0)--(3.35,0);
+ \node[anchor=east] at (-3.45,1.6) {integer difference};
+ \node[anchor=east] at (-3.45,0) {residue in \(C_7\)};
+ \foreach \x/\z in {-3/3,-1.3/4,1.3/3,3/4} {
+   \draw[->,black!64] (\x,1.50)--({(\z-3.5)*2.4},0.13);
+ }
+ \node[anchor=south] at (-3.27,2.02) {\(0-4=-4\)};
+ \node[anchor=south] at (-1.15,2.02) {\(1-4=-3\)};
+ \node[anchor=south] at (1.15,2.02) {\(4-1=3\)};
+ \node[anchor=south] at (3.27,2.02) {\(4-0=4\)};
+ \foreach \x in {-1.3,1.3} {\fill (\x,1.6) circle[radius=2.2pt];}
+ \foreach \x in {-3,3} {\draw[fill=white,thick] (\x,1.6) circle[radius=2.2pt];}
+ \foreach \x/\z in {-1.2/3,1.2/4} {
+   \fill (\x,0) circle[radius=1.3pt]; \node[below] at (\x,0) {\(\z\)};}
+\end{tikzpicture}
+\caption{Two matched residues for \(-[0]+[1]+[2]+[4]\) on \(C_7\).
+Filled dots are positive contributions, open dots negative.
+Reduction pairs \(-4\) with \(3\) and \(-3\) with \(4\).}
+\label{fig:wrap}
+\end{figure}
+
+Translate the labelled support to \(x_1=0\). Put \(F=\Z^{k-1}\) with
+basis \(e_2,\ldots,e_k\), \(e_1=0\), and \(f_{(i,j)}=e_i-e_j\).
+For each bijection \(t:P\to M\), define
+\[
+ G_t=F/\inner{f_b-f_{t(b)}:b\in P}_{\Z}.
+\]
+The brackets denote the generated subgroup. Write \(\bar e_i\) for the
+images in \(G_t\).
+
+\begin{lemma}\label{lem:templates}
+\(n\in\mathcal O_k\) exactly when some \(G_t\to C_n\) separates all \(\bar e_i\).
+\end{lemma}
+\begin{proof}
+Take augmentation \(h\) by sign reversal. An assignment \(\phi(e_i)=x_i\)
+gives fibres \(P_d=\{b\in P:\phi(f_b)=d\}\) and likewise \(M_d\).
+With distinct \(x_i\), \cref{eq:autocorrelation} gives
+\[
+ AA^*=k[0]\ \Longleftrightarrow\
+ \forall d,\ \#P_d=\#M_d
+ \ \Longleftrightarrow\
+ \exists t=\bigsqcup_d (P_d\xrightarrow{\sim}M_d),\
+ \phi(f_b-f_{t(b)})=0\quad(b\in P).
+\]
+The last equation is factorization through \(G_t\).
+Conversely, separation gives distinct \(x_i\), and the matched terms
+cancel in \cref{eq:autocorrelation}. See \cref{fig:maps}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=4em,row sep=2em]
+ F\arrow[r,two heads,"\pi_t"]\arrow[dr,"e_i\mapsto x_i"']
+ &G_t\arrow[d,"\varphi"]\\
+ &C_n
+\end{tikzcd}
+\caption{Matching imposes the quotient \(\pi_t\).
+A valid placement also satisfies
+\(\varphi(\bar e_i-\bar e_j)\ne0\) for \(i\ne j\).}
+\label{fig:maps}
+\end{figure}
+
+\section{The eventual divisors}\label{sec:orders}
+
+Let \(T(G)\) denote torsion and write \(G_t\simeq\Z^r\oplus T_t\),
+\(T_t=T(G_t)\). Set \(U_t=\{\bar e_i-\bar e_j:i<j\}\cap T_t\),
+including zero when points coincide. Define
+\[
+ \mathcal D_t=
+ \{d\mid\exp(T_t):\exists\psi:T_t\twoheadrightarrow C_d,\
+                    \forall w\in U_t,\ \psi(w)\ne0\},\qquad
+ \mathcal D_k=\bigcup_t\mathcal D_t .
+\]
+Here \(\exp(T)\) is the least positive annihilator, with \(\exp(0)=1\).
+Smith form gives \(T_t\) and \(U_t\).
+For each divisor, enumerate the images of the cyclic generators and
+test the conditions.
+
+\begin{lemma}\label{lem:bound}
+Both \(G_t\) and \(G_t/\inner{\bar e_i-\bar e_j}_{\Z}\) have torsion
+order at most \(D_k\).
+\end{lemma}
+\begin{proof}
+Before deleting coordinate \(1\), a matching row
+\(e_i+e_v-e_j-e_u\) can have at most one doubled coordinate:
+\(i=v,\ j=u\) would pair \((i,j)\) with its reverse of the same sign.
+Thus its squared norm is at most \(2^2+1+1=6\).
+Cancellation and deletion decrease the bound.
+An appended row \(e_i-e_j\) has norm at most \(\sqrt2\).
+
+For an integer relation matrix \(R\) of rank \(a\), let
+\(\Delta_a(R)\) be the gcd of its maximal minors, with \(\Delta_0=1\).
+Unimodular operations preserve the ideal of minors by Cauchy--Binet
+applied to the operations and inverses. On the Smith diagonal,
+\(\Delta_a=\prod_{\nu=1}^a s_\nu\), the torsion order. For a nonzero
+maximal minor, Hadamard's inequality gives
+\[
+ \#T=\Delta_a(R)\le|\det R_{I,J}|\le6^{a/2}\le6^{(k-1)/2}.
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:orders}
+\(n\in\mathcal O_k\) implies \(d\mid n\) for some \(d\in\mathcal D_k\).
+The converse holds for \(n>N_k\).
+\end{proposition}
+\begin{proof}
+For a separating \(\varphi:G_t\to C_n\), the group \(\varphi(T_t)\)
+is cyclic of order \(d\mid n\), killed by \(\exp(T_t)\).
+Then \(T_t\twoheadrightarrow\varphi(T_t)\simeq C_d\) separates \(U_t\).
+
+Conversely fix \(d\in\mathcal D_t\) with \(d\mid n\).
+Embed \(C_d\hookrightarrow C_n\) by \(1\mapsto n/d\), and denote the
+composite of a witness \(\psi\) with this embedding by \(\eta\).
+The free generators have arbitrary images \(y\in C_n^r\).
+Pure torsion differences already separate, which proves the case \(r=0\).
+For a remaining difference \(w=(u,v)\), \(u\ne0\), let \(g=\gcd(u_i)>0\).
+Projection gives
+\[
+ 0\longrightarrow T_t\longrightarrow G_t/\inner w_{\Z}
+   \longrightarrow \Z^r/\inner u_{\Z}\longrightarrow0 .
+\]
+The left map is injective since no nonzero multiple of \(w\) has zero free
+coordinate. A class in the kernel on the right can subtract a multiple
+of \(w\) to have zero free coordinate. By one-row Smith form, the quotient
+on the right has torsion order \(g\). Its preimage is finite, hence equals
+the middle torsion, giving \(g\,\#T_t\le D_k\) by \cref{lem:bound}.
+
+The collision equation is \(u\cdot y=-\eta(v)\) in \(C_n\). B\'ezout gives
+\(\im(u\cdot -)=\gcd(n,u_1,\ldots,u_r)C_n\), so its solution count is
+either \(0\) or \(n^{r-1}\gcd(n,g)\le n^{r-1}D_k\).
+All pairs together exclude at most
+\(\binom{k}{2}D_kn^{r-1}<n^r\) extensions.
+\end{proof}
+
+\begin{lemma}\label{lem:one}
+Every \(d\in\mathcal D_k\) lies between \(2\) and \(D_k\) for \(k>1\).
+\end{lemma}
+\begin{proof}
+The upper bound follows from \(d\mid\#T_t\) and \cref{lem:bound}.
+If \(1\in\mathcal D_t\), then \(U_t=\varnothing\) and the projected
+points in \(G_t/T_t\simeq\Z^r\) are distinct. Choose a linear functional
+\(\lambda\) avoiding the finitely many equality hyperplanes.
+For the unique extreme points \(x_+,x_-\), any representation
+\(a-b=x_+-x_-\) forces
+\(\lambda(a)=\lambda(x_+)\), \(\lambda(b)=\lambda(x_-)\).
+This difference has only one oriented occurrence, although \(t\) pairs
+positive with negative occurrences also in \(G_t/T_t\), a contradiction.
+\end{proof}
+
+Thus prime orders above \(D_k\) are excluded.
+
+\section{Counting by exact difference blocks}\label{sec:count}
+
+For each partition \(\Pi\) of \(\mathcal E\) with
+\(\#(B\cap P)=\#(B\cap M)\) for every block \(B\), choose \(b_B\in B\).
+Use the relation list \(R_\Pi\) and the indexed exclusion list \(Q_\Pi\),
+\[
+ R_\Pi=(f_b-f_{b_B}: B\in\Pi,\ b\in B),\qquad
+ Q_\Pi=(e_i-e_j:i<j)\ \sqcup\ (f_{b_B}-f_{b_{B'}}: B<B').
+\]
+Here \(<\) is any order on the blocks and \(\sqcup\) retains repeated
+entries. For \(S\subseteq Q_\Pi\), let
+\[
+ G_{\Pi,S}=F/\inner{R_\Pi,S}_{\Z}
+ \simeq\Z^{r_{\Pi,S}}\oplus\bigoplus_{j}C_{s_{\Pi,S,j}},\qquad
+ s_{\Pi,S,j}>1 .
+\]
+
+\begin{theorem}\label{thm:count}
+For positive square \(k\), the labelled count of augmentation \(h\) is
+\begin{equation}\label{eq:count}
+ A_k(n)=\frac{n}{p!\,q!}
+ \sum_{\Pi\ {\rm balanced}}\ \sum_{S\subseteq Q_\Pi}
+   (-1)^{\abs S} n^{r_{\Pi,S}} \prod_j\gcd(n,s_{\Pi,S,j}).
+\end{equation}
+The total count is \(2A_k(n)\). Empty pair sets give \(A_1(n)=n\).
+\end{theorem}
+\begin{proof}
+For \(x_1=0\), the map \(\phi(e_i)=x_i\) realizes distinct support
+and \emph{exactly} the partition \(\Pi\) iff
+\(R_\Pi\subseteq\ker\phi\) and \(\phi(q)\ne0\) for all \(q\in Q_\Pi\).
+Indeed the first fixes equality within blocks, while the two exclusion
+lists forbid point and block collisions. Balance then gives
+\cref{eq:autocorrelation}. Conversely each weighing word with labelled
+normalized support defines one such equality partition.
+
+For any \(\phi\) annihilating \(R_\Pi\), its admissibility indicator is
+\(\prod_{q\in Q_\Pi}(1-\mathbf 1_{\phi(q)=0})\).
+Expansion and summation give the count \(H_\Pi(n)\) for \(\Pi\):
+\[
+ \begin{aligned}
+ H_\Pi(n)&=\sum_{S\subseteq Q_\Pi}(-1)^{\abs S}\#\Hom(G_{\Pi,S},C_n),\\
+ \#\Hom(C_s,C_n)&=\#\ker(s:C_n\to C_n)=g,\qquad g=\gcd(n,s).
+ \end{aligned}
+\]
+Indeed \(sx=0\) in \(C_n\) iff \(n/g\) divides the representative of \(x\).
+A free factor contributes \(n\).
+Translation bijects the normalized assignments with each of the \(n\)
+fibres of \(x_1\). Each word labels its two signs in \(p!q!\) ways.
+Finally \(A\mapsto-A\) exchanges augmentation signs.
+\end{proof}
+
+\begin{proposition}\label{prop:period}
+\(A_k(n)\) is polynomial on each class with fixed \(\gcd(n,L_k)\).
+\end{proposition}
+\begin{proof}
+Rows \(f_b-f_{b'}\) can now use reversed edges, with
+\(\|R\|_2^2\le\|R\|_\infty\|R\|_1\le2\cdot4\) for each such row \(R\).
+Point rows have squared norm at most \(2\).
+Using the minor argument of \cref{lem:bound} with \(8\) gives
+\(\#T(G_{\Pi,S})\le E_k\).
+Hence \(s_{\Pi,S,j}\mid L_k\) and
+\(\gcd(n,s_{\Pi,S,j})=\gcd(\gcd(n,L_k),s_{\Pi,S,j})\).
+The formula now has constant coefficients in each class.
+\end{proof}
+
+\Cref{prop:orders,lem:one,thm:count,prop:period} prove \cref{thm:main}.
+
+\section{The count at weight four}\label{sec:four}
+
+The classical order spectrum~\cite{EH} illustrates the count and finite
+exceptions.
+
+\begin{proposition}\label{prop:four}
+For every \(n\ge1\),
+\[
+ A_4(n)=n\bigl((n/2-1)\mathbf 1_{2\mid n}+2\mathbf 1_{7\mid n}\bigr).
+\]
+Here \(\mathbf 1_{d\mid n}\) is the indicator of divisibility.
+\end{proposition}
+\begin{proof}
+Normalize the negative position to \(0\), and call the positives \(a,b,c\).
+Write \(\langle x\rangle=\{x,-x\}\). Each unordered pair contributes
+both orientations, including twice the same residue for an involution.
+Thus cancellation means multiset equality
+\begin{equation}\label{eq:three}
+ \{\langle b-a\rangle,\langle c-b\rangle,\langle a-c\rangle\}_{\rm mult}
+ =\{\langle a\rangle,\langle b\rangle,\langle c\rangle\}_{\rm mult}.
+\end{equation}
+Choose a matching and sum the three oriented differences to obtain
+\(\pm a\pm b\pm c=0\). Mixed signs, after relabelling, give
+\[
+ c=a+b,\qquad
+ \eqref{eq:three}\ \Longleftrightarrow\
+ \langle b-a\rangle=\langle a+b\rangle
+ \ \Longleftrightarrow\ 2a=0\ \text{or}\ 2b=0 .
+\]
+If the signs agree, \(a+b+c=0\). When an edge matches an endpoint,
+relabelling gives \(\langle b-a\rangle=\langle a\rangle\).
+Since \(b\ne0\), \(b=2a,\ c=-3a\). Cancelling the matched label yields
+\[
+ \{\langle5a\rangle,\langle4a\rangle\}_{\rm mult}
+ =\{\langle2a\rangle,\langle3a\rangle\}_{\rm mult}.
+\]
+Pairing \(4a\) with \(3a\) forces \(a=0\) or \(7a=0\).
+Pairing \(4a\) with \(2a\) and \(5a\) with \(3a\) gives
+\((2a=0\text{ or }6a=0)\) and \((2a=0\text{ or }8a=0)\), hence \(b=0\).
+Thus the admissible endpoint case has \(a\) of order seven.
+Its triple \((a,2a,4a)\) satisfies \cref{eq:three}, since the cyclic
+differences are \((a,2a,4a)\).
+If every edge matches the opposite vertex, then for each edge
+\(\langle b-a\rangle=\langle c\rangle=\langle a+b\rangle\)
+after relabelling. Each edge then has an involutive endpoint.
+Two distinct involutions are necessary, impossible in \(C_n\).
+
+For even \(n\), let \(t=n/2\). The involution supports
+\(\{t,b,b+t\}\) are indexed by nonzero cosets of \(\inner{t}_{\Z}\):
+\(n/2-1\) choices. If \(7\mid n\), the six nonzero residues in its
+order-seven subgroup give two disjoint orbits under doubling.
+These triples contain no involution, so counts add.
+Translation restores the \(n\) positions of the negative entry.
+\end{proof}
+
+For a prime \(\ell>N_4\), the orders \(2\ell,7\ell\) occur.
+Their unique nontrivial divisors at most \(D_4\) are \(2,7\), respectively.
+Conversely \(d\in\mathcal D_4\) implies \(d\ell\in\mathcal O_4\), hence
+\(2\mid d\) or \(7\mid d\). The minimal listed divisors are \(2,7\),
+and \(n=2\) is the sole exception. \Cref{fig:four} shows representatives of the two support constructions.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+ \begin{scope}
+   \foreach \i in {0,...,13}
+     \coordinate (l\i) at ({90-\i*360/14}:1.15);
+   \draw[black!40] (0,0) circle[radius=1.15];
+   \draw[dashed,black!55] (l0)--(l7) (l1)--(l8);
+   \foreach \i in {0,...,13}
+      \fill[black!35] (l\i) circle[radius=0.032];
+   \foreach \i in {1,7,8}
+      \fill (l\i) circle[radius=0.08];
+   \filldraw[fill=white,thick] (l0) circle[radius=0.078];
+   \foreach \i in {0,1,7,8}
+      \node at ({90-\i*360/14}:1.43) {\(\i\)};
+   \node[anchor=north] at (0,-1.68) {Involution type};
+ \end{scope}
+ \begin{scope}[xshift=4.1cm]
+   \foreach \i in {0,...,13}
+     \coordinate (r\i) at ({90-\i*360/14}:1.15);
+   \draw[black!40] (0,0) circle[radius=1.15];
+   \draw[black!53] (r0)--(r2)--(r4)--(r6)--(r8)--(r10)--(r12)--cycle;
+   \foreach \i in {0,...,13}
+      \fill[black!35] (r\i) circle[radius=0.032];
+   \foreach \i in {2,4,8}
+      \fill (r\i) circle[radius=0.08];
+   \filldraw[fill=white,thick] (r0) circle[radius=0.078];
+   \foreach \i in {0,2,4,8}
+      \node at ({90-\i*360/14}:1.43) {\(\i\)};
+   \node[anchor=north] at (0,-1.68) {Order-seven type};
+ \end{scope}
+\end{tikzpicture}
+\caption{Two words on \(C_{14}\). Open circles mark \(-1\), filled
+circles \(+1\). Dashed diameters join order-two cosets. The
+heptagon joins the order-seven subgroup.}
+\label{fig:four}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{AAMS}
+M.~H. Ang, K.~T. Arasu, S.~L. Ma, and Y.~Strassler,
+Study of proper circulant weighing matrices with weight \(9\),
+\emph{Discrete Math.} \textbf{308} (2008), 2802--2809.
+\href{https://doi.org/10.1016/j.disc.2004.12.029}{DOI}.
+
+\bibitem{AGZ}
+K.~T. Arasu, D.~M. Gordon, and Y.~Zhang,
+New nonexistence results on circulant weighing matrices,
+\emph{Cryptogr. Commun.} \textbf{13} (2021), 775--789.
+\href{https://doi.org/10.1007/s12095-021-00492-0}{DOI}.
+
+\bibitem{EH}
+P.~Eades and R.~M. Hain,
+On circulant weighing matrices,
+\emph{Ars Combin.} \textbf{2} (1976), 265--284.
+
+\bibitem{KTT}
+H.~Kamiya, A.~Takemura, and H.~Terao,
+Periodicity of hyperplane arrangements with integral coefficients
+modulo positive integers,
+\emph{J. Algebraic Combin.} \textbf{27} (2008), 317--330.
+\href{https://doi.org/10.1007/s10801-007-0091-2}{DOI}.
+
+\bibitem{LS}
+K.~H. Leung and B.~Schmidt,
+Finiteness of circulant weighing matrices of fixed weight,
+\emph{J. Combin. Theory Ser. A} \textbf{118} (2011), 908--919.
+\href{https://doi.org/10.1016/j.jcta.2010.10.004}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

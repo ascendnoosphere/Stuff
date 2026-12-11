@@ -1,0 +1,726 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Path Barriers and Conditional Laws for Monomial Observations}
+\newcommand{\PaperShortTitle}{Sign Probabilities at Normal Crossings}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+A top radical power on a marked local algebra gives the monomial
+observation \(P(x)-t=\prod_i x_i^{m_i}-t\). We compute its exact
+path barrier and the joint conditional law at the reconnection
+threshold. Coordinates with maximal exponent share a uniform simplex
+of logarithmic scales. The remaining coordinates have a tilted
+density on the singular face. For uniform cube input with at least
+one odd exponent, we obtain the sharp posterior mass of the newly
+accessible sign as \(t=\delta(1-h)\), for arbitrary relative rates
+\(\delta,h\to0^+\).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Fix \(d\ge2\) and \(m_i\in\Z_{\ge1}\). On \(B_0=[-1,1]^d\) put
+\[
+ P(x)=\prod_{i=1}^d x_i^{m_i},\qquad
+ \mathcal D_{t,\delta}=\{x\in B_0:|P(x)-t|\le\delta\}.
+\]
+Set
+\[
+ M=\max_i m_i,\quad k=\#\{i:m_i=M\},\quad \alpha=M^{-1}.
+\]
+At \(t=\delta>0\), the zero fiber connects the admissible
+orthants. For \(t=\delta(1-h)\) and uniform input \(X\), an odd
+exponent permits the negative sign, with mass
+\begin{equation}\label{eq:intro}
+ \Pr(P(X)<0\mid X\in\mathcal D_{t,\delta})
+ \sim \left(\frac{h}{2-h}\right)^\alpha
+ \left(\frac{\log(1/(\delta h))}{\log(1/(\delta(2-h)))}\right)^{k-1}
+ \quad(\delta,h\to0^+).
+\end{equation}
+\Cref{fig:bands} shows the geometric change. Normal-crossing local
+zeta theory gives the scalar sublevel scale
+\(a^\alpha(\log(1/a))^{k-1}\) \cite{Atiyah,Watanabe}. Mellin
+convolution treats the uniform product magnitude \cite{Springer}.
+The simplex factor comes from normalizing independent exponentials
+by their sum. The joint limit includes the product sign and a
+transverse tilt for a continuous prior. Its sign mass at reconnection
+compares two sublevel scales in one window.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=1.29]
+  \foreach \lo/\hi/\px/\lab in
+    {.15/.35/0/{\delta<t},0/.5/2.7/{\delta=t},-.1/.6/5.4/{\delta>t}} {
+    \begin{scope}[shift={(\px,0)}]
+      \foreach \sgn in {-1,1} {
+        \begin{scope}[xscale=\sgn,yscale=\sgn]
+          \ifdim\lo pt>0pt
+             \fill[black!19] (\lo,1) -- (\hi,1)
+               -- plot[domain=\hi:1,samples=30] (\x,{\hi/\x})
+               -- (1,\lo)
+               -- plot[domain=1:\lo,samples=35] (\x,{\lo/\x})
+               -- cycle;
+          \else
+             \fill[black!19] (0,0) -- (0,1) -- (\hi,1)
+               -- plot[domain=\hi:1,samples=30] (\x,{\hi/\x})
+               -- (1,0) -- cycle;
+          \fi
+          \draw[black!55,thin,dashed] plot[domain=.25:1,samples=30] (\x,{.25/\x});
+        \end{scope}
+        \ifdim\lo pt<0pt
+          \begin{scope}[xscale=\sgn,yscale=-\sgn]
+             \fill[black!49] (0,0) -- (0,1) -- (-\lo,1)
+               -- plot[domain=-\lo:1,samples=40] (\x,{-\lo/\x})
+               -- (1,0) -- cycle;
+          \end{scope}
+        \fi
+      }
+      \draw[gray!85,thin] (-1,0)--(1,0) (0,-1)--(0,1);
+      \draw[thin] (-1,-1) rectangle (1,1);
+      \node[above] at (0,1) {\(\lab\)};
+      \node[below,font=\small] at (0,-1) {\([{-1},1]^2\)};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{The admissible sets for \(P(x,y)=xy\) at \(t=1/4\) and
+\(\delta=1/10,1/4,7/20\), from left to right. The axes are the zero
+fiber and the dashed curves have \(P=t\). The light and dark regions
+have positive and negative product, respectively. At equality only
+the zero fiber joins the two positive regions.}
+\label{fig:bands}
+\end{figure}
+
+\section{The radical power}\label{sec:algebra}
+
+Let \(D=\sum_i m_i\), \(C=D!/\prod_i m_i!\), and
+\(w=\prod_i\xi_i^{m_i}\). Give each variable degree one and set
+\begin{equation}\label{eq:algebra}
+ A_t=\R[\xi_1,\ldots,\xi_d,z]\big/\big(
+ \{\xi_i^{m_i+1},\xi_i z:1\le i\le d\},\,z^D+Ctw\big).
+\end{equation}
+The marking consists of the displayed generators and \(w\).
+
+\begin{proposition}\label{prop:radical}
+A basis of \(A_t\) is
+\(\mathcal B=\{\xi^a:0\le a_i\le m_i\}\cup\{z^j:1\le j<D\}\),
+where \(\xi^a=\prod_i\xi_i^{a_i}\).
+Its radical \(J_t\) satisfies \(J_t^D=\R w\), \(J_t^{D+1}=0\).
+The dimensions \(\dim(J_t^j/J_t^{j+1})\) are constant in \(t\),
+and the intrinsic map \([v]\mapsto v^D\) on \(J_t/J_t^2\) gives
+\((z+\sum_i x_i\xi_i)^D=C(P(x)-t)w\).
+\end{proposition}
+
+\begin{proof}
+The relations give
+\[
+ \xi^a z^j=0\ \ (|a|,j>0),\qquad
+ z^D=-Ctw,\qquad
+ z^{D+j}=-Ctwz^j=0\ \ (j>0).
+\]
+Thus \(\mathcal B\) spans. On the vector space with basis \(\mathcal B\),
+use truncated multiplication on \(Q=\R[\xi_1,\ldots,\xi_d]/(\xi_i^{m_i+1})_{i=1}^d\),
+with \(1\) as unit. Put \(Q_+=\bigoplus_{r>0}Q_r\).
+Define \(z^j Q_+=0\) for \(j>0\) and
+\[
+ z^a z^b=
+ \begin{cases}z^{a+b}& a+b<D,\\-Ctw&a+b=D,\\0&a+b>D.\end{cases}
+\]
+For three positive powers of \(z\), both associations yield this
+rule at the total degree, using \(wz=0\) above degree \(D\).
+For \(q,q'\in Q_+\) the mixed triples satisfy
+\[
+ z^a(z^b q)=0=(z^a z^b)q,\qquad
+ z^a(qq')=0=(z^a q)q',
+ \qquad wQ_+=0.
+\]
+Hence this is an associative algebra satisfying \cref{eq:algebra}.
+The quotient surjects onto it by mapping \(\mathcal B\) to its basis,
+so \(\mathcal B\) is independent. Degree-one generation gives
+\[
+ J_t=\bigoplus_{r>0}(A_t)_r,\qquad
+ J_t^j=\bigoplus_{r\ge j}(A_t)_r,\qquad
+ (A_t)_D=\R w,\qquad (A_t)_r=0\quad (r>D).
+\]
+The second equality follows since each monomial of degree \(r\)
+is a product of \(r\) generators. The positive-degree ideal is
+nilpotent and has field quotient, so it is the radical.
+For \(u\in J_t^2\), \(v\in J_t\), the binomial terms in
+\((v+u)^D-v^D\) lie in \(J_t^{D+1}=0\).
+Naturality follows from \(\varphi(v^D)=\varphi(v)^D\), as in
+\cref{fig:intrinsic}. In the marked chart,
+the mixed products vanish and the only surviving multi-index
+of total degree \(D\) is \(m\):
+\[
+ \left(z+\sum_i x_i\xi_i\right)^D
+ =z^D+\left(\sum_i x_i\xi_i\right)^D
+ =-Ctw+Cx^m w .
+\]
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large, row sep=2em]
+ J_t/J_t^2 \arrow{r}{[v]\mapsto v^D} \arrow[swap]{d}{\overline{\varphi}}
+ & J_t^D \arrow{d}{\varphi|_{J_t^D}} \\
+ J_s/J_s^2 \arrow[swap]{r}{[v']\mapsto (v')^D}
+ & J_s^D
+\end{tikzcd}
+\caption{Naturality under an algebra isomorphism
+\(\varphi\colon A_t\to A_s\). Reading a scalar in the top line
+requires a marking.}
+\label{fig:intrinsic}
+\end{figure}
+
+For \(a\in Q_+\) and \(b=\sum_{j=1}^{D-1}b_j z^j\),
+\[
+ \bigcap_i\ker(\xi_i\cdot)|_{Q_+}=\R w,\qquad
+ z(a+b)=\sum_{j=1}^{D-2}b_jz^{j+1}-Ctb_{D-1}w.
+\]
+The first equality follows by requiring \(a_i=m_i\) in each
+surviving monomial \(\xi^a\). Thus \(\operatorname{Ann}_{A_t}(J_t)=\R w\)
+if \(t\ne0\), and \(\R w\oplus\R z^{D-1}\) if \(t=0\).
+\Cref{fig:grading} exhibits the jump in degree two.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\foreach \shift/\status/\zl in {0/{t=0}/{0},7/{t\ne0}/{-2tw}}{
+  \begin{scope}[shift={(\shift,0)}]
+    \node at (2,1.9) {\(\status\)};
+    \node[anchor=east] at (.3,1.25) {\(J_t/J_t^2\)};
+    \node[anchor=east] at (.3,0) {\(J_t^2\)};
+    \node (xi) at (1.5,1.25) {\(\xi_1,\xi_2\)};
+    \node (z) at (3,1.25) {\(z\)};
+    \node (w) at (1.5,0) {\(w\)};
+    \node (zs) at (3,0) {\(\zl\)};
+    \draw[->] (xi)--node[right,pos=.52] {\(\xi_1\xi_2\)} (w);
+    \draw[densely dashed,->] (z)--node[right,pos=.5] {\(z^2\)} (zs);
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Products at \(m=(1,1)\). The marked \(z\)-direction
+annihilates the radical precisely at \(t=0\). The top graded line
+remains \(\R w\) in both cases.}
+\label{fig:grading}
+\end{figure}
+
+\section{Admissible paths}\label{sec:topology}
+
+Write \(O_\sigma=\{x\in B_0:\operatorname{sgn}(x_i)=\sigma_i\ \forall i\}\)
+and \(\epsilon_\sigma=\prod_i\sigma_i^{m_i}\) for
+\(\sigma\in\{-1,1\}^d\).
+
+\begin{theorem}\label{thm:topology}
+Let \(\delta\ge0\), \(|t|+\delta<1\). For \(|t|>\delta\),
+the components of \(\mathcal D_{t,\delta}\) are the contractible sets
+\(\mathcal D_{t,\delta}\cap O_\sigma\) with
+\(\epsilon_\sigma=\operatorname{sgn}(t)\). Their number is
+\[
+ \#\pi_0(\mathcal D_{t,\delta})=
+ \begin{cases}
+ 2^{d-1}&\exists i:\ m_i\text{ odd},\\
+ 2^d& m_i\text{ all even},\ t>0,\\
+ 0& m_i\text{ all even},\ t<0 .
+ \end{cases}
+\]
+For \(|t|\le\delta\) the set is star-shaped about \(0\).
+For \(P(x)=P(y)=t\ne0\), the least possible maximal error over
+continuous paths \(\gamma\) from \(x\) to \(y\) in \(B_0\) is attained:
+\[
+ \inf_\gamma\max_{s\in[0,1]}|P(\gamma(s))-t|=
+ \begin{cases}0&\operatorname{sgn}(x)=\operatorname{sgn}(y),\\
+ |t|&\operatorname{sgn}(x)\ne\operatorname{sgn}(y).
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+For \(|t|>\delta\), the sign word is locally constant on the
+admissible set. In \(O_\sigma\) set \(a_i=-\log|x_i|\).
+The homeomorphism \(x_i=\sigma_i e^{-a_i}\) gives, when
+\(\epsilon_\sigma=\operatorname{sgn}(t)\),
+\begin{equation}\label{eq:slab}
+ \mathcal D_{t,\delta}\cap O_\sigma
+ \cong \Bigl\{a\in[0,\infty)^d:
+ -\log(|t|+\delta)\le\sum_i m_i a_i\le-\log(|t|-\delta)\Bigr\}.
+\end{equation}
+This convex region contains \((-\log|t|/m_1,0,\ldots,0)\).
+An odd index gives a sign-reversing involution on the words.
+When all \(m_i\) are even, all words give \(+1\).
+For \(|t|\le\delta\),
+\[
+ 0,P(x)\in[t-\delta,t+\delta]\ \Longrightarrow\
+ P(sx)=s^DP(x)\in[t-\delta,t+\delta]\quad(0\le s\le1).
+\]
+In a common orthant the exact level is the affine section
+\(\sum_i m_i a_i=-\log|t|\) of \cref{eq:slab}, so the straight
+segment gives error \(0\). For distinct words, some coordinate
+vanishes on every path, giving error \(|t|\) there. Both radial
+segments through \(0\) satisfy \(|P(sx)-t|=(1-s^D)|t|\), and
+likewise for \(y\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.48\linewidth}\centering
+\begin{tikzpicture}[scale=1.02,font=\small]
+\pgfmathsetmacro{\SlabMin}{ln(8/3)}
+\pgfmathsetmacro{\SlabMax}{ln(8)}
+\pgfmathsetmacro{\ExactLevel}{ln(4)}
+\fill[black!18] (0,\SlabMin)--(\SlabMin,0)--(\SlabMax,0)--(0,\SlabMax)--cycle;
+\draw[->] (0,0)--(2.42,0) node[right] {\(a_1\)};
+\draw[->] (0,0)--(0,2.42) node[left] {\(a_2\)};
+\draw[dashed] (0,\ExactLevel)--(\ExactLevel,0);
+\draw[thin] (0,\SlabMin)--(\SlabMin,0) (0,\SlabMax)--(\SlabMax,0);
+\fill ({\ExactLevel/4},{3*\ExactLevel/4}) circle (1.35pt)
+      ({3*\ExactLevel/4},{\ExactLevel/4}) circle (1.35pt);
+\node[above,align=center] at (1.5,1.68) {\(a_1+a_2=\log4\)};
+\node[below] at (.99,0) {\(\log(8/3)\)};
+\node[below] at (2.16,0) {\(\log 8\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}\centering
+\begin{tikzpicture}[scale=2.73,font=\small]
+\fill[black!18] (0,0)--(-.5,.5)--(0,1)--(.5,.5)--cycle;
+\draw[->] (-.66,0)--(.73,0) node[right] {\(t\)};
+\draw[->] (0,0)--(0,1.12) node[above] {\(\delta\)};
+\draw (-.5,.5)--(0,0)--(.5,.5);
+\draw[dashed] (-1,0)--(0,1)--(1,0);
+\fill (.25,.25) circle (.47pt);
+\node[anchor=west] at (.31,.27) {\(\delta=|t|\)};
+\node at (.12,.67) {\(\star\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{Left, \cref{eq:slab} at \(P=xy\), \(t=1/4\),
+\(\delta=1/8\). A segment on the dashed exact level has zero
+error. Right, shaded region of star-shaped sets
+\(\delta\ge |t|\) in the range \(|t|+\delta<1\) bounded by the
+dashed lines. The point marks reconnection at \(t=1/4\).}
+\label{fig:geometry}
+\end{figure}
+
+\Cref{fig:geometry} gives the within-orthant segment and the full
+tolerance region.
+
+\section{The conditional law}\label{sec:limit}
+
+Let \(I=\{i:m_i=M\}\), \(J=\{1,\ldots,d\}\setminus I\),
+\(\rho_i=1/m_i\), and \(L=\log(1/\delta)\).
+Let \(\nu_I\) be uniform probability on
+\(\Delta_I=\{\omega\in[0,\infty)^I:\sum_{i\in I}\omega_i=1\}\),
+a point mass for \(k=1\).
+Let \(X\) have continuous density \(g\) on \(B_0\) with
+\(g(0,x_J)>0\) on a relatively open nonempty subset of
+\([-1,1]^J\). The zero occupies \(I\); empty products equal \(1\).
+Put \(u_i=-m_i\log |x_i|\) off the null coordinate hyperplanes and
+\[
+ Y_\delta(x)=(P(x)/\delta,\ (u_i/L)_{i\in I},\ x_J,\ \operatorname{sgn}(x)),
+ \qquad
+ \mu_\delta=\frac{(Y_\delta)_*(\mathbf 1_{\mathcal D_{t,\delta}}g\,dx)}
+                 {\delta^\alpha L^{k-1}}.
+\]
+
+\begin{theorem}\label{thm:limit}
+As \(\delta\to0^+\) with \(t/\delta\to\lambda\in\R\), \(\mu_\delta\)
+converges weakly. Its sector \(\sigma\) limit is the image under
+\(\Phi_\sigma(r,\omega,v)=(\epsilon_\sigma r,\omega,
+(\sigma_j e^{-\rho_j v_j})_{j\in J},\sigma)\) of
+\begin{multline}\label{eq:measure}
+ \frac{\alpha^k}{(k-1)!}\,
+  \mathbf1_{\{|\epsilon_\sigma r-\lambda|\le1\}}\,
+  r^{\alpha-1}\,dr\,d\nu_I(\omega)\\
+ {}\times g\bigl(0,(\sigma_j e^{-\rho_j v_j})_{j\in J}\bigr)
+     \prod_{j\in J}\rho_j e^{-(\rho_j-\alpha)v_j}\,dv_j ,
+ \qquad r>0,\ v\ge0.
+\end{multline}
+If the total mass is \(c\), the event probability is
+\((c+o(1))\delta^\alpha L^{k-1}\). For \(c>0\) dividing by
+\(c\) gives the conditional limit.
+\end{theorem}
+
+\begin{proof}
+In sector \(\sigma\), set \(S=\sum_{i\in I}u_i\), \(v=u_J\),
+\(V=\sum_{j\in J}v_j\), and \(\omega=u_I/S\). Then
+\begin{align}
+ x_i&=\sigma_i e^{-\rho_i u_i},&
+ |P(x)|&=e^{-S-V}=\delta r,&
+ S&=L-\log r-V, & |dS|&=dr/r .\label{eq:nonlinear}
+\end{align}
+\Cref{fig:simplex} shows the scaling on the slice \(S=\text{constant}\).
+In coordinates \(\omega_1,\dots,\omega_{k-1}\) the derivative has
+columns \(\omega,S(e_1-e_k),\ldots,S(e_{k-1}-e_k)\).
+Adding the other rows to row \(k\) gives absolute determinant
+\(S^{k-1}\). The coordinate simplex has volume \(1/(k-1)!\) by
+iterated integration. Consequently
+\begin{align}
+ |dx|&=\prod_i \rho_i e^{-\rho_i u_i}\,du_i,&
+ du_I&=\frac{S^{k-1}}{(k-1)!}\,dS\,d\nu_I,&
+ \alpha^ke^{-\alpha S}&=\alpha^k(\delta r)^\alpha e^{\alpha V}.
+ \label{eq:jacobians}
+\end{align}
+These formulas hold for \(k=1\) with \(\nu_I\) a point mass.
+
+Put \(d\Lambda=r^{\alpha-1}\,dr\,d\nu_I
+\prod_{j\in J}\rho_je^{-(\rho_j-\alpha)v_j}\,dv_j\).
+For any bounded continuous test \(f\), \cref{eq:jacobians} gives
+\begin{align*}
+ \int_{\sigma}f\,d\mu_\delta
+ &=\frac{\alpha^k}{(k-1)!}\int
+ \mathbf1_{\{S>0,\ |\epsilon_\sigma r-t/\delta|\le1\}}\,
+ g(x)\,(S/L)^{k-1}
+ f(\epsilon_\sigma r,(S/L)\omega,x_J,\sigma)\,d\Lambda .
+\end{align*}
+For \(r>0\), finite \(v\), and \(\nu_I\)-almost every \(\omega\),
+\[
+ S/L\longrightarrow1,\qquad
+ \omega_i>0\ (i\in I)\Longrightarrow
+ x_i=\sigma_i e^{-\alpha S\omega_i}\longrightarrow0 .
+\]
+Except at the window endpoints (a null set), the indicator
+converges to the one in \cref{eq:measure}. For small \(\delta\)
+the window forces \(r\le R=|\lambda|+2\), and \(L\ge1\).
+Use
+\begin{align*}
+ 0<r\le R,\quad S>0\ &\Longrightarrow\
+       0<S/L\le1+\log^+(1/r),\\
+ \int_0^1 r^{\alpha-1}(1+\log(1/r))^{k-1}dr
+      &=\int_0^\infty e^{-\alpha s}(1+s)^{k-1}ds<\infty,\\
+ \int_0^\infty\rho_j e^{-(\rho_j-\alpha)v}dv
+      &=\rho_j/(\rho_j-\alpha)<\infty\quad(j\in J).
+\end{align*}
+Here \(\log^+(y)=\max(0,\log y)\). The bounds and
+\(\|g\|_\infty\|f\|_\infty<\infty\) give dominated convergence.
+The test \(f=1\) gives the probability and permits normalization
+when \(c>0\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.49\linewidth}\centering
+\begin{tikzpicture}[x={(.86cm,-.27cm)},y={(-.58cm,-.13cm)},z={(.08cm,1.09cm)},font=\small]
+  \draw[->] (0,0,0)--(2.75,0,0) node[right] {\(u_1\)};
+  \draw[->] (0,0,0)--(0,2.75,0) node[left] {\(u_2\)};
+  \draw[->] (0,0,0)--(0,0,2.75) node[above] {\(u_3\)};
+  \filldraw[fill=black!21,draw=black] (2,0,0)--(0,2,0)--(0,0,2)--cycle;
+  \filldraw[fill=black!9,draw=black] (1,0,0)--(0,1,0)--(0,0,1)--cycle;
+  \draw[dashed,->,semithick] (0,0,0)--(.83,.83,.83);
+  \fill ({1/3},{1/3},{1/3}) circle (1.2pt)
+        ({2/3},{2/3},{2/3}) circle (1.2pt);
+  \node[anchor=west] at (1.40,0,1.04) {\(S=2\)};
+  \node[anchor=west] at (1.02,0,.41) {\(S=1\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}\centering
+\begin{tikzpicture}[scale=2.75,font=\small]
+  \filldraw[fill=black!14,draw=black] (0,0)--(1,0)--(0,1)--cycle;
+  \draw[->] (0,0)--(1.15,0) node[right] {\(\omega_1\)};
+  \draw[->] (0,0)--(0,1.15) node[above] {\(\omega_2\)};
+  \node[below] at (1,0) {\(1\)};
+  \node[left] at (0,1) {\(1\)};
+  \node[above right] at (.52,.51) {\(\omega_3=0\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{For \(k=3\), \(\omega=u_I/S\) takes both triangular
+slices to the same unit simplex. The dashed ray has proportions
+\((1/3,1/3,1/3)\). Coordinate area scales by \(S^2\).
+On the right \(d\nu_I=2\,d\omega_1\,d\omega_2\).}
+\label{fig:simplex}
+\end{figure}
+
+Changing \(v_j\) to \(x_j=\sigma_j e^{-\rho_j v_j}\) in
+\cref{eq:measure} gives the transverse density proportional to
+\begin{equation}\label{eq:tilt}
+ g(0,x_J)\prod_{j\in J}|x_j|^{-m_j/M},
+ \qquad
+ \rho_j e^{-(\rho_j-\alpha)v_j}dv_j=|x_j|^{-m_j/M}|dx_j|.
+\end{equation}
+Within a sector of positive mass, \(r,\omega,v\) are independent.
+For uniform input define \(B=\alpha^k\prod_{j\in J}\rho_j/(\rho_j-\alpha)/(k-1)!\).
+With \(H_\lambda=[\lambda-1,\lambda+1]\), integration gives
+\begin{equation}\label{eq:uniform}
+ c=
+ \begin{cases}
+ (B/2)\displaystyle\int_{H_\lambda}|s|^{\alpha-1}\,ds
+     &\exists i:\ m_i\text{ odd},\\
+ B\displaystyle\int_{H_\lambda\cap(0,\infty)}s^{\alpha-1}\,ds
+     &m_i\text{ all even}.
+ \end{cases}
+\end{equation}
+In particular, the all-even case at \(\lambda=-1\) has \(c=0\).
+Under the uniform prior \(u_I/S\sim\nu_I\) also before taking
+limits, since its density factors from \((S,v,\sigma)\).
+In the limit the \(v_j\) have independent exponential laws
+of rates \(\rho_j-\alpha\), independent of the scaled power
+and \(\omega\). Given the product sign, sign words are uniform
+on that parity class. If an odd index lies in \(I\), flipping
+it pairs the extensions of each fast sign word. Otherwise
+the fast signs determine the product sign.
+
+\section{The newly accessible sign}\label{sec:sign}
+
+\begin{theorem}\label{thm:minority}
+Suppose \(X\) is uniform on \(B_0\) and some \(m_i\) is odd.
+For \(t=\delta(1-h)\), \(\delta,h\to0^+\), the admissible set
+is connected and its negative mass satisfies \cref{eq:intro},
+tending to zero. At \(h=0\) it is connected with zero negative mass.
+\end{theorem}
+
+\begin{proof}
+For small parameters \(\delta<1/2\), \(0\le h<1\), connectivity
+follows from \(0<t\le\delta\). Set \(F(a)=\Pr(0<|P(X)|\le a)\),
+\(a_-=\delta h\), \(a_+=\delta(2-h)\), and
+\(p_-=\Pr(P(X)<0\mid X\in\mathcal D_{t,\delta})\). Then
+\begin{align}
+ F(a)&\sim (B/\alpha)a^\alpha(\log(1/a))^{k-1}
+        &&\text{by \cref{eq:uniform} at \(t=0,\ \delta=a\)},\label{eq:F}\\
+ p_-&=\frac{F(a_-)}{F(a_-)+F(a_+)}
+        &&\text{by sign--magnitude independence.}\label{eq:exact}
+\end{align}
+The formula gives \(p_-=0\) at \(h=0\). For \(h>0\),
+\[
+ \frac{F(a_-)}{F(a_+)}
+ \sim \left(\frac h{2-h}\right)^\alpha
+ \left(\frac{\log(1/a_-)}{\log(1/a_+)}\right)^{k-1},\qquad
+ \frac{\log(1/a_-)}{\log(1/a_+)}
+ =1+\frac{\log((2-h)/h)}{\log(1/a_+)}
+ \le1+\log(2/h).
+\]
+The last bound holds once \(\log(1/a_+)\ge1\).
+The ratio tends to zero since \(h^\alpha(1+\log(2/h))^{k-1}\to0\).
+Thus \(p_-\sim F(a_-)/F(a_+)\), proving \cref{eq:intro}.
+\end{proof}
+
+The logarithmic correction affects the leading constant even
+on power paths. For \(\beta>0\), \cref{eq:intro} gives
+\begin{equation}\label{eq:powerpath}
+ h=\delta^\beta
+ \quad\Longrightarrow\quad
+ \frac{\log(1/a_-)}{\log(1/a_+)}\longrightarrow1+\beta,
+ \qquad
+ \frac{p_-}{(h/(2-h))^\alpha}\longrightarrow(1+\beta)^{k-1}.
+\end{equation}
+\subsection{An exact example}
+For \(m=(2,2,1)\), \((\alpha,k,B)=(1/2,2,1/2)\). The slow sum
+\(S\) has density \(s e^{-s/2}/4\) by convolution, and
+\(T=S+u_3\) has density
+\[
+ f_T(s)=\int_0^s \tfrac14 a e^{-a/2}e^{-(s-a)}\,da
+       =e^{-s/2}(s/2-1)+e^{-s}.
+\]
+Therefore
+\begin{equation}\label{eq:worked}
+ F(a)=\int_{-\log a}^\infty f_T(s)\,ds
+     =\sqrt a\,\log(1/a)+a,\qquad 0<a\le1.
+\end{equation}
+The simplex is an interval. The surviving \(|X_3|\) has
+limiting CDF \(\sqrt{x}\) by \cref{eq:tilt}, and \(X_3\) has the
+product sign. \Cref{fig:posterior} shows both observations.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.4\linewidth}\centering
+\begin{tikzpicture}[scale=3.12,font=\small]
+\draw[->] (0,0)--(1.14,0) node[right] {\(x\)};
+\draw[->] (0,0)--(0,1.14) node[anchor=south west] {\(\Pr(|X_3|\le x)\)};
+\draw[densely dotted,thin] (1,0)--(1,1)--(0,1);
+\node[left] at (0,1) {\(1\)};
+\node[below] at (1,0) {\(1\)};
+\draw[densely dashed,thick] (0,0)--(1,1);
+\draw[thick] plot[domain=0:1,samples=31] ({\x*\x},\x);
+\node[left] at (.36,.65) {\(\sqrt{x}\)};
+\node[right] at (.56,.45) {\(x\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.58\linewidth}\centering
+\begin{tikzpicture}[x=.89cm,y=.91cm]
+\pgfmathdeclarefunction{minorlog}{2}{%
+  \pgfmathparse{%
+    (10^(-#1/2))*(#2+#1*ln(10)+(10^(-#1/2))*exp(-#2/2))%
+    /((10^(-#1/2))*(#2+#1*ln(10)+(10^(-#1/2))*exp(-#2/2))%
+      +sqrt(2-10^(-#1))*(#2-ln(2-10^(-#1))+sqrt(2-10^(-#1))*exp(-#2/2)))}%
+  \pgfmathparse{-ln(\pgfmathresult)/ln(10)}%
+}
+\foreach \y in {0,1,2,3} {
+  \draw[black!18,thin] (0,\y)--(6,\y);
+  \node[left,font=\small] at (0,\y) {\(\y\)};
+}
+\foreach \x in {0,2,4,6}
+  \node[below,font=\small] at (\x,0) {\(\x\)};
+\draw[black,thin] (0,0) rectangle (6,3.4);
+\draw[black,thick] plot[domain=0:6,samples=51] (\x,{minorlog(\x,2*ln(10))});
+\draw[black!68,densely dashed,thick]
+    plot[domain=0:6,samples=51] (\x,{minorlog(\x,6*ln(10))});
+\node[below,font=\small] at (3,-.51) {\(-\log_{10}h\)};
+\node[anchor=south west,font=\small] at (0,3.55)
+    {\(-\log_{10}\Pr(P(X)<0\mid X\in\mathcal D_{t,\delta})\)};
+\draw[black,thick] (6.35,2.17)--(6.85,2.17);
+\node[right,font=\small] at (6.89,2.17) {\(\delta=10^{-2}\)};
+\draw[black!68,densely dashed,thick] (6.35,1.64)--(6.85,1.64);
+\node[right,font=\small] at (6.89,1.64) {\(\delta=10^{-6}\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{Two analytic plots for \(P=x_1^2x_2^2x_3\).
+Left, CDFs of \(|X_3|\) under the conditional limit (solid) and
+prior (dashed). Right, the exact posterior from
+\cref{eq:exact,eq:worked}. The shorter negative interval
+\([-\delta h,0)\) at smaller \(h\) decreases posterior mass
+while the set stays connected.}
+\label{fig:posterior}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Atiyah}
+M.~F. Atiyah,
+Resolution of singularities and division of distributions,
+\emph{Comm. Pure Appl. Math.} \textbf{23} (1970), no.~2, 145--150.
+\href{https://doi.org/10.1002/cpa.3160230202}{DOI}.
+
+\bibitem{Springer}
+M.~D. Springer and W.~E. Thompson,
+The distribution of products of independent random variables,
+\emph{SIAM J. Appl. Math.} \textbf{14} (1966), no.~3, 511--526.
+\href{https://doi.org/10.1137/0114046}{DOI}.
+
+\bibitem{Watanabe}
+S.~Watanabe,
+\emph{Algebraic Geometry and Statistical Learning Theory},
+Cambridge Monographs on Applied and Computational Mathematics,
+vol.~25, Cambridge University Press, Cambridge, 2009.
+\href{https://doi.org/10.1017/CBO9780511800474}{DOI}.
+
+\end{thebibliography}
+\end{document}

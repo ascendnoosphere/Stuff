@@ -1,0 +1,509 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{When Products of Hadamard Columns Leave the Basis}
+\newcommand{\PaperShortTitle}{Products of Hadamard columns}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+The closure defect counts ordered column products outside a normalized Hadamard basis. At dyadic order \(n\ge16\), its smallest positive value is \(12(n-8)\), attained exactly by switching four columns of a Walsh basis with the identity retained. For \(n=2^k\ge256\), the minima at binary ranks at least \(k+2\) and \(k+3\) are \(18(n-8)\) and \(21(n-8)\). The equality cases use six and seven replacements. A small defect recovers a Walsh subgroup, and the two higher strata reduce to a cycle of line cosets and to the Fano plane.
+\end{abstract}
+\maketitle
+
+\section{Column sets and compression}
+Finite binary character tables are Walsh, or Sylvester, matrices \cite{walsh,mitrouli}. Orrick treats closed quadruples as switching operations \cite{orrick}. With the normalization fixed, we characterize the lowest positive defect among all Hadamard matrices at each dyadic order.
+
+Let \(H\in\{\pm1\}^{n\times n}\) satisfy \(HH^t=nI\), with first row and column all \(+1\) \cite{horadam}. Write its columns as an additive set \(C\) in the binary group \(G=\langle C\rangle\) of signs under entrywise multiplication, with identity \(0\). Its binary rank is \(\dim_{\F_2}G\). Each row defines a functional \(s\) on \(G\), and distinct rows differ on \(C\). The row set \(S\subseteq G^*\) separates \(G\), so \(\Span S=G^*\). Thus \(0\in C\cap G\), \(0\in S\), \(|C|=|S|=n\), and
+\begin{equation}\label{spectral}
+ H(s,c)=(-1)^{s(c)},\qquad \sum_{s\in S}(-1)^{s(c+c')}=n\delta_{cc'}.
+\end{equation}
+For \(A\subseteq G\) put \(T(A)=|\{(x,y)\in A^2:x+y\in A\}|\) and \(D(A)=|A|^2-T(A)\). Closure of \(C\) gives \(C=G\), \(S=G^*\), hence a Walsh matrix, which conversely has \(D(C)=0\).
+
+\begin{lemma}\label{comp}
+If \(|A|=N+t\), where \(N\) is a power of two and \(0\le t<N\), then \(T(A)\le N^2+3t^2\). Simultaneous compression of two sets to binary initial segments does not increase their sumset.
+\end{lemma}
+\begin{proof}
+In binary integer order, choose a nonzero direction \(v\) and identify \(G/\langle v\rangle\) with the hyperplane \(E\) where the highest nonzero coordinate of \(v\) is zero. In a fiber \(a+\{0,v\}\), compression sends \(\{a+v\}\) to \(\{a\}\) and fixes the other subsets. For a quotient triple \(\bar a+\bar b+\bar c=0\), the lift coordinates must sum to zero. Its number of lifts changes as follows.
+\begin{equation}\label{eq:fibercount}
+ \begin{array}{c|c|c}
+  & \text{before} & \text{after}\\ \hline
+  \text{an empty fiber}&0&0\\
+  j>0\ \text{full fibers, none empty}&2^{j-1}&2^{j-1}\\
+  \text{three singleton fibers}&0\text{ or }1&1
+ \end{array}
+\end{equation}
+The \(j\) free coordinates refer to positions, even when quotient elements coincide. For a quotient sum fiber, a contributing full summand already supplies both lifts. With only singleton contributors, all sums collapse to its representative. Hence \(T\) increases weakly and the two-set sumset size decreases weakly.
+
+If \(x<y\), \(x\notin A\), \(y\in A\), compression along \(x+y\) moves \(y\) to \(x\) as in \cref{fig:compression}. The sum of labels decreases strictly, also for two sets if either admits this move. At termination the sets are initial segments. A segment of size \(N+t\) consists of a subgroup of size \(N\) and \(t\) points in the next coset. Zero-sum triples have either no entries in the coset, contributing \(N^2\), or two entries there, contributing \(3t^2\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{minipage}{.46\linewidth}\centering
+\begin{tikzpicture}[>=Stealth]
+ \node at (0,.65) {\(\scriptstyle a\)};
+ \node at (1.3,.65) {\(\scriptstyle a+v\)};
+ \draw[gray] (0,0)--(1.3,0) (0,-.7)--(1.3,-.7);
+ \draw (0,0) circle (2.5pt) (1.3,-.7) circle (2.5pt);
+ \fill (1.3,0) circle (2.5pt) (0,-.7) circle (2.5pt);
+ \draw[->] (1.65,0)--(1.65,-.7);
+ \node[right] at (1.68,-.35) {\(\scriptstyle\text{compress}\)};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.47\linewidth}\centering
+\begin{tikzpicture}[>=Stealth]
+ \node[draw] (X) at (0,0) {\(X\)};
+ \node[draw] (Y) at (2.5,0) {\(Y\)};
+ \node[draw,fill=black!10] (E) at (1.25,-1.1) {\(E\)};
+ \draw[dashed] (X)--node[above] {\(\scriptstyle\text{no edge}\)} (Y);
+ \draw[->] (X)--(E); \draw[->] (Y)--(E);
+ \node[below] at (E.south) {\(\scriptstyle X+Y\subseteq E\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{Compression moves a singleton to the smaller representative. In the extension argument, a missing edge between two full fibers means their sum fiber is empty.}\label{fig:compression}
+\end{figure}
+
+\begin{lemma}\label{partial}
+Let \(V\) be a finite binary space, \(0\in A\subseteq V\), and \(|A|>5|V|/8\). If \(f:A\to\F_2\) satisfies \(f(x+y)=f(x)+f(y)\) whenever all three arguments lie in \(A\), it extends uniquely to \(V^*\).
+\end{lemma}
+\begin{proof}
+Fix \(g\ne0\). Write \(q=|V|/2\), and let \(P,E\) be the full and empty fibers modulo \(\langle g\rangle\). Then \(|P|-|E|=|A|-q>q/4\). Join full fibers when their sum fiber is nonempty. With representatives \(x,y\) such that \(x+y\in A\),
+\[
+ f(x)+f(y)=f(x+y)=f(x+g)+f(y+g).
+\]
+Thus \(f(x)+f(x+g)\) is constant along edges. If \(P=X\sqcup Y\) disconnects the graph, then
+\[
+ X+Y\subseteq E\ \Longrightarrow\
+ \max(|X|,|Y|)\le|E|\ \Longrightarrow\ \min(|X|,|Y|)>q/4 .
+\]
+For \(q\le2\), the two pieces and an empty fiber already exceed \(q\). For \(q\ge4\), \cref{comp} compresses each piece to a segment containing the subgroup of size \(q/4\) and a point in its next coset. The compressed sum contains both entire cosets. Hence \(|E|\ge q/2\), contradicting \(|P|>|E|\) and \(|P|+|E|\le q\).
+
+Set \(F(g)=f(x)+f(x+g)\) on any full fiber and \(F(0)=0\). For independent \(g,h\), a coset of \(\langle g,h\rangle\) contains at least three points of \(A\), since \(|A|>|V|/2\). Their pair differences are \(g,h,g+h\), so the three pair values sum to zero. Dependent pairs give the same additivity by characteristic two. As \(f(0)=0\), the pair \((0,a)\) yields \(F(a)=f(a)\). Every linear extension has these pair values.
+\end{proof}
+
+\begin{corollary}\label{reverse}
+If \(0\in A\), \(5N/8<|A|\le N\le |V|\) for \(N\) a power of two, and \(T(A)\) attains the bound of \cref{comp}, then \(A\) lies in an order-\(N\) subgroup.
+\end{corollary}
+\begin{proof}
+Reverse compression from the terminal segment in an order-\(N\) subgroup \(K\). Every step preserved \(T\). If \(v\in K\), the preimage stays in \(K\). If \(v\notin K\), no fiber in the compressed set \(A'\subseteq K\) is full. The representatives span \(K\) since \(|A'|>N/2\), so \(K\subseteq E\). The preimage is a graph \(a\mapsto a+f(a)v\) on \(A'\), containing zero. Its triples project injectively to those of \(A'\), and equality of their counts gives \(f(a+b)=f(a)+f(b)\) on every triple. The linear extension of \cref{partial} has an order-\(N\) graph containing the preimage. Iterate.
+\end{proof}
+
+\section{The first defect}
+For \(\lambda\in G^*\) write \(w_\lambda=|\{c\in C:\lambda(c)=1\}|\), \(b_\lambda=n-2w_\lambda\), and \(q=|G|\). Character orthogonality gives
+\begin{equation}\label{moments}
+ \sum_\lambda b_\lambda=q,\quad
+ \sum_\lambda b_\lambda^2=qn,\quad
+ \sum_\lambda b_\lambda^3=qT(C)
+\end{equation}
+by counting zero sums of one, two, and three column labels. For \(8\mid n\), nonzero binary rows have weight \(n/2\) and pairwise intersections \(n/4\). They span a self-orthogonal code, and \(w(x+y)=w(x)+w(y)-2|\supp x\cap\supp y|\) gives \(4\mid w_\lambda\) on the whole row span. For \(K\le G\) with \(K\subseteq C+C\), \cref{spectral} and Fourier inversion yield
+\begin{equation}\label{eq:uniform}
+  \Pr_{s\in S}(s|_K=\eta)=|K|^{-1}\quad(\eta\in K^*),
+  \qquad |K|\mid n.
+\end{equation}
+If \(|K|=n\), its characters on these rows form a Walsh basis.
+
+\begin{lemma}\label{four}
+A normalized sign outside a normalized orthogonal basis has negative coefficient mass at least \(1/2\). If two such bases share exactly \(n-4\) columns and one is Walsh, the deleted Walsh labels form an affine plane and the exchange matrix is \(J_4/2-I_4\) up to permutation.
+\end{lemma}
+\begin{proof}
+Write \(h=\sum_j a_jh_j\), \(b_j=|a_j|\), and \(N_-=(\sum_j b_j-1)/2\). The first row and orthogonality give \(\sum_j a_j=\sum_j b_j^2=1\). The signs \(q_j=\operatorname{sign}(a_j)hh_j\) for \(a_j\ne0\) have mean \(b_j<1\) and satisfy \(\sum_j b_jq_j=1\) on each row. Each \(q_j\) is negative somewhere, and the negative weight on any row is \(N_-\). Hence \(b_j\le N_-\), giving
+\[
+ 1=\sum_j b_j^2\le N_-(1+2N_-)\quad\Longrightarrow\quad N_-\ge1/2 .
+\]
+A replacement column has at most four coefficients. Cauchy--Schwarz then forces \(\sum_j b_j=2\), all four magnitudes \(1/2\), and one negative. Twice that column is a sum of four signs of product \(-1\) on every row. Undoing the one negation gives Walsh labels summing to zero, hence an affine plane. Distinct replacement columns have different negative positions.
+\end{proof}
+
+\begin{theorem}\label{closure}
+Every normalized Hadamard matrix of dyadic order \(n<16\) is Walsh. For dyadic \(n\ge16\), the smallest positive defect is \(12(n-8)\), and the smallest positive total negative coefficient mass is \(6(n-8)\). Both equality cases are single four-column switches excluding the identity.
+\end{theorem}
+\begin{proof}
+Orders one and two follow from normalization. At four, binary weights are even, and at eight they are multiples of four. The first coordinate vanishes, so all nonzero weights at either order equal \(n/2\). Then \cref{moments} gives \(q=n\), hence \(C=G\).
+
+Now \(n\ge16\) and a nonclosed \(C\) has \(q\ge2n\). First take \(q\ge4n\). If no weight-four cut exists, \(b_\lambda\le n-16\) off zero, so
+\[
+ qT(C)\le n^3+(n-16)(qn-n^2)
+ \quad\Longrightarrow\quad D(C)\ge16n(1-n/q)\ge12n.
+\]
+Otherwise a weight-four cut splits \(C=A\sqcup B\), \(|B|=4\), \(A\) in the kernel. By \cref{comp},
+\[
+ T(C)=T(A)+3|\{(x,y)\in B^2:x+y\in A\}|
+ \le(n/2)^2+3(n/2-4)^2+48=n^2-12(n-8).
+\]
+Equality requires \(B+B\subseteq A\) and puts \(A\) in an order-\(n\) subgroup \(K\) by \cref{reverse}, since \(n-4>5n/8\). For any \(b\in B\), \(B\subseteq b+K\), contradicting \(q\ge4n\) because \(C\subseteq\langle K,b\rangle\).
+
+For \(q=2n\), \cref{eq:uniform} gives \(g\notin C+C\). Projection along \(g\) onto a complement \(V\) identifies \(C\) with the graph of \(f:V\to\F_2\). Put \(s=(-1)^f\), \(\widehat s(\ell)=n^{-1}\sum_v s(v)(-1)^{\ell(v)}\), and choose a maximizing \(\ell\). The cut \(R=\supp(f+\ell)\) comes from the functional on \(G\) equal to \(\ell\) on \(V\) and \(1\) on \(g\). Its size \(j>0\) satisfies \(4\mid j\). Moreover \(\max\widehat s=1-2j/n>0\) by \(\sum_\ell\widehat s(\ell)=s(0)=1\). The defect counts parity failures, so
+\begin{align*}
+ D(C)&=\tfrac12 n^2(1-\sum_\ell\widehat s(\ell)^3)\ge jn,\\
+ D(C)&=3jn-6j^2+4T(R).
+\end{align*}
+For the first line, expand the mean of \(s(x)s(y)s(x+y)\) and use \(\sum_\ell\widehat s(\ell)^2=1\). For the second, \(f+\ell\) has the same triple parity as \(f\). The odd-parity indicator of the three bits is \(a+b+c-2(ab+ac+bc)+4abc\). Each single term sums to \(jn\), each pair to \(j^2\), and the triple to \(T(R)\).
+\[
+ \begin{array}{c|l}
+  j\ge12 & D\ge12n>12(n-8)\\
+  j=8 & n\ge32,\quad D\ge24(n-16)>12(n-8)\\
+  j=4 & D\ge12(n-8).
+ \end{array}
+\]
+In the last case \(K=\operatorname{graph}(\ell)\) has \(|C\cap K|=n-4>n/2\), so \((C\cap K)+(C\cap K)=K\). By \cref{eq:uniform,four} the exchange is a Walsh switch.
+
+To attain the bound take \(Q=q_0+P\) with \(\dim P=2\), \(q_0\notin P\), and \(s_0=(-h_0+\sum_{p\in P\setminus\{0\}}h_p)/2\) for Walsh characters \(h_p\). On each row the four signed summands have product \(-1\), hence sum \(\pm2\). For \(q\in Q\), the support of \(s_0h_q\) is \(q+P=Q\), with its negative at \(q\). Multiplication by \(s_0\) preserves orthogonality and replaces \(Q\) by \(s_0+Q\). In \(C=(K\setminus Q)\cup(s_0+Q)\), the counts are
+\begin{equation}\label{eq:switchcounts}
+\begin{array}{c|r|r}
+ \text{translation in }C&\text{number}&\text{misses per translation}\\ \hline
+ P&4&0\\
+ K\setminus(P\cup Q)&n-8&8\\
+ s_0+Q&4&n-8
+\end{array}
+\end{equation}
+The first preserves both portions. In the second \(v+Q\) and \(Q\) are disjoint, giving four misses in each portion. In the third, with translator \(s_0+q\), precisely the four unchanged elements of \(q+Q=P\) map inside the new portion, and all four new elements map to \(P\). The total is \(12(n-8)\). Each failure of two unchanged signs uses the inverse exchange \(J_4/2-I_4\). A mixed failure uses the four unchanged characters of \(q+v+P\), by the formula for \(s_0\). Both have negative mass \(1/2\). Two new signs multiply inside \(P\). The lower bound of \cref{four} gives total mass at least \(D/2\), proving rigidity for both minima.
+\end{proof}
+
+For \(n=16\), choose \(P=\langle e_1,e_2\rangle\), \(Q=e_3+P\) in \(\F_2^4\). The row factor is \(s_0(r)=(-1)^{r_1+r_2+r_1r_2}\). The twelve old columns span \(K\), and the four others add one binary dimension. \Cref{fig:audit-walshdefects-failure} shows the \(96\) failed products. In \cref{eq:switchcounts}, \((D,N_-)=(96,48)\) for the total defect and total negative mass. The same switch gives \(D=288,672\) at orders \(32,64\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.36cm,y=.36cm]
+\draw[step=1,gray!30,very thin] (0,0) grid (16,16);
+\foreach \i in {4,...,15}{\foreach \j in {4,...,15}{
+\pgfmathtruncatemacro{\bi}{int(\i/4)}
+\pgfmathtruncatemacro{\bj}{int(\j/4)}
+\ifnum\bi=\bj\relax\else\fill[black] (\i,{15-\j}) rectangle ++(1,1);\fi}}
+\draw (0,0) rectangle (16,16);
+\draw[very thick] (4,0)--(4,16) (8,0)--(8,16) (0,8)--(16,8) (0,12)--(16,12);
+\foreach \i in {0,4,8,12,15}{\node[below,font=\scriptsize] at (\i+.5,0){\i};\node[left,font=\scriptsize] at (0,15.5-\i){\i};}
+\node[above] at (6,16){$Q$};\node[right] at (16,10){$Q$};
+\end{tikzpicture}
+\caption{Failure matrix of a single four-column switch at $n=16$. Columns $4,5,6,7$ are replaced in place. A black cell is an ordered pair whose coordinatewise product is absent. The exact count is $96=12(16-8)$.}\label{fig:audit-walshdefects-failure}
+\end{figure}
+
+\section{Recovering a Walsh subgroup}
+Put \(d(g)=n-|C\cap(C+g)|=\tfrac12|C\mathbin{\triangle}(C+g)|\). The symmetric-difference triangle inequality gives \(d(g+h)\le d(g)+d(h)\), and \(D=\sum_{c\in C}d(c)\).
+\begin{theorem}\label{thm:near}
+If \(D/n^2<1/9\), put \(\alpha=(1-\sqrt{1-8D/n^2})/2\). Then \(K=\{g:d(g)\le\alpha n\}\) is the unique order-\(n\) subgroup maximizing \(|C\cap K|\), and \(S\to K^*\) is bijective. For \(m=|C\setminus K|\),
+\[
+ m\le\alpha n/2<n/6,\qquad D\ge3nm-6m^2.
+\]
+In particular non-dyadic orders have \(D\ge n^2/9\).
+\end{theorem}
+\begin{proof}
+For \(x\in C\cap(C+g)\), \(d(g)\le d(x)+d(x+g)\). Each sum over those \(x\) is bounded by \(D\). Writing \(u=d(g)/n\) gives
+\[
+ u(1-u)\le 2D/n^2\quad\Longrightarrow\quad
+ u\in[0,\alpha]\cup[1-\alpha,1].
+\]
+As \(2\alpha<1-\alpha\), subadditivity gives \(K+K=K\), using the gap in \cref{fig:overlap}. By summing misses outside \(K\) and overlaps inside \(K\),
+\[
+ (1-\alpha)nm\le D,\qquad
+ (1-\alpha)n|K|\le n^2,\qquad
+ 2|C\cap K|\ge(2-\alpha)n> n/(1-\alpha)\ge |K|.
+\]
+The strict inequality uses \(\alpha<1/3\). Thus \((C\cap K)+(C\cap K)=K\), and \cref{eq:uniform} gives \(|K|\mid n\). Since \(|K|\ge n-m>n/2\), \(|K|=n\) and restriction is bijective. Any different order-\(n\) subgroup satisfies \(|K\cap K'|\le n/2\), hence \(|C\cap K'|\le n/2+m<n-m\).
+
+Put \(A=C\cap K,\ B=C\setminus K,\ M=K\setminus A\). Let \(P,Q\) count ordered pairs in \(B^2\) summing to \(A,B\), respectively. Of the \(n^2\) zero-sum triples in \(K\), \(nm\) have a specified position in \(M\), \(m^2\) two specified positions, and \(T(M)\) all three. Triples in \(C\) have zero, two, or three positions in \(B\). Therefore
+\begin{equation}\label{eq:replacement}
+ D=n^2-\bigl(n^2-3nm+3m^2-T(M)+3P+Q\bigr)
+ =3nm-3m^2+T(M)-3P-Q.
+\end{equation}
+Since \(P+Q\le m^2\), this proves the bound. The order of \(K\) is a power of two.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=6.8cm,y=5.6cm,>=Stealth]
+ \draw[->] (0,0)--(1.06,0) node[right] {\(u\)};
+ \draw[->] (0,0)--(0,.29) node[above] {\(u(1-u)\)};
+ \draw[thick,domain=0:1,samples=50] plot (\x,{\x*(1-\x)});
+ \def\al{0.24}
+ \draw[dashed] (0,.1824) node[left] {\(2D/n^2\)} -- (1.03,.1824);
+ \draw[dotted] (\al,0) -- (\al,.1824);
+ \draw[dotted] ({1-\al},0) -- ({1-\al},.1824);
+ \draw[very thick] (0,0)--(\al,0) ({1-\al},0)--(1,0);
+ \node[below] at (\al,0) {\(\alpha\)};
+ \node[below] at ({1-\al},0) {\(1-\alpha\)};
+\end{tikzpicture}
+\caption{The overlap inequality permits only the two outer intervals. Subadditivity keeps sums of low-defect translations below the upper interval.}\label{fig:overlap}
+\end{figure}
+
+\section{Small Walsh replacements}
+A Walsh replacement removes \(M\subset K\setminus\{0\}\) and inserts normalized noncharacter signs in their \(m\)-dimensional Walsh span. In \cref{thm:near} the rows identify with \(K^*\), so the discarded and retained characters are orthogonal and every new sign is orthogonal to the retained characters.
+
+\begin{lemma}\label{lem:sparsity}
+A sign with at most seven Walsh coefficients is a signed character or supported on an affine plane. In the plane case each normalized sign has three coefficients \(1/2\) and one \(-1/2\). The four choices form an orthonormal basis of the plane's character span.
+\end{lemma}
+\begin{proof}
+If \(E\) is its Fourier support, a nonzero sum of two different points of \(E\) must occur from at least two unordered pairs. A unique pair would contribute a nonzero coefficient to the square, which is constant. Translate \(E\) to include an affine basis \(0,e_1,\ldots,e_d\). Its \(\binom{d+1}{2}\) pair sums have weights one or two. For \(d\ge4\) there are at most two other points. Each repeats at most three basis sums by pairing with a basis element. A point of weight two repeats three (its sum with zero and its sums with the two unit vectors in its support); a point of weight three repeats three (its sums with those three unit vectors). Higher weights repeat none. The remaining pair adds at most one. Thus \(10\le\binom{d+1}{2}\le7\), impossible.
+
+The sign factors through \(2^d\) points. For \(d\le1\) it is a signed character. At \(d=2\) its unnormalized coefficients are even, and at \(d=3\) any two differ by twice a sum of four signs. One vanishes at \(d=3\), so all are divisible by four. In either case the coefficients lie in \(\tfrac12\Z\). Parseval gives a single coefficient of magnitude one or four of magnitude \(1/2\). In the latter case repeated pair sums give zero total of the four labels. Their characters multiply to one, so negating one gives a sum \(\pm2\) on every row. Normalization forces one negative coefficient, and the coefficient vectors are the orthonormal rows of \(J_4/2-I_4\).
+\end{proof}
+
+Write \(\chi_x(\lambda)=(-1)^{\lambda(x)}\). For a plane \(x+\langle u,v\rangle\),
+\[
+ \tfrac12\chi_x(1+\chi_u+\chi_v-\chi_{u+v})
+   =\chi_x(-1)^{\lambda(u)\lambda(v)} .
+\]
+Multiplication by \(\chi_w\), \(w\in\langle u,v\rangle\), permutes the four positions of the negative coefficient. Modulo linear functions, the phase \([\lambda(u)\lambda(v)]\) depends linearly on \(u\wedge v\). Its polar form takes values \(\lambda(u)\eta(v)+\lambda(v)\eta(u)\), so evaluation on pairs of dual basis vectors makes this map injective on \(\bigwedge^2 K\). For \(m<n/2\), the old labels span \(K\), so the rank increment is the span dimension of the new phases modulo linear functions.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.44\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+ \node (A) at (-1.8,0) {$a+L_0$};
+ \node (B) at (0,1.5) {$b+L_0$};
+ \node (C) at (1.8,0) {$c+L_0$};
+ \draw[->,thick] (A) -- (B);
+ \draw[->,thick] (B) -- (C);
+ \draw[->,thick] (C) -- (A);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.50\linewidth}
+\centering
+\begin{tikzpicture}[scale=.97,font=\small]
+ \coordinate (A) at (90:1.5);
+ \coordinate (B) at (210:1.5);
+ \coordinate (C) at (330:1.5);
+ \coordinate (AB) at ($(A)!.5!(B)$);
+ \coordinate (AC) at ($(A)!.5!(C)$);
+ \coordinate (BC) at ($(B)!.5!(C)$);
+ \draw[black!75] (A)--(B)--(C)--cycle;
+ \draw[black!70] (A)--(BC) (B)--(AC) (C)--(AB);
+ \draw[black!65] (0,0) circle (.75);
+ \fill (A) circle (1.4pt) node[above] {$100$};
+ \fill (B) circle (1.4pt) node[left] {$010$};
+ \fill (C) circle (1.4pt) node[right] {$001$};
+ \fill (AB) circle (1.4pt) node[above left] {$110$};
+ \fill (AC) circle (1.4pt) node[above right] {$101$};
+ \fill (BC) circle (1.4pt) node[below] {$011$};
+ \fill (0,0) circle (1.4pt) node[anchor=south west,fill=white,inner sep=1.4pt] {$111$};
+\end{tikzpicture}
+\end{minipage}
+\caption{The six-column construction uses the oriented triangle on the left.
+Each edge gives the support plane formed by its endpoint cosets. Its two
+signs take negatives in the initial coset. The seven-column construction uses
+the Fano plane on the right. Each complement of a line is the support of
+one new sign.}\label{fig:smallreplacements}
+\end{figure}
+
+\begin{proposition}\label{prop:replacements}
+For \(0<m\le7<n/2\), nontrivial replacements have \(m=4,6,7\). Their rank increments are \(1,2,3\) and their defects are \(12(n-8),18(n-8),21(n-8)\), respectively.
+The \(m=4\) case is a plane exchange. At \(m=6\), three distinct cosets of a binary line avoid zero. Each support plane joins two cosets, and carries the two signs with negatives in its initial coset under either cyclic orientation. At \(m=7\), the removed set is \(x+(W\setminus\{0\})\) for \(\dim W=3\), \(x=0\) or \(x\notin W\). The sign on \(x+\{w:\beta(w)=1\}\) has its negative at \(x+p_\beta\), where
+\begin{equation}\label{eq:fanosigns}
+  \beta(p_\beta)=1,\qquad \gamma(p_\beta)+\beta(p_\gamma)=1
+  \quad(0\ne\beta,\gamma\in W^*,\ \beta\ne\gamma).
+\end{equation}
+There are exactly eight such choices.
+\end{proposition}
+\begin{proof}
+The orthogonal coefficient matrix has four entries of magnitude \(1/2\) in each row by \cref{lem:sparsity}, hence four in each column by unit norms. Distinct supports meet in an even number of points, as an odd number of contributions \(\pm1/4\) cannot sum to zero. At \(m=5\) two distinct four-subsets would meet in three, but one common support has rank at most four. Thus \(m<4\) and \(m=5\) are excluded. At \(m=4\) use \cref{four,closure} and the single nonzero phase class.
+
+\paragraph{Six columns.}
+Omitted pairs are equal or disjoint. Each point is omitted twice, so there are three pairs of multiplicity two. Unions of pairs are planes, so the two-point sums coincide in one nonzero \(l\). The pairs are cosets of \(L_0=\langle l\rangle\), avoiding zero. Across two supports meeting in a pair, the dot product vanishes exactly when one negative position lies in the intersection. Hence the two signs on a plane choose the same coset, and exactly one of two intersecting planes chooses their shared coset. Each coset is selected once, giving precisely the two cycles in \cref{fig:smallreplacements}.
+
+Write the cyclic cosets \(a+L_0,b+L_0,c+L_0\). The three classes \(l\wedge(a+b),l\wedge(b+c),l\wedge(c+a)\) are distinct and nonzero with sum zero. On the first plane the two phases are
+\[
+  \lambda(b+\epsilon l)+\lambda(l)\lambda(a+b),\qquad \epsilon\in\F_2,
+\]
+by the preceding plane formula, with negatives at \(a+l,a\). The others follow by cycling. A same-plane product is in \(L_0\subset A\), and no different-plane product is a character. Thus \(P=12\) in \cref{eq:replacement}. The sum of three phases from different planes is \(\lambda(a+b+c)+(\epsilon_1+\epsilon_2+\epsilon_3)\lambda(l)\). With any first two choices it vanishes for one third choice exactly when \(a+b+c\in L_0\). Accordingly \(Q=24\,1_{a+b+c\in L_0}\). The removed cosets obey the same product count \(T(M)=24\,1_{a+b+c\in L_0}\), because same-coset sums are in \(L_0\), and distinct cosets can sum only into the third. Now \(D=18n-3\cdot6^2-3\cdot12\).
+
+\paragraph{Seven columns.}
+Distinct omitted triples meet once, and each point is omitted thrice. An omitted triple of multiplicity \(b\) has intersection sum \(3b+(7-b)=9\), so \(b=1\). The seven triples cover all \(7\cdot3=21\) pairs once. Put \(x=\sum_{y\in M}y\). Each triple sums to \(x\) because its complementary plane sums to zero. After translating by \(x\), all triples sum to zero, so none contains zero and every pair sums to its third point. Thus \(W=(M+x)\cup\{0\}\) is a three-dimensional group. The condition \(0\notin M\) gives \(x=0\) or \(x\notin W\). The translated triples are the Fano lines. On the complementary planes the two-point intersections give exactly \cref{eq:fanosigns}.
+
+Use \(W=\F_8=\F_2[t]/(t^3+t+1)\), with \(\operatorname{Tr}(a)=a+a^2+a^4\). The trace pairing is nondegenerate since \(\operatorname{Tr}(zz^{-1})=1\). For \(\beta_z(w)=\operatorname{Tr}(zw)\) take \(p_{\beta_z}=z^{-1}\). For \(r=z/y\ne1\), the exponents \(\{\pm1,\pm2,\pm4\}\) exhaust the nonzero residues modulo seven, so \(\operatorname{Tr}(r)+\operatorname{Tr}(r^{-1})=1\), the sum of the six nonidentity elements of \(\F_8^\times\). This gives one solution. Differences \(d_\beta\), with \(d_0=0\), satisfy \(\beta(d_\beta)=0\) and
+\[
+ \gamma(d_{\beta+\delta})=(\beta+\delta)(d_\gamma)=\gamma(d_\beta+d_\delta).
+\]
+Thus \((\beta,\gamma)\mapsto\gamma(d_\beta)\) is alternating bilinear, and every such difference preserves \cref{eq:fanosigns}. The dimension of this space is three, giving eight choices.
+
+The map \(u\wedge v\mapsto\det(u,v,-)\) sends the seven direction wedges to their respective \(\beta\), giving rank increment three and \(P=7\). After removing \(\chi_x\), the phases at \(\eta=\lambda|_W\) are
+\[
+ \eta(p_\beta)+1_{\eta\notin\{0,\beta\}},
+\]
+since the character sum over \(\beta=1\) vanishes off \(\{0,\beta\}\), and otherwise all four values agree. For \(\delta=\beta+\gamma\ne0\), let \(w\) span \(\ker\beta\cap\ker\gamma\). The three indicators sum to \(\eta(w)\). For \(s=p_\beta+p_\gamma+p_\delta\), \(\beta(s)=1+\gamma(p_\beta)+\delta(p_\beta)=0\) and likewise \(\gamma(s)=0\). For the inverse choice,
+\[
+ s=z^{-1}+y^{-1}+(z+y)^{-1}=\frac{z^2+zy+y^2}{zy(z+y)}\ne0
+\]
+because \(\F_8^\times\) has no element of order three. Linear differences preserve \(s\), so \(s=w\). Hence the phases add to zero in each triple \(\beta,\gamma,\beta+\gamma\). With the identity the resulting seven signs form an order-eight group meeting \(K\) only in the identity. Therefore \(Q=42\) for \(x=0\) and zero for \(x\notin W\), when the new signs form a nontrivial coset with one point omitted. The same applies to \(T(M)\). Thus \(D=21n-3\cdot7^2-3\cdot7\).
+\end{proof}
+
+In the inverse choice with \(W=\F_8\), take \(1,t,t^2\) as coordinates.
+Then \(\operatorname{Tr}(1)=1\) and \(\operatorname{Tr}(t)=
+\operatorname{Tr}(t^2)=0\), so \(\beta_1(w)=w_1\) and \(p_{\beta_1}=1\).
+\Cref{fig:audit-walshdefects-fano-cube} identifies its four coefficients.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x={(3cm,0cm)},y={(0cm,2.3cm)},z={(-1.4cm,-1.0cm)}]
+\foreach \a in {0,1}{\foreach \b in {0,1}{\draw[gray] (0,\a,\b)--(1,\a,\b) (\a,0,\b)--(\a,1,\b) (\a,\b,0)--(\a,\b,1);}}
+\fill[gray!25] (1,0,0)--(1,1,0)--(1,1,1)--(1,0,1)--cycle;
+\draw[thick] (1,0,0)--(1,1,0)--(1,1,1)--(1,0,1)--cycle;
+\foreach \a in {0,1}{\foreach \b in {0,1}{\foreach \c in {0,1}{\draw[fill=white] (\a,\b,\c) circle[radius=2.5pt];\node[font=\scriptsize,above left] at (\a,\b,\c){$\a\b\c$};}}}
+\fill (1,0,0) circle[radius=3.5pt];
+\node[below right] at (1,0,0){$p_\beta$};\node[above right] at (1,1,1){$\beta=1$};
+\end{tikzpicture}
+\caption{The affine support plane for the functional $\beta(w)=w_1$ in the seven-column construction. The black vertex $p_\beta=(1,0,0)$ is its unique negative coefficient in the inverse-trace construction.}\label{fig:audit-walshdefects-fano-cube}
+\end{figure}
+
+\begin{theorem}\label{thm:tier}
+At \(n=2^k\ge256\) the minimum defect at binary rank at least \(k+2\) is \(18(n-8)\), and at rank at least \(k+3\) it is \(21(n-8)\). Equality holds precisely for the six- and seven-column replacements, respectively.
+\end{theorem}
+\begin{proof}
+The constructions exist for \(k\ge4\). For \(n\ge256\), their defects are below \(n^2/9\), by evaluation at \(256\) and monotonicity of \(n^2/9-21(n-8)\) thereafter. Any minimizer satisfies \cref{thm:near}. The bound \(3nm-6m^2\) increases on \(0\le m<n/6\). For rank at least \(k+2\), \cref{prop:replacements} excludes \(m\le5\), including the Walsh case \(m=0\). Also
+\[
+ m\ge7\ \Longrightarrow\ D\ge21n-294>18(n-8).
+\]
+Thus \(m=6\). For rank at least \(k+3\), \(m=6\) is excluded by its rank, and
+\[
+ m\ge8\ \Longrightarrow\ D\ge24n-384>21(n-8).
+\]
+Hence \(m=7\), proving both classifications.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{horadam}
+K.~J.~Horadam, \emph{Hadamard Matrices and Their Applications},
+Princeton University Press, Princeton, NJ, 2007.
+
+\bibitem{mitrouli}
+M.~Mitrouli, Sylvester Hadamard matrices revisited,
+\emph{Spec. Matrices} \textbf{2} (2014), no.~1.
+\href{https://doi.org/10.2478/spma-2014-0013}{DOI}.
+
+\bibitem{orrick}
+W.~P.~Orrick, Switching operations for Hadamard matrices,
+\emph{SIAM J. Discrete Math.} \textbf{22} (2008), no.~1, 31--50.
+\href{https://doi.org/10.1137/050641727}{DOI}.
+
+\bibitem{walsh}
+J.~L.~Walsh, A closed set of normal orthogonal functions,
+\emph{Amer. J. Math.} \textbf{45} (1923), no.~1, 5--24.
+\href{https://doi.org/10.2307/2387224}{DOI}.
+
+\end{thebibliography}
+\end{document}

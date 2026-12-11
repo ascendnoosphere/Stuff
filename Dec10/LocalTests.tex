@@ -1,0 +1,502 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Limits of Local Tests for Algebra Degeneration}
+\newcommand{\PaperShortTitle}{Local Tests for Algebra Degeneration}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For each \(d\ge1\), a split-local algebra of dimension \(4d+7\)
+fails to degenerate from the split law, although every output subsystem
+of dimension at most \(d\) lifts from it. Shared squares give polynomial
+lifts in all characteristics. An alternating contraction obstructs the
+full formal, real Euclidean, and complex Zariski specializations and
+determines the exact split width in a family of cross-product laws.
+\end{abstract}
+
+\maketitle
+
+\section{Local tests}
+
+The split law \(S_n\) on \(k1\oplus U\oplus Z\) has \(n\) axes
+\((e_i,z_i)\), with \(e_i e_j=\delta_{ij}z_i\) and \(Z(U\oplus Z)=0\).
+Write \(\rightsquigarrow\) for specialization.
+Selecting output forms defines a subsystem. Bl\"aser and Lysikov
+identify tensor and algebra degeneration between unital laws
+\cite[Theorem~3.2]{BL}. We restrict multiplication on the radical and
+use an exterior flattening of the restricted tensor
+\cite{Landsberg}\cite[Section~1.2]{LO}. Shared squares lift every small output
+subspace, and the full flattening detects the missing axis.
+
+\begin{theorem}\label{thm:main}
+For any field \(k\) and \(d\ge1\), there is a split-local commutative
+associative law \(B\), with radical cube zero, such that
+\[
+ \dim B=4d+7,\qquad \dim J_B^2=2d+2,\qquad
+ \dim L\le d\ \Longrightarrow\ S_{2d+3}\rightsquigarrow B_L
+\]
+for every output subspace \(L\), via a polynomial lift.
+The full specialization \(S_{2d+3}\rightsquigarrow B\) fails
+formally, in the Euclidean orbit closure over \(\R,\C\), and
+in the Zariski orbit closure over \(\C\).
+\end{theorem}
+
+\section{Shared-square lifts}\label{sec:lifts}
+
+Let \(J=U\oplus Z\), \(\dim U=\dim Z=n\), and
+\[
+ \beta\colon U\times U\to Z,\quad
+ \beta(u,v)=\beta(v,u),\quad
+ uv=\beta(u,v),\quad ZJ=0,\quad 1a=a1=a .
+\]
+Thus \((JJ)J=J(JJ)=0\), and \(J\) is the radical since \(J^3=0\)
+and \(A/J=k\) for \(A=k1\oplus J\).
+Write \(\operatorname{Bil}_{\rm sym}(U)\) for symmetric bilinear forms and set
+\[
+ Q_\beta=\im\bigl(Z^*\to\operatorname{Bil}_{\rm sym}(U),\
+ \zeta\mapsto\zeta\circ\beta\bigr),\qquad
+ \ell^{\otimes2}=\ell\otimes\ell .
+\]
+For \(L=\Span(B_1,\ldots,B_s)\) with this basis, \(B_L\) has
+output list \((B_1,\ldots,B_s,0,\ldots,0)\). Changes of basis
+of \(L\) act by output coordinates. A basis of
+\(\Span(\ell_1^{\otimes2},\ldots,\ell_n^{\otimes2})\),
+where \((\ell_h)\) is an input basis, gives \(S_n\) by the same action.
+
+Formal specialization \(S_n\rightsquigarrow C\) means a free unital
+\(k[[t]]\)-algebra of rank \(2n+1\), with special fiber \(C\)
+and generic fiber \(S_n\otimes_k k((t))\).
+Our polynomial lifts split over \(k(t)\). Over \(\R,\C\), split fibers
+off the finite exceptional set converge to the special fiber. Orbit means
+the full change-of-basis orbit on the algebra space.
+
+For \(p,q\ge1\), set \(m=p+q,\ r=pq,\ n\ge\max(m,r)\). Choose
+independent input forms \(x_i,y_j\) and output vectors \(w_{ij}\)
+in bases of \(U^*,Z\), respectively. The law \(B_{p,q;n}\) has tensor
+\begin{equation}\label{eq:cross}
+ T_{p,q}=\sum_{i,j}
+ (x_i\otimes y_j+y_j\otimes x_i)\otimes w_{ij}.
+\end{equation}
+Evaluation on the dual pairs \((X_i,Y_j)\) gives \(w_{ij}\).
+In particular \(\dim Q_{T_{p,q}}=pq\) over every \(k\).
+
+\begin{lemma}[Lifting a subsystem]\label{lem:lift}
+Let \(L\subseteq Q_{T_{p,q}}\) have dimension \(s\).
+If \(n\ge m\) and \(n\ge q(s+1)\), then \(S_n\rightsquigarrow B_L\)
+by a polynomial lift.
+\end{lemma}
+\begin{proof}
+Choose a basis \(B_a=\sum_j(a_{aj}\otimes y_j+y_j\otimes a_{aj})\)
+of \(L\), where \(a_{aj}\in\Span_k(x_i)\). Pad the list
+\((y_j,\ y_j+t a_{1j},\ldots,y_j+t a_{sj})_{j=1}^q\)
+by zeros to length \(n\). Add \(t^2b_h\) to entry \(h\) for a
+basis \((b_h)\) of \(U^*\). The resulting \((\ell_h)\) satisfy
+\[
+ [t^{2n}]\det(\ell_h)=\det(b_h)\ne0 .
+\]
+For \(D_{aj}=\ell_{aj}^{\otimes2}\), including the base \(D_{0j}\),
+\begin{align}
+ D_{aj}-D_{0j}
+   &=t(a_{aj}\otimes y_j+y_j\otimes a_{aj})+O(t^2),\label{eq:diff}\\
+ P_a(t)&=t^{-1}\sum_j(D_{aj}-D_{0j})\in\operatorname{Bil}_{\rm sym}(U)[t],
+ \qquad P_a(0)=B_a. \label{eq:sumdiff}
+\end{align}
+Here \(O(t^2)\) denotes a multiple of \(t^2\). The same \(D_{0j}\)
+cancels the constant term for each \(a\), as in \cref{fig:shared}. Use output
+list \((P_a)_a\) and \(t\) times each nonpivot square.
+The pivots are \(D_{a1}\). Recover the nonpivots over \(k(t)\)
+by division by \(t\), then recover the pivots by
+\[
+ D_{a1}=tP_a+\sum_jD_{0j}-\sum_{j>1}D_{aj}.
+\]
+Evaluation on the diagonal of the dual basis shows the squares
+are independent, so the generic fiber is \(S_n\). At zero the
+nonpivot outputs vanish and \(P_a(0)=B_a\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+ \node[draw,fill=black!10] (base) at (0,0) {\(D_{0j}\)};
+ \node (one) at (-2.15,0.9) {\(D_{1j}\)};
+ \node (two) at (-2.15,-0.9) {\(D_{2j}\)};
+ \node[draw] (diff1) at (2.62,0.9) {\((D_{1j}-D_{0j})/t\)};
+ \node[draw] (diff2) at (2.62,-0.9) {\((D_{2j}-D_{0j})/t\)};
+ \draw[->] (one) -- (diff1);
+ \draw[->] (two) -- (diff2);
+ \draw[->] (base) -- (diff1);
+ \draw[->] (base) -- (diff2);
+ \node[anchor=west] (first) at (4.15,0.9) {\(P_1\)};
+ \node[anchor=west] (second) at (4.15,-0.9) {\(P_2\)};
+ \draw[->] (diff1) -- (first);
+ \draw[->] (diff2) -- (second);
+\end{tikzpicture}
+\caption{At each \(j\), both outputs use the same base square.
+Summing the contributions over \(j\) gives \(P_a\) in \cref{eq:sumdiff}.}
+\label{fig:shared}
+\end{figure}
+
+\section{An active rank obstruction}\label{sec:rank}
+
+On \(T\in V\otimes V\otimes W\), \(\dim V=m\ge1\), define
+\begin{equation}\label{eq:contraction}
+ \mathcal K_T\colon\Hom(V,\textstyle\bigwedge^2V^*)\to V^*\otimes W,
+ \qquad
+ \mathcal K_{a\otimes b\otimes w}(F)=F(b)(a,-)\otimes w.
+\end{equation}
+Trilinearity gives linear dependence on \(T\).
+For \(a\ne0\), alternation gives
+\(\im\mathcal K_{a\otimes b\otimes w}\subseteq
+\{\lambda\in V^*:\lambda(a)=0\}\otimes kw\).
+The zero summand has rank zero. Hence
+\begin{equation}\label{eq:rankbound}
+ T=\textstyle\sum_{h=1}^n a_h\otimes b_h\otimes w_h
+ \ \Longrightarrow\
+ \rank\mathcal K_T\le\sum_h\rank\mathcal K_{a_h\otimes b_h\otimes w_h}
+ \le n(m-1).
+\end{equation}
+The \((n(m-1)+1)\)-minors defining the bound are polynomial in \(T\).
+
+\begin{lemma}[Restriction of a specialization]\label{lem:restriction}
+Let \(B=k1\oplus J_B\) be split-local in this class. For
+\(E\subseteq J_B\) of dimension \(m\ge1\) and \(P\colon J_B\to W\),
+let \(T_B\) be \(P\) applied to multiplication on \(E\times E\).
+Formal specialization from \(S_n\), or orbit specialization in
+any of the topologies of \cref{thm:main}, implies
+\(\rank\mathcal K_{T_B}\le n(m-1)\) on \(V=E^*\).
+\end{lemma}
+\begin{proof}
+\emph{Formal case.} Let \(\mathcal O=k[[t]]\), \(K=k((t))\), and
+let \(\pi_K\) be the generic augmentation of the family \(\mathcal A\).
+For \(x\in\mathcal A\), put \(f_x=\det(XI-L_x)\in\mathcal O[X]\).
+Then
+\[
+ f_x(x)=f_x(L_x)(1)=0
+ \ \Longrightarrow\ f_x(\pi_Kx)=0
+ \ \Longrightarrow\ \pi_Kx\in\mathcal O,
+\]
+as \(\mathcal O\) is integrally closed. For \(\pi=\pi_K|_{\mathcal A}\),
+\[
+ \mathcal A=\mathcal O1\oplus\mathcal J,\quad
+ \mathcal J=\ker\pi\text{ free},\quad
+ \overline\pi(J_B)=0\ \Longrightarrow\ \mathcal J/t\mathcal J=J_B.
+\]
+The vanishing follows from nilpotence in the field \(k\).
+Lift a basis of \(E\) and the coordinates of \(P\) through
+\(\mathcal J\twoheadrightarrow J_B\). The restricted tensor over
+\(K\) is a projection of \(n\) simple products, hence satisfies
+\cref{eq:rankbound}. Its minors vanish in \(\mathcal O\subset K\)
+and reduce to the minors at \(B\).
+
+\emph{Orbit case.} At \(B\), the matrix \(u\mapsto L_u\) has rank
+\(2n+1\) since \(L_u(1)=u\). Select an invertible row minor \(M_\mu\); let
+\(b\) be the corresponding rows of \(I\). On \(\det M_\mu\ne0\),
+\(u_\mu=M_\mu^{-1}b\) is regular and equals the unit on unital laws.
+For the split orbit and \(B\), \(j\in J_\mu\) implies \(L_j^3=0\).
+In characteristic zero this gives
+\[
+ \epsilon_\mu(x)=\frac{\tr L_x^\mu}{2n+1},\qquad
+ \epsilon_\mu(\alpha u_\mu+j)=\alpha,\qquad
+ \rho_\mu(x)=x-\epsilon_\mu(x)u_\mu\in J_\mu .
+\]
+Extend \(P\) to the ambient space. The restriction
+\(T_\mu=P\mu(\rho_\mu-,\rho_\mu-)|_{E\times E}\) is regular
+on this open set. At each split orbit point it is a sum of at most
+\(n\) simple tensors. Vanishing of the minors is closed in both
+topologies there, and \(T_\mu=T_B\) at \(B\).
+\end{proof}
+
+\begin{lemma}[Cross-product rank]\label{lem:fullrank}
+On the active covectors of \cref{eq:cross},
+\(\rank\mathcal K_{T_{p,q}}=mpq\).
+\end{lemma}
+\begin{proof}
+Write an arbitrary output as \(\sum_{ij}(g^X_{ij}+g^Y_{ij})\otimes w_{ij}\)
+in the two dual blocks. For the dual basis \(x_i^\vee,y_j^\vee\) set
+\[
+ F(y_j)=\sum_i x_i^\vee\wedge g^Y_{ij},\qquad
+ F(x_i)=\sum_j y_j^\vee\wedge g^X_{ij}.
+\]
+Using \(g^Y_{ij}(x_h)=g^X_{ij}(y_h)=0\) and dual evaluation,
+\[
+ F(y_j)(x_i,-)=g^Y_{ij},\quad F(x_i)(y_j,-)=g^X_{ij}
+ \ \Longrightarrow\
+ \mathcal K_{T_{p,q}}(F)=\sum_{ij}(g^X_{ij}+g^Y_{ij})\otimes w_{ij}.
+\]
+Thus \(\mathcal K_{T_{p,q}}\) is onto a space of dimension \(mpq\).
+\end{proof}
+
+\section{Split width}
+
+Let \(w(p,q)=\min\{n:S_n\rightsquigarrow B_{p,q;n}\}\) in any of
+the specialization settings of \cref{thm:main}.
+
+\begin{theorem}\label{thm:width}
+For \(p\ge q\),
+\[
+ pq+\left\lceil\frac{pq}{p+q-1}\right\rceil\le w(p,q)\le pq+q .
+\]
+Equality on both sides holds for \(p>(q-1)^2\).
+\end{theorem}
+\begin{proof}
+\Cref{lem:restriction,lem:fullrank} give
+\[
+ S_n\rightsquigarrow B_{p,q;n}
+ \ \Longrightarrow\ mpq\le n(m-1)
+ \ \Longrightarrow\ n\ge pq+\left\lceil pq/(m-1)\right\rceil.
+\]
+For \(n\ge q(p+1)\ge m\), use the list in \cref{lem:lift} with
+\(a_{ij}=x_i\). This time each pair \((i,j)\) has its own output
+\(P_{ij}=(D_{ij}-D_{0j})/t\); the remaining outputs are \(tD\)
+for base and padded squares \(D\).
+By \cref{eq:diff}, the special output is \(T_{p,q}\).
+The base and padded squares are recovered by division by \(t\);
+then \(D_{ij}=tP_{ij}+D_{0j}\). Hence the generic law splits.
+Finally,
+\[
+ q-1<\frac{pq}{p+q-1}\le q
+ \quad\Longleftrightarrow\quad p>(q-1)^2.
+\]
+The ceiling is then \(q\).
+\end{proof}
+
+\Cref{fig:width} shows where the two width bounds coincide.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.33cm,y=.44cm,>=Stealth]
+ \foreach \q in {1,...,8}{
+  \foreach \p in {\q,...,28}{
+   \pgfmathtruncatemacro{\gap}{\q-ceil(\p*\q/(\p+\q-1))}
+   \pgfmathtruncatemacro{\tone}{13+17*\gap}
+   \filldraw[fill=black!\tone,draw=white,line width=.16pt]
+      (\p-.5,\q-.5) rectangle (\p+.5,\q+.5);
+  }
+ }
+ \draw[black!70,densely dashed,domain=2.8:28.3,samples=90]
+    plot (\x,{1+sqrt(\x)});
+ \draw[->] (.5,.5)--(29.25,.5) node[right]{\(p\)};
+ \draw[->] (.5,.5)--(.5,8.75) node[above]{\(q\)};
+ \foreach \p in {1,4,8,12,16,20,24,28}{
+   \draw (\p,.5)--(\p,.36) node[below,font=\small]{\(\p\)};
+ }
+ \foreach \q in {2,4,6,8}{
+   \draw (.5,\q)--(.30,\q) node[left,font=\small]{\(\q\)};
+ }
+ \node[anchor=west,font=\small] at (3.3,7.85) {\(p<q\)};
+ \node[anchor=east,font=\small] at (18.0,2.05) {\(w(p,q)=pq+q\)};
+ \node[anchor=east,font=\small] at (14.5,-1.40) {Width gap};
+ \foreach \g in {0,...,3}{
+   \pgfmathtruncatemacro{\tone}{13+17*\g}
+   \fill[black!\tone] (16.3+2*\g,-1.87) rectangle (17.6+2*\g,-.95);
+   \node[below,font=\small] at (16.95+2*\g,-1.88) {\(\g\)};
+ }
+\end{tikzpicture}
+\caption{The gap \(q-\lceil pq/(p+q-1)\rceil\) for integer \(p\ge q\).
+Cells below the dashed curve \(q=1+\sqrt p\) have gap zero,
+which gives the exact width. Darker cells have larger gaps.}
+\label{fig:width}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Use \(p=d+1,\ q=2,\ n=2d+3\). Then
+\[
+ \dim J_B^2=pq=2d+2,\qquad \dim B=2n+1=4d+7.
+\]
+If \(s\le d\), then \(q(s+1)\le2d+2<n\), and \cref{lem:lift}
+applies. Since \(d+1>(2-1)^2\), \cref{thm:width} gives
+\(w(p,q)=2d+4=n+1\). \Cref{fig:one-output} shows \(d=1\).
+\end{proof}
+
+A prescribed product-rank drop \(b\ge1\) follows with
+\[
+ q=b+1,\quad p>\max(d,b^2),\quad n=pq+b:
+ \qquad q(d+1)\le pq<n,\quad w(p,q)=pq+b+1>n .
+\]
+Indeed \(\dim J_{S_n}^2=n\) and \(\dim J_{B_{p,q;n}}^2=pq\), so
+the excluded drop equals \(b\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.34\linewidth}
+\centering
+\(\begin{array}{c|cc}
+       & Y_1 & Y_2\\ \hline
+ X_1 & w_{11} & w_{12}\\
+ X_2 & w_{21} & w_{22}
+\end{array}\)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.62\linewidth}
+\centering
+\begin{tikzpicture}[x=0.19cm,y=0.45cm]
+  \draw[draw=black,fill=black!18] (0,1.6) rectangle (15,2.1);
+  \fill (0,0) rectangle (16,0.5);
+  \node[anchor=west,inner sep=0pt,font=\small] at (0,2.55) {Five-axis bound};
+  \node[anchor=west,inner sep=0pt,font=\small] at (0,0.95) {Full contraction rank};
+  \node[anchor=west,inner sep=0pt,font=\small] at (17.3,1.85) {\(15\)};
+  \node[anchor=west,inner sep=0pt,font=\small] at (17.3,0.25) {\(16\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{For \(p=q=2\), each single output lifts from five axes.
+The full target needs six axes.}
+\label{fig:one-output}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{BL}
+M.~Bl\"aser and V.~Lysikov,
+On degeneration of tensors and algebras,
+in \emph{41st International Symposium on Mathematical Foundations
+of Computer Science}, LIPIcs \textbf{58},
+Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik, 2016,
+19:1--19:11.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2016.19}{DOI}.
+
+\bibitem{Landsberg}
+J.~M.~Landsberg,
+\emph{Tensors: Geometry and Applications},
+Graduate Studies in Mathematics, vol.~128,
+American Mathematical Society, Providence, RI, 2012.
+\href{https://doi.org/10.1090/gsm/128}{DOI}.
+
+\bibitem{LO}
+J.~M.~Landsberg and G.~Ottaviani,
+Equations for secant varieties of Veronese and other varieties,
+\emph{Ann. Mat. Pura Appl.} (4) \textbf{192} (2013), no.~4, 569--606.
+\href{https://arxiv.org/abs/1111.4567}{arXiv:1111.4567}.
+
+\end{thebibliography}
+
+\end{document}

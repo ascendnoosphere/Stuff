@@ -1,0 +1,334 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Finite Stochastic Algebras with Probability Inverses}
+\newcommand{\PaperShortTitle}{Stochastic inverses}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We classify finite associative stochastic products in which every point has a two-sided probability inverse relative to one idempotent probability. The idempotent projects the carrier onto a finite group. Every real associative algebra graded by that group occurs as the mass-zero kernel, with exactly one carrier point per kernel dimension in addition to the group order. A five-point law has kernel \(M_2(\mathbb R)\) and a sharp strict-positivity threshold.
+\end{abstract}
+\maketitle
+
+\section{The projection and its blocks}
+For a finite nonempty set \(X\), let \(A=\R[X]\) have basis
+\(\delta_x\), mass \(\varepsilon(a)=\sum_x a_x\), and probability
+simplex \(\Delta\). A stochastic product is bilinear, associative,
+and satisfies \(\delta_x\delta_y\in\Delta\). These products lie in the finite
+semihypergroup setting of \cite[\S2]{lang}. Fix \(E\in\Delta\) with
+\(E^2=E\). Require for every \(x\) a witness \(I_x\in\Delta\) with
+\(\delta_x I_x=I_x\delta_x=E\). We classify the product together
+with its chosen \(E\). The disjoint supports of the projection
+vertices are part of the structure of stochastic idempotent
+matrices \cite{stocidem}. The pointwise inverse condition makes
+every column a vertex, gives the vertices a group law, and
+identifies the remaining algebra as a graded kernel.
+
+\begin{theorem}\label{th:block}
+The data of the product and \(E\) are equivalent, up to relabeling
+the group, to the following data on \(X\).
+\begin{enumerate}
+\item A finite group \(G\), a partition \(X=\coprod_{g\in G}X_g\)
+into nonempty sets, and a probability \(\nu_g\) supported on \(X_g\).
+\item A real associative product on \(B=\bigoplus_g B_g\), where
+\(B_g=\ker(\varepsilon|_{\R[X_g]})\), satisfying \(B_g B_h\subset B_{gh}\).
+\item The coordinate inequalities
+\[
+ \nu_{gh}+(\delta_x-\nu_g)(\delta_y-\nu_h)\ge0
+ \qquad(x\in X_g,\ y\in X_h).
+\]
+\end{enumerate}
+The last display is the point product and \(E=\nu_1\). The algebra
+\(A\) is \(\R[G]\times B\).
+\end{theorem}
+\begin{proof}
+\emph{A central projection.} Associating \(\delta_x I_x\delta_x\) in two ways gives
+\(E\delta_x=\delta_x E\). Thus \(P(a)=Ea\) is a mass-preserving
+positive projection. It is multiplicative since \(E\) is central
+and idempotent. The monoid \(S=P\Delta\) has identity \(E\).
+As a polytope it is the convex hull of the columns \(P\delta_x\).
+If \(v\) is a vertex, \(v=Pv=\sum v_xP\delta_x\), so \(P\delta_x=v\)
+whenever \(v_x>0\). Distinct vertices have disjoint nonempty supports
+and are linearly independent. In particular \(S\) is a simplex.
+
+\emph{The vertex group.} Each column has inverse \(P I_x\) in \(S\). Its left translation
+is an affine automorphism of \(S\), hence permutes the vertices.
+A vertex is some column \(v\); its translation sends \(E\) to
+\(v\), so \(E\) is a vertex. Now every column is a translate of the
+vertex \(E\), hence is a vertex. Products of vertices are vertices,
+and inverse translations send \(E\) to vertices. These vertices form
+a group \(G\). Denote them by \(\nu_g\) and put \(X_g=P^{-1}(\nu_g)
+\cap\{\delta_x:x\in X\}\), identifying points with their basis vectors.
+The column property above gives \(\supp\nu_g\subset X_g\).
+
+\emph{The graded kernel.} For \(x\in X_g,y\in X_h\), the probability \(\delta_x\delta_y\)
+projects to the vertex \(\nu_{gh}\). Its support is therefore
+contained in \(X_{gh}\). Linear independence of the vertices gives
+\(\ker P=\bigoplus B_g\), with the indicated grading. The two ideals
+\(PA\) and \(\ker P\) annihilate each other: for example
+\((Ea)b=a(Eb)=0\). Splitting \(\delta_x=\nu_g+(\delta_x-\nu_g)\)
+gives the formula.
+
+\emph{Reconstruction.} Give the span of the \(\nu_g\) the group product, give
+\(B\) its specified product, and set cross products equal to zero.
+The direct sum is all of \(A\); associativity holds on both summands.
+The inequalities give nonnegative point products and the block
+formula gives mass one. The probability \(\nu_{g^{-1}}\) is a
+two-sided witness for each \(x\in X_g\). Multiplication by \(\nu_1\)
+recovers the original columns, hence the blocks and both factors.
+\end{proof}
+
+\begin{theorem}\label{th:size}
+For every finite group \(G\) and finite-dimensional associative real
+\(G\)-graded algebra \(C\), a realization exists with kernel isomorphic
+to \(C\) and every point product positive throughout its target block.
+Every realization of this pair has \(|G|+\dim C\) points.
+\end{theorem}
+\begin{proof}
+Choose \(|X_g|=1+\dim C_g\), take \(\nu_g\) uniform, and identify
+\(B_g\) linearly with \(C_g\). Transport the product to \(B\), then
+multiply it by \(t>0\). Multiplication by \(t\) on vectors identifies
+the rescaled algebra with the original one. If \(b_{xy}\) denotes
+the unscaled product of the centered columns, the new output is
+\(\nu_{gh}+t b_{xy}\). Strict positivity holds for \(0<t<T\), where
+\[
+ T=\min_{x,y,z:\, b_{xy}(z)<0}\frac{\nu_{gh}(z)}{-b_{xy}(z)},
+ \qquad \min\varnothing=+\infty .
+\]
+All coordinates in this minimum belong to the target block.
+The size identity in every realization follows by summing
+\(\dim B_g=|X_g|-1\).
+\end{proof}
+
+\section{Five points with a matrix kernel}
+Take \(G=\{1\}\), \(X=\{0,1,2,3,4\}\), and \(\nu\) uniform.
+Identify \(\delta_i-\delta_0\) for \(1\le i\le4\) with the matrix
+units \(E_{11},E_{12},E_{21},E_{22}\) in that order. Denote them
+by \(D_i\), put \(D_0=0\), and let \(J\) be the all-ones matrix.
+The image of \(5(\delta_i-\nu)\) is \(M_i=5D_i-J\).
+If \(v\) lists the four entries of \(M_iM_j\) in row order,
+then \(25 b_{ij}=(-\sum v,v)\). Write \(D_i=E_{a_i b_i}\) for \(i>0\).
+Since \(J^2=2J\),
+\[
+ M_iM_j=2J-5(D_iJ+JD_j)+25D_iD_j .
+\]
+Each entry of \(D_iJ\) or \(JD_j\) is \(0\) or \(1\), so
+\(v_z\ge-8\). The sums of their entries are \(2\mathbf1_{i>0}\)
+and \(2\mathbf1_{j>0}\), respectively. The product \(D_iD_j\)
+is a matrix unit if \(i,j>0\) and \(b_i=a_j\), and is zero otherwise.
+Consequently,
+\[
+ \sum v=8-10\mathbf1_{i>0}-10\mathbf1_{j>0}
+           +25\mathbf1_{\{i,j>0,\ b_i=a_j\}}\in\{-12,-2,8,13\}.
+\]
+The maximum \(13\) occurs for \(i=j=1\). This gives
+\(\min_{i,j,z}25b_{ij}(z)=-13\) and the strict positivity range
+\(0<t<5/13\) in \cref{fig:mass}. For
+example \(25b_{23}=(-13,17,-3,-3,2)\) and
+\(25b_{32}=(-13,2,-3,-3,17)\). The order of the two inputs is
+observable before projection. Every point projects to \(\nu\).
+
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.44\linewidth]{Figures/StochasticThreshold.pdf}
+ \caption{Exact values of \(-25\min_z b_{ij}(z)\). The darkest
+ cells have \(i,j>0\) and \(b_i=a_j\), so their zeroth output
+ coordinate vanishes at \(t=5/13\).}
+ \label{fig:mass}
+\end{figure}
+
+
+\section{Changing the idempotent}
+\begin{proposition}
+For a fixed product the admissible probabilities \(E\), if any,
+form a finite meet-semilattice under \(E\le F\) if \(EF=E\).
+There are at most \(2^{|X|-1}\) of them. For \(E\le F\) the
+vertex group for \(F\) maps canonically onto that for \(E\).
+\end{proposition}
+\begin{proof}
+\emph{Meets and quotient maps.} Central idempotents commute. Their product is an idempotent
+probability, and \(I_x F\) witnesses \(EF\) whenever \(I_x\)
+witnesses \(E\). The identity \(H(EF)=H\) for any common lower bound
+\(H\) proves the meet assertion. For \(EF=E\), applying \(P_E\)
+to each column of \(P_F\) gives the corresponding column of \(P_E\).
+This is a surjective homomorphism of vertex groups by multiplicativity.
+
+\emph{Counting idempotents.} For a nonempty finite set of admissible idempotents, adjoin an
+external identity to \(A\). Form all products choosing either \(E\)
+or \(1-E\) once for each idempotent. They are orthogonal idempotents
+with sum one, and the nonzero products are linearly independent
+by multiplication with each product in turn. There are at most
+\(|X|+1\) nonzero products. The product choosing all \(1-E\) is
+nonzero by the character \(c1+a\mapsto c\). The product choosing
+all \(E\) is nonzero by the character \(c1+a\mapsto c+\varepsilon(a)\).
+Each chosen idempotent is a sum of a subset of the nonzero products,
+including the latter product and excluding the former. There are at
+most \(2^{|X|-1}\) such subsets. A larger set would contain a finite
+subset violating the same bound.
+\end{proof}
+
+\begin{corollary}
+If every point product has full support, an admissible idempotent
+is unique when it exists.
+\end{corollary}
+\begin{proof}
+By \cref{th:block}, a point product is supported in one block.
+Full support forces a single block, so \(Ea=\varepsilon(a)E\)
+for every \(a\in A\). If \(F\) is also admissible then \(EF=E\)
+and \(FE=F\), and centrality gives \(E=F\).
+\end{proof}
+
+For the deterministic product of a finite group \(H\), the
+admissible probabilities are the uniforms on normal subgroups.
+Indeed the support of an idempotent probability is closed under
+multiplication, hence is a subgroup \(N\). At a point of maximal
+mass the convolution identity expresses that mass as an average of
+all masses on \(N\) with positive weights, so all are equal.
+Centrality implies normality. Conversely the uniform on \(x^{-1}N\)
+witnesses \(x\) for the uniform on \(N\), and the vertex group is
+\(H/N\).
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{lang} W. C. Lang, The structure of hypergroup measure
+algebras, J. Austral. Math. Soc. Ser. A \textbf{46} (1989), 319--342,
+\href{https://doi.org/10.1017/S1446788700030809}{doi:10.1017/S1446788700030809}.
+\bibitem{stocidem} D. J. Hartfiel,
+\emph{On the structure of the stochastic idempotent matrix space},
+Linear Algebra Appl. \textbf{145} (1991), 141--158.
+\href{https://doi.org/10.1016/0024-3795(91)90292-5}
+ {doi:10.1016/0024-3795(91)90292-5}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,463 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Which Energy Barriers Are Computable?}
+\newcommand{\PaperShortTitle}{Computability of Energy Barriers}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For nonnegative continuous energies given by algebraic point evaluations
+and effective moduli on bounded sets, finite path minimax values on closed
+real algebraic sets are upper semicomputable and are computable on compact
+sets. Semialgebraic path neighborhoods and sublevel covers give the
+respective bounds. A Poisson average
+realizes every nonnegative upper semicomputable real between two fixed
+unital associative laws for a computable entire energy. The infimum is
+approached by paths escaping to infinity.
+\end{abstract}
+\maketitle
+
+\section{The minimax value}
+
+For $a,b\in X\subseteq\R^m$ and continuous $E\colon X\to[0,\infty)$ set
+\begin{align}
+  \Gamma_X(a,b)&=\{\gamma\in C([0,1],X):\gamma(0)=a,\ \gamma(1)=b\},\notag\\
+  \beta_X(E;a,b)&=\inf_{\gamma\in\Gamma_X(a,b)}
+    \max_{t\in[0,1]}E(\gamma(t)),\qquad \inf\varnothing=+\infty. \label{eq:barrier}
+\end{align}
+Ambrosetti and Rabinowitz use this minimax to obtain critical points
+\cite{AmbrosettiRabinowitz}. Lewis and Pang use sublevel components
+to locate them \cite{LewisPang}. Here the sublevels give rational
+certificates of the strict cut. An entire example can have a finite
+value below the infimum on every bounded strip.
+
+Write $X_{\rm alg}$ for points with real algebraic coordinates,
+represented by polynomials and rational isolating intervals.
+An effective presentation computes $v(p,n)\in\Q$ and
+$\mu(L,n)\in\Z_{\ge0}$ for $p\in X_{\rm alg}$ and $L,n\ge1$, with
+\begin{align}
+ |v(p,n)-E(p)|&\le 2^{-n},\notag\\
+ p,p'\in X\cap[-L,L]^m,\quad
+ \|p-p'\|_\infty\le 2^{-\mu(L,n)}
+ &\Longrightarrow |E(p)-E(p')|\le 2^{-n}. \label{eq:modulus}
+\end{align}
+A limit of a computable nonincreasing rational sequence is
+\emph{upper semicomputable}. Computability of a real asks for
+approximations with two-sided error at most $2^{-n}$
+\cite{Weihrauch}.
+
+\begin{theorem}\label{thm:classification}
+Let $X$ be a real algebraic set over the real algebraic numbers,
+$a,b\in X_{\rm alg}$, and let $E$ have the presentation above.
+Then $\beta_X(E;a,b)=+\infty$ is decidable and the strict upper
+cut $\{q\in\Q:\beta_X(E;a,b)<q\}$ is computably enumerable,
+uniformly in the input. If $X$ is compact and $\beta_X(E;a,b)$
+is finite, the value is computable uniformly under this promise.
+
+Every nonnegative upper semicomputable real occurs between two
+fixed unital associative laws on one coefficient plane.
+The realization uses a computable entire energy, nonnegative
+on the real plane, and its infimum is unattained.
+\end{theorem}
+
+\section{Strict upper bounds}
+
+For a semialgebraic set over the real algebraic numbers, one can
+decide nonemptiness, sample at algebraic points, and test whether
+given algebraic points lie in the same path component
+\cite[Chs.~5, 13, 16]{BPR}. In particular,
+\[
+   \beta_X(E;a,b)=+\infty
+   \ \Longleftrightarrow\ \Gamma_X(a,b)=\varnothing:
+\]
+if a path exists, $E$ has a finite maximum on its compact image.
+
+For $q\in\Q$ write $X_{<q}=X\cap\{E<q\}$. Enumerate compact sets
+\begin{equation}\label{eq:certificate}
+   K=X\cap\bigcup_{i=1}^{j}
+        \{p:\|p-c_i\|_2^2\le r_i^2\},
+   \qquad c_i\in\Q^m,\quad r_i\in\Q_{>0}.
+\end{equation}
+Retain only $K$ containing $a,b$ in one path component.
+Choose $L$ with $K\subset[-L,L]^m$ and closed rational grid boxes $D_i$
+of side at most $2^{-\mu(L,n)}$ covering that cube. Sample
+each nonempty $D_i\cap K$ at an algebraic point $p_i$.
+For $p\in D_i\cap K$, \cref{eq:modulus} gives
+\begin{align*}
+ E(p)&\le E(p_i)+2^{-n}\le v(p_i,n)+2^{1-n},\\
+ v(p_i,n)&\le E(p_i)+2^{-n}\le \max_K E+2^{-n}.
+\end{align*}
+Thus $M:=\max_K E$ exists and
+\begin{equation}\label{eq:interval}
+      M\le M_n:=\max_i v(p_i,n)+2^{1-n}\le M+3\cdot 2^{-n}.
+\end{equation}
+Accept if some $M_n<q$. Then $K\subset X_{<q}$ and a path
+in $K$ certifies $\beta_X(E;a,b)<q$.
+
+Conversely, take $\gamma\in\Gamma_X(a,b)$ with maximum below $q$.
+For each $p$ on it choose $\rho>0$ such that
+$X\cap B(p,\rho)\subset X_{<q}$. With
+$\|p-c\|_2<\rho/4$ and $\rho/4<r<\rho/2$ rational as in
+\cref{eq:certificate},
+\[
+ p\in B(c,r),\qquad
+ \overline B(c,r)\subset B(p,\rho)
+ \quad\text{since }r+\|c-p\|_2<3\rho/4 .
+\]
+The open balls admit a finite subcover of the image. Using
+their closures gives $\gamma([0,1])\subset K\subset X_{<q}$.
+Compactness yields $\max_K E<q$, so \cref{eq:interval} eventually
+certifies this $K$. \Cref{fig:certificate} gives one such certificate.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{minipage}[c]{.37\linewidth}
+ \centering
+ \begin{tikzcd}[column sep=2.5em,row sep=2.4em]
+  {[0,1]}\arrow[r,"\gamma_K"]\arrow[dr,"\gamma"'] & K\arrow[d,hook]\\
+  &X_{<q}
+ \end{tikzcd}
+ \end{minipage}
+ \begin{minipage}[c]{.57\linewidth}
+ \centering
+ \begin{tikzpicture}[x=1.07cm,y=1.07cm,font=\small]
+  \fill[black!9] (-2,-1) rectangle (2,1);
+  \draw[densely dashed,black!60] (-2,1)--(2,1) node[right] {$y=1$};
+  \draw[densely dashed,black!60] (-2,-1)--(2,-1) node[right] {$y=-1$};
+  \foreach \a in {-1,0,1}{\draw[black!70] (\a,0) circle[radius=.75];}
+  \draw[thick] (-1,0)--(1,0);
+  \fill (-1,0) circle[radius=1.4pt] node[below] {$a$};
+  \fill (1,0) circle[radius=1.4pt] node[below] {$b$};
+ \end{tikzpicture}
+ \end{minipage}
+ \caption{A path through a compact certificate. For $E(x,y)=y^2$
+ and $q=1$, three balls of radius $3/4$ enclose the segment $ab$.
+ Their union has maximum energy $9/16$.}
+ \label{fig:certificate}
+\end{figure}
+
+Interleave the tests for all rational $q$ and all ball lists.
+Output $q$ on acceptance. If $\beta=\beta_X(E;a,b)<\infty$,
+the first $n$ outputs have a computable minimum $s_n$, with
+\[
+ s_n\ge\beta,\qquad s_{n+1}\le s_n,\qquad
+ (\forall\varepsilon>0)(\exists n)\ s_n<\beta+\varepsilon
+\]
+by enumeration of every $q>\beta$.
+
+\section{Lower bounds on a compact set}
+
+If \(X\) is compact, find \(L\ge1\) by testing \(X\subset[-L,L]^m\)
+for successive integers. For a rational \(q\), use the grid and samples
+above with \(K=X\). Set
+\[
+ K_n(q)=\bigcup_{i:\,v(p_i,n)\le q+2^{1-n}}(X\cap D_i).
+\]
+For \(p\in X\cap D_i\), the modulus and sample errors give
+\(\abs{E(p)-v(p_i,n)}\le 2^{1-n}\). Therefore
+\[
+ X\cap\{E\le q\}\subseteq K_n(q)
+       \subseteq X\cap\{E\le q+2^{2-n}\}.
+\]
+If \(a,b\) fail to belong to one path component of \(K_n(q)\),
+there is no path of maximum at most \(q\), so \(\beta\ge q\).
+If \(q<\beta\), take \(n\) with \(q+2^{2-n}<\beta\).
+The second inclusion then forces this test to succeed.
+For any \(r\in\Q\), interleave the tests over rational \(q>r\)
+and all \(n\). Acceptance implies \(r<q\le\beta\), and for
+\(r<\beta\) the test accepts some \(q\in(r,\beta)\).
+This enumerates the strict lower cut. For finite \(\beta\),
+search both cuts for \(r<\beta<q\) with \(q-r\le2^{-n}\).
+
+\section{An entire realization}
+
+Let $r_n\downarrow\alpha\ge0$ be computable rationals and put
+$a_n=r_n+2^{-n}$. Then $a_n\downarrow\alpha$, $a_n>\alpha$, and
+\begin{equation}\label{eq:poisson}
+ G(z)=e^{-z}\sum_{n\ge0}a_n\frac{z^n}{n!},
+ \qquad E(x,y)=(1-x^2)^2G(y^2).
+\end{equation}
+
+\subsection{Convergence and effective bounds}
+
+For integers $R\ge1$ and $N\ge2R$, set
+\[
+ P_N(z)=\sum_{n=0}^Na_n z^n/n!,\quad
+ Q_N(z)=\sum_{n=0}^N(-z)^n/n!,\quad T_N=R^{N+1}/(N+1)! .
+\]
+Successive absolute majorant terms beyond $N$ have ratio at most
+$1/2$. On $|z|\le R$, both $|e^{-z}|\le3^R$ and
+$|P_N(z)|\le a_0 3^R$. Hence
+\begin{align*}
+ \left|\sum_{n>N}a_n z^n/n!\right|&\le 2a_0T_N,
+       & |e^{-z}-Q_N(z)|&\le2T_N,\\
+ |G(z)-P_N(z)Q_N(z)|
+ &\le 3^R(2a_0T_N)+a_0 3^R(2T_N)
+       =4a_0 3^R T_N.
+\end{align*}
+The first bound gives local uniform convergence and entireness.
+On $|x|,|y|\le L$, take $R=L^2$. The polynomial
+$(1-x^2)^2P_N(y^2)Q_N(y^2)$ has uniform error at most
+$(1+L^2)^2\,4a_0 3^R T_N\to0$. Thus one can search for a rational
+error bound of any prescribed accuracy.
+
+For $s\ge0$ write $w_n(s)=e^{-s}s^n/n!$. The $w_n$ sum to $1$,
+$w_n\ge0$ and $w_0>0$. For each $J\ge1$,
+\begin{align}
+ \alpha<G(s)&=\sum_{n\ge0}a_nw_n(s)\le a_0,\notag\\
+ G(s)-\alpha&\le a_0\sum_{n<J}w_n(s)+a_J-\alpha, \label{eq:positive}\\
+ G'(s)&=\sum_{n\ge0}(a_{n+1}-a_n)w_n(s)\in[-a_0,0].\notag
+\end{align}
+The derivative follows from the product rule and the shift
+$n\mapsto n+1$ in the differentiated series. At fixed $J$
+the finite sum tends to zero as $s\to\infty$; then let $J\to\infty$.
+For real $|x|,|y|\le L$,
+\begin{align*}
+ |\partial_x E|&=|-4x(1-x^2)G(y^2)|\le 4La_0(1+L^2),\\
+ |\partial_y E|&=|2y(1-x^2)^2G'(y^2)|\le 2La_0(1+L^2)^2.
+\end{align*}
+Integrate on the segment from $p$ to $p'$ to obtain
+$|E(p)-E(p')|\le D_L\|p-p'\|_\infty$, with $D_L$ the sum
+of these bounds. Choose $D_L2^{-\mu(L,n)}\le2^{-n}$.
+Polynomial approximation gives the algebraic point evaluations.
+
+\subsection{Crossing and restriction to strips}
+
+Take $a=(-1,0)$, $b=(1,0)$. Since $\gamma_1(0)<0<\gamma_1(1)$,
+each path meets $x=0$ at some $(0,h)$. Its maximum is
+at least $G(h^2)>\alpha$.
+For $R\ge0$ take the polygonal path $\gamma_R$ through
+$(-1,0),(-1,R),(1,R),(1,0)$. Along its vertical segments
+$E=0$, and along its horizontal segment
+\[
+  \max_{-1\le x\le1}(1-x^2)^2G(R^2)=G(R^2).
+\]
+If $|\gamma_2|\le R$, the crossing has $h^2\le R^2$, so
+$G(h^2)\ge G(R^2)$ by monotonicity. Thus
+\begin{equation}\label{eq:strip}
+ \inf_{\substack{\gamma\in\Gamma_{\R^2}(a,b)\\|\gamma_2|\le R}}
+           \max_t E(\gamma(t))=G(R^2)\downarrow\alpha .
+\end{equation}
+Taking $R\to\infty$ and using the crossing lower bound gives
+$\beta_{\R^2}(E;a,b)=\alpha$. No path attains this value. If
+$\max E\circ\gamma_j\to\alpha$, then for each $R$ it is eventually
+below $G(R^2)$, forcing $\max|\gamma_{j,2}|>R$.
+
+\subsection{The laws}
+
+With fixed basis $(1,u)$ and unit $1$, each law has exactly one
+coefficient pair $(x,y)$ satisfying $u^2=x\,1+yu$. It is
+associative because
+\[
+   \R 1+\R u \ \simeq\ \R[T]/(T^2-yT-x),
+   \qquad u\longmapsto [T].
+\]
+Monic division gives the basis on the right and the map
+preserves its products. At $a$ and $b$ these algebras are
+$\C$ and $\R\times\R$ by $u\mapsto i$ and $u\mapsto(1,-1)$,
+respectively. The chart is affine in the structure constants,
+so its paths have the maxima in \cref{eq:strip}.
+
+\section{Examples}
+
+\subsection{The strip values}
+
+For $r_n=1$ one has $G(s)=e^{-s}(e^s+e^{s/2})=1+e^{-s/2}$.
+The strip values $1+e^{-R^2/2}$ in \cref{fig:crossing}
+decrease to the barrier $1$.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.91\linewidth]{Figures/EnergyRidge.pdf}
+ \caption{For \(G(s)=1+e^{-s/2}\), the dotted ridge in (a) is
+ the energy at the mandatory crossing \(x=0\). The dashed and
+ solid paths cross at \(R_1=0.8\) and \(R_2=1.85\), respectively.
+ In (b), darker contours indicate larger energy. An open or filled
+ marker identifies the maximum along the corresponding path.}
+ \label{fig:crossing}
+\end{figure}
+
+\subsection{A noncomputable value}
+
+For an effective listing of machines, let $H_n$ contain
+indices $j\le n$ halting on empty input within $n$ steps and
+let $H=\bigcup_n H_n$. Put $\delta_j=4^{-j-1}$. Then
+\[
+  r_n=1-\sum_{j\in H_n}\delta_j\downarrow
+  \alpha=1-\sum_{j\in H}\delta_j\ge 2/3.
+\]
+Given the bits below $k$, set $d_k=1-\alpha-\sum_{j<k,\,j\in H}\delta_j$.
+Since $\sum_{j>k}\delta_j=\delta_k/3$,
+\begin{equation}\label{eq:digits}
+ d_k/\delta_k\in
+ \begin{cases}
+ [0,1/3] & k\notin H,\\
+ [1,4/3] & k\in H .
+ \end{cases}
+\end{equation}
+A certified error below $\delta_k/6$ would recover the next bit by
+the threshold $2/3$ after rescaling.
+Starting at $k=0$ would decide $H$. This is a Specker sequence
+\cite{Specker}; \cref{eq:poisson} gives its limit as a finite barrier.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{AmbrosettiRabinowitz}
+A.~Ambrosetti and P.~H. Rabinowitz,
+\emph{Dual variational methods in critical point theory and applications},
+J. Funct. Anal. \textbf{14} (1973), no.~4, 349--381.
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack, and M.-F. Roy,
+\emph{Algorithms in Real Algebraic Geometry}, 2nd ed.,
+Algorithms and Computation in Mathematics, vol.~10,
+Springer, Berlin, 2006.
+
+\bibitem{LewisPang}
+A.~S. Lewis and C.~H.~J. Pang,
+\emph{Level set methods for finding critical points of mountain pass type},
+Nonlinear Anal. \textbf{74} (2011), 4058--4082.
+
+\bibitem{Specker}
+E.~Specker,
+\emph{Nicht konstruktiv beweisbare S\"atze der Analysis},
+J. Symbolic Logic \textbf{14} (1949), no.~3, 145--158.
+
+\bibitem{Weihrauch}
+K.~Weihrauch,
+\emph{Computable Analysis: An Introduction},
+Texts in Theoretical Computer Science, Springer, Berlin, 2000.
+
+\end{thebibliography}
+
+\end{document}

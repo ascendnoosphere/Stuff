@@ -1,0 +1,811 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Finite Positivity Tests for Zeros of Elliptic L-Functions}
+\newcommand{\PaperShortTitle}{Finite Positivity Tests for Elliptic Zeros}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For an elliptic curve of conductor \(N\), finite Toeplitz tests at
+\(s=2+ib\) certify absence of completed \(L\)-function zeros in
+\(\abs{\Re s-1}\ge\delta,\ \abs{\Im s}\le T\), or existence of an
+off-line zero. The height grid has \(O(1+T/\sqrt\delta)\) centers
+and the depth is \(O(\delta^{-1}\log(N(3+T))\log(4/\delta))\).
+A finite positive moment matrix gives a zero-free interpolant.
+A growth bound transfers its zero exclusion to the target disk.
+Entire functions with identical finite tests attain the depth
+order of the single-center disk result.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For \(E/\Q\) of conductor \(N\), put
+\[
+ \Lambda(E,s)=\left(\frac{\sqrt N}{2\pi}\right)^s\Gamma(s)L(E,s),
+ \qquad F(t)=\Lambda(E,1+t).
+\]
+The elliptic generalized Riemann hypothesis (GRH) places all
+zeros of \(F\) on \(\Re t=0\). Lagarias treats half-plane
+positivity for the classical \(\xi\)-function and all-index
+Li criteria for automorphic \(L\)-functions
+\cite{lagarias,lagarias-correction,lagarias-li}.
+Booker extends Turing's method to verify the location of zeros in
+bounded regions using rigorous evaluations on the critical line
+\cite[\S4]{booker}.
+Finite Toeplitz moment interpolation is classical
+\cite{grenander-szego}. Here the growth bound turns a
+positive finite matrix at an off-line center into a quantitative
+disk exclusion. A height grid covers the part of the strip at
+distance at least \(\delta\) from the critical line.
+
+For \(b\in\R\) and \(n\ge0\), define
+\begin{equation}\label{eq:elliptic-jet}
+\begin{aligned}
+ u_j(b)&=[z^j]\frac{F'(1+ib+z)}{F(1+ib+z)},\\
+ c_0&=\Re u_0(b),\quad c_j=\tfrac12u_j(b),\quad
+ c_{-j}=\overline{c_j}\quad(j\ge1),\qquad
+ T_n(b)=(c_{j-k})_{0\le j,k\le n}.
+\end{aligned}
+\end{equation}
+Here \([z^j]\) extracts a Taylor coefficient, and \(H\succeq0\)
+means \(v^*Hv\ge0\) for all \(v\).
+
+\begin{theorem}\label{thm:elliptic}
+For \(0<\delta\le1/2\), \(T\ge0\), let
+\[
+ \Omega_{\delta,T}=\{t\in\C:\abs{\Re t}\ge\delta,\ \abs{\Im t}\le T\},
+ \quad B\subset[-T-1,T+1],\quad
+ \max_{\abs y\le T}\min_{b\in B}\abs{y-b}\le\sqrt\delta/2,
+\]
+where \(B\) is finite. There is an absolute \(C>0\) such that
+\[
+ n=\left\lceil C\delta^{-1}\log\!\big(N(3+T)\big)\log(4/\delta)\right\rceil
+\]
+satisfies the following.
+\begin{enumerate}
+\item A zero of \(F\) in \(\Omega_{\delta,T}\) implies
+      \(\min_{b\in B}\lambda_{\min}(T_n(b))<-1\).
+\item Under GRH for \(E\), \(T_j(b)\) is positive definite
+      for every \(j\ge0\) and \(b\in\R\).
+\end{enumerate}
+For rational \(\delta,T\), explicit bounds give a rational grid
+and a finite test. Its two conclusions are zero exclusion in
+\(\Omega_{\delta,T}\) and existence of an off-line zero,
+respectively.
+\end{theorem}
+
+Use the mesh \(B=\{j\eta:\abs j\le\lceil T/\eta\rceil\}\)
+for integer \(j\) and \(\eta\in[\sqrt\delta/2,\sqrt\delta]\).
+Its covering radius is at most \(\eta/2\), and
+\(\#B=O(1+T/\sqrt\delta)\).
+\Cref{fig:disk} gives the local estimate underlying the test.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[line width=.55pt,x=1cm,y=1cm]
+ \fill[black!6] (0,0) circle [radius=.89];
+ \draw (0,0) circle [radius=1.22];
+ \draw[densely dashed] (0,0) circle [radius=.89];
+ \draw[densely dotted] (0,0) circle [radius=.47];
+ \fill (0,0) circle [radius=1.3pt];
+ \node[font=\small] at (0,-.15) {\(0\)};
+ \node[font=\small,anchor=south west] at (47:1.18) {\(1\)};
+ \node[font=\small,anchor=west] at (13:.92) {\(R\)};
+ \node[font=\small,anchor=south west] at (46:.47) {\(r\)};
+ \node[align=center,font=\small] at (4.03,.6)
+    {\(T_n\succeq0\) gives \(q=\exp(\int A)\)\\[3pt]
+     and \(f-q=O(z^{n+2})\).};
+ \node[align=center,font=\small] at (4.03,-.49)
+    {\(\displaystyle
+     \sup_{\abs{z}\le r}\abs{f-q}\le
+     (r/R)^{n+2}\sup_{\abs{z}=R}\abs{f-q}\).};
+\end{tikzpicture}
+\caption{The unit disk defines the moment interpolant. The circle
+of radius \(R\) bounds the difference, and the disk of radius \(r\)
+is the zero exclusion region.}
+\label{fig:disk}
+\end{figure}
+
+\section{A finite disk test}\label{sec:disk}
+
+Let \(f\) be holomorphic on \(\abs z<1\), with \(f(0)=1\).
+Use \cref{eq:elliptic-jet} with \(u_j=[z^j](f'/f)\)
+to define \(T_n(f)\). Set \(m=\Re u_0\), \(h=\Im u_0\), and
+\[
+ W(x)=-x-2\log(1-x),\qquad J(x)=\abs h x+mW(x)
+ \qquad(0\le x<1).
+\]
+
+\begin{lemma}[Zero exclusion on a disk]\label{lem:disk}
+Suppose \(0<r<R<1\), \(m\ge0\), and
+\(M_R\ge\sup_{\abs z=R}\abs{f(z)}\). If \(T_n(f)\succeq0\) and
+\begin{equation}\label{eq:disk-depth}
+ (n+2)\log(R/r)>\log\!\big(M_R+\exp(J(R))\big)+J(r),
+\end{equation}
+then \(f\) has no zero in \(\abs z\le r\).
+\end{lemma}
+
+\begin{proof}
+Factor \(T_n(f)\) as the Gram matrix of \(v_0,\ldots,v_n\)
+in their span \(H\). The inner product is linear in its first
+entry, with \(\inner{v_j,v_k}=c_{j-k}\).
+For \(n>0\) put \(H_j=\Span(v_j,\ldots,v_{j+n-1})\) for \(j=0,1\).
+For every \((a_0,\ldots,a_{n-1})\in\C^n\),
+\[
+ \norm*{\sum_{\ell=0}^{n-1} a_\ell v_\ell}^{2}
+ =\sum_{\ell,k=0}^{n-1}a_\ell\overline{a_k}c_{\ell-k}
+ =\norm*{\sum_{\ell=0}^{n-1}a_\ell v_{\ell+1}}^{2}.
+\]
+Relations therefore map to zero. The shift \(V:H_0\to H_1\)
+is well defined, isometric and onto. Pair equal-dimensional
+orthogonal complements by an isometry \(V_\perp\).
+Then \(U=V\oplus V_\perp\) is unitary on \(H\)
+(\cref{fig:unitary}). Use \(U=I\) when \(n=0\).
+For its spectral projections \(P_\zeta\), set
+\(w_\zeta=\norm{P_\zeta v_0}^2\). The spectral theorem gives
+\begin{equation}\label{eq:moments}
+ \abs\zeta=1,\qquad \sum_\zeta w_\zeta=m,\qquad
+ \sum_\zeta w_\zeta\zeta^j
+ =\inner{U^jv_0,v_0}=c_j\quad (1\le j\le n).
+\end{equation}
+For \(H=0\) the sums are empty. With the primitive vanishing
+at zero, set
+\[
+ A(z)=ih+\sum_\zeta w_\zeta\frac{1+\zeta z}{1-\zeta z},
+ \qquad q(z)=\exp\!\left(\int_0^z A(w)\,dw\right).
+\]
+Expansion by \cref{eq:moments} gives the chain near zero
+\[
+ A-f'/f=O(z^{n+1})
+ \ \Longrightarrow\ \log q-\log f=O(z^{n+2})
+ \ \Longrightarrow\ f-q=O(z^{n+2}).
+\]
+Along each radial segment, for \(\abs z\le x<1\),
+\[
+ \abs{\log q(z)}
+ \le\int_0^x\left(\abs h+m\frac{1+u}{1-u}\right)du=J(x),
+ \qquad e^{-J(x)}\le\abs{q(z)}\le e^{J(x)}.
+\]
+The maximum modulus principle for \((f-q)/z^{n+2}\),
+extended at zero, gives
+\[
+ \sup_{\abs z\le r}\abs{f-q}
+ \le (r/R)^{n+2}\big(M_R+e^{J(R)}\big)
+ <e^{-J(r)}\le\inf_{\abs z\le r}\abs q.
+\]
+The strict inequality is \cref{eq:disk-depth}. Thus
+\(\abs f\ge\abs q-\abs{f-q}>0\) on the closed disk.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=3.1em,row sep=1.6em]
+ H_0 \arrow[r,"V"] \arrow[d,hook]
+ & H_1 \arrow[d,hook]\\
+ H_0\oplus H_0^\perp \arrow[r,"U=V\oplus V_\perp"]
+   \arrow[d, two heads,"P_\zeta"']
+ & H_1\oplus H_1^\perp \arrow[d,two heads,"P_\zeta"]\\
+ H_\zeta \arrow[r,"\zeta I"']
+ & H_\zeta
+\end{tikzcd}
+\caption{A Toeplitz Gram shift extends to a unitary.
+Projection onto \(H_\zeta=\ker(U-\zeta I)\) turns the extended
+map into multiplication by \(\zeta\).}
+\label{fig:unitary}
+\end{figure}
+
+For real \(\tau\ge0\), multiplication by \(e^{\tau z}\) preserves
+zeros and gives
+\begin{equation}\label{eq:shift}
+ T_n\mapsto T_n+\tau I,\qquad M_R\mapsto e^{\tau R}M_R,\qquad
+ J(x)\mapsto J(x)+\tau W(x).
+\end{equation}
+Use \(\tau=1\) for the shifted test in \cref{thm:elliptic}.
+
+\begin{lemma}[Analytic positivity]\label{lem:positivity}
+If \(f'/f\) is holomorphic on \(\abs z<1\) with
+\(\Re(f'/f)\ge0\), then \(T_n(f)\succeq0\) for every \(n\).
+If \(f'/f\) extends across an open boundary arc with
+positive real part there, then \(T_n(f)\) is positive definite.
+\end{lemma}
+
+\begin{proof}
+For \(x\in(0,1)\) put \(p_x(\theta)=\Re(f'/f)(xe^{i\theta})\).
+Its Fourier coefficient at \(j\) is \(c_jx^{\abs j}\), using
+\(e^{-ij\theta}\) and \(d\theta/(2\pi)\). Thus
+\[
+ \sum_{j,k=0}^n\overline{a_j}c_{j-k}x^{\abs{j-k}}a_k
+ =\int_0^{2\pi}p_x(\theta)
+       \abs*{\sum_{k=0}^n a_ke^{ik\theta}}^2\,\frac{d\theta}{2\pi}\ge0.
+\]
+Let \(x\uparrow1\). For strictness choose a closed interval
+\(I\) in the open arc with positive length, and \(c>0\)
+with \(p_x\ge c\) on \(I\) for \(x\) near \(1\). For \(a\ne0\), the polynomial has only
+finitely many zeros, so the integral over \(I\) with weight
+\(c\) is positive and independent of \(x\).
+\end{proof}
+
+\section{Sharpness in the single-center problem}\label{sec:sharp}
+
+For fixed \(C_0\) assume \(U\ge1\),
+\(\log\sup_{\abs z\le1}\abs{f(z)}\le C_0U\) and
+\(\abs{u_0}\le C_0U\). Set \(r=1-\delta\), \(R=1-\delta/2\),
+\(0<\delta\le1/2\). If \(m\ge0\), then
+\[
+ \log(R/r)\ge\delta/2,\qquad
+ J(R)+J(r)=O(U\log(1/\delta)).
+\]
+Thus \cref{eq:disk-depth} needs
+\(n=O(U\delta^{-1}\log(1/\delta))\).
+
+\begin{proposition}\label{prop:sharp}
+For \(M\in\Z_{\ge1}\), \(0<\delta\le1/2\), and an integer
+\(0\le n\le M\delta^{-1}\log(1/\delta)-2\), there are
+normalized entire \(f_0,f_1\) with the same positive definite
+\(T_n\), and with
+\[
+ \log\sup_{\abs z\le1}\abs{f_i(z)}\le(2+\log4)M,\qquad
+ \abs{[z^0](f_i'/f_i)}\le2M.
+\]
+The first function is zero-free on \(\abs z<1\). The second
+vanishes at \(-(1-\delta)\).
+\end{proposition}
+
+\begin{proof}
+For \(a=1-\delta\) use
+\[
+ f_0(z)=e^{-(M-1)z}(1+z)^{2M},\qquad
+ f_1(z)=f_0(z)-f_0(-a)(z/(-a))^{n+2}.
+\]
+Both equal \(1\) at zero. The factor \((1+z)^{2M}\)
+locates the zeros of \(f_0\), and \(f_1(-a)=0\).
+Furthermore,
+\[
+ \begin{gathered}
+ f_1/f_0=1+O(z^{n+2})\ \Longrightarrow\
+ f_1'/f_1-f_0'/f_0=O(z^{n+1}),\\
+ \frac{f_0'}{f_0}=1+M\frac{1-z}{1+z}
+ \ \Longrightarrow\ T_n(f_0)=T_n(f_1)=I+Mvv^*,\\
+ v_j=(-1)^j,\qquad u_0=M+1\le2M .
+ \end{gathered}
+\]
+On the unit disk \(\sup\abs{f_0}\le4^Me^M\). Since
+\(-\log a\le2\delta\), the depth constraint gives
+\[
+ \abs{f_0(-a)}a^{-(n+2)}
+ =\delta^{2M}e^{(M-1)a}a^{-(n+2)}
+ \le\delta^{2M}e^Me^{2\delta(n+2)}\le e^M.
+\]
+Hence \(\sup\abs{f_1}\le(4^M+1)e^M\le e^{(2+\log4)M}\).
+\end{proof}
+
+At \(M=1,\delta=1/4,n=3\), the pair is
+\(f_0=(1+z)^2\), \(f_1=f_0+(64/243)z^5\), with
+\(\operatorname{spec}T_3=\{1,1,1,5\}\) and
+\(f_1'(-3/4)=11/12\) (\cref{fig:sharp}). The lower bound concerns general
+entire functions at one center.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.88\linewidth]{Figures/ToeplitzZeros.pdf}
+\caption{Common modulus levels \(1/256,1/64,1/16,1/4\), from
+dark to light, for the two functions with identical depth-\(3\)
+data. The marked double zero of \(f_0\) lies on \(\abs z=1\).
+The marked simple zero of \(f_1\) lies at \(-3/4\).}
+\label{fig:sharp}
+\end{figure}
+
+\section{The elliptic transfer}\label{sec:elliptic}
+
+\subsection{Completion and logarithmic derivative}
+
+By modularity \cite{bcdt}, \(L(E,s)\) belongs to a normalized
+weight-two cusp form \(f_E(z)=\sum_{\ell\ge1}a_\ell e^{2\pi i\ell z}\).
+Put \(g(y)=f_E(iy/\sqrt N)\) and let \(\varepsilon\in\{1,-1\}\)
+be the Fricke sign. Split
+\(\Lambda(E,s)=\int_0^\infty g(y)y^{s-1}\,dy\) at \(1\).
+Use \(y\mapsto 1/y\) and \(g(1/y)=\varepsilon y^2g(y)\) in the
+lower part, then set \(s=1+t\). This gives
+\begin{equation}\label{eq:mellin}
+ F(t)=\int_1^\infty g(y)(y^t+\varepsilon y^{-t})\,dy,\qquad
+ F(-t)=\varepsilon F(t).
+\end{equation}
+The exponential decay \(\abs{g(y)}\le A_E e^{-c_E y}\) on
+\(y\ge1\), with \(c_E>0\), gives an entire integral by
+uniform convergence on compact sets.
+
+Use Euler roots \(\alpha_p,\beta_p\) with
+\(\abs{\alpha_p}=\abs{\beta_p}=\sqrt p\) at good primes.
+At bad primes there is at most one root, of modulus at most \(1\).
+Set missing roots to zero. The Euler product converges
+absolutely to a nonzero value for \(\Re s>3/2\).
+The gamma factor and reflection give
+\[
+ F(\rho)=0\ \Longrightarrow\ \abs{\Re\rho}\le1/2.
+\]
+For \(\abs t\le X\), the gamma integral gives
+\[
+ \abs{F(t)}\le 2A_E\int_1^\infty e^{-c_E y}y^X\,dy
+ \le 2A_E c_E^{-X-1}\Gamma(X+1).
+\]
+By Stirling, \(\log\sup_{\abs t\le X}\abs{F(t)}
+=O_E(X\log(X+2))\).
+Parity gives \(F(t)=t^e G(t^2)\), \(\varepsilon=(-1)^e\),
+\(e\in\{0,1\}\), with \(G\) entire of order at most \(1/2\).
+Its Hadamard product has genus zero \cite{boas}. Thus
+\begin{equation}\label{eq:paired}
+ \frac{F'}{F}(t)=\frac{r_0}{t}
+  +\sum_{\{\rho,-\rho\}}\left(\frac1{t-\rho}+\frac1{t+\rho}\right),
+ \qquad r_0=\operatorname{ord}_0 F .
+\end{equation}
+The pairs are nonzero zeros, counted with multiplicity.
+The nonzero roots \(\rho^2\) of \(G\) give
+\(\sum_{\{\rho,-\rho\}}\abs\rho^{-2}<\infty\).
+Each summand is \(2t/(t^2-\rho^2)\), so the series
+converges locally uniformly away from its poles.
+If \(F\) were zero-free, the factorization would make it constant.
+Stirling and the Euler product yield instead
+\(\log\abs{F(t)}=t\log t+O_E(t)\) as \(t\to+\infty\).
+
+For \(\Re t>1/2\), each reciprocal in \cref{eq:paired} has
+positive real part by
+\(\Re(1/(t-\rho))=(\Re t-\Re\rho)/\abs{t-\rho}^2\).
+In particular \(\Re u_0(b)>0\).
+Under GRH, the same argument applies to \(\Re t>0\).
+For \(t=1+ib+z\), this includes the unit disk and its
+boundary except at \(z=-1\). \Cref{lem:positivity} proves
+\cref{thm:elliptic}(2).
+
+\subsection{Uniform growth and the height grid}
+
+Put \(f_b(z)=F(1+ib+z)/F(1+ib)\).
+Write \(c=\sqrt N/(2\pi)\) and \(K_b=\lceil 3+\abs b\rceil\).
+On \(\Re s=2\), the convergent Euler logarithm obeys
+\[
+ \abs{\log L(E,2+iy)}\le
+ 2\sum_{p,\ell\ge1}\frac{p^{-3\ell/2}}{\ell}
+ \le2\sum_{a\ge2}a^{-3/2}\le4 .
+\]
+Reflection gives the other boundary bound
+\[
+ \abs{L(E,iy)}
+ \le \frac{Ne^4}{(2\pi)^2}\abs*{\frac{\Gamma(2-iy)}{\Gamma(iy)}}
+ \ll N(2+\abs y)^2 .
+\]
+The gamma ratio has modulus \(\abs y\sqrt{1+y^2}\) for
+\(y\ne0\) by conjugation and recurrence, with limit zero
+at \(y=0\).
+
+On \(0\le\Re s\le2\), fix \(\xi>0\) and apply the maximum
+principle to \(L(E,s)e^{\xi s^2}/(3+s)^2\) on tall rectangles.
+On the vertical sides its modulus is bounded by \(Ne^4e^{4\xi}\),
+since \(\abs y\sqrt{1+y^2}\le 9+y^2\) and \(N\ge1\).
+On the horizontal sides the folded integral bounds \(\Lambda\)
+uniformly, and inverse gamma gives
+\[
+ \abs{L(E,s)}\le
+ \exp(O_E((1+\abs{\Im s})\log(2+\abs{\Im s}))) .
+\]
+The factor \(e^{\xi s^2}\) sends those horizontal bounds
+to zero. Let the height tend to infinity and then \(\xi\downarrow0\).
+It follows that \(\abs{L(E,s)}\le Ne^4\abs{3+s}^2\) in the strip.
+The same bound holds for \(\Re s\ge2\) by the Euler product.
+
+For \(s=2+ib+z\), \(\abs z\le1\), we have \(\Re s\ge1\) and
+\(\abs{s-1}\le K_b\). The series
+\(\psi(s)=-\gamma+\sum_{\ell\ge0}((\ell+1)^{-1}-(\ell+s)^{-1})\)
+gives, with \(H_K=\sum_{a=1}^K1/a\),
+\begin{align*}
+ \abs{\psi(s)}
+ &\le 1+2H_{K_b}+K_b\sum_{\ell\ge K_b}(\ell+1)^{-2}
+ \le 4+2\log K_b,\\
+ \abs*{\frac{\Gamma(2+ib+z)}{\Gamma(2+ib)}}
+ &=\abs*{\exp\!\left(\int_0^1 z\psi(2+ib+vz)\,dv\right)}
+ \le e^4 K_b^2.
+\end{align*}
+Combine \(\abs{c^z}\le2\pi\sqrt N\), \(\abs{3+s}\le7+\abs b\),
+and \(\abs{L(E,2+ib)}\ge e^{-4}\) to get
+\begin{equation}\label{eq:M-explicit}
+ \sup_{\abs z\le1}\abs{e^z f_b(z)}
+ \le M_b:=2\pi e^{13}N^{3/2}K_b^2(7+\abs b)^2 .
+\end{equation}
+Absolute convergence on \(\Re s>3/2\) gives
+\begin{equation}\label{eq:euler-derivative}
+ \frac{\Lambda'}{\Lambda}(E,s)
+ =\log(\sqrt N/(2\pi))+\psi(s)
+ -\sum_{p,\ell\ge1}(\alpha_p^\ell+\beta_p^\ell)(\log p)p^{-\ell s},
+ \qquad \psi=\Gamma'/\Gamma .
+\end{equation}
+At \(\Re s=2\) the prime series has absolute value bounded by
+\(2\sum_{a\ge2}(\log a)a^{-3/2}\le32/e<12\), using
+\(\log a\le4a^{1/4}/e\) and integration of \(x^{-5/4}\).
+Thus for the logarithmic derivative of \(e^z f_b(z)\) at zero,
+\begin{equation}\label{eq:V-explicit}
+ \abs{1+u_0(b)}\le V_b:=17+\abs{\log c}+2\log K_b .
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.42\linewidth}
+\centering
+\begin{tikzpicture}[x=2.35cm,y=2.35cm,line width=.52pt]
+ \begin{scope}
+   \clip (-.15,-1.12) rectangle (1.53,1.12);
+   \fill[black!12] (.25,-.72) rectangle (.5,.72);
+   \draw[densely dashed] (.25,-1.12)--(.25,1.12)
+      (.5,-1.12)--(.5,1.12);
+   \foreach \y in {-.5,0,.5} {
+     \draw (1,\y) circle [radius=.875];
+     \fill (1,\y) circle [radius=.022];
+   }
+ \end{scope}
+ \draw[-{Latex[length=1.7mm]}] (-.14,0)--(1.62,0) node[right,inner sep=2pt] {\(\Re t\)};
+ \draw[-{Latex[length=1.7mm]}] (0,-1.13)--(0,1.19) node[above] {\(\Im t\)};
+ \draw (1,0)--(1,-.065);
+ \node[font=\small,below] at (.25,-1.12) {\(\delta\)};
+ \node[font=\small,below] at (.5,-1.12) {\(\tfrac12\)};
+ \node[font=\small,below] at (1,-.065) {\(1\)};
+ \node[font=\small,anchor=west] at (1.05,.5) {\(1+ib\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+\centering
+\begin{tikzpicture}[x=4.1cm,y=4.1cm,line width=.55pt]
+ \draw[gray] (-.75,0)--(0,0) node[right] {\(1+ib\)};
+ \draw[gray] (-.75,0)--(-.75,.25);
+ \draw[thick] (0,0)--(-.75,.25) node[above left,font=\small] {\(\delta+i(b+\sqrt\delta/2)\)};
+ \draw (-.75,.03)--(-.72,.03)--(-.72,0);
+ \node[font=\small,below] at (-.375,0) {\(1-\delta\)};
+ \node[font=\small,anchor=east] at (-.75,.115) {\(\sqrt\delta/2\)};
+ \node[font=\small,below] at (-.4,-.24) {\(\abs{t-(1+ib)}^2\le(1-\delta)^2+\delta/4\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{A height grid with \(\delta=1/4\) covers the shaded
+strip. The worst-case triangle has horizontal length \(1-\delta\)
+and vertical length \(\sqrt\delta/2\).}
+\label{fig:mesh}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:elliptic}(1)]
+Take \(r=1-\delta/2\), \(R=1-\delta/4\), and use \(e^zf_b(z)\).
+Its constant logarithmic coefficient has positive real part.
+By \cref{eq:M-explicit,eq:V-explicit} and monotonicity of \(W\),
+\begin{align*}
+ \log(M_b+e^{J(R)})+J(r)
+ &\le D_b:=\log 2+\log M_b+2V_b(1+W(R))\,,\\
+ D_b&\ll\log(N(3+T))\log(4/\delta)\qquad(\abs b\le T+1),\\
+ \log(R/r)&\ge R-r=\delta/4 .
+\end{align*}
+The claimed depth follows from \cref{eq:disk-depth}.
+
+By reflection, take a zero \(t=x+iy\) with
+\(\delta\le x\le1/2\) and \(\abs y\le T\).
+The grid hypothesis gives \(b\in B\) with
+\(\abs{y-b}\le\sqrt\delta/2\). Then
+\[
+ r^2-\abs{t-(1+ib)}^2
+ \ge r^2-(1-\delta)^2-\delta/4
+ =\tfrac34\delta(1-\delta)\ge0.
+\]
+See \cref{fig:mesh}. The zero \(z=t-(1+ib)\) of
+\(e^zf_b(z)\) contradicts \cref{lem:disk} if \(T_n(b)+I\succeq0\).
+Hence \(\lambda_{\min}(T_n(b))<-1\).
+\end{proof}
+
+\section{Finite certificates}\label{sec:certificates}
+
+For rational \(\delta,T\), take dyadic
+\(\eta\in[\sqrt\delta/2,\sqrt\delta]\) in the equally spaced grid.
+Set \(r=1-\delta/2\), \(R=1-\delta/4\).
+
+\subsection{Effective scalar bounds}
+
+For each \(b\), use \cref{eq:M-explicit,eq:V-explicit} to find
+a rational \(D_b^+\in[D_b,D_b+1)\).
+Then \(n_b=\lceil 4D_b^+/\delta\rceil\) satisfies
+\cref{eq:disk-depth}, at the depth order of \cref{thm:elliptic}.
+
+Write \(S_\ell=\alpha_p^\ell+\beta_p^\ell\) at each prime.
+The local factors are computable from reduction data \cite{silverman}.
+When both roots are present,
+\[
+ S_0=2,\quad S_1=\alpha_p+\beta_p,\qquad
+ S_{\ell+2}=S_1S_{\ell+1}-\alpha_p\beta_pS_\ell .
+\]
+In the \(j\)-th derivative of \cref{eq:euler-derivative}, at
+\(s=2+ib\), the part with \(p^\ell>X\) is bounded by
+\begin{equation}\label{eq:tail}
+ 2\sum_{p^\ell>X}(\log p)(\ell\log p)^j(p^\ell)^{-3/2}
+ \le2\sum_{a>X}(\log a)^{j+1}a^{-3/2}.
+\end{equation}
+For integer \(X>\exp(2(j+1)/3)\), the summand decreases.
+The integral bound becomes \(2I_{j+1}(\log X)\), where
+\[
+ \begin{aligned}
+ I_k(A)&=\int_A^\infty u^ke^{-u/2}\,du,\\
+ I_0(A)&=2e^{-A/2},\qquad
+ I_k(A)=2A^ke^{-A/2}+2kI_{k-1}(A).
+ \end{aligned}
+\]
+For \(\psi(s)=-\gamma+\sum_{\ell\ge0}((\ell+1)^{-1}-(\ell+s)^{-1})\),
+the tails after truncating at \(\ell<X\) satisfy
+\[
+ \begin{array}{ll}
+ j=0:
+ &\displaystyle
+ \sum_{\ell\ge X}
+   \left|\frac1{\ell+1}-\frac1{\ell+s}\right|
+ \le\abs{s-1}\sum_{\ell\ge X}\frac1{(\ell+1)(\ell+2)},\\[5pt]
+ j\ge1:
+ &\displaystyle
+ \sum_{\ell\ge X}
+ \left|\frac{d^j}{ds^j}\frac1{\ell+s}\right|
+ \le j!\sum_{\ell\ge X}(\ell+2)^{-j-1}
+ \qquad(\Re s=2).
+ \end{array}
+\]
+The second tail is bounded by its integral from \(X-1\).
+For \(\gamma\) use \(\abs{\gamma-(H_k-\log k)}\le1/k\), with
+\(H_k=\sum_{\ell=1}^k1/\ell\). Division of derivative
+enclosures by \(j!\) gives enclosures of \(u_j(b)\), including
+the bounds for \(m+1\) and \(\abs h\) from \(u_0(b)\).
+
+\subsection{Rational decision margin}
+
+Choose a rational Hermitian \(A_b\), with real and imaginary
+parts rational, and write \(\Delta_b=A_b-T_{n_b}(b)\).
+Choose the entries so that
+\[
+ \max_{j,k}\abs{(\Delta_b)_{jk}}<\frac1{4(n_b+1)}
+ \quad\Longrightarrow\quad
+ \abs{v^*\Delta_b v}
+ \le\max_{j,k}\abs{(\Delta_b)_{jk}}\left(\sum_j\abs{v_j}\right)^2<\tfrac14
+ \quad(\norm v=1).
+\]
+In particular \(\norm{\Delta_b}_{\mathrm{op}}<1/4\).
+Decide \(A_b+\frac12 I\succeq0\) by principal minors.
+Indeed PSD implies all principal minors are nonnegative.
+Conversely these minors are the summands of the coefficients of
+\(\det(xI+A_b+\frac12 I)\). Their nonnegativity excludes
+a positive root, hence a negative eigenvalue.
+
+Set \(a_b=\lambda_{\min}(A_b)\), \(t_b=\lambda_{\min}(T_{n_b}(b))\).
+The variational principle and the error bound give
+\(\abs{a_b-t_b}<1/4\), so
+\[
+ \begin{array}{ll}
+ a_b\ge-1/2\ \ (\forall b)
+ &\Longrightarrow\quad t_b+1>1/4\ \ (\forall b)
+ \quad\Longrightarrow\quad F^{-1}(0)\cap\Omega_{\delta,T}=\varnothing,\\
+ a_b<-1/2\ \ (\exists b)
+ &\Longrightarrow\quad t_b<-1/4
+ \quad\Longrightarrow\quad \text{an off-line zero exists}.
+ \end{array}
+\]
+The two final implications use \cref{lem:disk} with the grid
+and \cref{thm:elliptic}(2), respectively. Rational signs include
+zero, so this test terminates at the threshold
+(\cref{fig:margin}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=5.4cm,y=3.4cm,font=\small,line width=.55pt]
+ \begin{scope}
+  \clip (-1.18,-1.15) rectangle (.18,.21);
+  \fill[black!16] (-.75,-.5)--(.20,.45)--(.20,-.05)--(-.25,-.5)--cycle;
+  \fill[black!33] (-1.20,-.95)--(-.75,-.5)--(-.25,-.5)--(-1.2,-1.45)--cycle;
+  \draw[densely dotted] (-1,-1.15)--(-1,.2) (0,-1.15)--(0,.2);
+  \draw[densely dashed] (-1.2,-.95)--(.2,.45) (-1.2,-1.45)--(.2,-.05);
+  \draw[black!55] (-1.19,-.5)--(.18,-.5);
+  \draw[thick] (-.75,-.5)--(-.25,-.5);
+  \foreach \x in {-.75,-.25} {
+   \draw[densely dotted] (\x,-.5)--(\x,-1.15);
+   \draw[fill=white] (\x,-.5) circle[radius=1.5pt];
+  }
+ \end{scope}
+ \draw[->] (-1.18,-1.15)--(.23,-1.15) node[right] {\(t_b\)};
+ \draw[->] (-1.18,-1.15)--(-1.18,.24) node[above] {\(a_b\)};
+ \foreach \x/\t in {-1/{-1},-.75/{-3/4},-.25/{-1/4},0/{0}}
+   \draw (\x,-1.15)--(\x,-1.18) node[below] {\(\t\)};
+ \node[left] at (-1.18,-.5) {\(-1/2\)};
+ \node[anchor=west] at (.22,-.22) {disk test applies};
+ \draw[black!55] (.18,-.22)--(.055,-.22);
+ \node[anchor=west] at (.22,-.76) {off-line zero};
+ \draw[black!55] (.18,-.76)--(-.68,-.76);
+\end{tikzpicture}
+\caption{The strip \(\abs{a_b-t_b}<1/4\) is cut at \(a_b=-1/2\).
+The upper part forces \(t_b>-3/4\), so \(T_{n_b}(b)+I\succ0\).
+The lower part forces \(t_b<-1/4\), which excludes GRH.}
+\label{fig:margin}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{boas}
+R.~P. Boas, Jr.,
+\emph{Entire Functions},
+Academic Press, New York, 1954.
+
+\bibitem{booker}
+A.~R. Booker,
+Artin's conjecture, Turing's method, and the Riemann hypothesis,
+\emph{Experiment. Math.} \textbf{15} (2006), no.~4, 385--407.
+\href{https://doi.org/10.1080/10586458.2006.10128976}{DOI}.
+
+\bibitem{bcdt}
+C.~Breuil, B.~Conrad, F.~Diamond, and R.~Taylor,
+On the modularity of elliptic curves over \(\Q\):
+Wild \(3\)-adic exercises,
+\emph{J. Amer. Math. Soc.} \textbf{14} (2001),
+no.~4, 843--939.
+\href{https://doi.org/10.1090/S0894-0347-01-00370-8}{DOI}.
+
+\bibitem{grenander-szego}
+U.~Grenander and G.~Szeg\H{o},
+\emph{Toeplitz Forms and Their Applications},
+University of California Press, Berkeley and Los Angeles, 1958.
+
+\bibitem{lagarias}
+J.~C. Lagarias,
+On a positivity property of the Riemann \(\xi\)-function,
+\emph{Acta Arith.} \textbf{89} (1999), no.~3, 217--234.
+\href{https://doi.org/10.4064/aa-89-3-217-234}{DOI}.
+
+\bibitem{lagarias-correction}
+J.~C. Lagarias,
+Correction to \emph{On a positivity property of the Riemann
+\(\xi\)-function},
+\emph{Acta Arith.} \textbf{116} (2005), no.~3, 293--294.
+\href{https://doi.org/10.4064/aa116-3-5}{DOI}.
+
+\bibitem{lagarias-li}
+J.~C. Lagarias,
+Li coefficients for automorphic \(L\)-functions,
+\emph{Ann. Inst. Fourier (Grenoble)} \textbf{57} (2007),
+no.~5, 1689--1740.
+\href{https://doi.org/10.5802/aif.2311}{DOI}.
+
+\bibitem{silverman}
+J.~H. Silverman,
+\emph{Advanced Topics in the Arithmetic of Elliptic Curves},
+Graduate Texts in Mathematics, vol.~151,
+Springer-Verlag, New York, 1994.
+\href{https://doi.org/10.1007/978-1-4612-0851-8}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

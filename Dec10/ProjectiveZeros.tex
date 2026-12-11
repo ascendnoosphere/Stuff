@@ -1,0 +1,754 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Projective Schemes in Square-Zero Loci of Gorenstein Algebras}
+\newcommand{\PaperShortTitle}{Projective Schemes in Short Gorenstein Algebras}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Realize}{\mathcal{A}}
+\newcommand{\SquareZero}{\operatorname{Sq}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Systems}{\mathcal{Q}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Proj}{Proj}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Over a field of characteristic different from two, every projective scheme
+occurs as a linear slice of the degree-one square-zero scheme of a
+split-local Artinian Gorenstein algebra. The slice and its equations are
+intrinsic to the algebra. Loewy length four is necessary and sufficient
+in this model. Rank conditions on a symmetric trilinear tensor recover
+the encoded quadratic system. Over the real and complex fields the
+construction preserves and reflects relative Euclidean orbit closures.
+A 64-dimensional real family realizes the elliptic discriminant at fixed
+radical dimensions and Frobenius signature.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+All algebras are finite-dimensional, commutative, and unital.
+For a split-local algebra \(A\) with radical \(J\) and residue field
+\(k\), write \(V=J/J^2\). The components of \(v\mapsto v^2\in J^2/J^3\)
+define \(\SquareZero(A)\subset\mathbb P(V)\). For a system \(Q\) of
+symmetric forms on \(X\), let \(Z(Q)\subset\mathbb P(X)\) be the
+scheme cut out by the quadrics \(q(x,x)\), \(q\in Q\).
+
+Elias and Rossi prove canonical grading for Hilbert function
+\((1,n,n,1)\) over algebraically closed fields of characteristic zero
+\cite[Theorem 3.3]{EliasRossi}. Their ternary inverse systems already
+include elliptic, nodal, and cuspidal cubics
+\cite[Proposition 3.7]{EliasRossi}. Our trilinear model uses the same
+graded pairing \cite{IarrobinoKanev}. Its additional feature is the
+rank recovery of a prescribed quadratic system from multiplication.
+Reineke realizes projective varieties as quiver Grassmannians
+\cite{Reineke}. Hille gives a scheme-theoretic realization for arbitrary
+projective schemes \cite[Theorems 1.1 and 1.2]{Hille}. Here realization
+uses an intrinsic square-zero slice and has a sharp Loewy bound.
+
+\section{Trilinear forms and short local algebras}
+
+Assume \(\operatorname{char}k\ne2\). A split-local algebra has \(A/J=k\).
+Its Loewy length is \(\min\{\ell\ge1:J^\ell=0\}\) and its socle is
+\(\operatorname{Ann}_A(J)\). The Gorenstein condition is
+\(\dim_k\operatorname{Ann}_A(J)=1\).
+
+Let \(V\ne0\) and let \(\Phi:V^3\to k\) be symmetric trilinear.
+On \(A_\Phi=k1\oplus V\oplus V^*\oplus ks\), set \(1a=a1=a\) and
+\begin{equation}\label{eq:products}
+ vw=\Phi(v,w,-),\qquad v\alpha=\alpha v=\alpha(v)s.
+\end{equation}
+The summands have degrees \(0,1,2,3\). Products of total degree at least four vanish.
+
+\begin{lemma}\label{lem:algebra}
+If \(v\mapsto\Phi(v,-,-)\) is injective, then \(A_\Phi\) is
+split-local Gorenstein of length four, with
+\[
+ (J,J^2,J^3)=(V\oplus V^*\oplus ks,\ V^*\oplus ks,\ ks).
+\]
+The intrinsic triple product on \(J/J^2\) is \(\Phi(-,-,-)s\).
+The square-zero equations are the components of \(\Phi(v,v,-)\).
+\end{lemma}
+\begin{proof}
+Symmetry gives commutativity and
+\((vw)z=\Phi(v,w,z)s=\Phi(w,z,v)s=v(wz)\).
+Other homogeneous triples involve the unit or have zero product by
+degree. Put \(I=A_{>0}\). For \(\lambda\ne0\) and \(j\in I\),
+\[
+ I^4=0,\quad A/I=k,\qquad
+ (\lambda1+j)^{-1}=\lambda^{-1}\sum_{h=0}^3(-j/\lambda)^h.
+\]
+Thus \(J=I\). For \(\mu:\operatorname{Sym}^2V\to V^*\) the product,
+\[
+ (\im\mu)^\perp=\{v:\Phi(v,-,-)=0\}=0,\qquad
+ \im\mu=V^*,\qquad V\cdot V^*=ks .
+\]
+These give \(J^2,J^3\). If \(a=\lambda1+v+\alpha+bs\) annihilates \(J\),
+\[
+ as=0\Rightarrow\lambda=0,\quad
+ aV^*=0\Rightarrow v=0,\quad
+ aV=0\Rightarrow\alpha=0.
+\]
+The reverse inclusion \(ks\subset\operatorname{Ann}_A(J)\) holds by
+degree. Changing a lift in the triple product contributes an element of
+\(J^4=0\). In \(J^2/J^3=V^*\), \(\mu(v,v)=\Phi(v,v,-)\).
+Changing \(s\) rescales the scalar tensor and leaves ranks and ideals unchanged.
+\end{proof}
+
+For \(\tau=[s]\), the coefficient functional, the matrix of
+\(\tau(ab)\) in paired dual bases of \(k1\oplus V\) and \(ks\oplus V^*\)
+is \(\bigl(\begin{smallmatrix}0&I\\I&0\end{smallmatrix}\bigr)\).
+It is nondegenerate and has real inertia \((1+\dim V,1+\dim V)\).
+
+\section{Encoding and recovering quadrics}
+\label{sec:decoder}
+
+Let \(m=\dim X\ge1\), \(Q\subset\operatorname{Sym}^2 X^*\) with
+\(r=\dim Q\ge1\) and \(\bigcap_{q\in Q}\rad q=0\), where
+\(\rad q=\ker(x\mapsto q(x,-))\). For \(\dim E=c>r+1\), require \(N=c(1+r)>m\).
+Set
+\begin{equation}\label{eq:spaces}
+ P=k\oplus Q,\quad S=E\oplus H,\quad H=\Hom_k(E,Q^*),
+ \quad W=S\oplus S^*,\quad U=X\oplus W,\quad V=P\oplus U.
+\end{equation}
+Define the evaluation \(L_q:H\to E^*\) by \(L_q(f)(e)=f(e)(q)\) and
+\(D_q((e,f),(e',f'))=L_q(f)(e')+L_q(f')(e)\).
+For \(p=(a,q)\) define the form on \(U\)
+\begin{equation}\label{eq:blocks}
+ B_p=q\oplus
+ \begin{pmatrix}D_q&aI\\aI&0\end{pmatrix}_{S\oplus S^*}.
+\end{equation}
+Here \(I\) denotes the evaluation pairing. Define \(\Phi(p,u,u')=B_p(u,u')\)
+symmetrically, with all other \(P,U\) block types zero. Put
+\(\Realize(Q)=A_\Phi\). In \cref{fig:blocks}, the evaluation with
+\(S^*\) lets the single coefficient \(a\) make the whole \(W\)-block
+nondegenerate.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+ \node (e) at (0,1.45) {\(E\)};
+ \node (h) at (0,0) {\(H\)};
+ \node (s) at (3.0,1.45) {\(S=E\oplus H\)};
+ \node (sd) at (3.0,0) {\(S^*\)};
+ \draw[<->,thick] (e) -- node[left]{\(L_q\)} (h);
+ \draw[<->,thick] (s) -- node[right]{\(a\,\mathrm{ev}\)} (sd);
+ \draw[rounded corners] (-.60,-.29) rectangle (.60,1.72);
+ \draw[rounded corners,dashed] (1.98,-.29) rectangle (4.02,1.72);
+\end{tikzpicture}
+\caption{The two pairings in the \(W\)-block. The solid box
+is \(D_q\) on \(S\). For \(a\ne0\), evaluation with \(S^*\)
+makes the entire dashed block nondegenerate.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{lemma}\label{lem:ranks}
+If \(p=(a,q)\ne0\), then
+\begin{equation}\label{eq:rankcases}
+ \rank B_p=
+ \begin{cases}2c+\rank q,&a=0,\\2N+\rank q,&a\ne0.\end{cases}
+\end{equation}
+The contraction \(v\mapsto\Phi(v,-,-)\) is injective.
+\end{lemma}
+\begin{proof}
+For \(q\ne0\), choose \(\rho\in Q^*\) with \(\rho(q)=1\). Then
+\(L_q(e\mapsto\eta(e)\rho)=\eta\) for every \(\eta\in E^*\), so
+\(\rank D_q=2\rank L_q=2c\). If \(a=0\), \(S^*\) is in the radical.
+If \(a\ne0\), a vector \((s_0,\sigma)\) in the radical of the \(W\)-block satisfies
+\[
+ a\sigma'(s_0)=0\ (\forall\,\sigma'\in S^*)\Rightarrow s_0=0,\qquad
+ a\sigma(s'_0)=0\ (\forall\,s'_0\in S)\Rightarrow\sigma=0 .
+\]
+This gives \cref{eq:rankcases}. For \(v=p+u\),
+\[
+ \begin{aligned}
+ \Phi(v,-,-)=0 &\ \Rightarrow\ B_p=0\ \Rightarrow\ p=0,\\
+ \Phi(u,-,-)=0 &\ \Rightarrow\
+ u\in\rad B_{(1,0)}\cap\bigcap_q\rad B_{(0,q)}
+ =\bigcap_q\rad q=0 .
+ \end{aligned}
+\]
+The last intersection identifies \(X\) with its copy in \(U\).
+\end{proof}
+
+\begin{theorem}\label{thm:decoder}
+The unmarked algebra determines \(m,r,c\) and the pair
+\((X_A,Q_A)=(X,Q)\) in the given presentation. In particular
+\[
+ \SquareZero(A)\cap\mathbb P(X_A)\simeq Z(Q),\qquad
+ \dim\Realize(Q)=2(m+2N+r+1)+2 .
+\]
+Two encodings are isomorphic exactly if \(c=c'\) and \(g^*Q'=Q\)
+for some linear isomorphism \(g:X\to X'\).
+\end{theorem}
+\begin{proof}
+Take \(V=J/J^2\). A generator of \(J^3\) writes its triple product
+as \(F\), a nonzero scalar multiple of \(\Phi\).
+For \(v\in U\) put \(K_v(p)=B_p(v,-)\). Its contraction has off-diagonal
+blocks \(K_v,K_v^*\), hence rank \(2\rank K_v\le2(r+1)\). More precisely,
+\[
+ \begin{array}{c|c|c}
+   v & \im K_v & \rank K_v \\ \hline
+   0\ne\sigma\in S^* & \Span\{\sigma\}\subset S^* & 1\\
+   (0,f)\in E\oplus H,\ \rank f=t>0
+     & \im f^*+\Span\{\mathrm{ev}_{(0,f)}\} & t+1 .
+ \end{array}
+\]
+In the second row the images lie in distinct summands
+\(E^*\) and \((S^*)^*\) of \(U^*\). Every \(1\le t\le r\) occurs
+since \(\dim E\ge r\). For \(v=p+u\notin U\),
+\[
+ \rank F(v,-,-)\ge\rank B_p>2(r+2)
+\]
+by \(c\ge r+2\), \(\rank q\ge1\) when \(a=0\), and \(N=c(1+r)\).
+Consequently the first missing positive even rank is \(2(r+2)\)
+and \(U=\{v:\rank F(v,-,-)\le2(r+1)\}\). These calculations hold
+after any field extension.
+
+\Cref{fig:spectrum} shows the first rank test. On \(P_A=V/U\),
+\(B_{\bar v}=F(v,-,-)|_{U^2}\) is defined since \(F(U,U,U)=0\).
+Since \(m<N\) and \(2c\le N\),
+\[
+ 2c+m\le N+m<\tfrac23\dim U<2N.
+\]
+Thus \(a=0\) is exactly \(\rank B_{\bar v}<\tfrac23\dim U\).
+Outside this hyperplane, the unique projective minimizer of
+\(\rank B_{\bar v}\) is \([(1,0)]\), of rank \(2N\).
+By \cref{eq:blocks},
+\[
+ c=N/(1+r),\quad
+ X_A=\rad B_{(1,0)}=X,\quad m=\dim X_A,\quad
+ Q_A=B_{P_A}|_{X_A\times X_A}=Q .
+\]
+The rank selection \cref{fig:ranks} is invariant under scaling \(F\).
+For \(x\in X_A\), \(F(x,x,U)=0\) and \(F(x,x,(a,q))=q(x,x)\)
+after normalizing the generator. The components thus generate the
+same ideal sheaf on \(\mathbb P(X_A)\), proving the scheme identity.
+
+An algebra isomorphism preserves the radical filtration and its
+triple product, hence the recovered data. Conversely identify the
+two \(E\)'s when \(c=c'\) and put \(h=(g^*|_{Q'})^{-1}:Q\to Q'\).
+Define
+\[
+ G_X=g,\quad G_P(a,q)=(a,h(q)),\quad
+ G_S(e,f)=(e,(h^{-1})^*\circ f),\quad G_{S^*}=(G_S^{-1})^* .
+\]
+Then \(h(q)(gx,gx')=q(x,x')\),
+\(((h^{-1})^*f)(e')(h(q))=f(e')(q)\), and
+\(G_{S^*}(\sigma)(G_S(s'_0))=\sigma(s'_0)\).
+Thus their direct sum \(G\) transports \(B\) and \(\Phi\).
+Extending by \((G^{-1})^*\), \(1\mapsto1\), \(s\mapsto s'\)
+preserves \cref{eq:products}. Finally \(\dim V=m+2N+r+1\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,>=Stealth]
+ \draw[->] (0,0)--(9.1,0) node[right]{rank};
+ \foreach \x/\name in {1/{2},2/{4},5/{2(r+1)}}{
+   \fill (\x,0) circle(1.6pt);
+   \node[below] at (\x,-.03) {\(\name\)};
+ }
+ \node[below] at (4,-.03) {\(\cdots\)};
+ \draw[fill=white] (6.6,0) circle(2pt);
+ \node[below] at (6.6,-.03) {\(2(r+2)\)};
+ \draw[very thick] (7.8,0)--(8.8,0);
+ \node[above] at (8.3,.14) {\(v\notin U\)};
+ \node[above] at (6.6,.14) {absent};
+ \node[above] at (3,.14) {\(v\in U\)};
+\end{tikzpicture}
+\caption{Contraction ranks, drawn for \(r\ge2\). The consecutive
+positive even ranks end at \(2(r+1)\). The first missing even rank
+determines \(r\).}
+\label{fig:spectrum}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,>=Stealth]
+ \draw[->] (0,0)--(12.5,0) node[right]{rank};
+ \draw[very thick] (1,0)--(4.1,0);
+ \draw[very thick] (8.6,0)--(11.5,0);
+ \draw[fill=white,thick] (7,0) circle[radius=2pt];
+ \draw[densely dashed] (5.3,-.22)--(5.3,.34);
+ \node[above] at (2.55,.15) {\(a=0,\ q\ne0\)};
+ \node[above] at (7,.15) {\([(1,0)]\)};
+ \node[above] at (10.05,.15) {\(a\ne0,\ q\ne0\)};
+ \node[below] at (2.65,-.10) {\(\le2c+m\)};
+ \node[below] at (5.3,-.10) {\(\frac23\dim U\)};
+ \node[below] at (7,-.10) {\(2N\)};
+ \node[below] at (10,-.10) {\(>2N\)};
+\end{tikzpicture}
+\caption{Ranks of \(B_p\) on \(\mathbb P(P_A)\). The cutoff
+recovers the hyperplane \(a=0\). The least rank beyond it selects
+the form whose radical is \(X_A\).}
+\label{fig:ranks}
+\end{figure}
+
+\section{Universality and least Loewy length}
+\label{sec:universality}
+
+\begin{theorem}\label{thm:universality}
+Every projective \(k\)-scheme is isomorphic to
+\(\SquareZero(A)\cap\mathbb P(X_A)\) for a split-local Artinian
+Gorenstein algebra of Loewy length four, with \(X_A\) intrinsic.
+No smaller length is universal for linear slices with one-dimensional socle.
+\end{theorem}
+\begin{proof}
+Embed a nonempty scheme as \(Y=\Proj(R/I)\), where \(R=k[z_0,\dots,z_b]\)
+and \(I=(f_i)\) is homogeneous. Fix \(d\ge1,\deg f_i\) for all \(i\).
+Write \(R^{(d)}=\bigoplus_{j\ge0} R_{jd}\). The polynomial ring \(F\)
+on the degree-\(d\) monomials surjects onto \(R^{(d)}\).
+Its kernel \(K\) is generated by the binomials which exchange one
+variable between two blocks of \(d\) symbols. Indeed, order the symbols
+of any image monomial and exchange into the first block its first \(d\)
+symbols, then repeat on the remaining blocks. Thus all preimages of the
+same monomial are congruent. In the kernel the coefficients over each
+image monomial sum to zero, so those differences span the kernel ideal.
+
+For \(e_i=\deg f_i\) and \(j\ge1\), the monomial multiples spanning
+\(I_{jd}\) factor as
+\[
+ f_i M=(f_iM_1)M_2,\qquad \deg M_1=d-e_i,\quad\deg M_2=(j-1)d.
+\]
+Hence \(I^{(d)}=R^{(d)}I_d\).
+Let \(\widetilde I_d\subset F_1\) be the preimage of \(I_d\).
+The quotient diagram \cref{fig:veronese} presents
+\((R/I)^{(d)}=F/(K,\widetilde I_d)\). Eliminating \(\widetilde I_d\)
+by a basis of \(F_1/\widetilde I_d\) leaves quadrics.
+The chart rings \(((R/I)_{z_i})_0\) and
+\((((R/I)^{(d)})_{z_i^d})_0\) coincide: multiply numerator and
+denominator by a power of \(z_i\) to reach degrees divisible by \(d\).
+These identifications commute with further localization. Thus the
+quadrics define \(Y\). This is the generation bound of
+\cite[Proposition~5]{EisenbudReevesTotaro} in the range
+\(d\ge\max_i\deg f_i\). Their Theorem~2 also bounds the degrees
+of generators of an initial ideal.
+
+Let \(X_0\) be the space of this presentation. Add coordinate \(z\)
+on \(X=X_0\oplus k\) and equations \(z^2,zx_i\), for all coordinates
+\(x_i\) of \(X_0\). The chart \(D_+(z)\) is empty; on \(D_+(x_i)\)
+the new ideal is \((z)\) in affine coordinates. Polarize a quadric \(h\)
+by \(q_h(v,w)=\tfrac12(h(v+w)-h(v)-h(w))\). For \(v\) in the common radical,
+\[
+ q_{z^2}(v,e_z)=z(v)=0,\qquad q_{zx_i}(v,e_z)=x_i(v)/2=0
+ \quad\Rightarrow\quad v=0 ,
+\]
+where \(e_z\) is the new axis vector. The span \(Q\ne0\) therefore satisfies
+\cref{thm:decoder}. The empty scheme uses \(X=k,\ q(x,x')=xx'\).
+
+For \(J^3=0\) one has \(J^2\subset\operatorname{Ann}_A(J)\), so the
+slice has at most one quadratic equation. Over \(\overline{k}\) a
+smooth geometrically connected curve obtained this way is a line if
+the equation vanishes identically and a plane conic otherwise
+(the nonzero hypersurface has codimension one). The conic is rational
+by projection from a point. Both have genus zero, whereas
+\(y^2z=x^3-xz^2\) is a smooth genus-one curve in characteristic
+different from two \cite[Chapter III]{Silverman}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge]
+ F\arrow[r,two heads]\arrow[d,two heads]
+   &R^{(d)}\arrow[d,two heads]\\
+ F/(K,\widetilde I_d)\arrow[r,"\simeq"]
+   &(R/I)^{(d)}
+\end{tikzcd}
+\caption{Quadratic relations \(K\) sort the blocks. In degree two,
+\((z_1z_3)(z_2z_4)\) sorts to \((z_1z_2)(z_3z_4)\);
+the factors denote variables of \(F\) when \(d=2\).
+The other relations \(\widetilde I_d\) are linear.}
+\label{fig:veronese}
+\end{figure}
+
+\section{Orbit closures at encoded endpoints}
+\label{sec:limits}
+
+For \(k=\R,\C\) fix \(m,r,c\). Give the set \(\Systems\) of
+\(r\)-planes of quadrics on \(k^m\) with zero common radical the
+relative Grassmannian topology. Give the set \(\Law\) of encoded
+laws on a fixed \(M\) with unit \(1_M\) the relative Euclidean
+topology. Let \(G=\GL_m(k)\) and \(G_M=\GL(M)_{1_M}\)
+act by change of coordinates.
+
+\begin{theorem}\label{thm:orbit}
+Encoding induces a homeomorphism \(\Systems/G\simeq\Law/G_M\)
+for the quotient topologies. For \(Q,Q'\in\Systems\),
+\[
+ Q'\in\overline{G Q}^{\,\Systems}
+ \quad\Longleftrightarrow\quad
+ \Realize(Q')\in\overline{G_M\Realize(Q)}^{\,\Law}.
+\]
+\end{theorem}
+\begin{proof}
+For the closed rank recovery, use \(P_A=V/U\) and set
+\[
+ \begin{gathered}
+ L_A=\{p:\rank B_p\le2N-1\}=0\oplus Q,\qquad
+ R_A=\bigcap_{p\in L_A}\rad B_p,\\
+ T_A=\{u:B_p(u,R_A)=0\ \forall p\in P_A\}.
+ \end{gathered}
+\]
+In the \(S\) part of a vector in \(R_A\), testing \(D_q((e,f),-)\) gives
+\[
+ f'(e)(q)=0\ \forall f',q\ \Rightarrow e=0,\qquad
+ f(e')(q)=0\ \forall e',q\ \Rightarrow f=0.
+\]
+For the first implication, if \(e\ne0\), choose \(f'(e)\) nonzero.
+The common radical on \(X\) is zero, so \(R_A=S^*\).
+The form \(B_{(1,0)}\) pairs \(S,S^*\) perfectly and \(L_A\) kills
+\(S^*\). Thus \(T_A=X\oplus S^*\). For \(p\in L_A\), restrict
+\(B_p\) to \(T_A\) and descend it to \(T_A/R_A\). Its image is \(Q_A\)
+under \(X_A\simeq T_A/R_A\), as in \cref{fig:closeddecoder}.
+
+Let \(\mu_i\to\mu\) in \(\Law\). For \(a=\lambda1_M+j\), \(j\in J\),
+\(L_a-\lambda I\) raises the radical filtration. Therefore
+\begin{equation}\label{eq:normalizedtrace}
+ \epsilon(a)=\tr L_a/\dim M=\lambda,\qquad J=\ker\epsilon.
+\end{equation}
+Since \(\epsilon(1_M)=1\), \(J\) varies continuously. The product
+maps \(J^{\otimes 2},J^{\otimes 3}\to M\) have constant image
+dimensions by \cref{lem:algebra}, and yield continuous \(J^2,J^3\).
+In each constant-rank calculation an invertible full-rank minor
+gives continuous image columns and kernel coordinates. Use local
+frames of the resulting subspaces and quotients to get \(F_i\to F\).
+
+For any subsequence \(U_{i_j}\to U'\) in the Grassmannian, take
+\(v_j\in U_{i_j}\to v\in U'\). Closedness of the rank bound
+\(\rank F_{i_j}(v_j,-,-)\le2(r+1)\) gives \(v\in U\).
+Thus \(U'\subset U\), and equality follows by dimension.
+Compactness of the Grassmannian gives \(U_i\to U\).
+In local frames of \(V_i/U_i,U_i\) the forms \(B_{i,p}\) converge.
+The identical subsequence argument with bound \(2N-1\) gives
+\(L_{A_i}\to L_A\). A frame in \(L_A\) gives \(R_A\) as a
+kernel of dimension \(N\). Frames in \(R_A,P_A\) give \(T_A\)
+as a kernel of dimension \(m+N\). The restriction image has
+dimension \(r\). Thus both kernels and the image vary
+continuously and the decoder gives local continuous systems.
+
+Conversely choose a continuous basis of \(Q\) on a Grassmannian
+chart. It identifies the varying summands of \cref{eq:spaces}
+with fixed spaces and makes \cref{eq:blocks,eq:products}
+continuous. The local encoders and decoders descend to globally
+continuous quotient maps because \cref{thm:decoder} identifies
+overlap choices up to orbit and makes the quotient maps inverse.
+
+Both law and system spaces before quotienting are metrizable.
+Apply the local constructions to convergent sequences at their
+encoded endpoints:
+\[
+\begin{aligned}
+ Q_i\in GQ,\ Q_i\to Q'
+  &\ \Rightarrow\ A_i\in G_M\Realize(Q),\quad A_i\to A'\simeq\Realize(Q'),\\
+ A_i\in G_M\Realize(Q),\ A_i\to\Realize(Q')
+  &\ \Rightarrow\ Q_i\in GQ,\quad Q_i\to Q''\in GQ'.
+\end{aligned}
+\]
+Group invariance of each closure removes the endpoint choices.
+\Cref{fig:orbit} indicates the two operations on these sequences.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ U\arrow[r,"\text{induced forms}"]
+  &(B_p)\arrow[r,"\rank\le2N-1"]
+  &L_A\arrow[d,"\bigcap\rad B_p"]\\
+ Q_A\arrow[r,phantom,"\subset"]
+  &\operatorname{Sym}^2((T_A/R_A)^*)
+  & R_A\subset T_A\arrow[l,"\text{descend}"']
+\end{tikzcd}
+\caption{Closed rank recovery. Perpendicularity to \(R_A\) defines
+\(T_A\); restricting the forms from \(L_A\) gives \(Q_A\).}
+\label{fig:closeddecoder}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=normal]
+ Q_i\in GQ\arrow[r,"\text{encode}"]\arrow[d,dashed]
+    &A_i\in G_M\Realize(Q)\arrow[d,dashed]\\
+ Q'\arrow[r,mapsto]&A'\simeq\Realize(Q')
+\end{tikzcd}
+\hspace{1.5em}
+\begin{tikzcd}[column sep=large,row sep=normal]
+ Q_i\in GQ\arrow[d,dashed]
+    &A_i\in G_M\Realize(Q)\arrow[l,"\text{decode}"']\arrow[d,dashed]\\
+ Q''\in GQ'&\Realize(Q')\arrow[l,mapsto]
+\end{tikzcd}
+\caption{Local choices lift convergence (dashed arrows) on either side.
+The endpoint may move within its orbit.}
+\label{fig:orbit}
+\end{figure}
+
+\section{An elliptic family in dimension 64}
+\label{sec:elliptic}
+
+On \(k^4\) with coordinates \(w,x,u,y\), let \(Q_{a,b}\) span
+\begin{equation}\label{eq:elliptic}
+ q_1=wu-x^2,\qquad q_2=y^2-xu-axw-bw^2 .
+\end{equation}
+The \(y^2\) coefficient gives independence and
+\(\rad q_1=ke_y,\ q_2(e_y,e_y)=1\) after polarization.
+Thus the common radical is zero. For \(c=4\) the fixed basis
+\(q_1,q_2\) makes the law polynomial in \(a,b\), and
+\[
+ (m,r,N,\dim V)=(4,2,12,31),\qquad
+ (\dim A,\dim J,\dim J^2,\dim J^3)=(64,63,32,1).
+\]
+The real Frobenius inertia is \((32,32)\). By \cref{eq:normalizedtrace},
+\(L_vL_w=L_{vw}\) gives
+\(\tr(L_vL_w)=64\epsilon(v)\epsilon(w)\), of rank one.
+
+On \(w=1\), \(u=x^2,\ y^2=f(x)=x^3+ax+b\).
+The sole point at \(w=0\) is \([0:0:1:0]\), smooth since the
+equations at \(u=1\) have independent linear parts \(w,-x\).
+Over \(\R\), affine singularity is given by
+\[
+ y=f(x)=f'(x)=0
+ \quad\Longleftrightarrow\quad
+ (y,x,a,b)=(0,\lambda,-3\lambda^2,2\lambda^3).
+\]
+Thus the wall is \(\Delta=-4a^3-27b^2=0\).
+At such parameters \(f(x)=(x-\lambda)^2(x+2\lambda)\):
+the quadratic part \(y^2-3\lambda(x-\lambda)^2\) has two real
+tangents if \(\lambda>0\), conjugate tangents if \(\lambda<0\).
+For \(\lambda=0\) the curve is \(y^2=x^3\).
+See \cref{fig:wall}. On the slice \(a=-3\),
+the graph \(b=y^2-x^3+3x\) realizes the curves as horizontal
+sections. At \(x=-1\) the Hessian of \(b\) in \((x,y)\) is
+\(\operatorname{diag}(6,2)\), so a compact oval appears at the
+isolated real node. At \(x=1\) the Hessian is
+\(\operatorname{diag}(-6,2)\), and the sections meet in a saddle.
+\Cref{fig:elliptic-surface} shows both critical levels.
+
+\begin{figure}[!ht]
+ \centering
+ \includegraphics[width=.78\linewidth]{Figures/EllipticSaddle.pdf}
+ \caption{Horizontal sections of \(b=y^2-x^3+3x\) at \(b=-2\) and
+ \(b=2\). The open circle is the isolated point \((-1,0,-2)\).
+ The filled circle marks the crossing of the two branches at
+ \((1,0,2)\). The plot shows the affine window of the family.}
+ \label{fig:elliptic-surface}
+\end{figure}
+
+If \(\Delta>0\) the real roots are \(r_1<r_2<r_3\), with
+\(\{f\ge0\}=[r_1,r_2]\cup[r_3,\infty)\).
+If \(\Delta<0\), \(\{f\ge0\}=[r,\infty)\) for its unique real root \(r\).
+The two square-root graphs meet at each finite endpoint.
+Their unbounded ends tend to \([0:0:1:0]\) by dividing
+\([1:x:x^2:y]\) by \(x^2\). Thus the real projective curve has
+two components for \(\Delta>0\) and one for \(\Delta<0\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=.55cm,>=Stealth]
+ \fill[black!9] (-4.32,-3.456)
+   plot[domain=-1.2:1.2,variable=\t,samples=90]
+        ({-3*(\t)^2},{2*(\t)^3}) -- cycle;
+ \draw[->] (-4.57,0)--(.68,0) node[right]{\(a\)};
+ \draw[->] (0,-3.74)--(0,3.79) node[above]{\(b\)};
+ \draw[thick,domain=-1.2:1.2,variable=\t,samples=90]
+    plot ({-3*(\t)^2},{2*(\t)^3});
+ \draw[densely dashed] (-3,0)--(-3,3.40);
+ \foreach \b/\lbl in {1/1,2/2,3/3}{
+   \fill (-3,\b) circle[radius=1.35pt] node[right,font=\scriptsize]{\(b=\lbl\)};
+ }
+ \node[font=\small] at (-3.65,-1.20) {\(\Delta>0\)};
+ \node[font=\small] at (-1.18,2.68) {\(\Delta<0\)};
+ \node[below left,font=\scriptsize] at (-3,0) {\(-3\)};
+\end{tikzpicture}
+\caption{The parameter curve \((a,b)=(-3\lambda^2,2\lambda^3)\).
+The shaded chamber has two real components. The marked path
+\(a=-3\) crosses the split-node branch at \(b=2\).}
+\label{fig:wall}
+\end{figure}
+
+For \(a=-3,\ 0\le b<2\), the affine equation is integral because
+\(f\) has odd degree and is no square in \(\overline k(x)\).
+The smooth point at infinity lies in its closure, so the smooth
+projective model is the short Weierstrass curve
+\cite[Chapter II]{Silverman}. Its invariant is
+\[
+ j=1728\,\frac{4a^3}{4a^3+27b^2}=\frac{6912}{4-b^2}
+ \quad\text{\cite[Chapter III]{Silverman}}.
+\]
+It increases strictly on the interval. Algebra isomorphism implies
+curve isomorphism by \cref{thm:decoder}, so this interval consists
+of pairwise nonisomorphic algebras.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{EisenbudReevesTotaro}
+D. Eisenbud, A. Reeves, and B. Totaro,
+\emph{Initial ideals, Veronese subrings, and rates of algebras},
+Adv. Math. \textbf{109} (1994), no.~2, 168--187.
+\href{https://doi.org/10.1006/aima.1994.1085}{DOI 10.1006/aima.1994.1085}.
+
+\bibitem{EliasRossi}
+J. Elias and M. E. Rossi,
+\emph{Isomorphism classes of short Gorenstein local rings via
+Macaulay's inverse system},
+Trans. Amer. Math. Soc. \textbf{364} (2012), no.~9, 4589--4604.
+\href{https://doi.org/10.1090/S0002-9947-2012-05430-4}{DOI 10.1090/S0002-9947-2012-05430-4}.
+
+\bibitem{Hille}
+L. Hille, \emph{Moduli of representations, quiver Grassmannians,
+and Hilbert schemes}, 2015.
+\href{https://arxiv.org/abs/1505.06008}{arXiv:1505.06008}.
+
+\bibitem{IarrobinoKanev}
+A. Iarrobino and V. Kanev,
+\emph{Power Sums, Gorenstein Algebras, and Determinantal Loci},
+Lecture Notes in Mathematics, vol.~1721, Springer, Berlin, 1999.
+\href{https://doi.org/10.1007/BFb0093426}{DOI 10.1007/BFb0093426}.
+
+\bibitem{Reineke}
+M. Reineke,
+\emph{Every projective variety is a quiver Grassmannian},
+Algebr. Represent. Theory \textbf{16} (2013), no.~5, 1313--1314.
+\href{https://doi.org/10.1007/s10468-012-9357-z}{DOI 10.1007/s10468-012-9357-z}.
+
+\bibitem{Silverman}
+J. H. Silverman,
+\emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, New York, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{DOI 10.1007/978-0-387-09494-6}.
+
+\end{thebibliography}
+\end{document}

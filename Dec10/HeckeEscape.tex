@@ -1,0 +1,731 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{When Hecke Correspondences Annihilate Divisors}
+\newcommand{\PaperShortTitle}{Hecke Annihilators of Divisors}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We determine the annihilator of every finitely supported signed non-CM
+divisor on \(X_1(N)\) under cyclic prime-to-level Hecke correspondences
+and diamond operators. In each degree the diamond coefficient must
+vanish on every character that occurs in the divisor. An
+extremal path in a product of local lattice trees isolates one source
+fiber. For a closed point, its diamond stabilizer determines the
+annihilator even when its geometric \(j\)-invariants repeat. The
+stabilizer quotient also sharpens the pole-degree bound for principal
+Hecke images.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Hecke images of marked points can meet in the same \(j\)-fiber.
+An extremal target removes cancellations between source fibers.
+Within its unique source fiber, the diamond action gives the exact
+remaining condition. For an integral noncuspidal, non-CM divisor
+\(D\) and a closed point \(x\) of the same locus with diamond
+stabilizer \(H_x\), we prove
+\[
+ \begin{gathered}
+ \operatorname{Ann}(D)=I_D[T_p:p\nmid N],\qquad
+ I_D=\{u\in\Z[\Delta]:uD=0\},\\
+ I_{D_x}=\ker\bigl(\Z[\Delta]\to\Z[\Delta/H_x]\bigr),
+ \end{gathered}
+\]
+where \(\Delta=(\Z/N\Z)^\times/\{\pm1\}\) and the annihilator uses
+only good Hecke operators.
+
+The lattice trees and Hecke correspondences are standard
+\cite{diamond,serre,silverman}. Derickx, Kamienny, Stein and Stoll
+use selected Hecke--diamond operators on the Jacobian and gonality
+to exclude low-degree points \cite[Proposition~7.1]{dkss}. The
+formulas here concern geometric divisors, in every good degree.
+They give an exact nonvanishing test and permit quotient weights
+in the resulting gonality bound.
+
+\section{Cyclic correspondences on marked fibers}\label{sec:lattices}
+
+Fix \(N\ge5\) and \(X=X_1(N)_{\Q}\). All geometric points are
+taken in characteristic zero. For \(P\) of exact order \(N\) and
+\((a,N)=1\), define the diamond and cyclic correspondence by
+\begin{equation}\label{eq:hecke}
+ \langle u\rangle[(E,P)]=[(E,uP)],\qquad
+ T_a[(E,P)]=\sum_{\substack{C\subseteq E\text{ cyclic}\\|C|=a}}
+                  [(E/C,\overline P)] .
+\end{equation}
+Use \(T_1=1\). Both maps of the compactified correspondence take
+cusps to cusps \cite{diamond}. Write \(\mathcal M_j\) for the free
+\(\Z\)-module on the marked geometric points over a non-CM \(j\).
+Each diamond orbit in this fiber is free:
+\[
+ \operatorname{Aut}(E)=\{\pm1\},\qquad
+ [(E,uP)]=[(E,P)] \iff uP=\pm P \iff u=\pm1\bmod N .
+\]
+A fiber can contain several such orbits. Quotients of degree prime to
+\(N\) transport the whole fiber \(\Delta\)-equivariantly
+(\cref{fig:transport}), so \(T_a\langle u\rangle=\langle u\rangle T_a\).
+Isogenies preserve the non-CM condition
+\(\operatorname{End}^0(E):=\operatorname{End}(E)\otimes_\Z\Q=\Q\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ E_x[N]_{\mathrm{exact}}
+   \arrow[r,"\phi|_{E_x[N]}","\sim"']
+   \arrow[d]
+   \arrow[loop left,"\cdot\widetilde u"]
+ & E_z[N]_{\mathrm{exact}}
+   \arrow[d]
+   \arrow[loop right,"\cdot\widetilde u"]
+ \\
+ \mathcal M_x
+   \arrow[r,"U_{xz}"',"\sim"]
+ & \mathcal M_z
+\end{tikzcd}
+\caption{An isogeny \(\phi\) of degree prime to \(N\) gives a
+bijection on points of exact order \(N\). Passing to classes
+modulo sign and extending linearly gives \(U_{xz}\).
+The class of \(\widetilde u\) acts by a diamond.}
+\label{fig:transport}
+\end{figure}
+
+\begin{lemma}[Cyclic branches]\label{lem:branches}
+The unmarked vertices of a prime-to-\(N\) non-CM isogeny class
+form a restricted product of \((p+1)\)-regular lattice trees
+\(\mathcal T_p\), \(p\nmid N\). For \(x,z\) in this product,
+the number of branches of \(T_a\) from \(x\) to \(z\) is
+\[
+ \begin{cases}
+ 1,& d_p(x_p,z_p)=v_p(a)\text{ for all }p\nmid N,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+The unique branch, when it exists, has transport \(U_{xz}\).
+\end{lemma}
+\begin{proof}
+Choose a complex base lattice \(L_0\) and put \(V=\Q L_0\).
+Commensurability gives the full lattices in \(V\).
+A complex isomorphism between them is multiplication by a
+scalar \(c\) with \(cV=V\). After clearing denominators,
+\[
+ mc L_0\subseteq L_0
+ \ \Longrightarrow\ mc\in\operatorname{End}(\C/L_0)=\Z
+ \ \Longrightarrow\ c\in\Q^\times .
+\]
+Conversely a rational homothety gives an isomorphism.
+
+At \(p\), write \(L_{0,p}=L_0\otimes\Z_p\). Local homothety
+classes form the tree for \(\operatorname{PGL}_2(\Q_p)\)
+\cite[Chapter~II]{serre}. Adjacent representatives have index
+\(p\); the \(p+1\) neighbors correspond to lines modulo \(p\).
+
+
+For surjectivity of localization, choose lattice representatives
+\(L_p=L_{0,p}\) at almost every prime and an integer \(m>0\)
+with \(mL_{0,p}\subseteq L_p\subseteq m^{-1}L_{0,p}\) at every
+prime. A global lattice is obtained by taking the inverse image
+under
+\[
+ m^{-1}L_0\twoheadrightarrow m^{-1}L_0/mL_0
+   \ \simeq\
+  \bigoplus_{p\mid m} m^{-1}L_{0,p}/mL_{0,p}
+\]
+of \(\bigoplus_{p\mid m} L_p/mL_{0,p}\). For injectivity,
+\(L'_p=p^{b_p}L_p\) for all \(p\) implies
+\(L'=(\prod_p p^{b_p})L\), since a global lattice is the
+intersection of its local lattices in \(V\). The product is finite.
+
+For a source lattice \(L\) and a local target at distance \(e\),
+a common rescaling of the target shifts both elementary
+exponents by the same integer. Exactly one representative
+has relative exponents \((-e,0)\). It is a superlattice with
+cyclic quotient of order \(p^e\). Conversely such a quotient
+forces \((-e,0)\). Thus the local representatives glue to one
+global superlattice with cyclic quotient of order \(a\) precisely
+when \(e=v_p(a)\) at all primes. In particular the coordinates at
+\(p\mid N\) stay fixed, and every tuple with those coordinates fixed
+is reached by a prime-to-\(N\) cyclic quotient. This proves the
+branch count. The quotient identifies \(N\)-torsion, and a target
+identification is unique up to sign by the non-CM hypothesis.
+\end{proof}
+
+
+\section{The geometric annihilator}\label{sec:ann}
+
+Let \(\mathcal D\) be the space of finitely supported complex
+divisors away from the cusps and CM locus. For a character
+\(\chi:\Delta\to\C^\times\) and \(u_a=\sum_u c_{a,u}u\), write
+\[
+ \begin{gathered}
+ e_\chi=\frac1{|\Delta|}\sum_{u\in\Delta}
+          \chi(u)^{-1}\langle u\rangle,\qquad
+ u_a(\chi)=\sum_u c_{a,u}\chi(u),\\
+ D_\chi=e_\chi D,\qquad S(D)=\{\chi:D_\chi\ne0\}.
+ \end{gathered}
+\]
+Character orthogonality gives
+\(\sum_\chi e_\chi=1\), \(e_\chi e_\psi=\delta_{\chi,\psi}e_\chi\)
+and \(\langle u\rangle e_\chi=\chi(u)e_\chi\).
+Also \(e_\chi T_a=T_a e_\chi\).
+
+\begin{theorem}[Degree-by-degree annihilation]\label{thm:ann}
+For \(D\in\mathcal D\) and any finite sum
+\(\Theta=\sum_{(a,N)=1}u_aT_a\), \(u_a\in\C[\Delta]\),
+\[
+ \Theta D=0\quad\Longleftrightarrow\quad
+ (\forall a)(\forall\chi\in S(D))\ u_a(\chi)=0
+ \quad\Longleftrightarrow\quad (\forall a)\ u_aD=0 .
+\]
+\end{theorem}
+\begin{proof}
+The second equivalence follows from character orthogonality.
+For the first, \(e_\chi\Theta D=\sum_a u_a(\chi)T_aD_\chi\).
+It suffices to show this sum is nonzero when \(D_\chi\ne0\) and
+some \(u_a(\chi)\ne0\).
+
+Restrict to a prime-to-\(N\) class where \(D_\chi\ne0\).
+Let \(\mathcal S\) be its supported vertices and let
+\(\mathcal A=\{a:u_a(\chi)\ne0\}\).
+Take the finite set of primes dividing any degree in \(\mathcal A\)
+or indexing coordinates of \(\mathcal S\) that differ from the base
+vertex. Fix a ray \((r_j)\) in each tree. The height
+\(h_p(v)=\lim_j(d_p(v,r_j)-j)\) is well-defined: the expression
+is constant past the junction with the ray. At each vertex
+exactly one edge decreases \(h_p\), toward the end of that ray.
+All other edges increase it, by \(1\).
+
+For weights \(w_p>0\), put \(h(v)=\sum_p w_p h_p(v_p)\) and
+\(L(a)=\sum_p w_p v_p(a)\). Distinct \(a\in\mathcal A\) have distinct
+valuation vectors, so avoiding finitely many hyperplanes makes
+\(L\) injective on \(\mathcal A\). Choose
+\(x\in\argmax_{\mathcal S}h\) and \(a_*\in\argmax_{\mathcal A}L\).
+The empty product has one vertex and only degree \(1\).
+Take \(z_p\) at the end of \(v_p(a_*)\) increasing steps
+from \(x_p\) (\cref{fig:tree}).
+
+If \((x',a')\in\mathcal S\times\mathcal A\) contributes to \(z\),
+\cref{lem:branches} gives \(h_p(z_p)-h_p(x'_p)\le v_p(a')\).
+Thus all inequalities are tight in
+\begin{equation}\label{eq:extremal}
+ h(z)\le h(x')+L(a')\le h(x)+L(a_*)=h(z).
+\end{equation}
+Injectivity gives \(a'=a_*\); positivity of the weights gives
+equality in every local inequality. Every edge of the local path
+therefore increases height. Reversing it follows the unique
+decreasing edges from \(z_p\), so \(x'_p=x_p\) at all primes.
+Consequently the entire fiber coefficient is
+\[
+ (e_\chi\Theta D)_z=
+ \sum_{\substack{x'\in\mathcal S,\ a'\in\mathcal A\\
+                  d_p(x'_p,z_p)=v_p(a')\ \forall p}}
+ u_{a'}(\chi)\,U_{x'z}(D_\chi)_{x'}
+ =u_{a_*}(\chi)\,U_{xz}(D_\chi)_x\ne0 .
+\]
+The last inequality holds since \(U_{xz}\) is a bijection on the
+marked fiber, including all its diamond orbits.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+                     vertex/.style={circle,draw,minimum size=3.2mm,inner sep=0pt},
+                     shown/.style={vertex,minimum size=5mm}]
+\node[vertex] (l) at (0,0) {};
+\node[shown] (x) at (1.2,0) {\(x_p\)};
+\node[vertex] (m) at (2.5,0.42) {};
+\node[vertex] (n) at (3.65,0.83) {};
+\node[shown,fill=black!12] (z) at (4.85,1.30) {\(z_p\)};
+\node[vertex] (a) at (2.5,-0.54) {};
+\node[vertex] (b) at (3.65,-0.15) {};
+\node[vertex] (c) at (4.85,0.17) {};
+\draw[->,dashed] (l) -- (-0.80,0) node[left,font=\small]{to the end};
+\draw (l)--(x) (x)--(a) (m)--(b) (n)--(c);
+\draw[semithick,->] (x)--(m);
+\draw[semithick,->] (m)--(n);
+\draw[semithick,->] (n)--(z);
+\node[font=\small] at (3.65,1.43) {\(v_p(a_*)=3\)};
+\end{tikzpicture}
+\caption{The increasing path is recovered from its target and
+its length by taking the decreasing edge at each step.}
+\label{fig:tree}
+\end{figure}
+
+\begin{corollary}[Integral annihilator]\label{cor:ideal}
+The good Hecke--diamond algebra on geometric divisors is
+\(\Z[\Delta][T_p:p\nmid N]\). For integral \(D\) its annihilator
+is \(I_D[T_p:p\nmid N]\). A singleton, or any nonzero divisor
+with distinct \(j\)-invariants in its support, has zero annihilator.
+\end{corollary}
+\begin{proof}
+Freeness gives \(e_\chi[y]\ne0\) for every \(\chi\). If one fiber
+of \(D\) is a nonzero multiple of \([y]\), then all characters
+occur. By \cref{thm:ann}, the \(T_a\) are linearly independent
+over \(\Z[\Delta]\).
+
+For \((a,b)=1\), primary decomposition identifies successive
+cyclic quotients of orders \(a,b\) with a single cyclic quotient of
+order \(ab\). At \(p\nmid N\), the nested superlattices of \cref{lem:branches} realize the transport for \(T_{p^r}\).
+The last \(p\)-step extends the path, or reverses its last edge by
+a dual isogeny (\cref{fig:reversal}). For a fixed shortened path, the
+number of choices of the reversed edge is \(p+1\) for \(r=1\)
+and \(p\) for \(r\ge2\), excluding the preceding edge. Hence
+\[
+ T_aT_b=T_{ab}\ \ ((a,b)=1),\qquad
+ T_pT_{p^r}=T_{p^{r+1}}+
+ \begin{cases}
+  (p+1)\langle p\rangle T_1,&r=1,\\
+  p\langle p\rangle T_{p^{r-1}},&r\ge2 .
+ \end{cases}
+\]
+In particular \(T_{p^r}=T_p^r+\sum_{i<r} b_i T_p^i\) with
+\(b_i\in\Z[\Delta]\). The monic triangular change of basis
+and its inverse preserve the condition that all coefficients
+belong to \(I_D\). Independence of the \(T_a\) now gives the
+polynomial algebra, and \cref{thm:ann} gives its stated ideal.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ (E_0,P_0) \arrow[r,"r-1\text{ steps}"]
+ & (E,P) \arrow[r,"\phi"]
+   \arrow[rr,bend right=23,"{[p]}"']
+ & (E',\phi P) \arrow[r,"\widehat\phi"]
+ & (E,pP).
+\end{tikzcd}
+\caption{One reversal shortens the unmarked path to length \(r-1\).
+The marked path acquires \(\langle p\rangle\) since
+\(\widehat\phi\phi=[p]\).}
+\label{fig:reversal}
+\end{figure}
+
+\begin{proposition}[Absolute mass of the image]\label{prop:mass}
+Use the weights, degree \(a_*\), and one isogeny class from the proof
+of \cref{thm:ann}. Let \(M_\chi\) be the set of maximum-height
+vertices of \(\mathcal S\). For the coefficient norm \(\|\cdot\|_1\),
+\[
+ \|\Theta D\|_1\ge
+ a_*\,|u_{a_*}(\chi)|\sum_{x\in M_\chi}\|(D_\chi)_x\|_1 .
+\]
+\end{proposition}
+\begin{proof}
+For \(x\in M_\chi\) let \(Z_x\) be its product targets at the
+prescribed increasing lengths. Then
+\[
+ \begin{gathered}
+ |Z_x|=\prod_p p^{v_p(a_*)}=a_*,\quad
+ Z_x\cap Z_{x'}=\varnothing\ (x\ne x'),\\
+ \|(e_\chi\Theta D)_z\|_1
+   =|u_{a_*}(\chi)|\|(D_\chi)_x\|_1\quad(z\in Z_x).
+ \end{gathered}
+\]
+The count uses \(p\) increasing edges at every local vertex
+and unique paths. The disjointness and image formula follow from
+\cref{eq:extremal}, which recovers \(x\). Since the diamonds
+permute the basis, \(\|e_\chi V\|_1\le\|V\|_1\) for every
+divisor \(V\). Apply this to \(\Theta D\) and sum over the disjoint
+sets \(Z_x\).
+\end{proof}
+
+\begin{proposition}[Squareclass separation]\label{prop:squares}
+Suppose the \(j\)-invariants of \(D\) lie in a finite Galois
+orbit \(\Omega\) of odd size in characteristic zero.
+For \(s\in\Q_{>0}^\times/
+(\Q_{>0}^\times)^2\), let \(\Theta_s\) be the sum of the terms
+with degree in \(s\). Then \(\|\Theta D\|_1=\sum_s\|\Theta_sD\|_1\).
+\end{proposition}
+\begin{proof}
+For isogenous \(x,y\), write \(s(x,y)\) for the squareclass of
+any isogeny degree. If \(\phi,\psi:E_x\to E_y\) are isogenies,
+composition with the dual of \(\psi\) embeds the rational
+homomorphism space into \(\operatorname{End}^0(E_x)=\Q\).
+Hence \(m\phi=n\psi\) for nonzero integers \(m,n\) and
+\(m^2\deg\phi=n^2\deg\psi\). Composition and Galois conjugation give
+\[
+ s(x,z)=s(x,y)s(y,z),\qquad s(\sigma x,\sigma y)=s(x,y).
+\]
+For an isogeny-class intersection \(\Omega_0\subseteq\Omega\),
+its Galois stabilizer \(G_0\) acts transitively, and
+\(|\Omega_0|\mid|\Omega|\) because Galois permutes the
+intersections transitively. Fix \(x_0\in\Omega_0\) and put
+\(f(x)=s(x_0,x)\). For \(\sigma\in G_0\),
+\[
+ f(\sigma x)=f(\sigma x_0)f(x),\qquad
+ G_0\to f(\Omega_0),\ \sigma\mapsto f(\sigma x_0).
+\]
+The map is a surjective homomorphism, by this identity and
+transitivity. The same identity bijects the fibers of \(f\).
+Thus \(|f(\Omega_0)|\mid|\Omega_0|\), whereas \(f(\Omega_0)\)
+is a finite group of exponent two. Hence \(f=1\) and \(s(x,y)=1\)
+on \(\Omega_0\).
+
+If degrees \(a,b\) from sources \(x,y\in\Omega\) reach a common
+target, composing with the second dual isogeny gives
+\(s(x,y)=[ab]=1\). Diamonds leave \(j\) fixed, so distinct
+squareclasses have disjoint output supports. Their norms add.
+\end{proof}
+
+\section{Closed points with repeated \texorpdfstring{\(j\)}{j}-invariants}
+\label{sec:closed}
+
+For a number field \(F\), let \(x\) be a noncuspidal non-CM closed
+point of \(X_F\). For any geometric point \(y\) above \(x\), put
+\[
+ D_x=\sum_{z\in G_Fy}[z],\qquad
+ G_F=\operatorname{Gal}(\overline F/F),\qquad
+ H_x=\{u\in\Delta:\langle u\rangle D_x=D_x\}.
+\]
+For \(H\le\Delta\) write
+\(\pi_H:\Z[\Delta]\to\Z[\Delta/H]\) for the quotient map.
+
+\begin{theorem}[Closed-point criterion]\label{thm:closed}
+The character support and annihilator of \(D_x\) satisfy
+\[
+ S(D_x)=\{\chi:\chi|_{H_x}=1\},\qquad
+ \Theta D_x=0\iff(\forall a)\ \pi_{H_x}(u_a)=0 .
+\]
+Moreover \(|H_x|\mid[\kappa(x):F(j(x))]\), and \(H_x\) acts
+faithfully by \(F(j(x))\)-automorphisms of \(\kappa(x)\).
+\end{theorem}
+\begin{proof}
+For each \(y\) in the support, the free diamond orbit
+\(\Delta y\) intersects that support in \(H_xy\):
+\[
+ uy\in G_Fy\iff G_Fuy=G_Fy
+       \iff u(G_Fy)=G_Fy\iff u\in H_x .
+\]
+The middle equivalence uses that diamonds are defined over \(F\).
+On this orbit the projected divisor is
+\[
+ e_\chi\sum_{u\in H_x}[uy]
+  =e_\chi[y]\sum_{u\in H_x}\chi(u)
+  =\begin{cases}
+    |H_x|e_\chi[y],&\chi|_{H_x}=1,\\
+    0,&\chi|_{H_x}\ne1.
+   \end{cases}
+\]
+Freeness gives \(e_\chi[y]\ne0\). Different diamond orbits are
+independent summands even within one \(j\)-fiber. Character
+inversion on \(\Delta/H_x\), followed by \cref{thm:ann}, gives
+the coefficient criterion.
+
+The fiber of \(x\) over a chosen \(j(y)\) has
+\([\kappa(x):F(j(x))]\) points by separability. The group \(H_x\)
+permutes them freely and preserves \(x\) as an \(F(j(x))\)-scheme.
+Pullback by inverse diamonds gives a group action on \(\kappa(x)\).
+Its kernel fixes the geometric points and is trivial by freeness.
+\end{proof}
+
+\begin{example}[Two geometric points above one \(j\)-invariant]
+\label{ex:five}
+Take \(E:y^2+y=x^3-x^2\) and \(P=(0,0)\). The tangent \(y=0\)
+gives \(2P=(1,-1)\). The chord \(y=-x\) has intersection
+polynomial \(x(x-1)^2\), so \(P+2P+2P=0\).
+The model gives \(c_4=16,\ \Delta_E=-11,\ j(E)=-4096/11\);
+the nonintegral \(j\) excludes CM \cite[Chapter~II]{silverman}.
+For \(\phi:E\to E'=E/\langle P\rangle\), the Weil pairing gives
+\[
+  \ker\widehat\phi=\phi(E[5])
+       \simeq E[5]/\langle P\rangle
+       \xrightarrow[\sim]{\ Q\mapsto e_5(P,Q)\ }\mu_5.
+\]
+Indeed \(\phi\) has kernel \(\langle P\rangle\) and
+\(\widehat\phi\phi=[5]\). The pairing with \(P\) is surjective
+by nondegeneracy, with kernel \(\langle P\rangle\).
+Its Galois equivariance follows from \(P\in E(\Q)\).
+Thus marking by a nonzero point in this kernel gives a degree-two
+closed point of \(X_1(5)\), since the cyclotomic action on
+\(\mu_5\setminus\{1\}\) is transitive, with two classes modulo
+inversion. Both classes lie over the rational \(j(E')\).
+\Cref{fig:five,tab:five} show the resulting diamond action and
+annihilator.
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \{\zeta,\zeta^{-1}\} \arrow[r,"\eta\mapsto\eta^2"]
+   \arrow[d,"\text{marking modulo sign}"']
+ & \{\zeta^2,\zeta^{-2}\} \arrow[d,"\text{marking modulo sign}"]\\
+ y \arrow[r,"\langle2\rangle"] \arrow[dr,"j"']
+ & y' \arrow[d,"j"]\\
+ & j(E')
+\end{tikzcd}
+\caption{In \cref{ex:five}, \(\zeta\) is a primitive fifth root
+of unity. The two marked classes are conjugate and share one
+\(j\)-value. Squaring in \(\mu_5\) induces the diamond
+\(\delta=\langle2\rangle\) that exchanges them, so \(H_x=\Delta\).}
+\label{fig:five}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Divisor & Occurring characters & Coefficient ideal \(I_D\)\\
+\midrule
+\([y]\) & \(1,\varepsilon\) & \(0\)\\
+\([y]+[y']\) & \(1\) & \((1-\delta)\)\\
+\([y]-[y']\) & \(\varepsilon\) & \((1+\delta)\)\\
+\bottomrule
+\end{tabular}
+\caption{Here \(\varepsilon(\delta)=-1\). The symmetric and
+antisymmetric divisors on the same marked fiber have different
+annihilator ideals in \(\Z[\Delta]\).}
+\label{tab:five}
+\end{table}
+
+\section{Degree bounds for principal images}\label{sec:gon}
+
+Counting generators in \((\Z/p^r\Z)^2\) gives the degree
+\[
+ \lambda(p^r)=\frac{p^{2r}-p^{2r-2}}{p^r-p^{r-1}}
+             =p^{r-1}(p+1),\qquad
+ \lambda(a)=\prod_{p^r\parallel a}\lambda(p^r).
+\]
+This is the degree of the source map of \(T_a\); local choices are
+independent across primes. On geometric divisors \(T_a\) therefore
+multiplies degree by \(\lambda(a)\), with ramification multiplicities
+at cusps. If \(H\) fixes \(D\), it also fixes each \(T_aD\). Hence
+coefficients in the same coset act together, as in
+\cref{fig:weights}, and the triangle inequality gives
+\begin{equation}\label{eq:weight}
+ \begin{gathered}
+ \|\Theta D\|_1\le\|D\|_1w_H(\Theta),\qquad
+ w_H(\Theta)=\sum_a\lambda(a)\|\pi_H(u_a)\|_1,\\
+ \|\pi_H(u_a)\|_1=
+ \sum_{\delta H\in\Delta/H}\left|\sum_{h\in H}c_{a,\delta h}\right|.
+ \end{gathered}
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \Z[\Delta]\arrow[r,"\pi_H"]\arrow[dr,"u\mapsto uT_aD"']
+ & \Z[\Delta/H]\arrow[d,"{\delta H\mapsto\langle\delta\rangle T_aD}"]\\
+ & \mathcal D
+\end{tikzcd}
+\caption{For \(H\)-invariant \(D\), the action factors through the
+coset sums. For instance at \(N=13\), with \(H=\{1,h\}\)
+and \(\delta\notin H\), the coefficient \(1-h+\delta\) has norm
+three and quotient \(\delta H\) of norm one.}
+\label{fig:weights}
+\end{figure}
+
+Let \(J_X\) be the Jacobian, \(c\) an \(F\)-rational cusp, and
+\(g_F=\operatorname{gon}_F X\) the minimum degree of a
+nonconstant \(F\)-rational function.
+
+\begin{proposition}[Gonality with a diamond stabilizer]\label{prop:gon}
+For \(D_x\) as in \cref{thm:closed}, write \(d=\deg D_x\)
+and \(H=H_x\). Let \(\Theta\) be integral. If some
+\(\pi_H(u_a)\ne0\) and \(\Theta[D_x-dc]=0\) in \(J_X(F)\), then
+\[
+ 2g_F\le d\bigl(w_H(\Theta)+\|\Theta c\|_1\bigr).
+\]
+If \(\Theta c\) is principal, then \(2g_F\le d\,w_H(\Theta)\).
+\end{proposition}
+\begin{proof}
+For \(B=\Theta(D_x-dc)\), \cref{thm:closed} and the disjoint
+cuspidal and noncuspidal supports give \(B\ne0\).
+The zero class \([B]\) gives \(B=\operatorname{div}(f)\) over
+a finite Galois extension \(K/F\). The descent step is
+\[
+ \frac{\sigma(f)}{f}\in K^\times
+ \ \overset{\text{Hilbert 90}}{\Longrightarrow}\
+ \frac{\sigma(f)}{f}=\frac{\sigma(c_0)}{c_0}
+ \ \Longrightarrow\ f/c_0\in F(X),\qquad c_0\in K^\times.
+\]
+The quotients are constants since their divisors vanish on a
+proper geometrically connected curve; they form a cocycle.
+Then
+\[
+ 2g_F\le 2\deg(f/c_0)=\|B\|_1
+   =\|\Theta D_x\|_1+d\|\Theta c\|_1
+   \le d\bigl(w_H(\Theta)+\|\Theta c\|_1\bigr).
+\]
+The first equality uses equal positive and negative mass of a
+degree-zero principal divisor. When \(\Theta c\) is principal,
+apply the same argument to \(B+d\Theta c=\Theta D_x\ne0\).
+\end{proof}
+
+
+The same argument applies to an integral \(F\)-rational
+divisor \(D\) fixed by \(H\) with \(\Theta[D-(\deg D)c]=0\)
+and \(\Theta c\) principal. If some \(u_a(\chi)\ne0\) for
+\(\chi\in S(D)\), then \cref{thm:ann,eq:weight} give
+\(2g_F\le\|D\|_1w_H(\Theta)\).
+
+A sufficient exclusion for degree \(d\) and stabilizer \(H\)
+is an operator killing \(J_X(F)\) with some \(\pi_H(u_a)\ne0\)
+and \(d(w_H(\Theta)+\|\Theta c\|_1)<2g_F\).
+For a degree-only test, check all \(H\) with \(|H|\mid d\).
+When \(H=1\), the search space is finite:
+\[
+ c_{a,u}\ne0\ \Longrightarrow\
+ a\le\lambda(a)<2g_F/d,\qquad
+ |c_{a,u}|<2g_F/(d\lambda(a)).
+\]
+For general \(H\), the quotient weight bounds the projected arrays.
+The Jacobian condition is a separate test on the operator itself.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{dkss}
+M.~Derickx, S.~Kamienny, W.~Stein and M.~Stoll,
+Torsion points on elliptic curves over number fields of small degree,
+\emph{Algebra Number Theory} \textbf{17} (2023), no.~2, 267--308.
+\href{https://doi.org/10.2140/ant.2023.17.267}{DOI}.
+
+\bibitem{diamond}
+F.~Diamond and J.~Shurman,
+\emph{A First Course in Modular Forms},
+Graduate Texts in Mathematics, vol.~228, Springer, New York, 2005.
+\href{https://doi.org/10.1007/978-0-387-27226-9}{DOI}.
+
+\bibitem{serre}
+J.-P.~Serre,
+\emph{Trees}, Springer, Berlin, 1980.
+
+\bibitem{silverman}
+J.~H.~Silverman,
+\emph{Advanced Topics in the Arithmetic of Elliptic Curves},
+Graduate Texts in Mathematics, vol.~151, Springer, New York, 1994.
+
+\end{thebibliography}
+
+\end{document}

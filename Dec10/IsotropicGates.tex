@@ -1,0 +1,489 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Isotropic Relations and the Cost of Realizing Isometries}
+\newcommand{\PaperShortTitle}{Isotropic relations and isometries}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+An isotropic line defines a relation by restricting inputs to its perpendicular and allowing translation along the line. Such relations generate the identity and every self-dual relation with nonzero kernel for alternating spaces and, in characteristic different from two, symmetric spaces. For a finite abelian group of exponent \(d\) with a perfect alternating pairing, or of odd order with a perfect symmetric pairing, a hyperbolic plane of order \(d^2\) realizes every isometry. This order is minimal for a self-dual auxiliary boundary.
+\end{abstract}
+\maketitle
+\section{Introduction}
+Linear canonical relations give composition and isotropic reduction
+\cite[Sections~2--3]{weinstein}. Comfort and Kissinger present the
+category of Lagrangian relations using linear relations and
+symplectic maps \cite[Theorem~3.1]{comfortkissinger}. Comfort obtains
+coisotropic subspaces as images of Lagrangian isometries
+\cite[Theorem~4.2]{comfort}. We fix one paired space \(V\) and
+generate using the endorelations obtained by reduction along \(A\)
+followed by its transpose. The classical isometry generators are
+reflections and transvections \cite{milnor,taylor}. We realize them
+in three quotient moves and determine the resulting submonoid
+(\cref{fig:triangle}). For finite abelian groups we compute the
+incidence loss per composition and the least auxiliary order for
+every isometry with returned constraint. Modular Clifford
+operations involve the same alternating pairings \cite{hostens}.
+Here the operators act on counting functions on \(V\).
+
+\section{Reduction and composition}
+Let $(V,b)$ be finite dimensional over a field $k$, with $b$ nondegenerate and alternating or symmetric, the latter only if $\operatorname{char}k\ne2$. In the finite setting $V$ is finite abelian and $b:V^2\to\Q/\Z$ is perfect and symmetric or alternating. Put $A^\perp=\{x:b(x,A)=0\}$ and $Q_A=A^\perp/A$ when $A\subseteq A^\perp$.
+
+For the finite dual $A^\vee=\Hom(A,\Q/\Z)$, a character $\chi$ on $A$ extends to $A+\Z x$: if $m=\operatorname{ord}(x+A)$, choose $mt=\chi(mx)$ and set $\widetilde\chi(a+jx)=\chi(a)+jt$. Thus restriction $V^\vee\to A^\vee$ is onto. Perfection and cyclic decomposition give
+\[
+ \ker(V\to A^\vee)=A^\perp,\quad |A^\vee|=|A|,\quad
+ |A^\perp||A|=|V|,\quad (A^\perp)^\perp=A.
+\]
+Over a field these are the corresponding duality and dimension identities. In either case $(A+B)^\perp=A^\perp\cap B^\perp$ and $\operatorname{rad} Q_A=(A^\perp)^\perp/A=0$.
+
+\begin{definition}
+A relation is a subspace or subgroup of $V^-\oplus V$, with form $-b\oplus b$. Write
+\[
+ R^\dagger=\{(y,x):(x,y)\in R\},\qquad
+ SR=\{(x,z):\exists y,\ (x,y)\in R,\ (y,z)\in S\}.
+\]
+Self-duality means $R=R^\perp$. Its kernels are $R^{-1}(0)=\{x:(x,0)\in R\}$ and $R(0)=\{y:(0,y)\in R\}$. The gate of an isotropic $A$ is $G_A=\{(x,x+a):x\in A^\perp,\ a\in A\}$.
+\end{definition}
+
+\begin{theorem}\label{normal}
+A self-dual $R$ is determined by its isotropic kernels $A,B$ and an isometry $\phi:Q_A\to Q_B$. The kernels have equal dimension or order. Conversely these data define a self-dual $R=(A,B,\phi)$, with $R^\dagger R=G_A$ and $RR^\dagger=G_B$.
+\end{theorem}
+\begin{proof}
+Self-duality and $(x,0)\in R^\perp\iff x\in(\pi_1R)^\perp$ give
+\[
+ \pi_1R=A^\perp,\quad \pi_2R=B^\perp,\quad
+ \pi_2(\pi_1^{-1}(x))=y+B\quad((x,y)\in R).
+\]
+The projections and their quotient maps are shown in \cref{fig:quotient}.
+The two kernels are isotropic. Adding $(a,0)$ leaves $y+B$ unchanged, so $\phi([x]_A)=[y]_B$ is well defined and onto. If $y\in B$, subtract $(0,y)$ to get $x\in A$. From $(x,y),(x',y')\in R$ follows $b(x,x')=b(y,y')$. The isometric quotients have dimensions $\dim V-2\dim A,\dim V-2\dim B$, or orders $|V|/|A|^2,|V|/|B|^2$.
+
+Conversely lift the graph. It is isotropic with first projection onto $A^\perp$ and kernel $B$. Its dimension is $\dim A^\perp+\dim B=\dim V$, or order $|A^\perp||B|=|V|$, so it equals its perpendicular. Two inputs share an output precisely when their classes agree in $Q_A$. This gives $R^\dagger R=G_A$, and transpose gives $RR^\dagger=G_B$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ A^\perp \arrow[d,two heads] & R \arrow[l,two heads,"\pi_1"'] \arrow[r,two heads,"\pi_2"]\arrow[d] & B^\perp \arrow[d,two heads]\\
+ Q_A \arrow[r,"\phi"',"\sim"] & Q_B \arrow[r,equal] & Q_B
+\end{tikzcd}
+\caption{Projection to the input and output quotient classes of a self-dual relation.}\label{fig:quotient}
+\end{figure}
+
+\begin{theorem}\label{compose}
+For $R=(A,B,\phi)$ and $S=(C,D,\psi)$, $SR$ is self-dual with kernels $A',B'$ satisfying
+\begin{equation}\label{growth}
+ A'/A\simeq(C\cap B^\perp)/(C\cap B),\qquad
+ B'/D\simeq(B\cap C^\perp)/(B\cap C).
+\end{equation}
+Over a field, $\dim A'=\dim A+\dim C-\dim(B\cap C)-\rank(b|_{B\times C})$.
+\end{theorem}
+\begin{proof}
+In \cref{fig:pullback}, the middle difference has image $B^\perp+C^\perp=(B\cap C)^\perp$. Put $K=\ker\Delta$. Forgetting the shared middle coordinate maps $K$ onto $SR$ with kernel the indicated $B\cap C$. These two maps give
+\[
+\begin{aligned}
+ |SR|&=\frac{|V|^2}{|(B\cap C)^\perp|\,|B\cap C|}=|V|,\\
+ \dim SR&=2\dim V-(\dim V-\dim(B\cap C))-\dim(B\cap C)=\dim V
+\end{aligned}
+\]
+in the respective settings. The middle pairings cancel: $b(x,x')=b(y,y')=b(z,z')$, proving isotropy and hence self-duality. For $x\in A^\perp$,
+\[
+ x\in A'\iff \phi([x]_A)\in
+ \im(C\cap B^\perp\longrightarrow Q_B),\qquad
+ \ker(C\cap B^\perp\longrightarrow Q_B)=C\cap B.
+\]
+Transposition gives the other kernel formula. The field rank term is the rank of $C\to B^*$ with kernel $C\cap B^\perp$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ B\cap C\arrow[r,hook,"{y\mapsto((0,y),(y,0))}"]&
+ K\arrow[r,two heads,"\text{forget }y"]\arrow[d,hook]& SR\\
+ &R\oplus S\arrow[r,two heads,"\Delta:\ y-y'"]&(B\cap C)^\perp
+\end{tikzcd}
+\caption{The composition pullback. Both kernel counts use the same intersection, once through its annihilator.}\label{fig:pullback}
+\end{figure}
+
+\begin{proposition}\label{prop:idempotent}
+Call $A,B$ adjacent if $A\cap B^\perp=A\cap B=B\cap A^\perp$. The idempotent self-dual relations are exactly $G_BG_A$ for adjacent $A,B$. Their quotient maps are $\tau_{AB}([x]_A)=[x+a]_B$, with $a\in A$ chosen so that $x+a\in B^\perp$. The self-adjoint idempotents are the $G_A$.
+\end{proposition}
+\begin{proof}
+Adjacency gives zero left and right radicals on the two quotients by $I=A\cap B$. The injections into opposite duals force equal orders or dimensions, hence a perfect pairing. The equation for $a$ is
+\[
+ b(a,-)|_B=-b(x,-)|_B,\qquad b(x,I)=0 .
+\]
+Its solutions form one $I$-coset; replacing $x$ by $x+a_0$ replaces $a$ by $a-a_0$. A common representative in $A^\perp\cap B^\perp$ proves $\tau_{BA}=\tau_{AB}^{-1}$ and preservation of pairings. The definition of $G_BG_A$ allows an arbitrary final addition in $B$, so its quotient is $\tau_{AB}$. By \eqref{growth}, $R^2=R$ implies adjacency and, on quotients,
+\[
+ \phi\tau_{BA}\phi=\phi\iff\phi=\tau_{AB}.
+\]
+Conversely adjacency gives unchanged kernels in \eqref{growth}, and this equality gives idempotence. Self-adjointness forces $A=B$.
+\end{proof}
+
+\begin{proposition}\label{absorb}
+$G_AG_BG_A=G_{A+(B\cap A^\perp)}$. Also $G_AG_B=G_BG_A$ precisely when $A\perp B$, in which case the product is $G_{A+B}$.
+\end{proposition}
+\begin{proof}
+The image of $A$ in $B^\vee$ (or $B^*$) is the annihilator of $B\cap A^\perp$ by duality. For $x\in A^\perp$, the first addition can enter $B^\perp$ exactly if $x\perp B\cap A^\perp$. The second addition must belong to $B\cap A^\perp$ for the last gate to accept it. Thus the domain is $(A+(B\cap A^\perp))^\perp$ and all differences in $A+(B\cap A^\perp)$ occur. Orthogonality gives the stated product directly. If the two products agree, their common isotropic output kernel contains $A+B$, giving orthogonality.
+\end{proof}
+
+\section{Transitions over fields}
+For $T\subseteq A\cap B$ isotropic, reduction in $T^\perp/T$ sends $A^\perp$ to $A^\perp/T$. The adjacency equalities descend and lift, and the representative $x+a$ computes both transports. This also applies to finite groups.
+
+\begin{lemma}\label{connect}
+Any two isotropic $a$-planes are joined in at most $2a$ adjacent moves.
+\end{lemma}
+\begin{proof}
+For $A\ne B$ choose $v\in B\setminus A$ and a hyperplane $T$ of $A$ with $A\cap B\subseteq T\subseteq A\cap v^\perp$. Then $C=T+kv$ is isotropic and $\dim(C\cap B)\ge\dim(A\cap B)+1$. In $T^\perp/T$ write $A/T=ku$, $C/T=k\bar v$. If $b(u,\bar v)\ne0$ they are adjacent. Otherwise choose $b(u,w)=b(\bar v,w)=1$ by nondegeneracy. In the symmetric case use $w'=w-b(w,w)u/2$, for which the two pairings stay $1$ and $b(w',w')=0$. In the alternating case use $w'=w$. Then $kw'$ joins both. Lift and repeat until the intersection dimension is $a$ (\cref{fig:adjpath}).
+\end{proof}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ A/T \arrow[rr,bend left=30,"{b(u,\bar v)\ne0}"]\arrow[dr,swap,"\text{otherwise}"]&&C/T\\
+ &kw'\arrow[ur]&
+\end{tikzcd}
+\caption{One or two adjacent moves increase the dimension of the intersection with $B$ after lifting by $T$.}\label{fig:adjpath}
+\end{figure}
+
+\begin{lemma}\label{reflect}
+For $A\ne0$, triangular loops at $A$ induce every isometry of $Q_A$ in at most $2\dim Q_A$ loops.
+\end{lemma}
+\begin{proof}
+Reduce by a hyperplane $T\subset A$. Write $A/T=ke$, choose $b(e,f_0)=1$, and put $f=f_0-b(f_0,f_0)e/2$ for a symmetric form or $f=f_0$ for an alternating form. Then $ke+kf$ is hyperbolic and its perpendicular $W$ identifies with $Q_A$.
+
+For the symmetric form take $v\in W$, $q(v)=b(v,v)/2\ne0$, and $c=e+v-q(v)f$. For the alternating form take $c=e+v+\lambda f$ with $\lambda\ne0$. The line $kc$ is isotropic; its pairings with $ke,kf$ are nonzero. Along $ke\to kf\to kc\to ke$, let $\ell=b(w,v)$ for $w\in W$. Each adjustment annuls the pairing with the next line:
+\begin{equation}\label{eq:loop}
+ \begin{aligned}
+ \text{symmetric:}\quad
+ w&\mapsto w\mapsto w-\ell f\mapsto w-\ell f-\ell c/q(v)
+ \equiv w-\ell v/q(v)\pmod{ke},\\
+ \text{alternating:}\quad
+ w&\mapsto w\mapsto w+\ell f\mapsto w+\ell f-\ell c/\lambda
+ \equiv w-\ell v/\lambda\pmod{ke}.
+ \end{aligned}
+\end{equation}
+The first map on $W$ negates $v$ and fixes $v^\perp\cap W$, hence is the reflection $r_v$. The second gives every transvection $T_{v,\alpha}(w)=w+\alpha b(w,v)v$ with $\alpha\ne0$.
+
+For a symmetric isometry $g$, choose $q(x)\ne0$ by polarization and put $y=gx$. When $y\ne x$, use
+\[
+ \begin{cases}
+ r_{y-x}(y)=x,&q(y-x)\ne0,\\
+ r_{y+x}(y)=-x,\quad r_x(-x)=x,&q(y-x)=0,\quad q(y+x)=4q(x).
+ \end{cases}
+\]
+Both identities follow from $b(y,y\pm x)=q(y\pm x)$. Induct on $x^\perp\cap W$ after fixing $x$.
+
+For an alternating form, if $b(u,z)\ne0$ then $T_{z-u,b(u,z)^{-1}}(u)=z$. Two nonzero vectors with zero mutual pairing can pass through a vector outside both orthogonal hyperplanes. Two proper hyperplanes do not exhaust the space: for distinct ones, sum a vector from each lying outside the other. Fix a hyperbolic pair $x,y$ with $b(x,y)=1$. Correct $gx$ to $x$ in at most two moves. The new image $y'$ has $b(x,y')=1$. For $y'\ne y$, use one move if $b(y',y)\ne0$, or pass via $y+x$ since $b(y',y+x)=-1$ and $b(y+x,y)=1$. These directions belong to $x^\perp$. Thus at most four moves fix the pair and induction proceeds on its perpendicular. Both inductions give at most $2\dim W$ generators. Lift the loops by preimages in $T^\perp$.
+\end{proof}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+\node (e) at (0,1.65) {$ke$}; \node (f) at (-2,0) {$kf$}; \node (c) at (2,0) {$kc$};
+\draw[->] (e) -- node[left] {$w$} (f);
+\draw[->] (f) -- node[below] {$w-b(w,v)f$} (c);
+\draw[->] (c) -- node[right] {$r_v(w)$} (e);
+\end{tikzpicture}
+\caption{The symmetric triangle. Each edge shows the output class in the quotient at its arrowhead.}\label{fig:triangle}
+\end{figure}
+
+\begin{theorem}
+The field gate monoid consists of the identity and all self-dual relations with nonzero kernel. Line gates suffice. A kernel of dimension $a>0$ and quotient of dimension $w$ require at most $1+2a+6w$ subspace gates.
+\end{theorem}
+\begin{proof}
+$G_0$ is the identity and \eqref{growth} preserves every earlier input kernel. For $(A,B,\phi)$, start with $G_A$. The adjacent path of \cref{connect} has quotient transport $\tau:Q_A\to Q_B$. Append the loops at $B$ for $\phi\tau^{-1}$. Adjacency preserves the kernel order or dimension by \eqref{growth}, and the final quotient map is $\phi$. This uses at most $1+2a+3(2w)$ gates. By \cref{absorb}, a basis of an isotropic plane gives its gate as the product of the mutually orthogonal line gates.
+\end{proof}
+
+\section{Exact incidence and transfer}
+For finite $V$, let $M_R(y,x)=1_{(x,y)\in R}$ on $\C^V$ with counting norm, and $U_R=M_R/\sqrt{|A||B|}$ for kernels $A,B$.
+
+\begin{theorem}\label{thm:incidence}
+For $R=(A,B,\phi)$ and $S=(C,D,\psi)$, put $\rho=[C:C\cap B^\perp]=[B:B\cap C^\perp]$. Then
+\[
+ M_SM_R=|B\cap C|M_{SR},\quad U_R^*U_R=U_{G_A},\quad
+ U_RU_R^*=U_{G_B},\quad U_SU_R=\rho^{-1}U_{SR}.
+\]
+Every nonzero singular value of $U_SU_R$ is $\rho^{-1}$.
+\end{theorem}
+\begin{proof}
+A witness $y$ for $(x,z)\in SR$ varies over $y+(B\cap C)$, giving the first equality. Apply it with the transpose and use \cref{normal} to get the two adjoint identities. Averaging over cosets gives
+\[
+ (U_{G_A}f)(x)=
+ \begin{cases}|A|^{-1}\sum_{a\in A} f(x+a),&x\in A^\perp,\\0,&x\notin A^\perp.\end{cases}
+\]
+This orthogonal projection makes $U_R$ a partial isometry. The pairing is perfect modulo the two radicals of $b|_{B\times C}$, so the indices in $\rho$ agree. By \eqref{growth}, normalization of the middle multiplicity gives $|B\cap C||A'|/(|A||C|)=\rho^{-1}$.
+\end{proof}
+
+\begin{corollary}\label{cor:transfer}
+For $L=L^\perp$ put $\xi_L=|L|^{-1/2}1_L$. The maximal squared norm transferred from $\xi_L$ to the subgroup $N=N^\perp$ by gate words with relational image $N$ is $[L:L\cap N]^{-2}$. The gate $G_N$ attains it.
+\end{corollary}
+\begin{proof}
+A single step gives $L'=(L\cap A^\perp)+A$. Its perpendicular is $(L+A)\cap A^\perp=L'$, since $A\subseteq A^\perp$ and $L=L^\perp$. Each output fiber from $L$ has order $|A\cap L|$ and $L\cap L'=L\cap A^\perp$. The paired quotients of $A,L$ by the two radicals give
+\[
+ U_{G_A}\xi_L=[A:A\cap L]^{-1}\xi_{L'}=[L:L\cap L']^{-1}\xi_{L'}.
+\]
+For subgroups $L_0,L_1,L_2$, put $J=L_0\cap L_1\cap L_2$. The map $(L_0\cap L_1)/J\hookrightarrow L_1/(L_1\cap L_2)$ gives
+\[
+[L_0:L_0\cap L_2]\le [L_0:J]\le
+[L_0:L_0\cap L_1][L_1:L_1\cap L_2].
+\]
+Thus the product of the step factors is at most $[L:L\cap N]^{-1}$. Taking $A=N$ gives $L'=N$ and attains it.
+\end{proof}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.75cm,y=.65cm,>=Stealth]
+ \foreach \x in {-1,0,1}{\foreach \y in {-1,0,1}{\fill[gray!65] (\x,\y) circle(1.2pt);}}
+ \draw[thick] (-1.25,0)--(1.25,0) node[right] {$L$};
+ \draw[dashed,thick] (0,-1.25)--(0,1.25) node[above] {$N$};
+ \fill (0,0) circle (2.4pt) node[below right] {$0$};
+ \node[align=left] at (5,0) {$\xi_L=3^{-1/2}1_L$\\[3pt] $U_{G_N}\xi_L=3^{-1}\xi_N$};
+\end{tikzpicture}
+\caption{Exact transfer in the alternating plane over $\F_3$. The gate accepts only the origin of $L$ and sends it to the three points of $N$.}\label{fig:transfer}
+\end{figure}
+In \cref{fig:transfer} the optimal squared norm is $1/9$.
+
+\section{Finite auxiliary plane}
+Let $d=\exp V$. In this section the group has an alternating pairing or an odd-order symmetric pairing. Write $[b(w,v)]_r=h\bmod r$ when $rv=0$ and $b(w,v)=h/r$. On the $p$-primary component $V_p$ of exponent $r=p^e$, abbreviate this residue by $B_r(w,v)$.
+
+\begin{lemma}\label{finitegen}
+Every isometry is a product of at most $2\sum_p\dim_{\F_p}(V_p/pV_p)$ generators on vectors $v$ of prime-power order $r$. For a symmetric pairing the generators are
+\[
+ w\mapsto w-2[b(w,v)]_r[b(v,v)]_r^{-1}v,\quad [b(v,v)]_r\in(\Z/r)^\times,
+\]
+and for an alternating pairing they are $w\mapsto w+\alpha[b(w,v)]_rv$, $\alpha\in(\Z/r)^\times$.
+\end{lemma}
+\begin{proof}
+The primary components are invariant and pair orthogonally since their orders are coprime. On one component, $\operatorname{ord}(u)=r$ implies that the character $b(u,-)$ has order $r$ by perfection, hence some $B_r(u,z)$ is a unit.
+
+For a symmetric form, the cross term $2B_r(u,z)$ shows one of $u,z,u+z$ has unit square. Call it $x$. Subtracting $B_r(w,x)B_r(x,x)^{-1}x$ gives the perpendicular complement of $\langle x\rangle$, which is perfect by the direct orthogonal sum. This is the odd-order decomposition \cite{wall}. The displayed reflection negates $\langle v\rangle$ and fixes its complement. For $y=gx$,
+\[
+ B_r(y-x,y-x)+B_r(y+x,y+x)=4B_r(x,x).
+\]
+At least one square is a unit. The corresponding reflection sends $y$ to $x$ or $-x$ as in the field calculation, and the latter case needs one more reflection in $x$. Restrict to the complement after fixing $x$.
+
+For an alternating form normalize $B_r(x,y)=1$. Pairing $ix+jy=0$ with $y,x$ forces $i=j=0\bmod r$. Subtracting $B_r(w,y)x-B_r(w,x)y$ gives the perfect complement of the hyperbolic plane. The transvection preserves $b$ because the cross terms cancel and $b(v,v)=0$. If two order-$r$ vectors have unit pairing, use their difference and the inverse pairing coefficient as over a field; the difference has order $r$. Otherwise take an intermediate vector outside the kernels of their two surjective characters modulo $p$ on $V_p/pV_p$. Then both pairings are units. Correct $gx$ to $x$ in at most two moves. For the new image $y'$, either $y'=y$, or move directly if $B_r(y',y)$ is a unit. Otherwise pass via $y+x$, with residues $B_r(y',y)-1$ and $1$. These directions lie in $x^\perp$. At most four moves fix both partners.
+
+The symmetric and alternating steps remove respectively one and two dimensions modulo $p$. Iterate with the exponent of the remaining perfect complement. Each formula extends to the whole group by orthogonality.
+\end{proof}
+
+\begin{definition}\label{def:return}
+An auxiliary $(U,E_U)$ has a perfect pairing of the same type, with $E_U=E_U^\perp$. Put $\widetilde E=0\oplus E_U$. A gate word $P$ realizes $R$ with returned constraint if
+\begin{equation}\label{eq:boundary}
+ G_{\widetilde E} P G_{\widetilde E}
+ =\{((x,a),(y,a')):(x,y)\in R,\ a,a'\in E_U\}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}\label{ancilla}
+The hyperbolic plane $H_d=(\Z/d)e\oplus(\Z/d)f$ with isotropic $e,f$, pairing $b(e,f)=1/d$, and boundary $E_H=\langle e\rangle$ realizes every isometry on $V$. The word can begin and end at the boundary gate and use at most $1+6\sum_p\dim_{\F_p}(V_p/pV_p)$ gates. Every universal auxiliary satisfies $d\mid |E_U|$ and $|U|\ge d^2$.
+\end{theorem}
+\begin{proof}
+For $p^e\Vert d$ normalize the primary plane by generators $e_p,f_p$ with $b(e_p,f_p)=1/p^e$: the original pairing of primary generators has order $p^e$, so rescale the second by a unit. For a generator of \cref{finitegen} of order $r=p^a$, let $T$ consist of $p^a\langle e_p\rangle$ and the other primary parts of $E_H$. The first part imposes $p^{e-a}\mid$ the $f_p$ coefficient and reduces the $e_p$ coefficient modulo $r$. All other parts are self-dual in their planes. Thus \cref{fig:auxiliary} gives the auxiliary quotient $H_r$.
+
+In $V\oplus H_r$ use the cyclic constraints on $\bar e,\bar f,c$ from \eqref{eq:loop}, using residues, $q=[b(v,v)]_r/2$ or $\lambda=-\alpha^{-1}$. The element $c$ has order $r$ by its $\bar e$ coordinate and is isotropic. The three consecutive pairings have unit residues $\pm1,\pm1,\pm q$ or $\pm\lambda$, so the constraints are adjacent. Solving the same pairing equations as in \eqref{eq:loop} with $\ell=[b(w,v)]_r$ gives the requested generator. Lift by preimages under reduction by $0\oplus T$. The initial and final constraints are $0\oplus E_H$. One boundary gate followed by three gates per generator keeps these kernels by \eqref{growth} and realizes the required quotient map. The identity alone handles $V=0$.
+
+For minimality let $s=|E_U|$ and sandwich a realizing word as in \eqref{eq:boundary}. Every prefix has input kernel in the final kernel $\widetilde E$ by \eqref{growth}. Its output kernel has the same order and contains the last gate constraint, by following zero until that gate. Hence
+\[
+ sA_i=0\ (\forall i),\quad
+ y-x\in\sum_i A_i
+ \quad\Longrightarrow\quad s(gv-v)=0\quad(v\in V)
+\]
+after projecting to $V$. For odd symmetric type, $g=-I$ has displacement $-2v$ of order $d$ for an element $v$ of order $d$. For alternating type, take a primary hyperbolic pair $(x,y)$ of order $p^e$. The isometry fixing $x$ and sending $y$ to $x+y$ extends by the identity on the orthogonal complement. Its displacement at $y$ is $x$, so $p^e\mid s$. Thus $d\mid s$ and $|U|=s^2$ by perfection.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ T_p^\perp=\langle e_p,p^{e-a}f_p\rangle
+  \arrow[r,two heads,"\bmod\, T_p"] &
+ \langle\bar e,\bar f\rangle=H_{p^a}\\
+ T_p=p^a\langle e_p\rangle\arrow[u,hook] \arrow[r,mapsto] & 0\arrow[u,hook]
+\end{tikzcd}
+\caption{The primary reduction supplying the order-$p^a$ triangle. The surviving pair satisfies $b(\bar e,\bar f)=1/p^a$.}\label{fig:auxiliary}
+\end{figure}
+
+\begin{example}
+For $V=(\Z/2)x\oplus(\Z/2)y$ with $b(x,y)=1/2$ alternating, take $E=\langle e\rangle$, $F=\langle f\rangle$, $C=\langle e+y+f\rangle$ in the augmented space. The representatives in \cref{tab:two} give $x\mapsto x+y$, $y\mapsto y$. The displacement of $x$ has order two, so the four-element auxiliary attains the minimum in \cref{ancilla}.
+\end{example}
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}cccc@{}}
+\toprule
+At $E$ & At $F$ & At $C$ & At $E$ \\
+\midrule
+$x$ & $x$ & $x+f$ & $x+y+e$ \\
+$y$ & $y$ & $y$ & $y$ \\
+\bottomrule
+\end{tabular}
+\caption{Basis representatives in the binary example. In the last column take the class modulo $E$.}\label{tab:two}
+\end{table}
+
+\begin{proposition}
+In $H_{p^e}$ a word with final kernel of order $p^a$ equals one gate when $2a\le e$. In $H_{p^2}$ some self-dual relations with nonzero kernels are outside the direct gate monoid.
+\end{proposition}
+\begin{proof}
+Prefix kernels force every constraint into $H_{p^e}[p^a]=p^{e-a}H_{p^e}$, as in \cref{ancilla}. The latter is isotropic for $2(e-a)\ge e$, so \cref{absorb} gives one gate. In $H_{p^2}$ the constraints $A=\langle pe\rangle$, $B=\langle pf\rangle$ have isometric quotients with bases $(e,pf)$ and $(pe,f)$. The lifted relation has unequal kernels, so cannot equal one gate.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+(x,z,z)\arrow[r,"G_{A_1}"]&
+(0,0,z)\arrow[r,"G_{A_2}"]&
+(z,z,z)\arrow[r,"G_{A_3}"]&
+(z,a,a)
+\end{tikzcd}
+\caption{A path for $(x,z)\in R$ through the three-gate dilation. The third coordinate preserves $z$ until the final gate.}\label{fig:three}
+\end{figure}
+
+\begin{proposition}\label{prop:three}
+For any finite perfectly paired $V$, the auxiliary $V^-\oplus V$ with diagonal boundary $\Delta$ realizes every self-dual relation by three gates on inputs with auxiliary state in $\Delta$.
+\end{proposition}
+\begin{proof}
+In $V\oplus V^-\oplus V$ use
+\[
+ A_1=\{(a,b,0):(a,b)\in R\},\quad
+ A_2=\{(a,a,0):a\in V\},\quad
+ A_3=0\oplus\Delta .
+\]
+The diagonals are self-dual in their paired factors. The first gate accepts $(x,z,z)$ precisely when $(x,z)\in R$, by self-duality of $R$ with both signs reversed. It varies the first pair over $R$. The second gate requires equal first entries and varies them over the first diagonal. The third gate requires its second coordinate to be the retained $z$ and varies the auxiliary output over $\Delta$. Hence the system output is $z$. The path in \cref{fig:three} realizes each allowed pair. The boundary gates permit all auxiliary inputs and outputs as in \eqref{eq:boundary}.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{comfortkissinger} C.~Comfort and A.~Kissinger, \emph{A graphical calculus for Lagrangian relations}, arXiv:2105.06244. \href{https://arxiv.org/abs/2105.06244}{Preprint}.
+\bibitem{comfort} C.~Comfort, \emph{The algebra for stabilizer codes}, arXiv:2304.10584v5. \href{https://arxiv.org/abs/2304.10584v5}{Preprint}.
+\bibitem{hostens} E.~Hostens, J.~Dehaene, and B.~De Moor, Stabilizer states and Clifford operations for systems of arbitrary dimensions and modular arithmetic, Phys.\ Rev.\ A \textbf{71} (2005), 042315. \href{https://doi.org/10.1103/PhysRevA.71.042315}{doi:10.1103/PhysRevA.71.042315}.
+\bibitem{milnor} J.~Milnor and D.~Husemoller, \emph{Symmetric Bilinear Forms}, Ergebnisse der Mathematik und ihrer Grenzgebiete, vol.~73, Springer, 1973.
+\bibitem{taylor} D.~E.~Taylor, \emph{The Geometry of the Classical Groups}, Sigma Series in Pure Mathematics, vol.~9, Heldermann Verlag, 1992.
+\bibitem{wall} C.~T.~C.~Wall, Quadratic forms on finite groups, and related topics, Topology \textbf{2} (1963), 281--298. \href{https://doi.org/10.1016/0040-9383(63)90012-0}{doi:10.1016/0040-9383(63)90012-0}.
+\bibitem{weinstein} A.~Weinstein, Symplectic categories, Port.\ Math.\ \textbf{67} (2010), 261--278. \href{https://doi.org/10.4171/PM/1866}{doi:10.4171/PM/1866}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,429 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{The Minimum Dimension of Linear Arithmetic}
+\newcommand{\PaperShortTitle}{Minimum Dimensions of Linear Arithmetic}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We compute minimum dimensions and kernels for simultaneous linear
+realizations of finite semisimple rings. For odd \(p\), groups attain
+the cardinality bound with linear inversion exactly at exponent dividing
+\(p\) and class at most two. Cyclic quotient schemes are given by
+Grassmannian cohomology rings.
+\end{abstract}
+\maketitle
+
+\section{Matrix rings}
+
+On \(k[R]=\Span_k\{\delta_x:x\in R\}\) put
+\(\delta_x*\delta_y=\delta_{x+y}\),
+\(\delta_x\bullet\delta_y=\delta_{xy}\), and
+\(\varepsilon(\delta_x)=1\).
+Minimize \(\dim_k(k[R]/I)\) over common ideals \(I\subseteq\ker\varepsilon\)
+with \(\delta_x-\delta_y\notin I\) for \(x\ne y\). Denote this
+faithful minimum by \(\mathfrak d_k(R)\). The common ideal condition
+adds a constraint to the group algebra \cite{passman,pierce}.
+
+\begin{theorem}\label{thm:matrix}
+For \(R=M_n(\F_q)\), \(q=p^f\),
+\[
+ \mathfrak d_k(R)=
+ \begin{cases}
+ 1+(q^n-1)^2/(q-1),&\operatorname{char}k\ne p,\\
+ 1+n^2\ell_k(f),&\operatorname{char}k=p,
+ \end{cases}
+\]
+Here \(\ell_k(f)=\min_i[K_i:k]\) for \(k\otimes_{\F_p}\F_q=\prod_i K_i\).
+The kernel is unique off characteristic \(p\). In characteristic \(p\)
+minimizing kernels correspond to least-degree factors.
+\end{theorem}
+\begin{proof}
+For \(\operatorname{char}k\ne p\), split the characters as in
+\cref{fig:matrix}. The trace pairing indexes them by \(N\in R\):
+\[
+ \chi_N(X)=\zeta_p^{\operatorname{Tr}_{\F_q/\F_p}\tr(NX)} .
+\]
+A convolution quotient retains a set \(S\) of coordinates. Then
+\[
+ \varepsilon=\chi_0,\quad
+ \chi_N(aXb)=\chi_{bNa}(X)
+ \quad\Longrightarrow\quad
+ 0\in S,\quad bSa\subseteq S\quad(a,b\in R).
+\]
+Conversely these conditions suffice. Faithfulness requires some
+\(N_{ab}\ne0\), and \(E_{ia}NE_{bj}=N_{ab}E_{ij}\).
+Changes of bases give every \(uv^{\mathsf T}\) of rank one.
+For \(X_{ij}\ne Y_{ij}\), take \(N=cE_{ji}\) with
+\(\operatorname{Tr}(c(X_{ij}-Y_{ij}))\ne0\).
+The ranks \(\le1\) are stable under \(N\mapsto bNa\) and Galois
+scaling \(N\mapsto jN\). Their summed idempotent descends.
+Each nonzero \(uv^{\mathsf T}\) has \(q-1\) presentations
+\((cu,c^{-1}v)\), giving the count.
+
+In characteristic \(p\), let \(J_0=\ker\varepsilon\), \(J=J_0/I\),
+and \(d_x=\delta_x-\delta_0\). For an additive basis \((u_i)\),
+\[
+ t_i=d_{u_i},\quad t_i^p=0,\quad
+ \delta_{\sum_i a_i u_i}=\prod_i(\delta_0+t_i)^{a_i}
+ \quad\Rightarrow\quad (k[R],*)\simeq k[t_i]_i/(t_i^p)_i
+\]
+by generation and dimension. Also
+\[
+ d_{x+y}\equiv d_x+d_y\bmod J_0^2,\quad
+ \delta_a\bullet d_x\bullet\delta_b=d_{axb},\quad
+ (J_0/J_0^2,\{d_{u_i}\})\simeq(k\otimes_{\F_p}R,\{1\otimes u_i\}).
+\]
+\[
+ \begin{aligned}
+ &J/J^2\ne0 &&\text{by nilpotence and faithfulness},\\
+ &J/J^2\text{ a two-sided quotient of }\prod_iM_n(K_i)
+       &&\Longrightarrow\quad\dim A\ge1+n^2\ell_k(f).
+ \end{aligned}
+\]
+For a least-degree factor use \(\delta_x\mapsto(1,\rho x)\) for
+\(\rho:R\hookrightarrow M_n(K_i)\), whose image spans:
+\[
+ (a,X)*(b,Y)=(ab,aY+bX),\qquad
+ (a,X)\bullet(b,Y)=(ab,XY).
+\]
+Both point products hold. Equality forces \(J^2=0\) and a single
+least-degree factor. Its complementary factors pull back to \(I\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ k[R]\otimes_k\overline k\arrow[d,two heads]\arrow[r,"\mathcal F","\sim"']
+  &\prod_{N\in R}\overline k\arrow[d,two heads]\\
+ A\otimes_k\overline k\arrow[r,"\sim"']
+  &\prod_{\rank N\le1}\overline k
+\end{tikzcd}
+\caption{Off characteristic \(p\), both products survive restriction to ranks zero and one.}
+\label{fig:matrix}
+\end{figure}
+
+\section{Products}
+
+\begin{theorem}\label{thm:products}
+For finite unital rings \(R_i\),
+\[
+ \mathfrak d_k\!\left(\prod_iR_i\right)-1
+   =\sum_i(\mathfrak d_k(R_i)-1).
+\]
+Minimizing kernels correspond to tuples of factor minima.
+\end{theorem}
+\begin{proof}
+For coordinate inclusions \(\iota_i\) and projections \(\pi_i\), let
+\(A_i\subseteq A=k\delta_0\oplus J\) be the induced faithful factor
+quotient with augmentation ideal \(J_i\). Multiplication by
+\(\delta_{\iota_i(1)}\) under \(\bullet\) induces \(P_i=\iota_i\pi_i\)
+on states:
+\[
+ P_i|_{J_j}=\delta_{ij}\operatorname{id},\qquad
+ \bigoplus_iJ_i\subseteq J,\qquad
+ \dim A\ge1+\sum_i\dim J_i\ge1+\sum_i(\mathfrak d_k(R_i)-1).
+\]
+The first identity follows on \(\delta_x-\delta_0\).
+For minima \(q_i:k[R_i]\twoheadrightarrow B_i\), the map
+\(q(\delta_x)=(q_i(\delta_{\pi_i(x)}))_i\) preserves both products
+and separates states. It spans the fiber product \(B\):
+\[
+ q(\delta_0)=(1_{*,i})_i,\qquad
+ q(\delta_{\iota_i(x)}-\delta_0)
+  =(0,\ldots,q_i(\delta_x-\delta_0),\ldots,0).
+\]
+Here \(1_{*,i}\) is the convolution unit. At equality,
+\(J=\bigoplus_iJ_i\) and each \(A_i\) minimizes. Then
+\((P_i)_i:A\overset{\sim}{\longrightarrow}\prod_k A_i\)
+recovers \(I\) from the factor kernels.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ B_1\times_k B_2 \arrow[r,"\pi_2"]\arrow[d,"\pi_1"'] \arrow[dr,phantom,"\lrcorner",very near start] & B_2\arrow[d,"\varepsilon_2"]\\
+ B_1\arrow[r,"\varepsilon_1"'] & k
+\end{tikzcd}
+\caption{A common augmentation line and independent factor ideals.}
+\label{fig:products}
+\end{figure}
+\Cref{fig:products} and Artin--Wedderburn \cite{pierce} give the
+semisimple case. \Cref{tab:fields} uses
+\(\F_{p^e}\otimes_{\F_p}\F_{p^f}
+ \simeq\prod_{\gcd(e,f)}\F_{p^{\operatorname{lcm}(e,f)}}\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}crrr@{}}
+\toprule
+ \(k\)& \(\mathfrak d_k(M_2(\F_4))-1\)&\(\mathfrak d_k(\F_3)-1\)&
+ \(\mathfrak d_k(M_2(\F_4)\times\F_3)\)\\ \midrule
+ \(\Q\)&75&2&78\\
+ \(\F_2\)&8&2&11\\
+ \(\F_4\)&4&2&7\\
+ \(\F_3\)&75&1&77\\ \bottomrule
+\end{tabular}
+\caption{Minimum dimensions for the same product over four coefficient fields.}
+\label{tab:fields}
+\end{table}
+
+\section{Inversion}
+
+Let \(d_p(G)\) minimize \(\dim A\) over augmented \(\F_p[G]\)-quotients
+with distinct states and descended linear inversion
+\(\delta_g\mapsto\delta_{g^{-1}}\), for a finite \(p\)-group \(G\).
+
+\begin{theorem}\label{thm:group}
+For odd \(p\), \(d_p(G)=1+\log_p\abs{G}\) iff \(G\) has exponent
+dividing \(p\) and class at most two.
+\end{theorem}
+\begin{proof}
+At equality the states fill the \(p^{d-1}\)-point fiber \(1+J\).
+Write inversion \(1+x\mapsto1+Lx\). Comparing distinct nonzero \(t\)
+gives
+\[
+ x+Lx+txLx=0
+ \ \Rightarrow\ xLx=0,\ Lx=-x,\ x^2=0
+ \ \Rightarrow\ xy=-yx .
+\]
+Now \(xyz=-zxy=xzy=-xyz\). Hence \(J^3=0\), \((1+x)^p=1\), and
+\([1+x,1+y]=1+xy-yx\in1+J^2\) is central.
+
+Conversely, class-two Lazard linearization \cite{lazard} uses
+\[
+ [x,y]=xyx^{-1}y^{-1},\qquad x+y=xy[x,y]^{-1/2}.
+\]
+Central half-powers use \(2^{-1}\bmod p\).
+The sum is commutative, and either association gives
+\(xyz([x,y][x,z][y,z])^{-1/2}\).
+Integer powers are scalar multiples. On this \(\F_p\)-space,
+\(x\cdot y=\tfrac12[x,y]\) is bilinear by central commutator identities,
+alternating, and has zero triple products. Its unitization satisfies
+\((1+x)(1+y)=1+x+y+x\cdot y=1+(xy)_G\) and
+\((1+x)^{-1}=1-x\), where \((xy)_G\) denotes the group product.
+The states span the algebra.
+\end{proof}
+
+\section{Cyclic quotient schemes}
+
+Let \(\operatorname{char}k=p\) and \(N=p^a=2b+1\), \(a\ge1\).
+For \(C_N\) with generator \(t\), put \(z=(t-1)/(t+1)\).
+Then \(k[C_N]=k[z]/(z^N)\), with inversion \(z\mapsto-z\).
+In a locally free rank-\(m\) quotient over a \(k\)-algebra,
+\((1,z,\dots,z^{m-1})\) is a basis by the geometric fiber test.
+Division by the monic relation gives
+\[
+ fH_0=z^N,\quad f(0)=0,\quad
+ f(-z)=(-1)^m f(z),\quad H_0(-z)=(-1)^{N-m}H_0(z).
+\]
+The middle conditions impose augmentation and inversion.
+Cancel \(f\) for the cofactor parity. Over a coefficient scheme,
+call such a quotient faithful when the group states are distinct
+in every geometric fiber. Over a field, \((f)=(z^m)\), and
+faithfulness is detected on the subgroup of order \(p\):
+\[
+ t^{p^{a-1}}-1=\frac{2z^{p^{a-1}}}{1-z^{p^{a-1}}}\ne0
+       \quad\Longleftrightarrow\quad p^{a-1}<m\le N .
+\]
+Thus this rank condition applies to the whole family.
+Write \(D_{B,r}\) for the scheme of monic pairs \((F,H)\) of
+degrees \(r,B-r\) with \(FH=X^B\).
+\Cref{fig:parity} uses the parity coefficients in both directions.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=normal]
+ (f,H_0)=(z^2F(z^2),zH(z^2))\arrow[r,leftrightarrow,"m=2r"]&D_{b-1,r-1}\\
+ (f,H_0)=(zF(z^2),H(z^2))\arrow[r,leftrightarrow,"m=2r+1"]&D_{b,r}
+\end{tikzcd}
+\caption{Parity converts each inversion-invariant quotient to a monic factorization in \(X=z^2\).}
+\label{fig:parity}
+\end{figure}
+
+\begin{proposition}\label{prop:length}
+The unique geometric point of \(D_{B,r}\) has scheme length
+\(\binom Br\) and tangent dimension \(\min(r,B-r)\).
+\end{proposition}
+\begin{proof}
+Give \(f_i=[X^{r-i}]F,\ h_j=[X^{B-r-j}]H\) weights \(i,j\).
+The equations have weights \(1,\ldots,B\). As \(X^B\) has only
+monomial monic divisors over a field, their unique geometric zero
+gives a regular sequence \cite{eisenbud}. For \(s=B-r\),
+\[
+ \operatorname{length}D_{B,r}
+ =\lim_{t\to1}\frac{\prod_{\ell=1}^B(1-t^\ell)}
+ {\prod_{i=1}^r(1-t^i)\prod_{j=1}^s(1-t^j)}
+ =\frac{B!}{r!s!}.
+\]
+Linear terms \(f_\ell+h_\ell\) use disjoint variables, with missing
+entries zero. The tangent dimension is \(B-\max(r,s)\).
+\end{proof}
+
+The factorization scheme is the scheme of rank-\(r\) quotients of
+\(k[X]/(X^B)\) with kernel stable under \(X\). In a geometric fiber
+the kernel is \((X^r)\). For any coefficient ring, the images of
+\(1,X,\ldots,X^{r-1}\) give a basis by the fiber test.
+The relation of degree \(r\) gives \(F\), and monic division of
+\(X^B\) gives \(H\).
+Reversing the factors gives the classical Chern presentation
+\cite{fulton}:
+\[
+ (1+f_1t+\cdots+f_rt^r)(1+h_1t+\cdots+h_st^s)=1.
+\]
+Thus \(k[D_{B,r}]\simeq H^*(\operatorname{Gr}(r,\C^B),\Z)\otimes_\Z k\),
+with cohomological degrees halved. \Cref{tab:c9} applies the parity
+reduction to \(C_9\).
+
+\begin{table}[htbp]
+ \centering
+ \begin{tabular}{@{}rcrr@{}}
+ \toprule
+ \(m\) & Scheme & Length & Tangent dimension \\ \midrule
+ \(4\) & \(D_{3,1}\) & \(3\) & \(1\) \\
+ \(5\) & \(D_{4,2}\) & \(6\) & \(2\) \\
+ \(6\) & \(D_{3,2}\) & \(3\) & \(1\) \\
+ \(7\) & \(D_{4,3}\) & \(4\) & \(1\) \\
+ \(8\) & \(D_{3,3}\) & \(1\) & \(0\) \\
+ \(9\) & \(D_{4,4}\) & \(1\) & \(0\) \\
+ \bottomrule
+ \end{tabular}
+ \caption{Faithful quotient schemes for \(C_9\) in characteristic three.}
+ \label{tab:c9}
+\end{table}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{eisenbud} D.~Eisenbud, \emph{Commutative Algebra with a View Toward Algebraic Geometry}, Springer, 1995.
+\bibitem{fulton} W.~Fulton, \emph{Young Tableaux}, London Math. Soc. Student Texts \textbf{35}, Cambridge University Press, 1997.
+\bibitem{passman} D.~S.~Passman, \emph{The Algebraic Structure of Group Rings}, Wiley, 1977.
+\bibitem{pierce} R.~S.~Pierce, \emph{Associative Algebras}, Springer, 1982.
+\bibitem{lazard} M.~Lazard, \emph{Sur les groupes nilpotents et les anneaux de Lie}, Ann. Sci. \`Ecole Norm. Sup. \textbf{71} (1954), 101--190.
+\end{thebibliography}
+\end{document}

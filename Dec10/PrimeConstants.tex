@@ -1,0 +1,730 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Equal Local Root Counts and Unequal Bateman--Horn Coefficients}
+\newcommand{\PaperShortTitle}{Bateman--Horn constants}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Any positive rational ratio occurs between the Bateman--Horn leading
+coefficients of two admissible polynomial families with equal
+cardinality and total degree. At each prime,
+an isometry identifies their product valuations, hence their root
+counts agree modulo every positive integer. We realize equal
+permutation characters by polynomial families and use an affine
+substitution at the exceptional primes. For families in a fixed
+Galois field, a Sylow criterion determines which prime parts of
+the degree product can be recovered from the local root counts.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let \(\mathcal F=(f_i)_{i=1}^{k}\) be a nonempty family of distinct
+primitive polynomials in \(\Z[t]\), irreducible over \(\Q\) with
+positive degrees and leading coefficients. Define
+\[
+ \begin{gathered}
+ P_{\mathcal F}=\prod_i f_i,\qquad
+ D_{\mathcal F}=\sum_i\deg f_i,\qquad
+ \Delta_{\mathcal F}=\prod_i\deg f_i,\\
+ \nu_m(\mathcal F)=\#\{a\bmod m:P_{\mathcal F}(a)\equiv0\bmod m\}.
+ \end{gathered}
+\]
+\(\mathcal F\) is admissible if \(\nu_p(\mathcal F)<p\) for every prime \(p\).
+The Bateman--Horn prediction \cite{BatemanHorn,AFG} for simultaneous
+prime values is
+\begin{equation}\label{eq:coefficient}
+ \#\{1\le n\le X:\forall i,\ f_i(n)\text{ prime}\}
+ \sim \frac{\mathfrak S(\mathcal F)}{\Delta_{\mathcal F}}
+            \frac{X}{(\log X)^k},
+ \qquad
+ \mathfrak S(\mathcal F)=\prod_p\frac{1-\nu_p(\mathcal F)/p}{(1-1/p)^k}.
+\end{equation}
+Write \(C(\mathcal F)=\mathfrak S(\mathcal F)/\Delta_{\mathcal F}\).
+The degree product comes from \(\log f_i(t)\sim(\deg f_i)\log t\).
+Primes in products are ordered increasingly.
+A surjective \(p\)-adic isometry preserves \(p^{-v_p(x-y)}\),
+where \(v_p(0)=\infty\) and \(p^{-\infty}=0\). At depth \(a\),
+each residue class \(x\bmod p^a\) has the well-defined label
+\(\min\{a,v_p(P_{\mathcal F}(x))\}\). Congruence preservation by
+integral polynomials makes the label independent of the representative.
+Reduction from depth \(a+1\) to \(a\) truncates each valuation label to \(a\).
+
+\begin{theorem}\label{thm:main}
+For every \(R\in\Q_{>0}\), admissible families
+\(\mathcal F,\mathcal G\) exist with the same cardinality and total
+degree and with surjective isometries \(T_p\colon\Z_p\to\Z_p\) satisfying
+\[
+ v_p(P_{\mathcal F}(x))=v_p(P_{\mathcal G}(T_p(x)))\quad(p\text{ prime},\ x\in\Z_p).
+\]
+In particular \(\nu_m(\mathcal F)=\nu_m(\mathcal G)\) for all \(m\ge1\).
+The two singular series converge to the same positive number, and
+\(C(\mathcal F)/C(\mathcal G)=R\).
+\end{theorem}
+
+Gassmann equivalence compares splitting types at almost all primes
+\cite{Perlis}. The finite-set relations below are Brauer relations
+\cite{BD}. For a Brauer relation \(\Theta=\sum_H n_H[\Gamma/H]\), the
+degree-product ratio is the regulator constant of the trivial
+representation:
+\[
+ \prod_H[\Gamma:H]^{n_H}=\prod_H |H|^{-n_H}=C_\Theta(1),
+ \qquad \sum_H n_H=0.
+\]
+Bartel and Dokchitser classify the possible nonzero prime valuations
+of this constant \cite[Cor.~9.2]{BD}. The Sylow-complement criterion
+below gives a direct group-theoretic reformulation and proof.
+The extra arithmetic step produces all-prime valuation
+matching, including exceptional primes, while preserving an
+arbitrary degree-product ratio. The result concerns the coefficients
+in \eqref{eq:coefficient}.
+
+
+\section{An example with ratio two}\label{sec:example}
+
+Set \(z=30t+12\) and choose
+\begin{equation}\label{eq:example}
+ \begin{array}{c@{\quad}lll}
+    \mathcal F:& z^4-10z^2+1 & z+1 & z-1\\
+    \mathcal G:& (z+1)^2-2 & (z+2)^2-3 & (z+1)^2-6 .
+ \end{array}
+\end{equation}
+The quartic vanishes at \(\alpha=\sqrt2+\sqrt3\), and
+\[
+ \alpha^{-1}=\sqrt3-\sqrt2,\qquad
+ \Q(\alpha)=\Q((\alpha-\alpha^{-1})/2,(\alpha+\alpha^{-1})/2)
+            =\Q(\sqrt2,\sqrt3).
+\]
+The quartic is therefore irreducible, as are the quadratics.
+The invertible affine substitution preserves both irreducibility
+and nonassociation. The factor values at the exceptional primes are
+\[
+ \begin{array}{c|c|c|c}
+ p&z\bmod p&\mathcal F&\mathcal G\\ \hline
+ 2,3&0&(1,1,-1)&(-1,1,-5)\\
+ 5&2&(-23,3,1)&(7,13,3).
+ \end{array}
+\]
+All displayed values are units at the indicated primes. The leading
+coefficients are powers of \(30\), proving primitivity.
+
+For \(p\ge7\), the change \(t\mapsto z\) is bijective modulo \(p\).
+The quartic takes value \(-8\) at \(z=\pm1\).
+For the second row put \(y=z+1\). The possible intersections of
+the roots of \(y^2-2,y^2+2y-2,y^2-6\) would require respectively
+\[
+ (y^2=2,\ 2y=0),\qquad (y^2=2,\ y^2=6),\qquad
+ (y^2=6,\ 4+2y=0),
+\]
+all impossible for \(p\ge7\). The quartic's roots
+\(\pm\sqrt2\pm\sqrt3\) are distinct over \(\overline{\F}_p\).
+A root \(u\in\F_p\) satisfies \((u+u^{-1})^2=12\) and
+\((u-u^{-1})^2=8\). Thus, writing \(\chi\) for the Legendre symbol,
+\[
+ \nu_p(\mathcal F)=2+4\mathbf 1_{\chi(2)=\chi(3)=1}
+    =3+\chi(2)+\chi(3)+\chi(2)\chi(3)=\nu_p(\mathcal G).
+\]
+All roots are simple, and \(6<p\) proves admissibility.
+\Cref{tab:example,fig:seven,fig:lift,fig:partitions} give exact
+residue data at two primes. The corresponding roots lift by
+\cref{lem:valuations}. Convergence follows from the argument
+in \cref{sec:realization}, using \(\Q(\sqrt2,\sqrt3)\).
+The degree products give \(C(\mathcal F)/C(\mathcal G)=8/4=2\).
+
+\begin{table}[htbp]
+ \centering
+ \caption{Individual root counts modulo \(p\) for \eqref{eq:example}.
+ At \(p=7\) only \(2\) is a square among the three radicands. At
+ \(p=23\), \(5^2=2\) and \(7^2=3\) modulo \(23\).}
+ \label{tab:example}
+ \begin{tabular}{@{}lccc@{}}
+  \toprule
+  \(p\) & \(\mathcal F\) & \(\mathcal G\) & Common product count\\
+  \midrule
+  \(2,3,5\) & \((0,0,0)\) & \((0,0,0)\) & \(0\)\\
+  \(7\) & \((0,1,1)\) & \((2,0,0)\) & \(2\)\\
+  \(23\) & \((4,1,1)\) & \((2,2,2)\) & \(6\)\\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzpicture}[x=0.86cm,y=0.75cm,>=Stealth]
+  \draw[-{Stealth[length=2.4mm]}] (4,1.37)--(2,0.17);
+  \draw[-{Stealth[length=2.4mm]}] (5,1.37)--(6,0.17);
+  \node[left] at (-0.4,1.55) {\(\mathcal F\)};
+  \node[left] at (-0.4,0) {\(\mathcal G\)};
+  \foreach \i in {0,...,6}{
+   \draw[fill=white] (\i,1.55) circle[radius=2.1pt];
+   \node[above=3pt] at (\i,1.55) {\(\i\)};
+   \draw[fill=white] (\i,0) circle[radius=2.1pt];
+   \node[below=3pt] at (\i,0) {\(\i\)};
+  }
+  \foreach \i in {4,5}{\fill (\i,1.55) circle[radius=2.1pt];}
+  \foreach \i in {2,6}{\fill (\i,0) circle[radius=2.1pt];}
+ \end{tikzpicture}
+ \caption{A matching of the root classes modulo \(7\) for
+ \eqref{eq:example}. Open markers denote classes without a root.
+ Any bijection of the open classes extends the indicated matching.}
+ \label{fig:seven}
+\end{figure}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=5.6em,row sep=1.6em]
+  \{11,47\}_{\mathcal F}\arrow[r,"{11\mapsto44,\ 47\mapsto27}"]\arrow[d,"\bmod 7"']
+      & \{44,27\}_{\mathcal G}\arrow[d,"\bmod 7"]\\
+  \{4,5\}_{\mathcal F}\arrow[r,"{4\mapsto2,\ 5\mapsto6}"'] & \{2,6\}_{\mathcal G}
+ \end{tikzcd}
+ \caption{Root residues modulo \(49\) and their reductions. In \(\mathcal F\)
+ the two linear factors give \(z=-1,1\); in \(\mathcal G\),
+ \(z+1=\pm10\) solves \((z+1)^2=2\bmod49\).}
+ \label{fig:lift}
+\end{figure}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzpicture}[x=0.76cm,y=0.92cm]
+ \node[left] at (-0.6,1) {\(\mathcal F\)};
+ \node[left] at (-0.6,0) {\(\mathcal G\)};
+ \foreach \x/\v in {0/0,1/13,2/15,3/21,4/5,5/8}
+   {\node at (\x,1) {\(\v\)};}
+ \foreach \x/\v in {0/4,1/12,2/20,3/22,4/3,5/13}
+   {\node at (\x,0) {\(\v\)};}
+ \foreach \l/\r/\y in {-0.42/3.42/1,3.58/4.42/1,4.58/5.42/1,
+   -0.42/1.42/0,1.58/3.42/0,3.58/5.42/0}
+   {\draw[rounded corners=1.5pt] (\l,\y-0.29) rectangle (\r,\y+0.29);}
+ \end{tikzpicture}
+ \caption{Roots \(t\bmod23\), grouped by factor. Use
+ \(\sqrt2=5,\sqrt3=7,\sqrt6=12\) and \(t=10(z-12)\bmod23\).
+ Both rows contain six roots; the block sizes are \(4,1,1\) and \(2,2,2\).}
+ \label{fig:partitions}
+\end{figure}
+
+\section{Realizing permutation characters}\label{sec:realization}
+
+For a finite \(\Gamma\)-set \(X\), put \(\chi_X(g)=|X^g|\) and
+\(\delta(X)=\prod_{O\in X/\Gamma}|O|\), with \(X/\Gamma\) the orbit set.
+On an orbit \(\Gamma/H\), counting pairs \((g,x)\) with \(gx=x\)
+gives \([\Gamma:H]|H|=|\Gamma|\). Consequently
+\begin{equation}\label{eq:burnside}
+ |X|=\chi_X(1),\qquad |X/\Gamma|=|\Gamma|^{-1}\sum_{g\in\Gamma}\chi_X(g).
+\end{equation}
+
+\begin{lemma}\label{lem:valuations}
+Let \(A,B\in\Z_p[t]\) have the same number of roots modulo \(p\), all
+simple. There is a surjective isometry \(T\) of \(\Z_p\) with
+\(v_p(A(x))=v_p(B(T(x)))\).
+\end{lemma}
+\begin{proof}
+A root \(a_j\bmod p^j\) over a simple class lifts by the unique digit
+\[
+ A(a_j+p^jd)\equiv A(a_j)+p^jd A'(a_j)\equiv0\bmod p^{j+1}.
+\]
+The compatible lifts define a root \(\alpha\in\Z_p\).
+In \(A(t)=(t-\alpha)Q(t)\), the value \(Q(\alpha)=A'(\alpha)\) is a
+unit, so \(v_p(A(x))=v_p(x-\alpha)\) on its entire class
+\(\alpha+p\Z_p\). In nonroot classes the valuation is zero.
+Match each root ball to one for \(B\) and translate by the difference
+of the roots. Match the remaining balls by translations of
+representatives. These translations are bijective and preserve
+distances within balls; the distance across balls is always \(1\).
+See \cref{fig:translation}.
+\end{proof}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=4.2em,row sep=1.7em]
+ \Z_p \arrow[r,"T"] \arrow[d,"\bmod p"'] &
+ \Z_p \arrow[d,"\bmod p"]\\
+ \F_p \arrow[r,"\overline T"'] & \F_p
+ \end{tikzcd}
+ \qquad
+ \(\begin{array}{rcl}
+     \alpha+p^j\Z_p &\longmapsto& \beta+p^j\Z_p\\
+     x&\longmapsto& x+\beta-\alpha
+   \end{array}\)\quad\((j\ge1)\).
+ \caption{Translation between two balls containing simple roots
+ identifies all their nested valuation levels. The reduction
+ square includes the matching \(\overline T\) of classes without roots.}
+ \label{fig:translation}
+\end{figure}
+
+\begin{proposition}\label{prop:realization}
+Let \(K/\Q\) be finite Galois with group \(\Gamma\) and let \(X,Y\) be
+nonempty finite \(\Gamma\)-sets with \(\chi_X=\chi_Y\).
+There are admissible families \(\mathcal F,\mathcal G\) with respective
+degree lists the orbit sizes of \(X,Y\), the valuation matching in
+\cref{thm:main}, and \(C(\mathcal F)/C(\mathcal G)=\delta(Y)/\delta(X)\).
+\end{proposition}
+\begin{proof}
+For each orbit \(\Gamma/H\) choose an integral primitive element
+\(\alpha\) of \(K^H\), by clearing denominators. Its minimal
+polynomial has roots indexed by \(\Gamma/H\). By \eqref{eq:burnside}
+the two families have common degree sum \(D\) and cardinality \(k\).
+Put \(N=\prod_{p\le2D}p\). Replace the elements by \(1+N(\alpha+j)\)
+for integers \(j\), choosing the monic minimal polynomials \(q_i\)
+distinct in each row. Each previous polynomial has finitely many
+conjugate roots, so it excludes only finitely many \(j\).
+Every conjugate is \(1\bmod p\mathcal O_K\) for \(p\le2D\), hence
+\(q_i(0)\equiv(-1)^{\deg q_i}\bmod p\), using
+\(p\mathcal O_K\cap\Z=p\Z\).
+
+Let \(S\) consist of the primes \(p\le2D\), the ramified primes
+of \(K\), and the prime divisors of the within-row discriminants and
+pairwise resultants. These integers are nonzero. Choose
+\[
+ \begin{gathered}
+  b_p=\begin{cases}
+   0,& p\le2D,\\
+   \text{a common nonroot of the two rows},&p\in S,\ p>2D,
+  \end{cases}\\
+  M=\prod_{p\in S}p,\quad b\equiv b_p\bmod p\ (p\in S).
+ \end{gathered}
+\]
+The second choice uses \(2D<p\), and \(b\) exists by the Chinese
+remainder theorem. Set \(f_i(t)=q_i(Mt+b)\) in each row.
+Degree, irreducibility and nonassociation survive the change.
+With leading coefficient \(M^{\deg q_i}\) and \(f_i\bmod p=q_i(b_p)\ne0\)
+for \(p\mid M\), each polynomial is primitive.
+\Cref{fig:affine} distinguishes the two kinds of prime.
+
+For \(p\notin S\), all reductions within a row are distinct.
+At a chosen prime over \(p\), Frobenius \(g_p\) acts on the
+reductions as \(u\mapsto u^p\); injectivity on the roots identifies
+the \(\F_p\)-roots with its fixed roots. The input map is bijective,
+so
+\[
+ \nu_p(\mathcal F)=\nu_p(\mathcal G)=
+ \begin{cases}0,&p\in S,\\ \chi_X(g_p)=\chi_Y(g_p)\le D<p,&p\notin S.\end{cases}
+\]
+All roots there are simple. Apply \cref{lem:valuations} and reduce
+at each depth; the induced bijections of root classes modulo \(p^a\)
+combine by the Chinese remainder theorem for arbitrary \(m\).
+
+To prove positivity and convergence, put
+\(A(u)=\sum_{p\le u}(k-\nu_p)\) for either family.
+The class function \(k-\chi_X\) has mean zero by
+\eqref{eq:burnside}. The fixed-field Chebotarev estimate \cite{LO}
+gives \(A(u)=O_{K,X}(u e^{-c\sqrt{\log u}})\) for some \(c>0\);
+a fixed exceptional-zero term \(O(u^\beta)\), \(\beta<1\), and
+finitely many altered primes are absorbed in this bound.
+Thus
+\[
+ \begin{aligned}
+ \log\!\left(\frac{1-\nu_p/p}{(1-1/p)^k}\right)
+      &= (k-\nu_p)/p+O_D(p^{-2}),\\
+ \sum_{p\le u}(k-\nu_p)/p
+      &= A(u)/u+\int_2^u A(t)t^{-2}\,dt,\\
+ \int_2^\infty e^{-c\sqrt{\log t}}\frac{dt}{t}
+      &=\int_{\sqrt{\log2}}^\infty 2v e^{-cv}\,dv<\infty .
+ \end{aligned}
+\]
+The Euler products therefore have positive limits and agree.
+The degree-products are \(\delta(X),\delta(Y)\).
+\end{proof}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=3.2em,row sep=1.55em]
+ \F_p\arrow[r,"Mt+b"]\arrow[dr,swap,"\overline f_i"]&
+     \F_p\arrow[d,"\overline q_i"]\\ &\F_p
+ \end{tikzcd}
+ \qquad
+ \begin{tikzcd}[column sep=2.95em,row sep=1.55em]
+ \F_p\arrow[r,"t\mapsto b_p"]\arrow[dr,swap,"\overline f_i"]&
+     \{b_p\}\arrow[d,"\overline q_i"]\\ &\F_p
+ \end{tikzcd}
+ \caption{Reduction of the affine substitution. At \(p\notin S\) the
+ top map on the left is bijective. At \(p\in S\) the map on the right
+ collapses the input to a common nonroot.}
+ \label{fig:affine}
+\end{figure}
+
+\section{The ratios}
+
+Use the relation in \cite[Example~2.4]{BD} for
+\(\Gamma=C_2\times C_2\), realized by \(\Q(\sqrt2,\sqrt3)\):
+\[
+ X=\Gamma/1\sqcup2(\Gamma/\Gamma),\qquad
+ Y=\coprod_{|H|=2}\Gamma/H .
+\]
+Here \(2W=W\sqcup W\). Both characters equal \(6\) at \(1\) and \(2\)
+elsewhere. Each nonidentity element fixes exactly the two cosets
+of the subgroup it generates in \(Y\). Thus \(\delta(Y)/\delta(X)=2\).
+
+For an odd prime \(\ell\), use \(H=C_\ell\rtimes C_2\) with inversion action,
+\(P=C_\ell\), and \(J\) a reflection subgroup. The relation in
+\cite[Example~2.3]{BD} gives
+\[
+ U=H/1\sqcup2(H/H),\qquad V=2(H/J)\sqcup H/P.
+\]
+On \(H/J\cong\F_\ell\), a nonidentity rotation is a nonzero
+translation and a reflection \(x\mapsto a-x\) fixes \(a/2\).
+The action on \(H/P\) is the quotient action.
+\Cref{tab:dihedral} gives \(\chi_U=\chi_V\) and
+\(\delta(V)/\delta(U)=\ell\).
+
+\begin{table}[htbp]
+ \centering
+ \caption{The two dihedral actions agree on fixed point counts.
+ Their orbit sizes give \(\delta(V)/\delta(U)=\ell\).}
+ \label{tab:dihedral}
+ \begin{tabular}{@{}lrr@{}}
+  \toprule
+  & \(U\) & \(V\)\\
+  \midrule
+  Identity & \(2\ell+2\) & \(2\ell+2\)\\
+  Nonidentity rotation & \(2\) & \(2\)\\
+  Reflection & \(2\) & \(2\)\\
+  \addlinespace
+  Orbit sizes & \(2\ell,1,1\) & \(\ell,\ell,2\)\\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+Let \(\alpha^\ell=2\), \(\zeta\) be a primitive \(\ell\)-th root,
+and \(K_\ell=\Q(\alpha,\zeta)\). Eisenstein and the cyclotomic degree give
+\[
+ \ell,\ell-1\mid[K_\ell:\Q]\le\ell(\ell-1)
+ \ \Longrightarrow\ [K_\ell:\Q]=\ell(\ell-1).
+\]
+On the roots \(\alpha\zeta^x\) the Galois group
+\(\Gamma_\ell\) embeds into the affine group of this order, so equals it.
+The subgroup of slopes \(\pm1\) is \(H\).
+For an \(H\)-set \(W\), induce using
+\(\Gamma_\ell\times_H W=(\Gamma_\ell\times W)/((gh,w)\sim(g,hw))\).
+Over a coset \(gH\) fixed by \(u\), the fixed points
+\([g,w]\) satisfy \((g^{-1}ug)w=w\) (\cref{fig:induction}).
+Hence induction preserves character equality. Also
+\(H/J_0\) induces \(\Gamma_\ell/J_0\), via
+\([g,hJ_0]\mapsto ghJ_0\). The three orbit sizes on each side gain
+the same factor \([\Gamma_\ell:H]\), preserving their product ratio.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=4.5em,row sep=2.0em]
+ W \arrow[r,"g^{-1}ug"] \arrow[d,"{w\mapsto[g,w]}"',"\sim"]
+  & W \arrow[d,"{w\mapsto[g,w]}","\sim"']\\
+ \pi^{-1}(gH) \arrow[r,"u"'] & \pi^{-1}(gH)
+ \end{tikzcd}
+ \caption{The action on an induced fiber over a coset fixed by \(u\).
+ Here \(\pi([g,w])=gH\). The conjugate \(g^{-1}ug\) lies in \(H\).}
+ \label{fig:induction}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Write \(R=\prod_\ell\ell^{e_\ell}\).
+Use \(|e_\ell|\) copies of the relation for \(\ell\), exchanging sides
+when \(e_\ell<0\). Pull back along the surjective restriction maps from
+the Galois group of the compositum of the fields used.
+Pullback preserves the orbit sizes, and disjoint union adds characters
+and multiplies degree products. Thus \(\chi_X=\chi_Y\) and
+\(\delta(Y)/\delta(X)=R\). For \(R=1\) use two singleton actions.
+Apply \cref{prop:realization}.
+\end{proof}
+
+\section{Recovering the product of the degrees}
+
+If \(m_p(f_i)\) counts roots of one factor, then
+\begin{equation}\label{eq:recover}
+ \max_p\prod_i m_p(f_i)=\prod_i\deg f_i.
+\end{equation}
+Primitivity gives \(m_p(f_i)\le\deg f_i\) at every prime.
+Chebotarev supplies completely split primes of a common splitting
+field outside all leading coefficients and discriminants, giving
+equality simultaneously. In a fixed Galois field, Chebotarev likewise
+recovers the root-set character from the eventual \(\nu_p\), since
+every conjugacy class occurs. The good-prime argument in
+\cref{prop:realization} applies to nonmonic factors when their
+leading coefficients are units.
+
+\begin{theorem}\label{thm:criterion}
+Let \(P\) be a Sylow \(\ell\)-subgroup of a finite group \(\Gamma\).
+The character \(\chi_X\) determines \(v_\ell(\delta(X))\) for all finite
+\(\Gamma\)-sets if and only if \(P\) is cyclic and \(\Gamma\) has a
+normal subgroup of order \([\Gamma:P]\). It determines \(\delta(X)\)
+for all \(X\) if and only if \(\Gamma\) is cyclic. These criteria also
+hold for root counts of admissible families with roots in a fixed
+Galois field of group \(\Gamma\).
+\end{theorem}
+
+\begin{proof}
+The rational space of formal \(\Gamma\)-sets has basis
+\(e_H=[\Gamma/H]\) over subgroup conjugacy classes. By
+\eqref{eq:burnside}, recoverability reduces to whether
+\(e_H\mapsto v_\ell(|H|)\) vanishes on the character kernel:
+\[
+ v_\ell([\Gamma:H])=v_\ell(|\Gamma|)-v_\ell(|H|).
+\]
+A kernel vector distinguishing the functional yields two nonempty
+genuine sets by clearing denominators and moving the negative
+terms across. Their identity values coincide.
+
+For \(C=\langle g\rangle\), a coset \(xH\) is fixed exactly if
+\(x^{-1}Cx\le H\). Each conjugate in \(H\) has \(|N_\Gamma(C)|\)
+conjugators and each coset \(|H|\) representatives.
+Thus the character row at \(g\) is
+\[
+ |(\Gamma/H)^g|=\frac{|N_\Gamma(C)|}{|H|}
+        \#\{C'\le H:C'\sim_\Gamma C\},
+ \qquad N_\Gamma(C)=\{x:xCx^{-1}=C\}.
+\]
+The functional factors through the character precisely when it is
+in this row span. Multiplying its values by \(|H|\), this is
+equivalent to conjugacy-invariant cyclic weights satisfying
+\begin{equation}\label{eq:weights}
+ |H|v_\ell(|H|)=\sum_{\substack{C\le H\\ C\text{ cyclic}}}\beta(C)
+ \qquad(H\le\Gamma).
+\end{equation}
+On cyclic subgroups of order \(n=\ell^a m\), \(\ell\nmid m\), divisor
+M\"obius inversion forces
+\[
+ \beta(C)=\sum_{d\mid n}\mu(n/d)d\,v_\ell(d)
+  =\begin{cases}
+     0,&a=0,\\
+     \varphi(m)\big(a\ell^a-(a-1)\ell^{a-1}\big),&a>0.
+   \end{cases}
+\]
+Here \(\mu\) and \(\varphi\) are the M\"obius and Euler totient
+functions. Dividing a nonzero weight by the number
+\(\varphi(n)\) of generators and grouping by generated subgroup
+turns \eqref{eq:weights} into
+\begin{equation}\label{eq:orders}
+ |H|v_\ell(|H|)
+ =\sum_{\substack{h\in H\\ \ell\mid\operatorname{ord}(h)}}
+      \left(v_\ell(\operatorname{ord}(h))+\frac1{\ell-1}\right).
+\end{equation}
+
+If a normal complement \(N\) exists and \(P\) is cyclic, then
+\(\Gamma/N\cong P\). On \(H\to H/(H\cap N)\), the fibers have
+equal size and the kernel has order prime to \(\ell\).
+The \(\ell\)-parts of \(|H|\) and each element order are unchanged:
+raising to the image order gives an element of the kernel.
+Thus \eqref{eq:orders} follows from the cyclic case.
+
+Now assume \eqref{eq:orders}. A noncyclic \(P\) of order \(\ell^a\)
+has element orders dividing \(\ell^{a-1}\), so at \(H=P\)
+the sum is at most \((|P|-1)a<|P|a\). Thus \(P=\langle z\rangle\).
+If the normalizer acts nontrivially on \(P\), its action group has
+order prime to \(\ell\) because \(P\) centralizes itself.
+Raise an element acting nontrivially to the \(\ell\)-part of its
+order to obtain \(u\) of order prime to \(\ell\) still acting
+nontrivially. Take \(H=P\langle u\rangle\).
+For \(v\in\langle u\rangle\) with \(v z v^{-1}=z^a\) nontrivial,
+\(\ell\nmid a-1\) since the kernel of reduction on the units
+modulo \(|P|\) to the units modulo \(\ell\) is an \(\ell\)-group.
+With \(d=\operatorname{ord}(v)\),
+\[
+ (a-1)\sum_{i=0}^{d-1}a^i\equiv0\bmod|P|
+ \ \Longrightarrow\ (z^jv)^d=z^{j\sum_{i=0}^{d-1}a^i}=1 .
+\]
+Such a coset contributes zero in \eqref{eq:orders}. A centralizing
+\(v\) preserves the \(\ell\)-parts of all orders in its coset
+\(Pv\), which then contributes \(|P|v_\ell(|P|)\) by the case \(P\).
+The coset \(Pu\) yields a strict deficit. Thus
+\(N_\Gamma(P)=C_\Gamma(P)\), where \(C_\Gamma(P)\) is the centralizer.
+
+For right coset representatives \(t_i\), write
+\(Pt_i g=Pt_{\pi_g(i)}\), and set
+\[
+ b_i(g)=t_i g t_{\pi_g(i)}^{-1}\in P,\qquad
+ V(g)=\prod_i b_i(g).
+\]
+The identity \(b_i(gh)=b_i(g)b_{\pi_g(i)}(h)\) and commutativity of
+\(P\) give \(V(gh)=V(g)V(h)\). For \(g\in P\) a length-\(d\)
+cycle contributes \(r=t g^d t^{-1}\in P\) by cancelling consecutive coset representatives.
+The groups \(P,tPt^{-1}\) centralize \(r\) and are Sylow
+\(\ell\)-subgroups there. Choose \(c\in C_\Gamma(r)\)
+with \(ctPt^{-1}c^{-1}=P\). Since \(ct\) centralizes \(P\),
+\[
+ r=crc^{-1}=(ct)g^d(ct)^{-1}=g^d,\qquad
+ V|_P:g\longmapsto g^{[\Gamma:P]} .
+\]
+This power is an automorphism, so \(\ker V\) is a normal complement.
+
+If recovery holds for every prime divisor of \(|\Gamma|\), let \(N_q\)
+be the normal complement at \(q\). A Sylow \(\ell\)-subgroup lies
+in every \(N_q\) with \(q\ne\ell\), since its image in the \(q\)-group
+quotient is trivial. The intersection has \(\ell\)-power order and is
+therefore that Sylow subgroup. All Sylow subgroups are then normal
+and cyclic, and commute by their trivial intersections.
+Their product is cyclic; the converse follows from the criterion.
+For failure in the polynomial setting, apply
+\cref{prop:realization} to the distinguishing sets in the fixed field.
+An affine substitution sends roots \(u\) to \((u-b)/M\), so all roots
+remain in that field.
+\end{proof}
+
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{AFG}
+S. L. Aletheia-Zomlefer, L. Fukshansky, and S. R. Garcia,
+\emph{The Bateman--Horn conjecture: Heuristic, history, and applications},
+Expo. Math. \textbf{38} (2020), no.~4, 430--479,
+\href{https://doi.org/10.1016/j.exmath.2019.04.005}{doi:10.1016/j.exmath.2019.04.005}.
+
+\bibitem{BD}
+A. Bartel and T. Dokchitser,
+\emph{Brauer relations in finite groups},
+J. Eur. Math. Soc. (JEMS) \textbf{17} (2015), no.~10, 2473--2512,
+\href{https://doi.org/10.4171/JEMS/563}{doi:10.4171/JEMS/563}.
+
+\bibitem{BatemanHorn}
+P. T. Bateman and R. A. Horn,
+\emph{A heuristic asymptotic formula concerning the distribution of prime numbers},
+Math. Comp. \textbf{16} (1962), no.~79, 363--367,
+\href{https://doi.org/10.1090/S0025-5718-1962-0148632-7}{doi:10.1090/S0025-5718-1962-0148632-7}.
+
+\bibitem{LO}
+J. C. Lagarias and A. M. Odlyzko,
+\emph{Effective versions of the Chebotarev density theorem},
+in \emph{Algebraic Number Fields: \(L\)-Functions and Galois
+Properties}, A. Fr\"ohlich, ed., Academic Press, London, 1977,
+409--464.
+
+\bibitem{Perlis}
+R. Perlis,
+\emph{On the equation \(\zeta_K(s)=\zeta_{K'}(s)\)},
+J. Number Theory \textbf{9} (1977), no.~3, 342--360,
+\href{https://doi.org/10.1016/0022-314X(77)90070-1}{doi:10.1016/0022-314X(77)90070-1}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,975 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Field Degrees for Exact Cyclic and Mixed Elliptic Torsion}
+\newcommand{\PaperShortTitle}{Field degrees for exact elliptic torsion}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For \(n=26,28,30\) and every \(d\ge12\), infinitely many
+geometric \(j\)-invariants occur for elliptic curves with full
+torsion \(C_2\oplus C_n\) over fields of degree \(d\).
+A degree below \(12\) gives only finitely many such
+\(j\)-invariants for \(n=26,28\).
+A fixed-cusp parity test descends modular units to \(X_1(2,n)\),
+where cusp orders give maps of every degree from \(12\) through
+\(23\). Further modular units give cofinite field-degree spectra
+for prime cyclic torsion from \(29\) through \(61\).
+\end{abstract}
+
+\maketitle
+\section{From maps to torsion}
+Write \(C_N=\Z/N\Z\) and
+\[
+ S_N=\{[K:\Q]: E/K\text{ elliptic},\ E(K)_{\rm tors}\simeq C_N\}.
+\]
+Derickx and van Hoeij give gonalities or upper bounds for the
+initial cyclic map degrees \cite[Table~1]{dvH}. The certificates
+here give consecutive degrees for each fixed marking. The
+small-prime exclusions come from the fixed-degree classifications
+in \cite{mazur,kenku,sporadic,dkss}. For \(p=17,19\), the exact
+spectra already follow from modular maps in
+\cite[Table~1, Proposition~6]{dvH} and
+\cite[Proposition~4.2]{nv} by adding degrees.
+For \(p=23\), these sources give the first three degrees
+\(7,8,9\). The tables below give certificates through degree \(13\).
+For exact mixed torsion,
+Najman's sextic classification \cite{najmansextic} excludes all
+three groups \(C_2\oplus C_n\), \(n=26,28,30\), in degree \(6\).
+Najman and Varivoda show that none of these groups occurs
+infinitely often in degrees \(7,8,9\) \cite[Theorem~1.1]{nv}.
+
+\begin{lemma}\label{lem:extension}
+For \(E/K\) and \(r\ge1\), there exists \(L/K\) with
+\([L:K]=r\) and \(E(L)_{\rm tors}=E(K)_{\rm tors}\).
+\end{lemma}
+\begin{proof}
+By Merel \cite{merel}, choose \(M\) divisible by all possible
+torsion orders in degrees at most \(r[K:\Q]\). Put \(D=K(E[M])\).
+Take \(L=K(\alpha)\)
+with \(\alpha\) Eisenstein of degree \(r\) at a prime
+unramified in \(D\). It stays Eisenstein over \(D\), giving
+\[
+ [DL:D]=[L:K]=r\ \Longrightarrow\
+ \operatorname{Gal}(DL/L)\simeq\operatorname{Gal}(D/K)\
+ \Longrightarrow\ E[M](L)=E[M](K).
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:specialize}
+Let $X/\Q$ be a smooth projective geometrically integral curve with a
+degree-$d$ map to $\mathbb P^1$. Let $E/\Q(X)$ be an elliptic curve
+with nonconstant $j$. Take $M$ killing torsion over all number fields
+of degree $d$. Infinitely many degree-$d$ fibers have distinct
+geometric $j$-invariants and full torsion isomorphic to $E[M](\Q(X))$.
+\end{lemma}
+\begin{proof}
+Write $F=\Q(X)$, $L=F(E[M])$, $G=\operatorname{Gal}(L/F)$, and
+$g=|G|$. Remove branch values and places of bad reduction.
+On a smaller open the normalization $Y$ of $X$ in $L$ is a
+$G$-torsor, and $E[M]$ is constant on $Y$ with its generic
+$G$-action. After localization a primitive polynomial presents the
+composite degree-$dg$ cover. Hilbert irreducibility
+\cite[Chapter~3]{serre} supplies infinitely many rational values
+where the fiber of \(Y\) is a field \(L_0\) of degree \(dg\).
+The image fiber on \(X\) is finite \'etale of degree \(d\) and
+is connected by surjectivity, so it is a field \(K\).
+The action on the fiber over \(K\) is free with \(g\) elements,
+whose induced \(K\)-automorphisms exhaust
+\(\operatorname{Gal}(L_0/K)\). All \(M\)-torsion sections over
+\(Y\) specialize to distinct points, by finite \'etaleness.
+Their \(G\)-fixed subgroup therefore specializes isomorphically
+to \(E_K[M](K)\). The choice of \(M\) exhausts the torsion over
+\(K\). The nonconstant \(j\)-map has finite fibers.
+\end{proof}
+
+\begin{theorem}\label{thm:maps}
+For $N\ge5$, a degree-$d$ function on $X_1(N)$ over $\Q$ gives
+$d\in S_N$, with infinitely many geometric $j$-invariants.
+\end{theorem}
+\begin{proof}
+Take $N\mid M$ killing torsion in degree $d$ by Merel \cite{merel}.
+In the basis with mark $(0,M/N)$, the geometric action contains
+$I+NE_{12}$ and $I+E_{21}$ \cite{diamond}. Their common fixed subgroup
+is $\{(x,y)\in(\Z/M\Z)^2:x=Ny=0\}=\langle(0,M/N)\rangle$.
+The rational marking is fixed by the arithmetic action.
+Apply \cref{lem:specialize} to the universal curve, as in
+\cite[Lemma~5.1]{ds}.
+\end{proof}
+
+\begin{proposition}\label{prop:addition}
+On a smooth projective geometrically integral curve over an infinite
+field, function degrees add. For \(b\ge1\), the block \([b,2b-1]\)
+generates \(\Z_{\ge b}\).
+\end{proposition}
+\begin{proof}
+Choose a field element \(z\notin g(\supp(f)_\infty)\). Disjoint poles give
+\[
+ (f+(g-z)^{-1})_\infty=(f)_\infty+g^*[z],
+ \qquad \Z_{\ge b}=\bigcup_{0\le r<b}(b+r+b\Z_{\ge0}).
+\]
+\end{proof}
+
+\section{Small levels}
+For \(N=2,3,5,7\), \cite{mazur,kubert} and \cref{lem:extension}
+give \(S_N=\N_{>0}\). For \(X_1(11)\), let \(c\) be a rational
+cusp \cite{diamond}. Genus-one Riemann--Roch gives
+\[
+ h^0(dc)-h^0((d-1)c)=1\quad(d\ge2),
+\]
+so \(S_{11}=\N_{\ge2}\) by \cref{thm:maps} and Mazur's
+classification \cite{mazur}.
+
+For \(N=13,16,18\), the first two positive occurrences follow from
+the quadratic and cubic classifications \cite{kenku,sporadic}.
+For explicit maps of those degrees, use the genus-two models
+\(Y^2=F_N(x)\) of
+\cite[\S2.3]{dfk}, with \(x\mapsto -x\) for \(N=16\):
+\begin{align*}
+ F_{13}(x)&=x^6+2x^5+x^4+2x^3+6x^2+4x+1,\\
+ F_{16}(x)&=x(x^2+1)(x^2+2x-1),\\
+ F_{18}(x)&=x^6+2x^5+5x^4+10x^3+10x^2+4x+1 .
+\end{align*}
+
+\begin{proposition}\label{prop:genus-two}
+For \(N=13,16,18\), the function degrees of \(X_1(N)\) and the
+spectrum \(S_N\) are both \(\N_{\ge2}\).
+\end{proposition}
+\begin{proof}
+The models give \(\deg x=2\). For \(N=13,18\), set
+\[
+\begin{array}{c|c|c|c}
+N&H_N&\Delta_N=F_N-H_N^2&Z_N\\\hline
+13&x^3+x^2+1&4x(x+1)&(Y-H_{13})/2\\
+18&x^3+x^2+2x+3&-8(x+1)&(Y-H_{18})/2 .
+\end{array}
+\]
+At \(\infty_\pm\), \(x\) has order \(-1\) and \(Y/x^3\) tends to
+\(\pm1\). Thus
+\[
+ \operatorname{ord}_{\infty_-}Z_N=-3,\qquad
+ \operatorname{ord}_{\infty_+} Z_N
+ =\operatorname{ord}_{\infty_+}\Delta_N
+   -\operatorname{ord}_{\infty_+}(Y+H_N)
+ =3-\deg\Delta_N>0 .
+\]
+There are no finite poles. For \(Z_{16}=(Y-2)/(x^2-1)\),
+the only finite candidates are \((\pm1,\pm2)\), with denominator
+order one since \(x\mp1\) is a parameter (\(2Y\ne0\)).
+The numerator vanishes when \(Y=2\). At infinity
+\[
+ \operatorname{ord}_\infty(x,Y)=(-2,-5),\qquad
+ \operatorname{ord}_\infty Z_{16}=-5-(-4)=-1.
+\]
+Hence \(\deg Z_N=3\). Genus excludes degree
+one, and \(1\notin S_N\) by \cite{mazur}.
+Apply \cref{prop:addition,thm:maps}.
+\end{proof}
+
+\section{Modular-unit intervals}
+
+For prime \(p\ge5\), let \(m=(p-1)/2\), \(B_2(u)=u^2-u+1/6\).
+Let \(e_k\) be the multiplicity difference of equal-length
+multisets \(\mathbf a,\mathbf b\) in \([1,m]\). By
+\cite[Theorem~1.2]{streng},
+\[
+ \sum_k k^2 e_k\equiv0\pmod p
+ \ \Longrightarrow\ U=\prod_k h_{(k/p,0)}^{e_k}\in\Q(X_1(p)).
+\]
+Tate marks \(\zeta_p^c q^{a/p}\), \(q=e^{2\pi i\tau}\) and
+\(\zeta_p=e^{2\pi i/p}\), give
+\((a,c)\sim(a,c+ta)\sim(-a,-c)\). For \(a\ne0\) each shear
+orbit has width \(p\), one cusp per \(a\bmod\pm1\).
+At \(a=0\), \(kc\ne0\bmod p\), so the orders \(1/12\) cancel. Elsewhere
+\cite[Lemma~2.13]{streng} gives
+\begin{equation}\label{eq:unit}
+ v_a=\frac{p}{2}\sum_k e_kB_2([ak]_p/p)
+     =\frac{\sum_k e_k[ak]_p([ak]_p-p)}{2p},
+ \qquad \deg U=\sum_{a=1}^{m}\max(v_a,0),
+\end{equation}
+where \([\,\cdot\,]_p\) denotes least residue.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.53cm,y=.35cm]
+ \draw[->] (.45,0)--(8.65,0) node[right] {\(a\)};
+ \draw[->] (.55,-2.4)--(.55,2.6) node[above] {\(v_a\)};
+ \foreach \v in {-2,-1,1,2}
+   \draw (.55,\v)--(.43,\v) node[left] {\scriptsize\(\v\)};
+ \foreach \u/\v in {1/2,2/0,3/1,4/-1,5/-1,6/-2,7/0,8/1}{
+   \draw[thin] (\u,0)--(\u,\v);
+   \ifnum\v>0 \fill (\u,\v) circle[radius=1.5pt];
+   \else \draw[fill=white] (\u,\v) circle[radius=1.5pt]; \fi
+   \node[below] at (\u,-2.2) {\scriptsize\(\u\)};
+ }
+\end{tikzpicture}
+\caption{For \(p=17\), \(\mathbf a=(1,2)\) and \(\mathbf b=(3,8)\)
+give \(2+1+1=4\) from the positive orders.}
+\label{fig:prime}
+\end{figure}
+
+\begin{theorem}\label{thm:small}
+\(S_{17}=\N_{\ge4}\), \(S_{19}=\N_{\ge5}\), \(S_{23}=\N_{\ge7}\).
+For the following primes \(\N_{\ge b_p}\subseteq S_p\), with
+infinitely many geometric \(j\)-invariants in each included degree:
+\[
+\begin{array}{c|rrrrrrrrr}
+p&29&31&37&41&43&47&53&59&61\\ \hline
+b_p&11&12&18&22&24&29&37&46&49 .
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Tables~\ref{tab:units-small}--\ref{tab:units-f} satisfy the
+congruence and give \([b_p,2b_p-1]\) by \cref{eq:unit,fig:prime}.
+Here \((b_{17},b_{19},b_{23})=(4,5,7)\).
+Apply \cref{prop:addition,thm:maps}. The prior exclusions are
+\cite{mazur,kenku,sporadic,dkss}
+\[
+ p\le 7,13,13,17,19\quad(d=1,2,3,4,5,\ \text{respectively}),
+ \qquad d=6\Longrightarrow p\le19\ \text{or}\ p=37 .
+\]
+\end{proof}
+\begin{table}[!htbp]\centering
+\caption{Exact spectra for the stated cyclic orders.}\label{tab:spectra}
+\begin{tabular}{@{}ll@{}}\toprule Order $N$&$S_N$\\\midrule $2,3,5,7$&$\N_{>0}$\\$11,13,16,18$&$\N_{\geq2}$\\ $17$&$\N_{\geq4}$\\ $19$&$\N_{\geq5}$\\ $23$&$\N_{\geq7}$\\\bottomrule\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Modular units for $p=17$, $p=19$, $p=23$.}\label{tab:units-small}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=17$} & \multicolumn{2}{c}{$p=19$} & \multicolumn{2}{c}{$p=23$} \\
+\cmidrule(lr){1-2} \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ \\
+\midrule
+4 & $(1,2);(3,8)$ & 5 & $(1,2);(6,8)$ & 7 & $(1,3);(2,11)$ \\
+5 & $(1,1);(2,7)$ & 6 & $(1,1);(2,6)$ & 8 & $(1,2);(4,9)$ \\
+6 & $(1,2,7);(4,6,6)$ & 7 & $(1,2,6);(3,5,8)$ & 9 & $(1,1);(6,9)$ \\
+7 & $(1,1,1);(2,5,5)$ & 8 & $(1,1,1);(5,7,9)$ & 10 & $(1,1);(3,4)$ \\
+ &  & 9 & $(1,1,1);(2,7,8)$ & 11 & $(1,3,4);(5,9,9)$ \\
+ &  &  &  & 12 & $(1,1,1);(2,4,11)$ \\
+ &  &  &  & 13 & $(1,1,1);(2,2,8)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Modular units for $p=29$, $p=31$, $p=37$.}\label{tab:units-a}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=29$} & \multicolumn{2}{c}{$p=31$} & \multicolumn{2}{c}{$p=37$} \\
+\cmidrule(lr){1-2} \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ \\
+\midrule
+11 & $(1,4);(2,10)$ & 12 & $(1,11);(2,5)$ & 18 & $(1,4);(10,18)$ \\
+12 & $(1,2);(8,12)$ & 13 & $(1,2);(11,15)$ & 19 & $(1,4);(9,11)$ \\
+13 & $(1,3,14);(6,7,11)$ & 14 & $(1,2);(4,12)$ & 20 & $(1,2);(7,17)$ \\
+14 & $(1,1);(3,14)$ & 15 & $(1,5,15);(7,8,13)$ & 21 & $(1,2);(3,12)$ \\
+15 & $(1,1);(5,8)$ & 16 & $(1,1);(5,15)$ & 22 & $(1,6);(4,13)$ \\
+16 & $(1,5,8);(2,2,13)$ & 17 & $(1,1);(6,11)$ & 23 & $(1,1);(14,18)$ \\
+17 & $(1,3,14);(5,9,10)$ & 18 & $(1,1);(9,13)$ & 24 & $(1,1);(6,15)$ \\
+18 & $(1,3,14);(7,8,8)$ & 19 & $(1,5,15);(3,6,12)$ & 25 & $(1,3,17);(2,5,14)$ \\
+19 & $(1,1,1);(2,8,14)$ & 20 & $(1,5,15);(3,3,4)$ & 26 & $(1,1);(3,17)$ \\
+20 & $(1,1,1);(2,9,11)$ & 21 & $(1,5,15);(3,11,11)$ & 27 & $(1,3,17);(9,9,10)$ \\
+21 & $(1,1,1);(4,5,7)$ & 22 & $(1,1,1);(9,10,15)$ & 28 & $(1,3,17);(4,7,7)$ \\
+ &  & 23 & $(1,1,1);(2,12,14)$ & 29 & $(1,3,17);(5,7,15)$ \\
+ &  &  &  & 30 & $(1,3,17);(4,8,16)$ \\
+ &  &  &  & 31 & $(1,3,17);(15,15,16)$ \\
+ &  &  &  & 32 & $(1,6,15);(5,10,10)$ \\
+ &  &  &  & 33 & $(1,1,1);(2,12,15)$ \\
+ &  &  &  & 34 & $(1,1,1);(3,15,18)$ \\
+ &  &  &  & 35 & $(1,1,1);(2,5,14)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Modular units for $p=41$, $p=43$.}\label{tab:units-b}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=41$} & \multicolumn{2}{c}{$p=43$} \\
+\cmidrule(lr){1-2} \cmidrule(lr){3-4}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ \\
+\midrule
+22 & $(1,3);(15,20)$ & 24 & $(1,5);(12,21)$ \\
+23 & $(1,3);(10,19)$ & 25 & $(1,4);(2,20)$ \\
+24 & $(1,4);(5,19)$ & 26 & $(1,3);(6,19)$ \\
+25 & $(1,2);(6,16)$ & 27 & $(1,2);(9,15)$ \\
+26 & $(1,9);(6,13)$ & 28 & $(1,3,6);(15,18,20)$ \\
+27 & $(1,4);(3,7)$ & 29 & $(1,2);(11,20)$ \\
+28 & $(1,2);(3,18)$ & 30 & $(1,2);(17,19)$ \\
+29 & $(1,1);(2,11)$ & 31 & $(1,2);(5,18)$ \\
+30 & $(1,1);(8,15)$ & 32 & $(1,1);(2,16)$ \\
+31 & $(1,1);(5,10)$ & 33 & $(1,1);(8,14)$ \\
+32 & $(1,2,11);(3,5,16)$ & 34 & $(1,1);(3,6)$ \\
+33 & $(1,5,10);(2,2,6)$ & 35 & $(1,2,16);(3,7,17)$ \\
+34 & $(1,5,10);(6,11,16)$ & 36 & $(1,2,16);(5,13,14)$ \\
+35 & $(1,2,11);(7,9,18)$ & 37 & $(1,2,16);(10,12,19)$ \\
+36 & $(1,2,11);(9,9,13)$ & 38 & $(1,2,16);(4,4,10)$ \\
+37 & $(1,2,11);(12,12,17)$ & 39 & $(1,2,16);(9,9,20)$ \\
+38 & $(1,5,10);(8,8,11)$ & 40 & $(1,3,6);(14,14,16)$ \\
+39 & $(1,1,1);(12,19,20)$ & 41 & $(1,2,16);(3,13,13)$ \\
+40 & $(1,1,1);(8,20,20)$ & 42 & $(1,1,1);(8,10,21)$ \\
+41 & $(1,1,1);(2,3,20)$ & 43 & $(1,1,1);(2,17,21)$ \\
+42 & $(1,1,1);(2,7,14)$ & 44 & $(1,1,1);(14,21,21)$ \\
+43 & $(1,1,1);(5,8,18)$ & 45 & $(1,1,1);(5,7,12)$ \\
+ &  & 46 & $(1,1,1);(5,16,18)$ \\
+ &  & 47 & $(1,1,1);(2,5,19)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Modular units for $p=47$.}\label{tab:units-d}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=47$} & \multicolumn{2}{c}{$p=47$} \\
+\cmidrule(lr){1-2} \cmidrule(lr){3-4}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ \\
+\midrule
+29 & $(1,5);(14,21)$ & 44 & $(1,8,19);(3,11,22)$ \\
+30 & $(1,3);(6,16)$ & 45 & $(1,5,20);(14,16,16)$ \\
+31 & $(1,4);(12,22)$ & 46 & $(1,5,20);(9,14,14)$ \\
+32 & $(1,3);(2,10)$ & 47 & $(1,5,20);(21,21,22)$ \\
+33 & $(1,2);(9,21)$ & 48 & $(1,13,16);(2,2,18)$ \\
+34 & $(1,2);(4,6)$ & 49 & $(1,8,19);(6,17,17)$ \\
+35 & $(1,2);(7,12)$ & 50 & $(1,1,1);(20,22,23)$ \\
+36 & $(1,1);(15,23)$ & 51 & $(1,1,1);(2,9,23)$ \\
+37 & $(1,5,20);(2,13,21)$ & 52 & $(1,1,1);(9,16,18)$ \\
+38 & $(1,1);(13,16)$ & 53 & $(1,1,2);(4,18,18)$ \\
+39 & $(1,1);(8,19)$ & 54 & $(1,1,1);(2,5,16)$ \\
+40 & $(1,5,20);(3,9,17)$ & 55 & $(1,1,1);(8,10,11)$ \\
+41 & $(1,1);(5,20)$ & 56 & $(1,1,1);(2,13,21)$ \\
+42 & $(1,1);(17,18)$ & 57 & $(1,1,1);(2,2,18)$ \\
+43 & $(1,5,20);(4,4,21)$ &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\centering
+\caption{Modular units for $p=53,59,61$ (first part).}\label{tab:units-e}
+\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=53$} & \multicolumn{2}{c}{$p=59$} & \multicolumn{2}{c}{$p=61$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$\\
+\midrule
+37 & $(1,4);(2,15)$ & 46 & $(1,6);(9,29)$ & 49 & $(1,8);(4,7)$\\
+38 & $(1,6);(12,23)$ & 47 & $(1,4);(8,22)$ & 50 & $(1,4);(2,14)$\\
+39 & $(1,4);(9,25)$ & 48 & $(1,4);(15,21)$ & 51 & $(1,4);(8,21)$\\
+40 & $(1,3);(2,18)$ & 49 & $(1,5);(2,9)$ & 52 & $(1,4);(16,26)$\\
+41 & $(1,2);(4,25)$ & 50 & $(1,2);(7,29)$ & 53 & $(1,2);(9,30)$\\
+42 & $(1,2);(18,23)$ & 51 & $(1,2);(4,15)$ & 54 & $(1,3);(5,30)$\\
+43 & $(1,2);(8,10)$ & 52 & $(1,2);(19,23)$ & 55 & $(1,3);(7,12)$\\
+44 & $(1,3);(4,10)$ & 53 & $(1,2);(6,21)$ & 56 & $(1,4);(6,15)$\\
+45 & $(1,2);(3,7)$ & 54 & $(1,3);(4,17)$ & 57 & $(1,3);(21,22)$\\
+46 & $(1,1);(11,26)$ & 55 & $(1,2,23);(3,6,28)$ & 58 & $(1,2);(21,28)$\\
+47 & $(1,3,24);(11,17,21)$ & 56 & $(1,1);(20,29)$ & 59 & $(1,2);(13,18)$\\
+48 & $(1,3,24);(6,16,20)$ & 57 & $(1,2);(18,25)$ & 60 & $(1,2);(3,22)$\\
+49 & $(1,1);(7,18)$ & 58 & $(1,5);(6,7)$ & 61 & $(1,4,13);(2,17,25)$\\
+50 & $(1,1);(12,21)$ & 59 & $(1,2,23);(8,18,21)$ & 62 & $(1,8);(9,17)$\\
+51 & $(1,1);(15,25)$ & 60 & $(1,1);(2,23)$ & 63 & $(1,4,13);(3,8,28)$\\
+52 & $(1,1);(8,16)$ & 61 & $(1,2,23);(4,12,16)$ & 64 & $(1,4,13);(2,16,29)$\\
+53 & $(1,1);(3,24)$ & 62 & $(1,1);(12,25)$ & 65 & $(1,4,13);(2,2,19)$\\
+54 & $(1,3,24);(5,25,25)$ & 63 & $(1,2,23);(7,12,20)$ & 66 & $(1,1);(12,23)$\\
+55 & $(1,3,24);(6,6,14)$ & 64 & $(1,1);(4,24)$ & 67 & $(1,1);(7,21)$\\
+56 & $(1,3,24);(13,20,21)$ & 65 & $(1,1);(7,22)$ & 68 & $(1,1);(6,24)$\\
+57 & $(1,7,18);(6,6,14)$ & 66 & $(1,1);(5,6)$ & 69 & $(1,1);(25,29)$\\
+58 & $(1,3,24);(4,4,17)$ & 67 & $(1,2,23);(8,9,25)$ & 70 & $(1,1);(4,13)$\\
+59 & $(1,3,24);(7,7,8)$ & 68 & $(1,2,23);(5,13,24)$ & 71 & $(1,1);(26,27)$\\
+60 & $(1,3,24);(16,18,18)$ & 69 & $(1,2,23);(3,5,21)$ & 72 & $(1,4,13);(5,15,27)$\\
+61 & $(1,3,24);(22,22,25)$ & 70 & $(1,2,23);(6,6,7)$ & 73 & $(1,6,24);(2,2,19)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\centering
+\caption{Modular units for $p=53,59,61$ (second part).}\label{tab:units-f}
+\small\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rlrlrl@{}}
+\toprule
+\multicolumn{2}{c}{$p=53$} & \multicolumn{2}{c}{$p=59$} & \multicolumn{2}{c}{$p=61$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$ & $d$ & $(\mathbf a;\mathbf b)$\\
+\midrule
+62 & $(1,7,18);(5,25,25)$ & 71 & $(1,2,23);(3,19,20)$ & 74 & $(1,4,13);(20,25,25)$\\
+63 & $(1,8,16);(6,13,13)$ & 72 & $(1,2,23);(18,20,20)$ & 75 & $(1,4,13);(3,3,30)$\\
+64 & $(1,20,20);(3,14,15)$ & 73 & $(1,2,23);(9,16,16)$ & 76 & $(1,4,13);(7,7,24)$\\
+65 & $(1,18,23);(6,12,12)$ & 74 & $(1,4,24);(18,20,20)$ & 77 & $(1,4,13);(20,20,22)$\\
+66 & $(1,1,1);(2,4,6)$ & 75 & $(1,2,23);(5,15,15)$ & 78 & $(1,4,13);(9,12,12)$\\
+67 & $(1,1,2);(8,8,14)$ & 76 & $(1,2,23);(5,5,22)$ & 79 & $(1,4,13);(5,5,21)$\\
+68 & $(1,1,1);(2,18,24)$ & 77 & $(1,4,24);(13,25,25)$ & 80 & $(1,6,24);(15,15,23)$\\
+69 & $(1,1,1);(10,13,23)$ & 78 & $(1,2,23);(16,27,27)$ & 81 & $(1,4,13);(6,21,21)$\\
+70 & $(1,1,1);(2,13,25)$ & 79 & $(1,1,1);(12,27,29)$ & 82 & $(1,6,24);(11,11,26)$\\
+71 & $(1,1,1);(2,9,17)$ & 80 & $(1,1,1);(2,20,22)$ & 83 & $(1,6,24);(8,8,27)$\\
+72 & $(1,1,1);(6,15,22)$ & 81 & $(1,1,3);(4,5,18)$ & 84 & $(1,4,13);(3,27,27)$\\
+73 & $(1,1,1);(3,22,26)$ & 82 & $(1,1,2);(5,5,29)$ & 85 & $(1,1,1);(2,21,30)$\\
+ &  & 83 & $(1,1,2);(9,9,27)$ & 86 & $(1,1,1);(17,20,30)$\\
+ &  & 84 & $(1,1,1);(16,26,29)$ & 87 & $(1,1,1);(24,28,30)$\\
+ &  & 85 & $(1,1,1);(22,25,29)$ & 88 & $(1,1,1);(12,22,30)$\\
+ &  & 86 & $(1,1,1);(7,23,29)$ & 89 & $(1,1,1);(6,13,15)$\\
+ &  & 87 & $(1,1,1);(2,13,19)$ & 90 & $(1,1,1);(8,10,12)$\\
+ &  & 88 & $(1,1,1);(2,6,9)$ & 91 & $(1,1,1);(2,18,23)$\\
+ &  & 89 & $(1,1,1);(7,12,20)$ & 92 & $(1,1,1);(2,17,25)$\\
+ &  & 90 & $(1,1,1);(2,8,17)$ & 93 & $(1,1,1);(2,8,22)$\\
+ &  & 91 & $(1,1,1);(4,15,23)$ & 94 & $(1,1,1);(7,9,19)$\\
+ &  &  &  & 95 & $(1,1,1);(2,13,14)$\\
+ &  &  &  & 96 & $(1,1,1);(2,2,19)$\\
+ &  &  &  & 97 & $(1,1,1);(3,21,23)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+
+\section{The marking quotient}
+
+Write \(C_a=\Z/a\Z\). For even \(n\ge4\), \(X_1(2,n)\) compactifies
+the moduli curve of \((E,P,R)\), where \(\operatorname{ord}P=n\) and
+\(R\in E[2]\setminus\langle P\rangle\). A modular unit has divisor
+supported on the cusps. Its degree is the degree of its zero divisor.
+
+\begin{theorem}\label{thm:main}
+For \(n\in\{26,28,30\}\), there are rational modular units on
+\(X_1(2,n)\) of every degree \(12\le d\le23\). For each integer
+\(d\ge12\),
+\[
+ \#\{j(E)\in\overline{\Q}:\ [K:\Q]=d,
+                    E/K,\ E(K)_{\mathrm{tors}}\simeq C_2\oplus C_n\}
+   =\infty .
+\]
+For \(n=26,28\) this set is finite at every \(d<12\).
+\end{theorem}
+
+Derickx and Sutherland obtain exact-torsion families from maps of a
+chosen degree \cite[Lemma~5.1]{ds}. The forgetful map
+\(X_1(2,n)\to X_1(n)\) has degree two: the generic marking
+\((E,P)\) has two choices for \(R\). Pullbacks of the maps
+of degrees \(6,7,8,9\) in \cite[Proposition~6]{dvH} and
+\cite[Proposition~4.2]{nv} already give \(12,14,16,18\).
+Their sums give every even degree from \(24\) onward.
+To obtain the complete interval \(12,\ldots,23\) directly on
+the mixed curve, we descend Streng's units from \(X_1(2n)\)
+\cite[Theorem~1.2]{streng}.
+
+Put \(N=2n\) and \(h=1+n\). The open curve \(Y_1(N)\) parametrizes
+\((E,Q)\) with \(\operatorname{ord}Q=N\).
+In characteristic zero these moduli problems are fine \cite{diamond}.
+Indeed, \(-1\) fixes only \(E[2]\), and every other nonidentity
+automorphism has kernel of \(\alpha-1\) of size at most three
+by the complex lattice description. Thus the mark of order at
+least four has trivial stabilizer.
+
+\begin{proposition}\label{prop:quotient}
+The quotient by \(\delta:(E,Q)\mapsto(E,hQ)\) is
+\(\pi:X_1(N)\to X_1(2,n)\) of degree two over \(\Q\).
+The inverse image of the cusp set is the cusp set.
+\end{proposition}
+\begin{proof}
+Let \(f:E\to E'=E/\langle nQ\rangle\), \(P=f(Q)\), and
+\(\{0,R\}=\ker\widehat f\). Then
+\[
+ \operatorname{ord}P=n,\qquad
+ \widehat f((n/2)P)=nQ\ne0=\widehat f(R).
+\]
+Conversely let \(g:E'\to E'/\langle R\rangle=E\) and \(f=\widehat g\).
+For \(Q\in f^{-1}(P)\), independence gives
+\[
+ [2]Q=g(P),\quad \operatorname{ord}g(P)=n,\quad
+ n\ \text{even}\ \Longrightarrow\ \operatorname{ord}Q=2n,\quad
+ f^{-1}(P)=\{Q,Q+nQ\}.
+\]
+The constructions recover the same isogenies since
+\(\langle nQ\rangle=\ker f\) and \(\langle R\rangle=\ker\widehat f\).
+See \cref{fig:isogeny}.
+An isomorphism \(\alpha\) between the two lifts induces the identity
+on \((E',P,R)\), by equivariance of \(f,\widehat f\). Then
+\(\im(\alpha-1)\subseteq\ker f\) forces \(\alpha=1\) by connectedness,
+which cannot exchange the lifts. Since \(h^2\equiv1\bmod N\),
+this proves the quotient on open curves.
+Extension to smooth projective models gives the asserted cusp preimage.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=1.95em]
+  E\arrow[r,"f"]\arrow[rr,bend right=21,"{[2]}"']
+  & E'\arrow[r,"\widehat f"] & E\\
+  Q\arrow[r,mapsto] & P\arrow[r,mapsto] & 2Q\\
+   & R\arrow[r,mapsto] & 0
+\end{tikzcd}
+\caption{The two lifts of \(P\) differ by \(nQ\). The dual kernel
+provides the independent mark \(R\).}
+\label{fig:isogeny}
+\end{figure}
+
+\section{Cusp orders and descent}\label{sec:descent}
+
+Put \(q=e^{2\pi i\tau}\), \(\zeta_N=e^{2\pi i/N}\).
+An order-\(N\) mark on \(\C^\times/q^\Z\) is
+\(\zeta_N^v q^{u/N}\), \(\gcd(u,v,N)=1\).
+Branch changes and inversion give
+\begin{equation}\label{eq:labels}
+ (u,v)\sim(u,v+tu)\sim(-u,-v)\pmod N .
+\end{equation}
+Equivalently these are primitive first rows of matrices in
+\(\operatorname{SL}_2(\Z)\), modulo the stabilizer of the standard
+cusp. Every primitive residue row lifts: fix a nonzero lift of \(u\),
+choose \(v\)'s lift by the Chinese remainder theorem to avoid the
+remaining common prime divisors, then complete by B\'ezout.
+For \(g_u=\gcd(u,N)\), the shear has period \(w=N/g_u\).
+A period up to negation would require \(2u=0\bmod N\) and
+\(g_u\mid2v\), impossible since then \(u=0,n\), \(g_u\ge4\) and
+\(\gcd(v,g_u)=1\). Thus \(q^{1/w}\) is a local parameter
+(\cref{fig:labels}).
+The diamond multiplies both entries by \(h\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.2em,row sep=1.7em]
+(4,1)\arrow[r,"+4"]\arrow[d,densely dashed,"-1"']&
+(4,5)\arrow[r,"+4"]\arrow[d,densely dashed]&
+(4,9)\arrow[d,densely dashed]\\
+(8,11)\arrow[r,"+8"']&(8,7)\arrow[r,"+8"']&(8,3)
+\end{tikzcd}
+\caption{One cusp orbit modulo \(12\). Each row cycles after three
+shears. Negation exchanges the rows, so the width is three.}
+\label{fig:labels}
+\end{figure}
+
+Write \([a]_N\) for the least residue, \(Z_N(a)=[a]_N([a]_N-N)\)
+and \(B_2(x)=x^2-x+1/6\). For Streng's normalized Siegel functions
+\(H_k=h_{(k/N,0)}\), \(1\le k\le n\), put \(U_e=\prod H_k^{e_k}\).
+Here the convention \(\Gamma^1(N)\) uses the mark \(\tau/N\).
+By \cite[Theorem~1.2]{streng} the rational units on \(X_1(N)\)
+modulo \(\Q^\times\) are exactly these products with
+\begin{equation}\label{eq:modularity}
+ e\in\Z^n,\qquad \sum_k e_k\equiv0\pmod{12},\qquad
+                   \sum_k k^2e_k\equiv0\pmod{2N}.
+\end{equation}
+A matrix with first row \((u,v)\) transforms the characteristic of
+\(H_k\) to \((ku/N,kv/N)\) up to a nonzero scalar
+\cite[Lemma~2.13]{streng}. If \([ku]_N=0\), primitivity gives
+\([kv]_N\ne0\), so the leading factor \(1-\zeta_N^{kv}\) is nonzero.
+Therefore
+\begin{equation}\label{eq:valuation}
+ b_e(u):=\operatorname{ord}_{(u,v)}U_e
+   =\frac{w}{2}\sum_k e_k B_2([ku]_N/N)
+   =\frac{\sum_k e_k(6Z_N(ku)+N^2)}{12N g_u}.
+\end{equation}
+
+\begin{lemma}\label{lem:injective}
+The function \(b_e\) determines \(e\).
+\end{lemma}
+\begin{proof}
+Subtract the two vectors and suppose \(b_e=0\). Each \((u,1)\) is
+primitive. Twice integrating \(B_2\) by parts gives its periodic
+Fourier series, with constant coefficient \(0\) and coefficient
+\(1/(2\pi^2 a^2)\) for \(a\ne0\). Its absolute convergence gives
+\[
+ C(u):=\sum_k e_k\cos(2\pi ku/N),\qquad
+ C(u)=-\sum_{a\ge2}\frac{C(au)}{a^2},\qquad
+ \|C\|_\infty\le\|C\|_\infty\sum_{a\ge2}a^{-2}<\|C\|_\infty
+\]
+if \(C\ne0\), since \(\sum_{a\ge2}(a(a-1))^{-1}=1\).
+Hence \(C=0\). The character supports \(\{k,-k\}\) are disjoint
+for \(1\le k\le n\); their coefficients force \(e=0\).
+\end{proof}
+
+\begin{theorem}[Descent criterion]\label{thm:descent}
+Put \(k^*=\min([hk]_N,[-hk]_N)\). The rational units downstairs
+modulo scalars correspond bijectively to \cref{eq:modularity} with
+\begin{equation}\label{eq:sign}
+ e_k=e_{k^*}\ (1\le k\le n),\qquad b_e(2)\equiv0\pmod2 .
+\end{equation}
+At the image of \((u,v)\) the order is \(b_e(u)/r\), where
+\(r=2\) at a fixed cusp and \(r=1\) elsewhere.
+\end{theorem}
+\begin{proof}
+Since \(Z_N(-a)=Z_N(a)\) and \(g_{hu}=g_u\), one has
+\(b_e(hu)=b_{e^*}(u)\) with \(e^*_k=e_{k^*}\).
+Thus \cref{lem:injective} gives
+\[
+ e=e^*\iff \delta^*\operatorname{div}U_e=\operatorname{div}U_e
+ \iff \delta^*U_e/U_e\in\{1,-1\}.
+\]
+In the last step the quotient has zero divisor, hence is constant,
+and its square is one since \(\delta^2=1\).
+
+The cusp \((2,1)\) is fixed, as the shear \(t=n/2\) sends
+\((2,1)\) to \((2,n+1)\). The derivative of \(\delta\) there
+is \(-1\). If it were \(1\), the first nonlinear term \(az^m\)
+would contribute \(2az^m\) to \(\delta^2(z)-z\), so the action
+would be trivial on the local ring and on the function field.
+For a parameter \(z\) with \(\delta z=-z\), obtained by
+antisymmetrizing any parameter, the leading term \(cz^{b_e(2)}\)
+gives \(\delta^*U_e/U_e=(-1)^{b_e(2)}\).
+Thus the parity test is
+\[
+ U_e\in\Q(X_1(2,n))
+ \iff e=e^*\text{ and }b_e(2)\in2\Z .
+\]
+Cusp preimages are cusps by \cref{prop:quotient}. Pullback
+multiplies orders by the stabilizer size \(r\), proving the order
+formula and the converse.
+\end{proof}
+
+
+\section{The map-degree interval}\label{sec:degrees}
+
+Use \(0\le u\le n\) in \cref{eq:labels}. The shear leaves the
+unit classes of \(v\bmod g_u\), and only the endpoint rows are
+identified within themselves by negation. There it acts freely
+since \(g_u\ge4\). Thus
+\begin{equation}\label{eq:degree}
+\begin{aligned}
+ m_N(u)&=
+ \begin{cases}\varphi(g_u)/2,&u=0,n,\\
+                \varphi(g_u),&0<u<n,
+ \end{cases}\\
+ 2\deg f_e&=\sum_{u=0}^n m_N(u)\max\{0,b_e(u)\}
+ \quad(\pi^*f_e=U_e).
+\end{aligned}
+\end{equation}
+Here \(m_N(u)\) is the cusp count and \(\varphi(1)=1\).
+The sum counts the upstairs zeros; the quotient has degree two.
+
+In Tables~\ref{tab:26}--\ref{tab:30} the exponent vector is the
+multiplicity difference of \(K,L\).
+The columns \(B,V,S\) are \(\sum_k k^2e_k/(2N)\), \(b_e(2)\)
+and the right-hand sum of \cref{eq:degree}. Every row has integral
+\(B\), even \(V\), and \(S=2d\). The multisets satisfy \(e=e^*\)
+since \(k^*=k\) for even \(k\) and \(k^*=n-k\) for odd \(k\).
+The total exponent is \(0\) except for \(n=28,d=23\), where it is
+\(-12\); its constant term \(N^2\sum_k e_k\) is included in \(V,S\).
+
+For the first row at \(n=26\),
+\[
+ \sum k^2e_k=312=3(2N),\qquad
+ b_e(2)=\frac{Z_N(12)+Z_N(44)-Z_N(16)-Z_N(24)}{2\cdot52\cdot2}=2 .
+\]
+The positive orders are
+\[
+ \begin{array}{c|l}
+  b_e(u)&u\\\hline
+  1&3,11,15,16,23,24\\
+  2&2,10\\
+  3&7,9,17,19
+ \end{array}
+\]
+By \cref{eq:labels}, an odd row \(u\) in this list has one
+cusp and pairs with \(26-u\) under \(\delta\).
+At \(u=16,24\) the two unit classes modulo \(4\) are
+exchanged by \(h=27\). At \(u=2,10\) the unique cusp is
+fixed. The two fixed orders are halved and the other positive
+orders are retained once per orbit. Thus the downstairs degree
+is \(1+1+1+3+3+1+1+1=12\), as in \cref{fig:orders}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.81cm,y=.9cm,>=Stealth,
+   cusp/.style={circle,draw,inner sep=0pt,minimum size=4pt,fill=white},
+   quotient/.style={circle,inner sep=0pt,minimum size=4pt,fill=black}]
+ \node[left,align=right] at (-.45,1.72) {\(X_1(52)\)};
+ \node[left,align=right] at (-.45,0) {\(X_1(2,26)\)};
+ \draw[black!20] (-.35,1.72)--(13.55,1.72)
+                 (-.35,0)--(13.55,0);
+ \foreach \u/\o/\i in {2/2/0,10/2/1}{
+   \node[cusp,fill=black!30] (c) at (\i,1.72) {};
+   \node[above=2pt,font=\small] at (c) {\(\u^{\o}\)};
+   \node[quotient] (q) at (\i,0) {};
+   \draw[densely dashed,->] (c)--(q);
+   \node[below=2pt,font=\small] at (q) {\(1\)};
+ }
+ \foreach \ua/\ub/\o/\l/\r in
+    {3/23/1/2/3,7/19/3/4/5,9/17/3/6/7,11/15/1/8/9,
+     {16_1}/{16_3}/1/10/11,{24_1}/{24_3}/1/12/13}{
+   \node[cusp] (a) at (\l,1.72) {};
+   \node[cusp] (b) at (\r,1.72) {};
+   \node[above=2pt,font=\small] at (a) {\(\ua^{\o}\)};
+   \node[above=2pt,font=\small] at (b) {\(\ub^{\o}\)};
+   \node[quotient] (q) at ({(\l+\r)/2},0) {};
+   \draw[->] (a)--(q);
+   \draw[->] (b)--(q);
+   \node[below=2pt,font=\small] at (q) {\(\o\)};
+ }
+\end{tikzpicture}
+\caption{Descent of the zero divisor for the first row at \(n=26\).
+Above, \(u^b\) denotes a cusp in row \(u\) of zero order \(b\).
+Subscripts distinguish the classes \(v\bmod4\) with the same \(u\).
+The dashed arrows mark ramification, where order two becomes one.
+The lower row gives all orders of the descended zeros.}
+\label{fig:orders}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Units on \(X_1(2,26)\) of degrees \(12\) through \(23\).}\label{tab:26}
+\small
+\begin{tabular}{@{}rllrrr@{}}\toprule
+\(d\)&\(K\)&\(L\)&\(B\)&\(V\)&\(S\)\\\midrule
+\(12\)&\((6,22)\)&\((8,12)\)&\(3\)&\(2\)&\(24\)\\
+\(13\)&\((3,23,22)\)&\((5,21,6)\)&\(5\)&\(2\)&\(26\)\\
+\(14\)&\((11,15,24)\)&\((5,21,12)\)&\(3\)&\(0\)&\(28\)\\
+\(15\)&\((6,10,14)\)&\((4,12,22)\)&\(-3\)&\(-2\)&\(30\)\\
+\(16\)&\((4,22,22)\)&\((8,10,14)\)&\(6\)&\(4\)&\(32\)\\
+\(17\)&\((8,12,24)\)&\((6,6,20)\)&\(3\)&\(0\)&\(34\)\\
+\(18\)&\((6,18,22)\)&\((12,14,20)\)&\(1\)&\(2\)&\(36\)\\
+\(19\)&\((8,16,24)\)&\((14,14,20)\)&\(1\)&\(2\)&\(38\)\\
+\(20\)&\((3,23,18,22)\)&\((4,7,19,20)\)&\(5\)&\(2\)&\(40\)\\
+\(21\)&\((6,11,15,16,22)\)&\((7,19,8,12,20)\)&\(1\)&\(0\)&\(42\)\\
+\(22\)&\((2,10,14,14)\)&\((4,8,16,24)\)&\(-4\)&\(-2\)&\(44\)\\
+\(23\)&\((6,6,11,15,18)\)&\((5,21,12,12,14)\)&\(-2\)&\(0\)&\(46\)\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Units on \(X_1(2,28)\) of degrees \(12\) through \(23\).}\label{tab:28}
+\small
+\begin{tabular}{@{}rllrrr@{}}\toprule
+\(d\)&\(K\)&\(L\)&\(B\)&\(V\)&\(S\)\\\midrule
+\(12\)&\((1,27)\)&\((13,15)\)&\(3\)&\(6\)&\(24\)\\
+\(13\)&\((5,23,6,11,17)\)&\((3,25,13,15,14)\)&\(-2\)&\(0\)&\(26\)\\
+\(14\)&\((8,8,20)\)&\((4,12,16)\)&\(1\)&\(0\)&\(28\)\\
+\(15\)&\((4,5,23)\)&\((1,27,8)\)&\(-2\)&\(-2\)&\(30\)\\
+\(16\)&\((8,9,19)\)&\((4,7,21)\)&\(0\)&\(-2\)&\(32\)\\
+\(17\)&\((4,9,19)\)&\((1,27,8)\)&\(-3\)&\(-4\)&\(34\)\\
+\(18\)&\((4,9,19,24)\)&\((7,21,8,16)\)&\(2\)&\(2\)&\(36\)\\
+\(19\)&\((4,5,23,10,18)\)&\((1,27,2,16,26)\)&\(-6\)&\(-6\)&\(38\)\\
+\(20\)&\((8,8,16)\)&\((4,4,24)\)&\(-2\)&\(-4\)&\(40\)\\
+\(21\)&\((8,13,15,14)\)&\((4,6,7,21)\)&\(1\)&\(-4\)&\(42\)\\
+\(22\)&\((9,9,19,19)\)&\((1,27,7,21)\)&\(-3\)&\(-6\)&\(44\)\\
+\(23\)&\(\varnothing\)&\((1,1,27,27,5,23,7,21,12,16,26,26)\)&\(-38\)&\(-8\)&\(46\)\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Units on \(X_1(2,30)\) of degrees \(12\) through \(23\).}\label{tab:30}
+\small
+\begin{tabular}{@{}rllrrr@{}}\toprule
+\(d\)&\(K\)&\(L\)&\(B\)&\(V\)&\(S\)\\\midrule
+\(12\)&\((12,26)\)&\((6,8)\)&\(6\)&\(0\)&\(24\)\\
+\(13\)&\((2,13,17)\)&\((1,29,10)\)&\(-4\)&\(-4\)&\(26\)\\
+\(14\)&\((2,11,19,12,18)\)&\((1,29,6,10,24)\)&\(-5\)&\(-6\)&\(28\)\\
+\(15\)&\((3,27,18)\)&\((1,29,10)\)&\(1\)&\(-2\)&\(30\)\\
+\(16\)&\((11,19,12,18)\)&\((3,27,14,16)\)&\(-2\)&\(-4\)&\(32\)\\
+\(17\)&\((3,27,6,24)\)&\((2,11,19,12)\)&\(6\)&\(4\)&\(34\)\\
+\(18\)&\((9,21,22,24)\)&\((5,25,14,16)\)&\(4\)&\(0\)&\(36\)\\
+\(19\)&\((2,14,22)\)&\((10,20,28)\)&\(-5\)&\(0\)&\(38\)\\
+\(20\)&\((10,10,24)\)&\((14,16,18)\)&\(0\)&\(2\)&\(40\)\\
+\(21\)&\((20,26,28)\)&\((6,18,30)\)&\(5\)&\(0\)&\(42\)\\
+\(22\)&\((6,13,17,18)\)&\((3,27,10,10)\)&\(-1\)&\(-4\)&\(44\)\\
+\(23\)&\((6,6,24,24,28)\)&\((2,10,12,14,22)\)&\(9\)&\(4\)&\(46\)\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Exact torsion in the fibers}\label{sec:fibers}
+
+Let \(\mathcal E\) be universal over \(Y_1(2,n)\) with generic
+field \(F=\Q(X_1(2,n))\). For \(n\mid M\), choose complex torus
+coordinates with \(P=(1/n,0)\), \(R=(0,1/2)\). A primitive order-\(n\)
+mark can be put in the first coordinate by a lattice basis change.
+The independent order-two mark has second coordinate \(1/2\), and
+adding the first basis vector to the second adjusts its first
+coordinate. The marking stabilizer acts on the torsion in the
+universal lattice over the upper half-plane \cite[Chapter~1]{diamond}.
+It contains
+\[
+ U=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad
+ L=\begin{pmatrix}1&0\\ n&1\end{pmatrix},\qquad
+ \operatorname{Fix}(U)\cap\operatorname{Fix}(L)
+ =\{(x,y)\in(\Q/\Z)^2:nx=2y=0\}.
+\]
+Analytic continuation of the torsion coordinates lies in the
+generic arithmetic action. That action fixes \(P,R\), so
+\begin{equation}\label{eq:fixed}
+ \mathcal E[M](F)=\langle P,R\rangle .
+\end{equation}
+
+\begin{proposition}\label{prop:transfer}
+A degree-\(d\) rational map \(f:X_1(2,n)\to\mathbb P^1_\Q\) gives
+infinitely many distinct geometric \(j\)-invariants with full
+torsion \(C_2\oplus C_n\) in degree \(d\).
+\end{proposition}
+\begin{proof}
+Choose $n\mid M$ killing torsion over degree-$d$ fields by
+Merel \cite{merel}. Apply \cref{lem:specialize} and \cref{eq:fixed}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Apply \cref{thm:descent,eq:degree} to the certificate tables.
+\Cref{prop:addition} with $b=12$ gives every degree $d\ge12$,
+and \cref{prop:transfer} gives the exact torsion.
+For \(n=26,28\), the reduction modulo \(3\) has gonality \(12\)
+and the rational Jacobian has rank zero
+\cite[\S5.1, Table~1]{nv}. The specialization inequality gives
+rational gonality at least \(12\). On a curve with finite
+rational Jacobian, infinitely many degree-\(e\) closed points
+would put two such points in the same divisor class. Their
+difference yields a function of degree \(e\)
+\cite[Lemma~1(2)]{dvH}. A \(K\)-rational marking with
+\([K:\Q]=d<12\) comes from a closed point of degree at most
+\(d\), so only finitely many \(j\)-invariants occur.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{99}
+\bibitem{dfk} J.~R.~Doyle, X.~Faber and D.~Krumm, \emph{Preperiodic points for quadratic polynomials over quadratic fields}, New York J. Math. \textbf{20} (2014), 507--605.
+\bibitem{ds} M.~Derickx and A.~V.~Sutherland, \emph{Torsion subgroups of elliptic curves over quintic and sextic number fields}, Proc. Amer. Math. Soc. \textbf{145} (2017), 4233--4245, doi:10.1090/proc/13605.
+\bibitem{diamond} F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Springer, 2005.
+\bibitem{dvH} M.~Derickx and M.~van Hoeij, \emph{Gonality of the modular curve $X_1(N)$}, J. Algebra \textbf{417} (2014), 52--71.
+\bibitem{dkss} M.~Derickx, S.~Kamienny, W.~Stein and M.~Stoll, \emph{Torsion points on elliptic curves over number fields of small degree}, Algebra Number Theory \textbf{17} (2023), 267--308, doi:10.2140/ant.2023.17.267.
+\bibitem{kenku} M.~A.~Kenku and F.~Momose, \emph{Torsion points on elliptic curves defined over quadratic fields}, Nagoya Math. J. \textbf{109} (1988), 125--149.
+\bibitem{sporadic} M.~Derickx, A.~Etropolski, M.~van Hoeij, J.~S.~Morrow and D.~Zureick-Brown, \emph{Sporadic cubic torsion}, Algebra Number Theory \textbf{15} (2021), 1837--1864.
+\bibitem{streng} M.~Streng, \emph{Generators of the group of modular units for $\Gamma^1(N)$ over the rationals}, Ann. H. Lebesgue \textbf{6} (2023), 95--116, doi:10.5802/ahl.160.
+\bibitem{kubert} D.~S.~Kubert, \emph{Universal bounds on the torsion of elliptic curves}, Proc. London Math. Soc. \textbf{33} (1976), 193--237.
+\bibitem{mazur} B.~Mazur, \emph{Modular curves and the Eisenstein ideal}, Publ. Math. IHES \textbf{47} (1977), 33--186.
+\bibitem{merel} L.~Merel, \emph{Bornes pour la torsion des courbes elliptiques sur les corps de nombres}, Invent. Math. \textbf{124} (1996), 437--449.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed., A K Peters, 2008.
+\bibitem{najmansextic}
+F.~Najman, \emph{Classification of torsion of elliptic curves over
+sextic fields}, preprint, 2026,
+\url{https://arxiv.org/abs/2611.03933v1}.
+\bibitem{nv}
+F.~Najman and M.~Varivoda, \emph{Torsion groups of elliptic curves
+that appear infinitely often over septic, octic and nonic fields},
+preprint, 2026, \url{https://arxiv.org/abs/2602.03513v4}.
+\end{thebibliography}
+\end{document}

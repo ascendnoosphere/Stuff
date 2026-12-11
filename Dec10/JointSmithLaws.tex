@@ -1,0 +1,567 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Joint Smith Distributions of Shifted Random Integer Matrices}
+\newcommand{\PaperShortTitle}{Joint Smith Laws}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For fixed integer shifts \(B_1,\ldots,B_s\) of size \(m\times n\), \(n>m\), let \(A\) be uniform in the entry box of radius \(H\). The joint Smith valuations of \((A+B_i)_i\) converge in total variation, over all primes and depths, to the primewise product of the common-input Haar laws, with error \(O(((\log H)^{n-m}\log\log H)^{-1})\). We compute each finite-depth law by counting compatible restrictions to kernel submodules and inverting containment. A pair law determines the depth profile of the difference. Two triples with identical pair laws have simultaneous rank-defect probabilities \(0\) and \(p^{-5}\) at every odd prime \(p\).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A common random matrix \(A\) correlates the Smith factors of its translates. The relations among their left kernels control these correlations. \Cref{thm:triple} exhibits dependence that every pairwise law misses.
+
+Wang and Stanley \cite[Theorems~3.2 and 3.8]{wangstanley} give
+the local Smith laws and the prime product for one matrix.
+Rectangular unimodularity and growing-size integral cokernel laws
+are treated in \cite{mazerosenthalwagner,nguyenwood}.
+For square matrices of growing size, Lee \cite{lee} studies the
+joint laws of polynomial evaluations \(P_i(A)\).
+Jung and Lee \cite[Theorems~1.8 and 1.10]{junglee} characterize
+the support for up to four scalar shifts \(A_n+px_iI_n\), with
+distinct \(x_i\bmod p\), and prove convergence for distinct scalar
+shifts as \(n\to\infty\). We instead fix \(m,n\) and compute
+the finite-depth probabilities for arbitrary \(B_i\).
+In the integral model, the limit is taken as the entry bound
+grows, and the product is over primes. At a given prime the
+translates keep their common input.
+
+\section{Smith profiles and kernel containment}
+
+Fix \(R=\Z/p^j\Z\), where \(p\) is prime and \(j\geq1\), and write \(\operatorname{Mat}_{m,n}(R)=\Hom_R(R^n,R^m)\), \(1\leq m\leq n\), in standard bases. For \(C\in\operatorname{Mat}_{m,n}(R)\), let \(\boldsymbol d(C)=(d_1,\ldots,d_m)\) be its depth-\(j\) profile:
+\[
+ C\sim\operatorname{diag}(p^{d_1},\ldots,p^{d_m}),\qquad
+ 0\leq d_1\leq\cdots\leq d_m\leq j,\qquad p^j=0\text{ in }R .
+\]
+Here \(\sim\) denotes invertible row and column equivalence. A nonzero entry of least valuation \(d\) divides all entries. Permute it to the corner and scale it to \(\lambda=p^d\). Row and column subtraction gives
+\[
+ \begin{pmatrix}\lambda &\lambda r\\\lambda c&C_0\end{pmatrix}
+ \sim \lambda\oplus(C_0-\lambda c r),\qquad
+ C_0-\lambda c r\equiv0\pmod{\lambda}.
+\]
+Iterate on the remaining block and pad with zeros. Transposed equivalence preserves the isomorphism type of \(K(C)=\ker C^{\mathsf t}\subseteq R^m\). Since \(\ker(p^d:R\to R)=p^{j-d}R\simeq\Z/p^d\Z\),
+\begin{equation}\label{eq:depth}
+ \begin{aligned}
+ K(C)&\simeq\bigoplus_{a=1}^m\Z/p^{d_a}\Z,\\
+ g_K(r)&:=\log_p\abs{\ker(p^r:K(C)\to K(C))}
+       =\sum_a\min(r,d_a),\\
+ g_K(r)-g_K(r-1)&=\#\{a:d_a\ge r\}\quad(1\leq r\leq j).
+ \end{aligned}
+\end{equation}
+The differences recover the positive entries, and \(m\) fixes the zero count.
+
+\begin{theorem}[Local joint law]\label{thm:local}
+Let \(A\) be uniform in \(\operatorname{Mat}_{m,n}(R)\). Fix shifts \(B_i\) of the same size and submodules \(E_i\subseteq R^m\) for \(1\leq i\leq s\). Set \(S=\sum_i E_i\), and for \(x\in\bigoplus_i E_i\) set \(\sigma(x)=\sum_i x_i\) and \(\beta(x)=\sum_i B_i^{\mathsf t}x_i\). Then
+\begin{equation}\label{eq:contain}
+ \Pr\bigl(\forall i,\ E_i\subseteq K(A+B_i)\bigr)
+ =
+ \begin{cases}
+ \abs{S}^{-n},&\ker\sigma\subseteq\ker\beta,\\
+ 0,&\text{otherwise},
+ \end{cases}
+\end{equation}
+These values determine the joint kernel and profile laws.
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \bigoplus_i E_i \arrow[r,two heads,"\sigma"] \arrow[dr,swap,"-\beta"]
+  & S \arrow[r,hook] \arrow[d,"f"] & R^m \arrow[dl,"A^{\mathsf t}"]\\
+  & R^n &
+\end{tikzcd}
+\caption{A compatible restriction descends to \(S\) and extends to \(R^m\).}
+\label{fig:descent}
+\end{figure}
+
+\begin{proof}
+Each containment prescribes \(A^{\mathsf t}x_i=-B_i^{\mathsf t}x_i\). Their sum factors exactly as
+\[
+ \ker\sigma\subseteq\ker\beta
+ \ \Longleftrightarrow\
+ f\bigl(\textstyle\sum_i x_i\bigr):=-\textstyle\sum_i B_i^{\mathsf t}x_i
+ \text{ is well defined on }S
+ \ \Longleftrightarrow\
+ f\sigma=-\beta\text{ for some }f.
+\]
+For \(S\ne0\), choose a vector with a coordinate \(p^{h_1}u\) of least valuation among all coordinates in \(S\), with \(u\in R^\times\). Move it to the first position, scale by \(u^{-1}\), and clear the remaining coordinates of that vector. Then \(p^{h_1}e_1\in S\) and \(x_1\in p^{h_1}R\) for every \(x\in S\). Subtracting a multiple of \(p^{h_1}e_1\) gives the direct sum
+\[
+ S=p^{h_1}Re_1\oplus\bigl(S\cap \Span_R(e_2,\ldots,e_m)\bigr).
+\]
+Iteration gives \(S=\bigoplus_a p^{h_a}Re_a\), with \(h_a=j\) for zero summands. Coordinatewise,
+\[
+ f(p^{h_a}e_a)\in\ker(p^{j-h_a}:R^n\to R^n)=p^{h_a}R^n.
+\]
+Choose \(y_a\in R^n\) with \(p^{h_a}y_a=f(p^{h_a}e_a)\). Then \(e_a\mapsto y_a\) extends \(f\) as in \cref{fig:descent}. Restriction of linear maps onto \(\Hom_R(S,R^n)\) is surjective with equal fibers, and
+\[
+ \abs{\Hom_R(S,R^n)}=\prod_a\abs{p^{h_a}R^n}=\abs{S}^n.
+\]
+This proves \cref{eq:contain}. For tuples ordered by componentwise inclusion, let \(C(\boldsymbol E)\) denote the containment probability and \(P(\boldsymbol E)\) the exact probability. Then
+\[
+ C(\boldsymbol E)=\sum_{\boldsymbol F\geq\boldsymbol E}P(\boldsymbol F),
+ \qquad
+ P(\boldsymbol E)=C(\boldsymbol E)-\sum_{\boldsymbol F>\boldsymbol E}P(\boldsymbol F).
+\]
+Evaluate downward on this finite poset and apply \cref{eq:depth}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=8mm,y=8mm,font=\small]
+ \draw[gray!45] (-.5,-.5) grid[step=1] (3.5,3.5);
+ \foreach \i in {0,...,3}
+   {\node[below] at (\i,-.55) {\(\i\)};
+    \node[left] at (-.55,\i) {\(\i\)};}
+ \node[below right] at (3.55,-.47) {\(x_1\)};
+ \node[above left] at (-.48,3.55) {\(x_2\)};
+ \foreach \i/\j in {0/0,0/2,1/1,1/3,2/0,2/2,3/1,3/3}
+   \fill (\i,\j) circle (2.1pt);
+ \foreach \i/\j in {0/0,2/0}
+   \draw[semithick] (\i,\j) circle (4pt);
+ \foreach \i in {0,...,3}
+   \draw[semithick] (\i-.18,\i-.18) rectangle (\i+.18,\i+.18);
+ \node[align=left,anchor=west] at (4.55,2.55)
+   {\(\circ\ \ E_1=2Re_1\)\\
+    \(\square\ \ E_2=R(e_1+e_2)\)\\
+    \(\bullet\ \ S=\{x:x_1\equiv x_2\pmod 2\}\)};
+ \node[align=left,anchor=west] at (4.55,.55)
+   {\(\abs S=8,\quad \abs{R^{2\times2}}=256\)\\[2pt]
+    \(\Pr(E_i\subseteq K(A),\,i=1,2)=4/256\)};
+\end{tikzpicture}
+\caption{A nonfree sum in \(R^2\) for \(R=\Z/4\Z\). With zero shifts, \(A^{\mathsf t}e_1=u\in(2R)^2\) and \(A^{\mathsf t}e_2=-u\) give the four extensions.}
+\label{fig:nonfree}
+\end{figure}
+
+In \cref{fig:nonfree}, \(E_1\cap E_2=0\), but \(S\simeq\Z/2\Z\oplus\Z/4\Z\). Thus the extension count applies to nonfree \(S\).
+
+\begin{proposition}[Two translates]\label{prop:pair}
+The joint depth-\(j\) profile law of \((A+B_1,A+B_2)\) and the depth-\(j\) profile of \(B_2-B_1\) determine one another.
+\end{proposition}
+
+\begin{proof}
+Absorb \(B_1\) into \(A\), and put \(D=B_2-B_1\). Then
+\[
+ \{\boldsymbol d(A)=(j,\ldots,j)\}=\{A=0\},
+ \quad \Pr(A=0)=p^{-jmn},
+ \quad \boldsymbol d(A+D)\big|_{A=0}=\boldsymbol d(D).
+\]
+Conversely, \(\boldsymbol d(D')=\boldsymbol d(D)\) gives \(D'=PDQ\) with \(P,Q\) invertible. The bijection \(A\mapsto PAQ\) preserves uniformity and sends the pair to \((PAQ,PAQ+D')\), preserving both profiles.
+\end{proof}
+
+For \(m=1,n=2\), the differences \(D=(p,0)\) and \((p^2,0)\) have identical ranks over every prime field. By \cref{prop:pair}, all depth-one pair laws agree. At \(p\) and depth two, the mass at \((2,2)\) is \(0\) and \(p^{-4}\), respectively: both rows must vanish modulo \(p^2\). \Cref{fig:depthtwo} shows every cell for \(p=2\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=7mm,y=6mm,font=\small]
+ \node at (2.5,4.65) {\(D=(2,0)\)};
+ \node at (2.5,3.85) {\(d(A+D)\)};
+ \node[rotate=90] at (-.25,1.5) {\(d(A)\)};
+ \foreach \i in {0,1,2}
+   {\node at ({1.5+\i},3.3) {\(\i\)};
+    \node at (.62,{2.5-\i}) {\(\i\)};}
+ \foreach \i/\j/\n/\g in {0/0/12/45,0/1/0/0,0/2/0/0,1/0/0/0,1/1/2/22,1/2/1/11,2/0/0/0,2/1/1/11,2/2/0/0}
+   {\fill[black!\g] ({1+\j},{2-\i}) rectangle ++(1,1);
+    \node at ({1.5+\j},{2.5-\i}) {\(\n\)};}
+ \draw[gray] (1,0) grid[step=1] (4,3);
+ \draw[semithick] (3,0) rectangle (4,1);
+\end{tikzpicture}
+\hspace{1em}
+\begin{tikzpicture}[x=7mm,y=6mm,font=\small]
+ \node at (2.5,4.65) {\(D=(4,0)\)};
+ \node at (2.5,3.85) {\(d(A+D)\)};
+ \node[rotate=90] at (-.25,1.5) {\(d(A)\)};
+ \foreach \i in {0,1,2}
+   {\node at ({1.5+\i},3.3) {\(\i\)};
+    \node at (.62,{2.5-\i}) {\(\i\)};}
+ \foreach \i/\j/\n/\g in {0/0/12/45,0/1/0/0,0/2/0/0,1/0/0/0,1/1/3/30,1/2/0/0,2/0/0/0,2/1/0/0,2/2/1/11}
+   {\fill[black!\g] ({1+\j},{2-\i}) rectangle ++(1,1);
+    \node at ({1.5+\j},{2.5-\i}) {\(\n\)};}
+ \draw[gray] (1,0) grid[step=1] (4,3);
+ \draw[semithick] (3,0) rectangle (4,1);
+\end{tikzpicture}
+\caption{Exact counts among \(16\) rows modulo \(4\). The \(12\) rows with an odd entry have depth \(0\). Of the four even rows, only \(0\) has depth \(2\); the shifts respectively swap it with \((2,0)\) and fix it.}
+\label{fig:depthtwo}
+\end{figure}
+
+\section{A three-matrix distinction}
+
+Let \(U(x,y)=(x,y,0)\) and use the transpose shifts
+\begin{equation}\label{eq:triples}
+ \mathcal B=(0,U,-U),\qquad
+ \mathcal B'=(0,U,UJ),\qquad
+ J=\begin{pmatrix}-1&2\\0&-1\end{pmatrix}.
+\end{equation}
+
+\begin{theorem}\label{thm:triple}
+The families in \cref{eq:triples} have identical pairwise joint laws at every prime and depth. At every odd prime \(p\), their simultaneous rank-\(<2\) probabilities are \(0\) and \(p^{-5}\), respectively.
+\end{theorem}
+
+\begin{proof}
+The differences from the zero shift have Smith factors \((1,1)\) since \(J,-I_2\) are unimodular. The remaining differences \(-2U,U(J-I_2)\) have factors \((2,2)\) since \((J-I_2)/2\) is unimodular. Transpose and reduce the Smith equivalences modulo \(p^j\), then apply \cref{prop:pair}.
+
+For odd \(p\), the differences are injective on \(\F_p^2\), so the kernels of different translates intersect trivially. A kernel of dimension two therefore forces the others to be zero. Simultaneous deficiency has three distinct lines \(E_0,E_1,E_2\). Their sum map has rank two. A generator \((x_0,x_1,x_2)\) of its kernel has all \(x_i\ne0\) by pairwise independence. Since \(U\) is injective, \cref{eq:contain} gives the two compatibility tests
+\[
+ \begin{aligned}
+ \mathcal B &: x_1=x_2 &&\text{impossible since }E_1\cap E_2=0,\\
+ \mathcal B'&: x_1=-Jx_2,\quad x_0=(J-I_2)x_2
+    &&\text{hence }(E_1,E_0)=(JE_2,(J-I_2)E_2).
+ \end{aligned}
+\]
+For \(\mathcal B'\), the sole eigenline is \(\ker(J+I_2)=\F_p(1,0)\); it gives coincident lines. Otherwise \(x_2,Jx_2\) are independent, so the prescribed lines are distinct and satisfy the sum relation. There are \((p^2-1)/(p-1)-1=p\) choices of \(E_2\). Each spans \(S=\F_p^2\) with the other lines, contributing \(p^{-6}\). Events are disjoint since each left kernel equals its prescribed line. Thus the total is \(p\cdot p^{-6}=p^{-5}\).
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\begin{tabular}{cccc}
+ \toprule
+ \(E_2\) & \(E_1=JE_2\) & \(E_0=(J-I_2)E_2\) & Probability\\
+ \midrule
+ \(\ell_0\) & \(\ell_1\) & \(\ell_2\) & \(3^{-6}\)\\
+ \(\ell_1\) & \(\ell_2\) & \(\ell_0\) & \(3^{-6}\)\\
+ \(\ell_2\) & \(\ell_0\) & \(\ell_1\) & \(3^{-6}\)\\
+ \bottomrule
+\end{tabular}
+\caption{The three compatible triples at \(p=3\), with \(\ell_t=\F_3(t,1)\).}
+\label{tab:three}
+\end{table}
+
+In affine coordinates \(\ell_t=\F_p(t,1)\), \(J\ell_t=\ell_{t-2}\) and \((J-I_2)\ell_t=\ell_{t-1}\), giving \cref{tab:three}. For \(t=0\) over \(\F_3\), the unique map fixed by the basis \((0,1),(1,1)\) is
+\[
+ A^{\mathsf t}=\begin{pmatrix}1&1\\1&1\\0&0\end{pmatrix},
+ \qquad A^{\mathsf t}(0,1)=-UJ(0,1),\qquad
+ A^{\mathsf t}(1,1)=-U(1,1).
+\]
+Each other row likewise fixes a map on a basis. Thus \(3\) of the \(3^6\) maps qualify.
+
+\section{The limit over all primes and depths}
+
+Fix \(1\leq m<n\) and integer shifts \(\boldsymbol B=(B_i)_{i=1}^s\). Let \(A_H\) have independent uniform entries in \(\{-H,\ldots,H\}\), \(N=2H+1\). Write \(a_{i,1}\mid\cdots\mid a_{i,m}\) for the integer Smith factors of each translate on full rational row rank, and set
+\[
+ \boldsymbol X_H=
+ \begin{cases}
+ \bigl((v_p(a_{i,r}))_{i,r}\bigr)_{p\ {\rm prime}},&
+             \forall i,\ \rank_{\Q}(A_H+B_i)=m,\\
+ \dagger,&\text{otherwise}.
+ \end{cases}
+\]
+Here \(v_p(p)=1\), \(v_p(0)=+\infty\). Let \(\boldsymbol X\) collect the analogous Smith valuations of \((A_p+B_i)_i\) for independent Haar matrices \(A_p\) over the \(p\)-adic integer rings \(\Z_p\). Write \(d_{\mathrm{TV}}\) for the supremum of absolute probability differences over events.
+
+\begin{theorem}[All primes and depths]\label{thm:global}
+Almost surely \(\boldsymbol X\) has finite valuations and finite prime support. As \(H\to\infty\),
+\begin{equation}\label{eq:tv}
+ d_{\mathrm{TV}}\bigl(\mathcal L(\boldsymbol X_H),\mathcal L(\boldsymbol X)\bigr)
+ =O_{m,n,s,\boldsymbol B}\bigl(((\log H)^{n-m}\log\log H)^{-1}\bigr).
+\end{equation}
+The local factors follow from \cref{thm:local} over all \(j\).
+\end{theorem}
+
+\begin{lemma}[Prime sums]\label{lem:primes}
+For \(y\ge2\) and \(c\ge2\),
+\[
+ \vartheta(y)\ll y,\qquad \pi(y)\ll y/\log y,\qquad
+ \sum_{p>y}p^{-c}\ll_c y^{1-c}/\log y,
+\]
+where the sums defining \(\vartheta\) and \(\pi\) are over primes at
+most \(y\), with weights \(\log p\) and \(1\), respectively.
+\end{lemma}
+\begin{proof}
+The primes in \((u,2u]\) divide \(\binom{2u}{u}\), giving
+\(\vartheta(2u)-\vartheta(u)\le 2u\log2\).
+Sum over dyadic intervals for the first bound.
+Splitting \(\pi\) at \(\sqrt y\) gives
+\(\pi(y)\le\sqrt y+2\vartheta(y)/\log y\). For the last bound
+sum \(\pi(2^{j+1}y)/(2^jy)^c\) over \(j\ge0\).
+\end{proof}
+
+\begin{lemma}[Prime tails in the integer box]\label{lem:integer}
+Put \(c=n-m+1\). For every fixed shift \(B\) and every \(y\ge2\),
+\begin{equation}\label{eq:integertail}
+ \begin{aligned}
+ \Pr\bigl(\exists p>y:\rank_{\F_p}(A_H+B)<m\bigr)
+ &\ll_{m,n,B} y^{1-c}/\log y+N^{-1},\\
+ \Pr\bigl(\rank_{\Q}(A_H+B)<m\bigr)&\le m/N.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Primes at most \(N\).}
+At a prime \(p\), expose the rows in order.
+At the first dependent row \(i\), the preceding \(i-1\) rows span
+a subspace of dimension \(i-1\). A pivot set of \(i-1\) coordinates
+determines all the remaining \(n-i+1\) coordinates of a vector
+in that span. Conditional on the preceding rows and the pivot
+coordinates of row \(i\), each remaining integer coordinate must
+meet one prescribed residue. Independence gives probability at
+most \((\lceil N/p\rceil/N)^{n-i+1}\).
+For \(p\le N\), this is at most \((2/p)^c\) since \(n-i+1\ge c\).
+Sum over the \(m\) possible rows and apply \cref{lem:primes}.
+
+\emph{Primes larger than \(N\).}
+Use the first \(m+1\) columns \(C_1,\ldots,C_{m+1}\) and put
+\(D=\det(C_1,\ldots,C_m)\). A nonzero polynomial of total degree
+\(b\) on independent integer intervals of length \(N\) vanishes
+with probability at most \(b/N\): induction in the last variable,
+of degree \(e\), bounds the probability its leading coefficient
+vanishes by \((b-e)/N\) and the remaining root probability by \(e/N\).
+The highest-degree part of \(D\) is the unshifted determinant,
+so \(\Pr(D=0)\le m/N\), also bounding rational rank failure.
+
+Induct on \(m\) for the claim that a rank defect at some \(p>N\)
+has probability \(O_{m,n,B}(N^{-1})\).
+The first \(m-1\) columns are independent at all \(p>N\) outside
+an event of that order: use the induction hypothesis on their
+\((m-1)\)-by-\(m\) transpose. At \(m=1\) the first block is empty.
+Condition on the first \(m\) columns and discard \(D=0\).
+A rank defect requires \(p\mid D\). Since
+\(0<|D|\ll_{m,B}N^m\), there are \(O_{m,B}(1)\) such primes greater
+than \(N\). At each prime where the first \(m-1\) columns are
+independent, \(C_{m+1}\) must lie in their hyperplane.
+One coordinate is then forced modulo \(p\) by the others, with
+conditional probability at most \(1/N\).
+The large-prime bound follows by summing over the prime divisors
+of \(D\) and adding the discarded probabilities.
+\end{proof}
+
+\begin{lemma}[Haar tails]\label{lem:haar}
+A shifted Haar matrix has full row rank almost surely over \(\Q_p=\operatorname{Frac}(\Z_p)\). For its maximum Smith valuation \(D_p\) and \(J\geq1\),
+\begin{equation}\label{eq:haartail}
+ \Pr(D_p\geq J)\leq mp^{-J/m},
+ \qquad
+ \Pr(D_p\geq1)\leq\frac{p^m-1}{p-1}p^{-n}\leq2p^{-(n-m+1)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Translation preserves Haar law. For a square Haar block \(W_a\) with first row \(w=(w_i)\), let \(z=\min_i v_p(w_i)\). Then
+\[
+ \Pr(z\geq t)=\Pr(w\in(p^t\Z_p)^a)=p^{-at}\quad(t\geq0).
+\]
+Almost surely \(z<\infty\). Use the first unit of \(p^{-z}w\) to permute, scale, and clear the row by \(Q(w)\in\operatorname{GL}_a(\Z_p)\):
+\[
+ W_aQ(w)=\begin{pmatrix}p^z&0\\ *&W'\end{pmatrix},
+ \qquad v_p(\det W_a)=z+v_p(\det W').
+\]
+Conditional on \(w\), the remaining rows stay independent Haar, so \(W'\) has the law of \(W_{a-1}\) independently of \(w\). Iteration from the empty determinant \(1\) yields \(v_p(\det W_m)\overset{\rm law}{=}\sum_{a=1}^m Z_a<\infty\) almost surely for independent \(Z_a\) with \(\Pr(Z_a\ge t)=p^{-at}\). This gives full row rank.
+
+The ideal of maximal minors is invariant under invertible basis changes by minor expansion and its inverse. In Smith form it is generated by the product of the \(m\) factors. Thus \(D_p\ge J\Rightarrow v_p(\det W_m)\ge J\) for the first \(m\) columns, and
+\[
+ \Pr(D_p\ge J)\leq\Pr\bigl(\textstyle\sum Z_a\ge J\bigr)
+ \leq\sum_{a=1}^m p^{-a\lceil J/m\rceil}\leq mp^{-J/m}.
+\]
+A defect modulo \(p\) requires a left kernel line. Each of its nonzero generators imposes one independent equation per column, giving probability \(p^{-n}\) per line. Sum over the \((p^m-1)/(p-1)\le2p^{m-1}\) lines.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ A_H \arrow[d,swap,"\text{reduce}"] &&
+ (A_p)_{p\leq y} \arrow[d,"\text{reduce}"]\\
+ A_H\bmod M \arrow[r,leftrightarrow,"\text{couple}"] &
+ V \arrow[r,"\sim","\text{CRT}"'] &
+ (A_p\bmod p^{J_p})_{p\leq y}
+\end{tikzcd}
+\caption{Both families retain the same congruences on a successful coupling of \(A_H\bmod M\) with uniform \(V\).}
+\label{fig:crt}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:global}]
+Put \(c=n-m+1\). By \cref{lem:haar}, valuations are finite almost surely and
+\[
+ \Pr(\exists p>y :(\boldsymbol X)_p\ne0)\leq 2s\sum_{p>y}p^{-c}\to0.
+\]
+Truncation at \(j\) of a local Smith form yields its depth-\(j\) profile. Uniform Haar reductions and \cref{thm:local} determine all truncated laws, hence the full local law.
+
+For \(p\le y\) set \(J_p=\lceil (c+1)m\log y/\log p\rceil\) and \(M=\prod_{p\le y}p^{J_p}\). By \cref{lem:primes,lem:haar},
+\[
+ \begin{aligned}
+ \log M &\le (c+1)m(\log y)\pi(y)+\vartheta(y)\ll_{m,n}y,\\
+ \Pr(\exists i,p\le y:D_{p,i}\ge J_p)
+ &\le ms\pi(y)y^{-c-1}\ll_{m,s}y^{-c},
+ \end{aligned}
+\]
+where \(D_{p,i}\) is the largest Haar valuation for shift \(i\). Each integer entry has residue counts \(\lfloor N/M\rfloor\) or \(\lceil N/M\rceil\). Thus the mass at each residue differs from \(1/M\) by at most \(1/N\), giving total variation at most \(M/N\). Allocate the minimum of the two masses at each residue to a matched pair, and couple the remainder. Independent entry couplings give
+\[
+ \Pr(A_H\bmod M\ne V)\leq mnM/N.
+\]
+The CRT presents \(V\) as independent uniform residues at \(p^{J_p}\) (\cref{fig:crt}). Lift both sides by their conditional laws, with independent Haar matrices at \(p>y\).
+
+On agreement of residues, all depth-\(J_p\) profiles agree for every shift. If the Haar depths are \(<J_p\), and all integer translates have full rational rank, reduction of the integral Smith form gives
+\[
+ \min(v_p(a_{i,r}),J_p)=(\boldsymbol X)_{p,i,r}<J_p
+ \quad\Longrightarrow\quad v_p(a_{i,r})=(\boldsymbol X)_{p,i,r}
+ \qquad(p\le y).
+\]
+At \(p>y\) both profiles vanish outside the prime-tail events. By \cref{eq:integertail} and \cref{lem:haar}, their combined probability and that of rational rank failure are bounded by \(O_{m,n,s,\boldsymbol B}(y^{1-c}/\log y+N^{-1})\). The coupling and depth errors then give
+\[
+ d_{\mathrm{TV}}\bigl(\mathcal L(\boldsymbol X_H),\mathcal L(\boldsymbol X)\bigr)
+ \leq\Pr(\boldsymbol X_H\ne\boldsymbol X)
+ \ll_{m,n,s,\boldsymbol B}\frac{M}{N}+y^{-c}+\frac{y^{1-c}}{\log y}+\frac{1}{N}.
+\]
+Choose \(y=c_{m,n}\log N\) with \(c_{m,n}>0\) small enough that \(M\leq N^{1/2}\). Since \(\log y\sim\log\log N\) and \(N=2H+1\), this proves \cref{eq:tv}.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{junglee}
+J.~Jung and J.~Lee, \emph{Joint distribution of the cokernels of random
+\(p\)-adic matrices II}, Forum Math. (2024).
+\href{https://doi.org/10.1515/forum-2023-0131}{doi:10.1515/forum-2023-0131}.
+
+\bibitem{lee}
+J.~Lee, \emph{Joint distribution of the cokernels of random \(p\)-adic
+matrices}, Forum Math. \textbf{35} (2023), 1005--1020.
+
+\bibitem{mazerosenthalwagner}
+G.~Maze, J.~Rosenthal, and U.~Wagner, \emph{Natural density of rectangular
+unimodular integer matrices}, Linear Algebra Appl. \textbf{434} (2011),
+1319--1324.
+
+\bibitem{nguyenwood}
+H.~H.~Nguyen and M.~M.~Wood, \emph{Random integral matrices: universality
+of surjectivity and the cokernel}, Invent. Math. \textbf{228} (2022), 1--76.
+
+\bibitem{wangstanley}
+Y.~Wang and R.~P.~Stanley, \emph{The Smith normal form distribution of a
+random integer matrix}, SIAM J. Discrete Math. \textbf{31} (2017),
+2247--2268.
+
+\end{thebibliography}
+
+\end{document}

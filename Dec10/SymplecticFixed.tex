@@ -1,0 +1,446 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Symplectic Automorphisms with Prescribed Fixed Subgroups}
+\newcommand{\PaperShortTitle}{Prescribed Symplectic Fixed Subgroups}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Every finite subgroup of the rational torus of a unimodular symplectic
+lattice is the exact fixed subgroup of an integral symplectic
+automorphism \(\gamma\). Over a principal ideal domain, \(\det(\gamma-I)\)
+can be any generator of the zeroth Fitting ideal of the prescribed
+torsion module. A triangular correction prescribes both the image
+lattice and the alternating part of the inverse displacement. One lift
+realizes the induced markings at all finite levels.
+\end{abstract}
+\maketitle
+
+\section{The inverse problem}
+Let \(R\) be a principal ideal domain with fraction field \(K\). Put
+\(L=R^{2g}\), \(g\ge1\), and \(V=L_K/L\), where \(L_K=L\otimes_RK\).
+Use the form \(b(x,y)=x^tJy\) with \(J^t=-J\), \(J_{ii}=0\), and
+\(\det J\in R^\times\); \(\operatorname{Sp}(L,J)\) is its isometry
+group. For \(D=\gamma-I\) nonsingular,
+\[
+ \ker(D\mid V)=D^{-1}L/L
+ \xrightarrow[\sim]{x+L\mapsto Dx+DL} L/DL.
+\]
+Garton studies distributions of the isomorphism type of
+\(\operatorname{coker}(I-\gamma)\) in finite local models and their
+limits \cite[Lemma~3.1.4 and Theorem~5.1.4]{garton}.
+Birman--Johnson--Putman realize linked abelian groups as quotients
+of a symplectic lattice by the sum of two Lagrangians
+\cite[Theorem~5.18]{bjp}.
+We prescribe the embedded group on the left and the determinant
+up to its unit factor. The usual
+real symplectic Cayley matrix is
+\(J(\gamma+I)(\gamma-I)^{-1}/2\) \cite[formula~(2)]{degosson}.
+The unshifted coordinate \(B=JD^{-1}\) applies in characteristic two:
+\begin{align}
+ D^{-t}\bigl((I+D)^tJ(I+D)-J\bigr)D^{-1}
+   &=JD^{-1}+D^{-t}J+J \notag\\
+   &=B-B^t+J. \label{eq:cayley}
+\end{align}
+
+\section{The construction}
+\begin{theorem}\label{thm:main}
+For every finitely generated torsion \(T\le V\) and every generator
+\(a\) of \(\operatorname{Fitt}_0(T)\), there is
+\(\gamma\in\operatorname{Sp}(L,J)\) with
+\[
+ \ker(\gamma-I\mid V)=T,\qquad \det(\gamma-I)=a.
+\]
+Conversely, every nonsingular displacement with this kernel has
+\((\det(\gamma-I))=\operatorname{Fitt}_0(T)\). Over \(\Z\), \(a=\pm|T|\).
+\end{theorem}
+\begin{proof}
+Let \(\Lambda\) be the inverse image of \(T\) in \(L_K\).
+Multiply nonzero annihilators of a finite generating set to get
+\(0\ne m\in R\) with \(mT=0\). Then \(mL\subseteq mJ\Lambda\subseteq L\).
+Smith form \cite{newman} gives
+\begin{align*}
+ mJ\Lambda&=U\operatorname{diag}(s_i)L,\quad
+   U\in\operatorname{GL}(L),\quad s_i\mid m,\\
+ d_i&=m/s_i,\qquad
+ \Delta=\operatorname{diag}(\eta_i/d_i),\quad \eta_i\in R^\times,\\
+ J\Lambda&=U\Delta L,\qquad
+ T\xrightarrow[\sim]{U^{-1}J}\Delta L/L\simeq\bigoplus_i R/(d_i).
+\end{align*}
+The diagonal presentation gives the zeroth Fitting ideal
+\((\prod_i d_i)\), generated by its maximal minor. Set
+\[
+ C=-U^{-1}JU^{-t},\qquad
+ P_{ij}=\begin{cases} C_{ij}&i<j,\\0&i\ge j,\end{cases}\qquad
+ Q=\Delta^{-1}P,\qquad B=U(\Delta+P)U^t .
+\]
+Alternation gives \(P-P^t=C\) (\cref{fig:triangle}). The integral strict upper triangle
+\(Q\) satisfies \(Q^{2g}=0\). Thus
+\begin{align*}
+ (I+Q)^{-1}&=\sum_{j=0}^{2g-1}(-Q)^j\in\operatorname{GL}(L),\\
+ B-B^t&=UCU^t=-J,\qquad
+ BL=U\Delta(I+Q)U^tL=J\Lambda,\\
+ D&=B^{-1}J,\qquad D^{-1}L=\Lambda\supseteq L .
+\end{align*}
+The factorization also makes \(B\) invertible over \(K\).
+Now \(DL\subseteq L\), and \eqref{eq:cayley} gives
+\(\gamma^tJ\gamma=J\) for \(\gamma=I+D\).
+The left inverse \(J^{-1}\gamma^tJ\) is integral and is the
+two-sided inverse over \(K\). Finally,
+\[
+ \det D=\frac{\det J}{(\det U)^2\prod_i\eta_i}\prod_i d_i ,
+ \qquad \ker(D\mid V)=\Lambda/L.
+\]
+Vary \(\eta_1\) to obtain every unit factor.
+Conversely, \(D:\Lambda\to L\) induces \(T\simeq L/DL\)
+(\cref{fig:quotient}). The square presentation by \(D\)
+gives the ideal \((\det D)\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ B \arrow[r,mapsto] \arrow[d,mapsto]&
+ U^{-1}BU^{-t}=\Delta+P\arrow[d,mapsto]\\
+ B-B^t=-J&
+ P-P^t=C\arrow[l,mapsto,"U(-)U^t"']
+\end{tikzcd}
+\caption{The triangular correction in Smith coordinates.
+The diagonal fixes the image lattice.}
+\label{fig:triangle}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+0\arrow[r]&L\arrow[r,hook]\arrow[d,"D","\sim"']&
+\Lambda\arrow[r]\arrow[d,"D","\sim"']&
+T\arrow[r]\arrow[d,"\sim"]&0\\
+0\arrow[r]&DL\arrow[r,hook]&L\arrow[r]&L/DL\arrow[r]&0
+\end{tikzcd}
+\caption{Displacement sends the marked overlattice to \(L\).}
+\label{fig:quotient}
+\end{figure}
+
+\section{Finite levels}
+Take \(R=\Z\) and \(V[M]=M^{-1}L/L\).
+\Cref{fig:level} gives the isomorphism
+\(\iota_M:x+ML\mapsto x/M+L\); its kernel is zero and its image
+is \(V[M]\). For all \(M\ge1\),
+\[
+ \ker((\gamma\bmod M)-I)=\iota_M^{-1}(T\cap V[M]).
+\]
+Given \(S\le L/ML\), use \(T=\iota_M(S)\) in \cref{thm:main}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ L/ML\arrow[r,"\iota_M","\sim"']\arrow[d,"\gamma\bmod M"']&
+ V[M]\arrow[d,"\gamma"]\arrow[r,hook]&V\arrow[d,"\gamma"]\\
+ L/ML\arrow[r,"\iota_M","\sim"']&V[M]\arrow[r,hook]&V
+\end{tikzcd}
+\caption{Equivariance gives the fixed subgroup at level \(M\)
+by intersection with \(V[M]\).}
+\label{fig:level}
+\end{figure}
+
+\begin{proposition}\label{prop:det}
+Let \(R_M=\Z/M\Z\) and \(S\le R_M^2\) have invariant
+factors \(m\mid n\mid M\), allowing \(m=1\). For
+\(\delta\in R_M^\times\),
+\[
+ \exists G\in\operatorname{GL}_2(R_M):\
+ (\det G,\ker(G-I))=(\delta,S)
+ \quad\Longleftrightarrow\quad \delta\equiv1\pmod m.
+\]
+\end{proposition}
+\begin{proof}
+Smith form on the inverse image of \(S\) in \(\Z^2\),
+between \(M\Z^2\) and \(\Z^2\), gives coordinate groups
+of orders \(m,n\). Conjugate to \(S=\{(x,y):mx=ny=0\}\).
+Necessity:
+\[
+ (M/m)R_M^2\subseteq S
+ \Longrightarrow (M/m)(G-I)=0
+ \Longrightarrow G\equiv I\bmod m
+ \Longrightarrow \delta\equiv1\bmod m.
+\]
+For sufficiency set \(G=\begin{psmallmatrix}\delta-mn&n\\-m&1\end{psmallmatrix}\).
+Then \(\det G=\delta\) and
+\((G-I)(x,y)=((\delta-1-mn)x+ny,-mx)\).
+Under \(mx=0\) the first coordinate is \(ny\). Hence
+\(\ker(G-I)=S\). Conjugation back preserves \(\det G\).
+\end{proof}
+
+For \(g=1\), the same matrix over \(\Z\) with \(\delta=1\)
+is symplectic. Its fixed group on \(V\) is
+\[
+ \langle(1/m,0)+L,(0,1/n)+L\rangle .
+\]
+
+\begin{example}\label{ex:mixed}
+In the basis \((e_1,e_2,f_1,f_2)\) use
+\(J=\begin{psmallmatrix}0&I_2\\-I_2&0\end{psmallmatrix}\).
+Set \(u=(e_1+e_2)/2\), \(v=(f_1+f_2)/3\), and
+\(T=\langle u+L,v+L\rangle\).
+The projections to \(V_i=(Ke_i+Kf_i)/(\Z e_i+\Z f_i)\) have
+order six and trivial kernel (\cref{fig:mixed}).
+For \(U=(e_1+e_2,e_2,f_1+f_2,f_2)\),
+\(J\Lambda=U\operatorname{diag}(1/3,1,1/2,1)L\).
+The construction gives
+\begin{gather*}
+ B=\begin{pmatrix}H&-I_2\\0&K_0\end{pmatrix},\qquad
+ H=\tfrac13\begin{pmatrix}1&1\\1&4\end{pmatrix},\qquad
+ K_0=\tfrac12\begin{pmatrix}1&1\\1&3\end{pmatrix},\\
+ D=B^{-1}J=\begin{pmatrix}-H^{-1}K_0^{-1}&H^{-1}\\-K_0^{-1}&0\end{pmatrix}
+   =\begin{pmatrix}-13&5&4&-1\\4&-2&-1&1\\-3&1&0&0\\1&-1&0&0\end{pmatrix}.
+\end{gather*}
+Here \(Du=(-4,1,-1,0)^t\), \(Dv=(1,0,0,0)^t\), and
+\(\det D=6=|T|\). Containment and index give equality of
+fixed groups.
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=2.3cm,y=1.65cm,>=Stealth]
+\foreach \a/\i in {0/1,2.25/2} {
+  \begin{scope}[shift={(\a,0)}]
+    \draw[black!70] (0,0) rectangle (1,1);
+    \node[above] at (.5,1) {\(V_{\i}\)};
+    \draw[black!56,dotted] (0,.3333)--(1,.3333) (0,.6667)--(1,.6667) (.5,0)--(.5,1);
+    \foreach \h in {0,.5} {\foreach \v in {0,.3333,.6667} {\fill (\h,\v) circle (1.6pt);}}
+    \node[below] at (.5,0) {\(\tfrac12 e_{\i}\)};
+    \node[left] at (0,.3333) {\(\tfrac13 f_{\i}\)};
+  \end{scope}
+}
+\draw[->] (1.12,.52)--node[above] {\((a,b)\mapsto(a,b)\)} (2.1,.52);
+\end{tikzpicture}
+\caption{Opposite edges are identified. A marking pairs the
+same grid point in both symplectic planes.}
+\label{fig:mixed}
+\end{figure}
+
+\section{Torus bundles}
+\begin{corollary}\label{cor:homology}
+For the mapping torus \(X_\gamma\) of \(\gamma\) from \cref{thm:main}
+over \(\Z\),
+\[
+ H_1(X_\gamma;\Z)\simeq (L/DL)\oplus\Z \simeq T\oplus\Z .
+\]
+For \(g=1\), \(\gamma\) may be chosen hyperbolic.
+\end{corollary}
+\begin{proof}
+On \((L\otimes\R)\times\R\), set
+\(\lambda_v(x,s)=(x+v,s)\), \(\tau(x,s)=(\gamma x,s-1)\).
+Then \(\tau\lambda_v\tau^{-1}=\lambda_{\gamma v}\).
+The time coordinate detects \(j\) in \(\lambda_v\tau^j\),
+and the spatial coordinate detects \(v\). The action is free.
+A compact set bounds the \(j\) and then the \(v\) whose translates
+meet it, so the action is properly discontinuous.
+Its quotient identifies \((x,1)\) with \((\gamma x,0)\) in the
+fiber torus. This is \(X_\gamma\), and the cover is contractible.
+Thus
+\[
+ \pi_1 X_\gamma=L\rtimes_\gamma\Z,\qquad
+ [\tau,\lambda_v]=\lambda_{Dv},\qquad
+ [\pi_1 X_\gamma,\pi_1 X_\gamma]=DL.
+\]
+The quotient by \(DL\) is abelian. Now use \cref{fig:quotient}.
+In rank two take \(\det D=-|T|\).
+Then \(\det\gamma=1\), \(\operatorname{tr}\gamma=2+|T|\), and
+the characteristic polynomial \(z^2-(2+|T|)z+1\) has
+one root in \((0,1)\) and the other in \((1,\infty)\).
+The real torus has the same fixed points since
+\(D^{-1}L\subseteq L\otimes\Q\). For example, take
+\[
+ \gamma=\begin{pmatrix}7&3\\2&1\end{pmatrix},\qquad
+ (\gamma-I)(x,y)^t=(6x+3y,2x)^t .
+\]
+The fixed group is given by \(2x,3y\in\Z\) modulo \(\Z^2\).
+\Cref{fig:fixed-torus} shows the invariant directions at these
+fixed points.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=3.8cm,y=3.8cm,font=\small]
+ \fill[black!5] (0,0) rectangle (1,1);
+ \begin{scope}
+  \clip (0,0) rectangle (1,1);
+  \foreach \x in {0,.5,1} {\foreach \y in {0,.3333,.6667,1} {
+     \draw[thick] ({\x-.14},{\y-.04074})--({\x+.14},{\y+.04074});
+     \draw[black!65,densely dashed] ({\x-.057},{\y+.13059})--
+          ({\x+.057},{\y-.13059});
+  }}
+ \end{scope}
+ \draw[black!60] (0,0) rectangle (1,1);
+ \foreach \x in {0,.5,1} {\foreach \y in {0,.3333,.6667,1} {
+    \fill (\x,\y) circle[radius=1.55pt];
+ }}
+ \node[below] at (.5,0) {\(1/2\)};
+ \node[left] at (0,.3333) {\(1/3\)};
+ \node[left] at (0,.6667) {\(2/3\)};
+ \draw[thick] (1.2,.67)--(1.45,.67) node[right] {expanding};
+ \draw[black!65,densely dashed] (1.2,.46)--(1.45,.46)
+    node[right] {contracting};
+\end{tikzpicture}
+\caption{The six fixed points modulo opposite-edge identifications.
+The eigenvalues \(4\pm\sqrt{15}\) give slopes
+\((-3\pm\sqrt{15})/3\) at every fixed point.}
+\label{fig:fixed-torus}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bjp}
+J.~S. Birman, D.~Johnson, and A.~Putman,
+Symplectic Heegaard splittings and linked abelian groups,
+in \emph{Groups of Diffeomorphisms}, Adv. Stud. Pure Math.,
+vol.~52, Math. Soc. Japan, Tokyo, 2008, 135--220.
+\href{https://doi.org/10.2969/aspm/05210135}{DOI}.
+
+\bibitem{degosson}
+M.~A.~de~Gosson,
+On the Weyl representation of metaplectic operators,
+\emph{Lett. Math. Phys.} \textbf{72} (2005), 129--142.
+\href{https://doi.org/10.1007/s11005-005-4391-y}{DOI}.
+
+\bibitem{garton}
+D.~Garton, Random matrices, the Cohen--Lenstra heuristics, and
+roots of unity, \emph{Algebra Number Theory} \textbf{9} (2015),
+149--171. \href{https://doi.org/10.2140/ant.2015.9.149}{DOI}.
+
+\bibitem{newman}
+M.~Newman, \emph{Integral Matrices}, Academic Press, New York, 1972.
+\end{thebibliography}
+\end{document}

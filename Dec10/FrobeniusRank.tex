@@ -1,0 +1,519 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Loss of Frobenius Rank under Monomial Degeneration}
+\newcommand{\PaperShortTitle}{Frobenius rank under degeneration}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+In every positive characteristic we construct nilpotent algebras whose Frobenius rank drops under all monomial initial degenerations in minimal coordinates. A projective zero criterion is exact in two variables. In characteristic two a ternary cubic gives a stronger obstruction: the orbit closure of a six-dimensional algebra contains no monomial law of the same square rank. A family through this algebra nevertheless reaches a monomial law over the algebraic closure.
+\end{abstract}
+\maketitle
+
+\section{Projective criterion}
+Let \(R=k[[x_1,\dots,x_d]]\), \(\mathfrak m=(x_1,\dots,x_d)\),
+and \(R_j\) be the degree-\(j\) forms. Assume \(\operatorname{char}k=p>0\).
+For \(A=\mathfrak m/I\), let \(F(A)=\Span_k\{a^p:a\in A\}\),
+\(f(A)=\dim F(A)\). Eggert's conjecture over perfect fields is
+\(\dim A\ge pf(A)\) \cite{eggert,bergman}. The monomial
+case is known \cite{kimpark}. Divisibility gives
+\[
+ \begin{gathered}
+ x^{p\alpha}\ne0,\ \alpha\ne0
+       \ \Longrightarrow\ x^{p\alpha-je_i}\ne0\quad(0\le j<p),\\
+ i=\min\{u:\alpha_u>0\},\qquad p\alpha-je_i\equiv-je_i\pmod p .
+ \end{gathered}
+\]
+Residues recover \(j\) and, for \(j>0\), \(i\), hence \(\alpha\).
+Surviving \(x^{p\alpha}\) are the monomial basis of \(F(A)\).
+Bergman notes that the radical grading can erase a \(p\)-th power
+lying in \(A^{p+1}\) \cite[Section~2]{bergman}. The algebras below
+already have a grading generated in degree one. Passing from their
+relations to initial monomials in minimal coordinates lowers \(f\).
+
+Set \(P=\Span_k(x_i^p)\), \(W\le R_p\), \(I=W+\mathfrak m^{p+1}\).
+Use the polynomial ideal \((W)+(x_1,\dots,x_d)^{p+1}\) for
+initials \cite{cox}. All monomials above degree \(p\) belong to it.
+An initial monomial of degree \(p\) comes from a relation of that
+leading degree, since there are no lower-degree terms. Taking
+degree-\(p\) components gives
+\[
+ \operatorname{in}(I)_p
+     =\operatorname{in}(W)_p
+     :=\Span\{\operatorname{lm}(w):0\ne w\in W\},
+ \qquad \operatorname{in}(I)_{<p}=0 ,
+\]
+where \(\operatorname{lm}\) denotes the leading monomial.
+
+\begin{theorem}\label{criterion}
+If \(W\cap P=0\) and \(Z_{\mathbb P}(W)(\bar k)=\varnothing\),
+then \(\dim A/A^2=f(A)=d\), and for every origin-preserving formal
+automorphism \(\varphi\) and monomial order,
+\[
+ f\bigl(\mathfrak m/\operatorname{in}(\varphi I)\bigr)\le d-1 .
+\]
+The conclusions hold over every extension field.
+\end{theorem}
+\begin{proof}
+Since \(\mathfrak mW\subseteq\mathfrak m^{p+1}\), \(I\) is an ideal.
+As \(I\subseteq\mathfrak m^2\),
+\[
+ \begin{aligned}
+ A/A^2&\simeq\mathfrak m/\mathfrak m^2,\\
+ (\sum a_i x_i+h)^p&\equiv\sum a_i^p x_i^p\pmod I
+                         &&(h\in\mathfrak m^2),\\
+ F(A)&\simeq P/(W\cap P).
+ \end{aligned}
+\]
+Lifts of minimal generators have invertible linear parts and
+give formal automorphisms by inversion degree by degree.
+For \(L=d\varphi_0\), nonlinear substitutions vanish modulo
+\(\mathfrak m^{p+1}\), giving \(\varphi I=W(Lx)+\mathfrak m^{p+1}\).
+Multiplicativity gives \(x_j^p=\max_{\deg m=p}m\) for the largest
+variable \(x_j\). Some \(w(Le_j)\ne0\), hence
+\(\operatorname{lm}(w(Lx))=x_j^p\). This removes a pure-power
+basis vector in the initial quotient.
+Base change preserves \(W\cap P=0\) and the Nullstellensatz
+containment \(\mathfrak m^N\subseteq(W)\). See \cref{fig:initial}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ R_p\arrow[r,"L^*","\sim"']\arrow[d,two heads]
+  &R_p\arrow[d,two heads]\\
+ R_p/W\arrow[r,"\sim"']
+  &R_p/W(Lx)\arrow[r,dashed,"\text{initial}"]
+  &R_p/\operatorname{in}(W(Lx))_p .
+\end{tikzcd}
+\caption{Substitution induces an isomorphism. The initial quotient
+keeps the dimension and can lose \(x_j^p\).}
+\label{fig:initial}
+\end{figure}
+
+\begin{proposition}\label{prop:binary}
+If \(d=2\) and \(W\cap P=0\), a rank-two initial exists exactly
+when \(Z_{\mathbb P}(W)(k)\ne\varnothing\). All initial ranks
+are at least one.
+\end{proposition}
+\begin{proof}
+For \(x>y\) after substitution, \(y^p\) is smallest, so it
+could lead only a multiple of itself. This contradicts
+\(W\cap P=0\), which is invariant under linear substitution.
+Also
+\[
+ x^p\in\operatorname{in}(W(Lx))_p\iff \exists w\in W:\ w(Le_x)\ne0.
+\]
+A rational zero can be chosen as \(Le_x\); the reverse order
+exchanges the axes.
+\end{proof}
+
+\section{Incidence and uniform loss}
+
+Let \(E=R_1\) and \(\pi:R_p\to P\) be a linear retraction.
+Set \(A_\pi=\mathfrak m/(\ker\pi+\mathfrak m^{p+1})\).
+For \(\dim U=s\) in \(E\), a basis of \(U\) extended to \(E\)
+gives
+\[
+ U^{[p]}:=\Span\{u^p:u\in U\}=P\cap\operatorname{Sym}^pU,\qquad
+ \dim U^{[p]}=s.
+\]
+Indeed the change of basis on pure powers takes entrywise
+\(p\)-th powers and stays invertible.
+
+\begin{lemma}\label{lem:flag}
+If \(\pi(\operatorname{Sym}^p U)=P\) for all \(s\)-planes \(U\),
+every minimal-coordinate monomial initial of \(A_\pi\) has \(f\le s\).
+\end{lemma}
+\begin{proof}
+For a degree-\(p\) monomial \(m\),
+\[
+ m\in\operatorname{in}(\ker\pi)_p
+ \iff \pi(m)\in\Span\{\pi(m'):m'<m,\ \deg m'=p\}.
+\]
+Subtract the linear combination to obtain the relation.
+For \(U\) spanned by the \(s\) smallest variables, multiplicativity gives
+\[
+ x_i\notin U
+ \ \Longrightarrow\
+ \max_{\substack{m'\in\operatorname{Sym}^p U\\m'\text{ monomial}}}m'
+       < x_i^p
+ \ \overset{\pi(\operatorname{Sym}^p U)=P}{\Longrightarrow}\
+ x_i^p\in\operatorname{in}(\ker\pi)_p .
+\]
+Thus at most \(s\) pure powers survive.
+\end{proof}
+
+\begin{theorem}\label{thm:many}
+For infinite \(k\) and \(1\le s<d\), assume
+\begin{equation}\label{eq:incidence}
+           \binom{p+s-1}{p}-d+1>s(d-s).
+\end{equation}
+A nonempty Zariski-open set of retractions gives \(f(A_\pi)=d\)
+and initial ranks at most \(s\), over every extension field.
+\end{theorem}
+\begin{proof}
+Let \(\mathcal L\) be the affine space of retractions, with
+translation space \(\Hom(R_p/P,P)\). Over \(\bar k\), take the
+closed incidence of triples satisfying
+\[
+ U\in\operatorname{Gr}(s,E),\quad [\lambda]\in\mathbb P(P^*),
+ \qquad \lambda\pi(\operatorname{Sym}^p U)=0.
+\]
+The local bases \(u_i^p\) define the rank-\(s\) subbundle
+\(U^{[p]}\) of the constant \(P\)-bundle. The pairs satisfying
+\(\lambda(U^{[p]})=0\) form a projective bundle with fiber
+\(\mathbb P^{d-s-1}\), of dimension
+\[
+   s(d-s)+(d-s-1).
+\]
+Fix a pair and put \(Q_U=(\operatorname{Sym}^p U+P)/P\).
+The incidence equation for \(\pi=\pi_0+H\) becomes
+\[
+ (\lambda H)|_{Q_U}=-(\lambda\pi_0)|_{Q_U},
+ \qquad \dim Q_U=\binom{p+s-1}{p}-s ,
+\]
+where \(\lambda\pi_0\) descends since \(\lambda(U^{[p]})=0\).
+Extend a functional \(\ell\) on \(Q_U\) to \(R_p/P\) and take
+\(H=v\ell\) with \(\lambda(v)=1\). Thus the fiber has codimension
+\(\dim Q_U\).
+The incidence dimension is at most
+\[
+   \dim\mathcal L+s(d-s)+d-1-\binom{p+s-1}{p}<\dim\mathcal L .
+\]
+Projectivity makes the projection closed over \(k\).
+Its complement has a \(k\)-point by density and stays free
+of bad pairs under base change. Apply \cref{lem:flag}.
+\end{proof}
+
+\begin{corollary}\label{cor:asymptotic}
+In characteristic two take \(s=\lceil2d/3\rceil+1\) for \(d\ge6\).
+For fixed \(p>2\) take \(s=\lceil(2p!d)^{1/(p-1)}\rceil\)
+for sufficiently large \(d\).
+\end{corollary}
+\begin{proof}
+For \(p=2\), the left side minus the right side of
+\cref{eq:incidence} is \((3s^2+s)/2-d(s+1)+1\).
+It increases for \(s\ge2d/3+1\), with value \(d/3+3\) there.
+For odd \(p\),
+\[
+ \binom{p+s-1}{p}-d+1\ge s^p/p!-d+1\ge 2sd-d+1>s(d-s).
+\]
+Then \(s<d\) in the stated ranges and \(s/d\to0\) for odd \(p\).
+\Cref{fig:bounds} shows the finite bounds.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=4.2cm]
+ \draw[->] (-.32,0)--(5.7,0) node[below]{\(d\)};
+ \draw[->] (-.25,0)--(-.25,.94) node[above]{\(s_{\min}/d\)};
+ \foreach \x/\d in {0/8,1/16,2/32,3/64,4/128,5/256} {
+     \draw (\x,.015)--(\x,-.015) node[below]{\(\d\)};
+ }
+ \foreach \y/\m in {.25/{1/4},.5/{1/2},.75/{3/4}} {
+     \draw (-.30,\y)--(-.20,\y) node[pos=0,left]{\(\m\)};
+     \draw[black!18] (-.20,\y)--(5.05,\y);
+ }
+ \draw[thick] plot[mark=*] coordinates {(0,.75)(1,.75)(2,.6875)(3,.6875)(4,.671875)(5,.671875)}
+     node[right]{\(p=2\)};
+ \draw[thick,dashed] plot[mark=square*] coordinates {(0,.625)(1,.4375)(2,.34375)(3,.265625)(4,.1953125)(5,.140625)}
+     node[right]{\(p=3\)};
+\end{tikzpicture}
+\caption{Least integer \(s_{\min}\) satisfying \eqref{eq:incidence}
+for the indicated \(d,p\). These are sufficient bounds, not
+minimum ranks of specific initial ideals.}
+\label{fig:bounds}
+\end{figure}
+
+\[
+ \dim A_\pi=\sum_{j=1}^{p-1}\binom{d+j-1}{j}+d
+       \overset{p=2}{=}2d=2f(A_\pi).
+\]
+The dimension counts degrees below \(p\) and then \(P\).
+Rank drops even at equality in characteristic two.
+
+\section{Examples}
+\begin{theorem}\label{odd}
+For odd \(p\) and \(c\ne0,1\), let
+\(W=\Span(x^p+x^{p-1}y,y^p+cxy^{p-1})\).
+Then \(\dim A=p(p+3)/2-2\), \(f(A)=2\), and every
+minimal-coordinate initial has rank one.
+\end{theorem}
+\begin{proof}
+The two independent relations remove two dimensions from
+\(\sum_{j=1}^{p}(j+1)\). Distinct mixed terms give \(W\cap P=0\).
+A projective common
+zero requires \(xy\ne0\), then
+\[
+  x+y=y+cx=0\ \Longrightarrow\ (c-1)x=0 ,
+\]
+a contradiction. Apply \cref{criterion,prop:binary}; \(c=-1\) works.
+\end{proof}
+\begin{theorem}\label{even}
+For \(p=2\) let \(W=\Span(x^2+yz+xy,y^2+xz,z^2+xy)\).
+Then \(\dim A=6\), \(f(A)=3\), and initial ranks are \(1,2\).
+\end{theorem}
+\begin{proof}
+The mixed parts are independent. At a common zero,
+\[
+ x=0\Longrightarrow y=z=0,\qquad
+ x=1\Longrightarrow z=y^2,\ y^4=y,\quad
+ 1+yz+y=\begin{cases}1&y=0,\\y&y^3=1.\end{cases}
+\]
+Thus \cref{criterion} applies, and \(\dim A=3+6-3\).
+The least square is smallest in degree two. It survives by \(W\cap P=0\).
+With \(x>y>z\), the leading monomials of the three displayed
+relations are \((x^2,xz,xy)\) in lexicographic order and
+\((x^2,y^2,xy)\) in graded reverse lexicographic order. In either case
+the leading monomials are distinct, so the leading term of a nonzero
+linear combination is the largest of those with nonzero coefficient.
+Thus the two initial quotients retain two squares and one square,
+respectively, as shown in \cref{fig:orders}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+ \node[anchor=east] at (-.5,1.3) {Lex};
+ \node[anchor=east] at (-.5,0) {Graded reverse lex};
+ \node[anchor=east] at (-.5,2.05) {Pure powers};
+ \foreach \x/\m in {0/x^2,1.9/y^2,3.8/z^2}
+        \node at (\x,2.05) {\(\m\)};
+ \foreach \x/\y/\f in {0/1.3/black!70,1.9/1.3/white,3.8/1.3/white,
+                       0/0/black!70,1.9/0/black!70,3.8/0/white}
+        \node[draw,fill=\f,circle,minimum size=8pt,inner sep=0pt] at (\x,\y) {};
+ \node[anchor=west] at (4.45,1.3) {\(\operatorname{in}(W)_2=\Span(x^2,xz,xy)\)};
+ \node[anchor=west] at (4.45,0) {\(\operatorname{in}(W)_2=\Span(x^2,y^2,xy)\)};
+\end{tikzpicture}
+\caption{Filled symbols mark eliminated squares for \(x>y>z\).
+The two orders give ranks \(2\) and \(1\).}
+\label{fig:orders}
+\end{figure}
+
+\section{A fixed-orbit obstruction in dimension six}
+Work in characteristic two. Let \(\mathcal S\) consist of commutative
+associative laws on a fixed six-space with \(A^3=0\) and \(f(A)=3\).
+We take orbit closures over the algebraic closure. If three ambient
+vectors \(e_i\) have independent squares, then \(W=A^2\) is their
+square span: over the algebraic closure the square kernel has dimension
+three and contains both \(A^2\) and the square span. The \(e_i\) give
+a basis modulo \(W\), and all products involving \(W\) vanish.
+
+\begin{proposition}\label{prop:cubicorbit}
+For \(t\in W^*\) let \(Q(t)=(t(e_i e_j))_{ij}\) and
+\(f(t)=\det Q(t)\), using the squares as the basis of \(W\).
+The homogeneous resultant \(\Delta=\operatorname{Res}(\partial_1f,\partial_2f,
+\partial_3f)\) vanishes precisely when the three partials have a
+common projective zero over \(\bar k\). With normalization
+\(\operatorname{Res}(x^2,y^2,z^2)=1\), it
+is regular on \(\mathcal S\) and constant on each fixed-orbit
+closure within \(\mathcal S\).
+\end{proposition}
+\begin{proof}
+Changing lifts by \(W\) preserves products. Change basis on \(A/W\)
+by \(g\) (columns are the new basis in the old one), and write
+\(g^{[2]}\) for its entrywise square. In new dual coordinates the
+cubic is
+\(\det(g)^2 f((g^{[2]})^{-t}t)\). For a ternary cubic, scaling by \(c\)
+scales the resultant of its gradient by \(c^{12}\); substituting \(ht\)
+scales it by \(\det(h)^{12}\). The resultant of three quadrics is
+irreducible in their universal coefficients and has degree four
+in each input \cite[Ch.~3]{resultants}. Both invertible changes
+preserve the zero hypersurface, so each acts by a scalar character
+of \(\operatorname{GL}_3\). Mixing the inputs by \(\lambda I\)
+multiplies the resultant by \(\lambda^{12}\), and substituting
+\(\lambda I\) for the variables multiplies it by \(\lambda^{24}\).
+The characters are therefore \(\det^4,\det^8\), respectively.
+The chain rule gives their product for the gradient. Since
+\(\det(g^{[2]})=\det(g)^2\), the two factors cancel. On each open
+chart where three specified coordinate vectors have independent
+squares, the six vectors formed by them and their squares are a basis.
+Inversion of its matrix is regular on the chart. Thus the pencil
+coefficients give regular functions there, and the invariant
+resultants agree on overlaps. A level set of this function is closed
+in \(\mathcal S\), which proves the assertion.
+\end{proof}
+
+\begin{theorem}
+The six-dimensional law in \cref{even} has no monomial law of
+square rank three in its orbit closure. It belongs to a family
+\(A_s\) with \(\Delta(A_s)=s^6\) whose member at \(s=0\) is monomial
+over the algebraic closure.
+\end{theorem}
+\begin{proof}
+Let \(a,b,c\) and their squares be the basis, let the squares
+annihilate the algebra, and set
+\(ab=c^2,\ ac=b^2,\ bc=a^2+s c^2\). At \(s=1\) these are precisely
+the three relations of \cref{even}. Direct expansion gives
+\[
+ f=xyz+x^3+s^2xz^2+y^3+z^3,\qquad
+ (H,G,J)=(yz+x^2+s^2z^2,\ xz+y^2,\ xy+z^2).
+\]
+The zeros of \(G,J\) in the projective plane have \(x=1\) and are
+\((1,y,y^2)\) with \(y^4=y\). These four roots are distinct.
+As a polynomial in the coefficients of a variable quadratic \(H\),
+the resultant has degree four and vanishes on each of the four
+distinct evaluation hyperplanes. It equals their product with scalar
+one: at \(H=x^2\) the resultant is
+\(\operatorname{Res}(y^2,z^2)^2=1\). The four evaluations are \(1\)
+at \(y=0\) and \(s^2y\) at the three cube roots of unity, giving
+\(\Delta=s^6\).
+
+At zero, label the generators \(a_0,a_1,a_2\) cyclically. Their
+products are \(a_i a_j=a_{-i-j}^2\), indices modulo three. If
+\(\omega\) is a primitive cube root, the generators
+\(u_l=\sum_i\omega^{il}a_i\) form a basis modulo \(W\). For
+\(l\ne m\), the coefficient of \(a_k^2\) in \(u_lu_m\) is a scalar
+multiple of \(\sum_i\omega^{i(l-m)}=0\). This gives three disjoint
+chains. Conversely in a monomial law of index at most three and
+square rank three, three pure squares survive. Their three variables
+and the squares exhaust its six positive monomials. Its cubic is
+\(xyz\), whose gradient vanishes at each coordinate point. Such a
+law has \(\Delta=0\), whereas \(A_1\) has \(\Delta=1\). The orbit
+closure still satisfies \(A^3=0\); the preceding proposition
+excludes a rank-three monomial limit.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{eggert} N.~Eggert, Quasi regular groups of finite commutative nilpotent algebras, \emph{Pacific J. Math.} \textbf{36} (1971), 631--634.
+\bibitem{bergman} G.~M.~Bergman, Thoughts on Eggert's conjecture,
+\emph{Contemp. Math.} \textbf{609} (2014), 1--17.
+\href{https://doi.org/10.1090/conm/609/12101}{DOI}.
+\bibitem{kimpark} S.~Kim and J.~Park, A solution of Eggert's conjecture in special cases,
+\emph{Honam Math. J.} \textbf{27} (2005), 399--404.
+\bibitem{cox} D.~A.~Cox, J.~Little and D.~O'Shea, \emph{Ideals, Varieties, and Algorithms}, 4th ed., Springer, 2015.
+\bibitem{resultants} D.~A.~Cox, J.~Little and D.~O'Shea,
+\emph{Using Algebraic Geometry}, 2nd ed., Springer, 2005.
+\end{thebibliography}
+\end{document}

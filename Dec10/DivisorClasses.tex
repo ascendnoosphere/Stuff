@@ -1,0 +1,482 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Rational Divisor Classes and Elliptic Support in Jacobians}
+\newcommand{\PaperShortTitle}{Rational Divisor Classes and Elliptic Support}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+On a generically effective genus-one Picard translate of degree below the genus, the theta degree
+is at least twice the index. A determinant gcd controls torsion lifts
+of unchanged order. For rank-zero modular Jacobians, exact torsion degrees
+decompose into function degrees and multiples of rigid point degrees.
+Canonical frames improve the degree tail, and a class count decides
+the genus-two gap.
+\end{abstract}
+\maketitle
+
+\section{The theta degree on an elliptic translate}
+
+Let \(C/F\) be smooth, projective, geometrically integral of genus \(g\ge2\)
+over a number field, with a rational point. Let \(T\subset\operatorname{Pic}^r(C)\)
+be an \(F\)-translate of an elliptic subvariety \(B\subset J(C)\). For the
+rigidified Poincar\'e bundle \(\mathcal L\) and \(p:C\times T\to T\), write
+\[
+ E=p_*\mathcal L,\quad F_1=R^1p_*\mathcal L,\quad
+ F_f=F_1/(F_1)_{\mathrm{tor}},\quad
+ \tau=\deg(F_1)_{\mathrm{tor}},\quad \lambda=\deg(\Theta|_B).
+\]
+Torsion degree is length weighted by residue degree.
+Multiplication by a local parameter acts injectively on \(E\), so \(E\) is locally free.
+
+\begin{lemma}\label{lem:negative}
+Each nonzero bundle \(p_*\mathcal L\) or
+\(p_*(\omega_C\otimes\mathcal L^{-1})\) has negative degree.
+\end{lemma}
+\begin{proof}
+Over \(\bar F\) the Abel image generates \(J(C)\), so its composite
+\(x\mapsto[\mathcal L_x]\in B^\vee\) with the dual quotient is nonconstant.
+Choose \(h=\rank E\) evaluations cutting the generic kernel, successively
+avoiding zeros of a nonzero section in that kernel.
+Then
+\[
+ \det(E\to\textstyle\bigoplus_{i=1}^h\mathcal L_{x_i})\ne0
+ \ \Longrightarrow\ \deg E\le0 .
+\]
+If \(\deg E=0\), evaluation is an isomorphism by its determinant.
+A nonzero map between degree-zero lines is invertible. Generic evaluation
+would then give \([\mathcal L_x]\in\{[\mathcal L_{x_i}]\}_i\), a contradiction.
+For the residual bundle the evaluation classes are \([\mathcal L_x]^{-1}\).
+\end{proof}
+
+\begin{theorem}\label{thm:partition}
+Put \(a=-\deg E\) and \(b=\deg F_f\). Then
+\[
+ \lambda=a+b+\tau,\qquad a,b,\tau\ge0,\qquad I_T\mid\gcd(a,b,\tau),
+\]
+where \(I_T\) is the gcd of degrees of closed points of \(T\).
+If the generic class is effective and \(r<g\), then \(2I_T\le\lambda\).
+In that range prime \(\lambda\) implies \(T(F)\ne\varnothing\);
+gcd one suffices in any range.
+\end{theorem}
+\begin{proof}
+Relative duality gives \(F_f^\vee\simeq p_*(\omega_C\otimes\mathcal L^{-1})\).
+In Grothendieck--Riemann--Roch, \(\deg\mathcal L_x=0\) kills the
+canonical-class term. Poincar\'e intersection gives \cite{mumford,arbarello}
+\[
+ \deg E-\deg F_f-\tau
+ =\deg\det Rp_*\mathcal L
+ =\tfrac12\deg p_*c_1(\mathcal L)^2=-\lambda .
+\]
+The signs follow from \cref{lem:negative}. Line degrees are divisor degrees,
+since a rational section gives \(\deg L=\deg\operatorname{div}(s)\).
+The index divides these and the torsion degree.
+\[
+ h^0_{\mathrm{gen}}>0,\quad h^1_{\mathrm{gen}}=h^0_{\mathrm{gen}}+g-1-r>0
+ \quad\Longrightarrow\quad a,b\ge I_T .
+\]
+Thus \(I_T\mid\lambda\) and \(I_T\le\lambda/2\) (\cref{fig:degree}).
+B\'ezout and Riemann--Roch give
+\[
+ I_T=1\ \Longrightarrow\ \exists D/F,\ \deg D=1
+     \ \Longrightarrow\ h^0(D)=1\ \Longrightarrow\ T(F)\ne\varnothing .
+\]
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.64cm,y=.64cm,>=Stealth]
+ \fill[black!8] (1,1)--(5,1)--(1,5)--cycle;
+ \fill[black!19] (2,2)--(4,2)--(2,4)--cycle;
+ \draw[black!50] (1,1)--(5,1)--(1,5)--cycle;
+ \draw[black!65,dashed] (2,2)--(4,2)--(2,4)--cycle;
+ \draw[->,black!60] (0,0)--(5.62,0) node[right]{\(a\)};
+ \draw[->,black!60] (0,0)--(0,5.62) node[above]{\(b\)};
+ \foreach \i in {1,...,5}{
+   \draw[black!55] (\i,0)--(\i,-.085) node[below,font=\scriptsize]{\(\i\)};
+   \draw[black!55] (0,\i)--(-.085,\i) node[left,font=\scriptsize]{\(\i\)};
+   \pgfmathtruncatemacro{\jmax}{6-\i}
+   \foreach \j in {1,...,\jmax}
+     \fill[black!52] (\i,\j) circle[radius=1.5pt];
+ }
+ \foreach \i/\j in {2/2,4/2,2/4}
+   \draw[fill=white,line width=.7pt] (\i,\j) circle[radius=2.5pt];
+ \fill (3,3) ++(0,.12)--++(.12,-.12)--++(-.12,-.12)--++(-.12,.12)--cycle;
+ \node[above,rotate=-45,font=\small] at (3.85,2.40) {\(\tau=0\)};
+ \fill[black!52] (6.06,3.70) circle[radius=1.5pt];
+ \draw[fill=white,line width=.7pt] (6.06,2.82) circle[radius=2.5pt];
+ \fill (6.06,2.06)--(6.18,1.94)--(6.06,1.82)--(5.94,1.94)--cycle;
+ \node[right,font=\small] at (6.32,3.70) {\(I_T=1\)};
+ \node[right,font=\small] at (6.32,2.82) {\(I_T=2\)};
+ \node[right,font=\small] at (6.32,1.94) {\(I_T=3\)};
+\end{tikzpicture}
+\caption{The integer constraints for \(\lambda=6\) in the
+generically effective range. A marker is permitted for \(I_T=1\)
+at every lattice point, for \(I_T=2\) at the circles, and for
+\(I_T=3\) at the diamond. The distance in the \(a+b\)
+coordinate from the edge \(a+b=6\) equals \(\tau\).}
+\label{fig:degree}
+\end{figure}
+
+\section{Rational torsion on the fibers}
+
+For \(0\to B\to J\xrightarrow{\pi}Q\to0\) over \(\Q\), let \(B\) be elliptic,
+\(N=\exp Q(\Q)\) finite, and \(\partial\) the connecting map to \(H^1(\Q,B)\).
+If \(\eta|_B=[a]\) and \(\bar\eta(Q(\Q))=0\), then \([a]_J-\eta=s\pi\)
+since it kills \(B\). For \(t\) of order \(n\),
+\[
+ \pi s(t)=at,\qquad ns(t)=s(nt)=0,\qquad a\partial(t)=0.
+\]
+\[
+ \sum_i b_i a_i\equiv1\bmod n
+ \ \Longrightarrow\ x=\sum_i b_i s_i(t),\quad nx=0,\quad \pi x=t
+ \ \Longrightarrow\ \operatorname{ord}(x)=n .
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.4em,row sep=1.5em]
+ J \arrow[rr,"{[a]_J-\eta}"] \arrow[dr,"\pi"'] && J\arrow[d,"\pi"]\\
+ & Q \arrow[ur,"s"'] \arrow[r,"{[a]_Q-\bar\eta}"'] & Q
+\end{tikzcd}
+\caption{The quotient factorization lifting \([a]t\).}
+\label{fig:lift}
+\end{figure}
+See \cref{fig:lift}. For modular \(J\), assume Hecke stability of \(B,Q\)
+and trivial diamonds on \(B\). At good \(q\) prime to the level and \(N\),
+Eichler--Shimura for \(\eta_q=T_q-1-q\langle q\rangle\) gives \cite{diamond}
+\[
+ \begin{aligned}
+ \mathrm{Fr}_q\bar t=\bar t
+   &\ \Longrightarrow\ \overline{\bar\eta_q(t)}=0
+                               \ \Longrightarrow\ \bar\eta_q(t)=0,\\
+ \mathrm{Fr}_q^2-[q+1-\#B(\F_q)]\mathrm{Fr}_q+[q]=0
+   &\ \Longrightarrow\ \eta_q|_B=[-\#B(\F_q)] .
+ \end{aligned}
+\]
+Use injective reduction on \(N\)-torsion in the first line,
+and surjectivity of Frobenius and faithful specialization of
+endomorphisms in the second. Chebotarev \cite{neukirch} and
+\(\det(I-\mathrm{Fr}_q)\equiv\#B(\F_q)\pmod n\) give
+\[
+ g_B(n)=\gcd\bigl(n,\{\det(I-u):u\in\operatorname{im}(G_\Q\to
+            \operatorname{Aut}B[n])\}\bigr)
+ \quad\Longrightarrow\quad g_B(n)\partial(t)=0.
+\]
+Here the gcd uses any integer representatives modulo \(n\).
+If \(g_B(n)=1\), the B\'ezout construction above applies.
+
+\begin{corollary}
+The fiber \(\pi^{-1}(t)\) contains a rational point of order \(n\) if
+for every prime \(\ell\mid n\) the image on \(B[\ell]\) contains an element
+without eigenvalue one.
+\end{corollary}
+\begin{proof}
+The image on \(B[n]\) surjects onto that on \(B[\ell]\), giving
+\(\ell\nmid g_B(n)\). For odd \(\ell\), \(\det(I-(-I))=4\).
+In \(\operatorname{GL}_2(\F_2)\), \(\det(I-u)=0\) implies
+\((I-u)^2=0\), hence \(u^2=I\), excluding order three.
+\end{proof}
+
+\section{Exact poles and canonical frames}
+
+Write \(\ell(D)=h^0(\mathcal O_C(D))\) and let \(\mathcal M_C\) be the
+set of degrees of nonconstant \(F\)-maps \(C\to\mathbb P^1\).
+
+\begin{lemma}\label{lem:poles}
+Over infinite \(F\), an effective \(D>0\) is a full polar divisor iff
+\(\ell(D)>\ell(D-P)\) for each closed point \(P\in\supp D\).
+Also \(\mathcal M_C+\mathcal M_C\subseteq\mathcal M_C\).
+\end{lemma}
+\begin{proof}
+The sections with exact poles form
+\(H^0(D)\setminus\bigcup_{P\in\supp D}H^0(D-P)\).
+A finite union of proper subspaces over \(F\) does not exhaust \(H^0(D)\).
+For degrees \(a,b\) of \(f,g\), choose \(z\in F\setminus g(\supp(f)_\infty)\).
+The disjoint polar supports give
+\[
+ (f+(g-z)^{-1})_\infty=(f)_\infty+((g-z)^{-1})_\infty,\qquad
+ \deg(f+(g-z)^{-1})=a+b .
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:frame}
+A canonical frame, consisting of \(g+1\) distinct rational points
+at any \(g\) of which differential evaluation is invertible, gives
+\([g+1,\infty)\cap\Z\subseteq\mathcal M_C\).
+Such a frame exists if \(|C(F)|>g^2\).
+\end{theorem}
+\begin{proof}
+Let \(D\) sum the frame and fix a rational \(P_0\). For every \(P\in\supp
+(D+mP_0)\), \(D+mP_0-P\) dominates a nonspecial divisor \(D-Q\) with
+\(Q\) in the frame, by invertible evaluation. Thus Riemann--Roch gives
+\[
+ \ell(D+mP_0)-\ell(D+mP_0-P)=1\quad(m\ge0).
+\]
+Apply \cref{lem:poles}.
+
+Choose \(P_1,\ldots,P_g\) successively outside the at most \(2g-2\) zeros
+of a nonzero differential in the current evaluation kernel.
+Trivialize the fibers and take the dual basis \((\omega_i)\), with zero sets \(Z(\omega_i)\).
+\[
+ \omega_i(P_j)=\delta_{ij},
+ \quad \#\bigcup_i Z(\omega_i)(F)\le g+g(g-1)=g^2.
+\]
+Outside this union every coordinate is nonzero, permitting each replacement.
+\end{proof}
+
+\section{Rank-zero torsion spectra}
+
+Let \(C=X_1(m,n)/F\) be fine, with \(m\mid n,\ n\ge5,\ F=\Q(\zeta_m)\)
+and rational cusp \(c\). Let \(\mathcal S_C\) be the relative degrees
+realizing exact torsion \(\Z/m\Z\oplus\Z/n\Z\) with the prescribed Weil pairing.
+A closed point \(x\) is rigid if \(\ell(x)=1\).
+The rank-zero method in \cite[Corollary~2.4 and Lemma~5.1]{ds}
+relates map degrees to infinite families of exact torsion.
+To obtain all degrees, we retain the rigid points and their
+multiples under extensions that preserve torsion.
+
+\begin{theorem}\label{thm:spectrum}
+\[
+ \mathcal S_C=\mathcal M_C\ \cup\
+   \bigcup_{\substack{x\text{ rigid, noncuspidal}\\
+                    x\text{ has exact torsion over }F(x)}} \deg(x)\Z_{>0}.
+\]
+For finite \(J(F)\), enumerate \(\operatorname{Pic}^d(F)=dc+J(F)\) only
+for \(d<B\), with \(B=\max(1,2g)\), or \(B=g+1\) with a canonical frame.
+Map degrees give infinitely many exact-torsion \(j\)-invariants.
+For finite \(J(F)\), other degrees give finitely many.
+\end{theorem}
+\begin{proof}
+For \(d\in\mathcal M_C\), take \(n\mid M\) killing all torsion in degree
+\(d[F:\Q]\) by Merel \cite{merel}. In a lattice basis with marks
+\((M/m,0),(0,M/n)\), the geometric monodromy contains
+\(I+mE_{21},I+nE_{12}\) \cite{diamond}. Thus its invariants, and hence
+also the arithmetic invariants, equal the rational marking:
+\[
+ \{(x,y)\bmod M: mx=ny=0\}
+     =\langle(M/m,0),(0,M/n)\rangle.
+\]
+Use the degree transfer of \cite[Lemma~5.1]{ds}.
+The level-\(M\) division cover \(Y\to C\) is a \(G\)-torsor on an open,
+and the composite to \(\mathbb P^1\) has degree \(d|G|\).
+Hilbert irreducibility \cite{serre} gives infinitely many field fibers \(L/F\):
+\[
+ [L:F]=d|G|\ \Longrightarrow\ [K:F]=d,\ [L:K]=|G|
+ \ \Longrightarrow\ \operatorname{Gal}(L/K)\simeq G .
+\]
+Here \(K\) is the intermediate fiber (\cref{fig:torsion}).
+The surviving invariants and the bound on \(M\) give exact torsion.
+The \(j\)-map has finite fibers.
+
+A marked residue field \(F(x)\subseteq K\) inherits exact torsion from \(K\).
+For the converse let \(L'\) be its division field at the torsion bound
+for absolute degree \(r[F(x):\Q]\). Choose \(K_r/F(x)\) of degree \(r\)
+by an Eisenstein polynomial at a prime unramified in \(L'\). Then
+\[
+[L'K_r:L']=r\ \Longrightarrow\
+ \operatorname{Gal}(L'K_r/K_r)\simeq\operatorname{Gal}(L'/F(x)).
+\]
+Thus \(\deg(x)\Z_{>0}\subseteq \mathcal S_C\). If \(\ell(x)>1\), a
+nonconstant section has full poles \(x\), so \(\deg(x)\Z_{>0}\subseteq
+\mathcal M_C\) by \cref{lem:poles}.
+
+At distinct good residual characteristics, every primary torsion group
+injects at one place. Thus the lcm of the two reduction orders kills
+finite \(J(F)\) for enumeration and likewise bounds \(E(F(x))_{\rm tors}\).
+For \cref{tab:classes}, a positive
+fixed part has degree less than \(d\) when \(h^0(L)>1\). If basepoint-free,
+choose \(s,t\) with disjoint zeros by the finite-union argument.
+Then \(\deg(s/t)=d\), and conversely a map gives \(L=f^*\mathcal O(1)\).
+Riemann--Roch gives \(\ell(dc)-\ell((d-1)c)=1\) for \(d\ge\max(1,2g)\),
+or use \cref{thm:frame}. Outside the map degrees only finitely many
+rigid \(x\) can contribute.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=3em,row sep=1.5em]
+ Y \arrow[d,"|G|"'] & \operatorname{Spec}L\arrow[l]\arrow[d,"|G|"]\\
+ C \arrow[d,"d"'] & \operatorname{Spec}K\arrow[l]\arrow[d,"d"]\\
+ \mathbb P^1_F & \operatorname{Spec}F\arrow[l]
+\end{tikzcd}
+\caption{An irreducible fiber of the division cover retains the relative
+torsion action over its degree-\(d\) subfield.}
+\label{fig:torsion}
+\end{figure}
+
+\begin{table}[htbp]\centering
+\begin{tabular}{ll}
+\toprule
+ Class condition & Contribution\\
+\midrule
+ \(h^0(L)=0\) & none\\
+ \(h^0(L)=1\) & test the unique divisor if prime and noncuspidal\\
+ \(h^0(L)>1\), fixed divisor positive & no prime member\\
+ \(h^0(L)>1\), basepoint-free & map degree \(d\)\\
+\bottomrule
+\end{tabular}
+\caption{The finite divisor-class test below the degree tail.}
+\label{tab:classes}
+\end{table}
+
+\begin{corollary}
+For \(g=2\) and finite \(J(F)\), \(3\in\mathcal M_C\) iff
+\(|J(F)|>|C(F)|\). Apart from degree one, degree three is the
+only possible gap of \(\mathcal S_C\), and occurs iff
+\(|J(F)|=|C(F)|\) and no rational point has exact torsion.
+\end{corollary}
+\begin{proof}
+Every degree-three class has \(h^0=2\) by Riemann--Roch.
+A positive fixed divisor has degree one, since the moving series
+has degree at least two. For a rational fixed point \(P\),
+\[
+ h^0(L(-P))=2\ \Longleftrightarrow\ L(-P)\simeq\omega_C .
+\]
+Distinct \(P\) give distinct classes \(\omega_C(P)\), since a principal
+\(P-Q\) would give degree one. Compare with \(\operatorname{Pic}^3(F)=3c+J(F)\).
+Degree two is canonical and all degrees \(\ge4\) are map degrees.
+No degree-three point is rigid by \(h^0=2\), so only rigid degree one
+can supply degree three in \cref{thm:spectrum}.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{arbarello} E.~Arbarello, M.~Cornalba, P.~A.~Griffiths and J.~Harris, \emph{Geometry of Algebraic Curves}, Vol.~I, Springer, 1985.
+\bibitem{diamond} F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Springer, 2005.
+\bibitem{mumford} D.~Mumford, \emph{Abelian Varieties}, Oxford University Press, 1970.
+\bibitem{merel} L.~Merel, \emph{Bornes pour la torsion des courbes elliptiques sur les corps de nombres}, Invent. Math. \textbf{124} (1996), 437--449.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed., A K Peters, 2008.
+\bibitem{neukirch} J.~Neukirch, \emph{Algebraic Number Theory}, Springer, 1999.
+\bibitem{ds} M.~Derickx and A.~V.~Sutherland,
+Torsion subgroups of elliptic curves over quintic and sextic number fields,
+\emph{Proc. Amer. Math. Soc.} \textbf{145} (2017), 4233--4245.
+\href{https://doi.org/10.1090/proc/13605}{DOI}.
+\end{thebibliography}
+\end{document}

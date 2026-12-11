@@ -1,0 +1,496 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Incompatible Marginals, Signed Measures and Surface Topology}
+\newcommand{\PaperShortTitle}{Signed Reconstruction and Surface Topology}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We minimize the negative mass of an integer array on $G^2$ with coordinate marginals $D\delta_1$ and product marginal $\sum_i\delta_{d_i}$. The minimum is $D-\max\chi(F)$, over oriented surfaces whose boundary words partition the $D$ target letters. Gluing signed triangles and inserting punctured surfaces give the two inequalities. For an infinite-order point target $d$ with torsion abelianization, finite support costs $1+2\operatorname{scl}(d)$, while absolute summability costs $1$. Finite support attains $1$ precisely when two positive powers of $d$ are conjugate inverses.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Write $G$ for a group with identity $1$ and $\delta_u$ for the unit mass at $u$. The maps $x,y,xy$ on $G^2$ define a marginal operator $P=(P_X,P_Y,P_Z)$. For $z\ge0$,
+\[
+ P_X z=P_Y z=D\delta_1
+ \ \Longrightarrow\ z=D\delta_{(1,1)}
+ \ \Longrightarrow\ P_Z z=D\delta_1 .
+\]
+Signed solutions relax this obstruction \cite{abramsky}. The fixed integer problem retains each target letter. In \cref{tab:cyclic} the three letters form $d^3=1$, the boundary of one disk. Each disk needs all three letters, so \cref{thm:denom} gives cost $3-1=2$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c rrr r}
+\toprule
+$x\backslash y$ & $1$ & $d$ & $d^2$ & Row sum\\
+\midrule
+$1$ & $1$ & $1$ & $1$ & $3$\\
+$d$ & $2$ & $-1$ & $-1$ & $0$\\
+$d^2$ & $0$ & $0$ & $0$ & $0$\\
+\midrule
+Column sum & $3$ & $0$ & $0$ & $3$\\
+\bottomrule
+\end{tabular}
+\caption{An optimal array on $C_3=\langle d\rangle$. The product classes $1,d,d^2$ have sums $0,3,0$.}\label{tab:cyclic}
+\end{table}
+
+\section{The surface formula}
+Let $\Z^{(E)}$ denote finitely supported integer arrays on $E$ and $z_-=\max(-z,0)$. For $D\ge1$ set
+\[
+ K(d_1,\ldots,d_D)=\min\Bigl\{\|z_-\|_1:
+ Pz=(D\delta_1,D\delta_1,\textstyle\sum_{i=1}^D\delta_{d_i}),\
+ z\in\Z^{(G^2)}\Bigr\}.
+\]
+The empty minimum is $+\infty$. A grouped word partition $\mathcal P$ divides the indices into ordered lists, then the lists into blocks. A list has word $w=d_{i_1}\cdots d_{i_m}$. For one block $\mathbf w=(w_1,\ldots,w_b)$ define
+\[
+ g(\mathbf w)=\min_{h_j\in G}\operatorname{cl}
+                   \left(\prod_{j=1}^{b}h_jw_jh_j^{-1}\right),
+ \qquad [u,v]=uvu^{-1}v^{-1}.
+\]
+Here $\operatorname{cl}$ counts commutators and is infinite off $[G,G]$. The boundary relation of an oriented genus-$g$ surface is
+\[
+ \prod_{i=1}^{g}[a_i,b_i]\prod_{j=1}^{b}c_j=1.
+\]
+Taking $c_j$ in the conjugacy class of $w_j$ gives a homomorphism to $G$ precisely when the inverse of their product has commutator length at most $g$. Inversion preserves that length. Thus $g(\mathbf w)$ is the least genus with boundary classes $\mathbf w$.
+
+\begin{theorem}\label{thm:denom}
+The exact cost is
+\begin{equation}\label{eq:formula}
+ K(d_1,\ldots,d_D)=D+\min_{\mathcal P}\sum_{\mathbf w\in\mathcal P}
+               \bigl(2g(\mathbf w)+|\mathbf w|-2\bigr).
+\end{equation}
+It is finite exactly when $\prod_i d_i\in[G,G]$.
+\end{theorem}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\foreach \h/\sgn/\labx/\laby/\labz in {0/+/x/y/{(xy)^{-1}},4/-/1/1/{d_i^{-1}}}{
+ \begin{scope}[xshift=\h cm]
+ \ifnum\h=4 \fill[black!12] (0,0)--(2,0)--(1,1.5)--cycle;\fi
+ \draw[->] (0,0)--(2,0) node[midway,below] {$X:\labx$};
+ \draw[->] (2,0)--(1,1.5) node[midway,right] {$Y:\laby$};
+ \draw[->] (1,1.5)--(0,0) node[midway,left] {$Z:\labz$};
+ \node at (1,.45) {$\sgn$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Canonical arrows on an ordinary positive face and a marked negative face. A negative sign reverses the face orientation.}\label{fig:triangles}
+\end{figure}
+
+\begin{proof}[Lower bound]
+For each signed unit of $z$ take a triangle with edge labels $x,y,(xy)^{-1}$ in canonical color order $X,Y,Z$. Also take one marked negative triangle $(1,1,d_i^{-1})$ per letter (\cref{fig:triangles}). Each color and label has balanced signs by the three marginal equations. Identify opposite signs along matching canonical arrows. The induced face orientations oppose at each glued edge.
+
+A corner contributes one arc to the vertex link. Gluing pairs its endpoints, so the links are unions of circles. Give each circle its own vertex. The result is a closed oriented surface $S$. Discard components without marks. Put $A=$ the union of marked faces, $v=|S^{(0)}|$, $v_A=|A^{(0)}|$, and $k'=$ the number of retained ordinary negative faces. Every $X$ edge meets opposite signs. Hence each sign has $D+k'$ faces, and marks share no edges. Take a closed regular neighborhood $N(A)$ and put $F=\overline{S\setminus N(A)}$. The neighborhood retracts to $A$, and $N(A)\cap F=\partial N(A)$ is a union of circles of Euler characteristic zero. Thus
+\[
+\begin{aligned}
+ \chi(S)&=v-3(D+k')+2(D+k'),&
+ \chi(A)&=v_A-3D+D,\\
+ \chi(F)&=\chi(S)-\chi(A)=v-v_A+D-k',&
+ k'&\le\|z_-\|_1 .
+\end{aligned}
+\]
+
+Orient $F$ opposite to $S$. Its boundary follows each marked edge once in the marked orientation. At a vertex of type $XY$, the gap between two successive marked sectors joins an incoming $Y$ to an outgoing $X$ (\cref{fig:sectors}). The other successors are $Z\to Y$ and $X\to Z$. Thus boundary circles read the letters $d_i$ in reverse canonical color order, with $X,Y$ contributing $1$. Every vertex arc ends at a strip, so each boundary circle uses marked edges. A component of $F$ without boundary would also be a component of $S$, disjoint from $A$. All such components were discarded.
+
+All unmarked face words equal $1$. Thus edge labels define fundamental group homomorphisms on their union: inserting or deleting a face word leaves path products fixed. Collapse boundary strip sides to their edges and the connecting arcs to their vertices through the unmarked sectors. The resulting boundary classes give $\mathcal P$. For each component $F_\alpha$ with words $\mathbf w$,
+\[
+ -\chi(F_\alpha)\ge 2g(\mathbf w)+|\mathbf w|-2
+ \quad\Longrightarrow\quad
+ \|z_-\|_1\ge D-\chi(F)+v-v_A
+ \ge D+\sum_{\mathbf w\in\mathcal P}(2g(\mathbf w)+|\mathbf w|-2).
+ \qedhere
+\]
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\filldraw[fill=black!12] (0,0)--(30:.88) arc (30:150:.88)--cycle;
+\filldraw[fill=black!12] (0,0)--(210:.88) arc (210:330:.88)--cycle;
+\draw[->,thick] (150:.88) arc (150:207:.88);
+\draw[->,thick] (330:.88) arc (330:387:.88);
+\node[above right] at (30:.88) {$X_1$};
+\node[above left] at (150:.88) {$Y_1$};
+\node[below left] at (210:.88) {$X_2$};
+\node[below right] at (330:.88) {$Y_2$};
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[>=Stealth]
+\filldraw[fill=black!7] (0,0) ellipse (1.55 and .83);
+\filldraw[fill=white] (-.68,0) circle (.33);
+\filldraw[fill=white] (.68,0) circle (.33);
+\draw[->] (-1.01,0) arc (180:95:.33);
+\draw[->] (.35,0) arc (180:95:.33);
+\draw[->] (0,.83) arc (90:155:1.55 and .83);
+\node at (-.68,0) {$w_1$};
+\node at (.68,0) {$w_2$};
+\node[above] at (0,.83) {$w_3$};
+\node at (0,-.52) {$F_\alpha$};
+\end{tikzpicture}
+\caption{The vertex link joins $Y_1$ to $X_2$ and $Y_2$ to $X_1$. A component with three boundary words and genus zero contributes $-\chi=1$.}\label{fig:sectors}
+\end{figure}
+
+\begin{lemma}\label{lem:triang}
+A closed oriented surface of genus $g$ has an $X,Y,Z$ triangular decomposition with $b\ge1$ disjoint designated negative faces covering all vertices and $2g+2b-2$ other negative faces.
+\end{lemma}
+\begin{proof}
+Pair color $C$ at negative face $i$ with positive face $\sigma_C(i)$. Two crossings at a $CC'$ corner give the permutation $\sigma_{C'}^{-1}\sigma_C$ (\cref{fig:corner}). Its cycles count that type's vertices.
+
+For $b=1$, take $n=2g+1$ indices modulo $n$ and $\sigma_X(i)=i$, $\sigma_Y(i)=i+1$, $\sigma_Z(i)=i+2$. The $X,Y$ pairings give connectivity. The corner shifts $-1,-1,2$ have one cycle each since $n$ is odd. Hence $\chi=3-3n+2n=2-2g$, and face $0$ covers all three vertices.
+
+For the induction use the sphere from
+\[
+ (\sigma_X,\sigma_Y,\sigma_Z)=(1,(1\,2\,3),(0\,3\,2)),\qquad
+ (\sigma_Y^{-1}\sigma_X,\sigma_Z^{-1}\sigma_Y,\sigma_X^{-1}\sigma_Z)
+   =((1\,3\,2),(0\,2)(1\,3),(0\,3\,2)).
+\]
+The two $3$-cycles generate a transitive action; the sphere has $\chi=6-12+8=2$. Faces $0,1$ lie in different cycles of each type and so partition its vertices. Remove a positive face. The remaining disk's boundary orientation equals that of a negative face, color by color. Insert the disk in place of one designation. The operation keeps the genus and replaces one designated face by two, covering the three new vertices and the three boundary vertices. No other designation meets those vertices. Now $3b$ vertices and $M$ faces of each sign give $3b-M=2-2g$ and $M-b=2g+2b-2$.
+\qedhere
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ i^-\arrow[r,"\sigma_C"] & \sigma_C(i)^+\arrow[r,"\sigma_{C'}^{-1}"] &
+       (\sigma_{C'}^{-1}\sigma_C(i))^-
+\end{tikzcd}
+\caption{Two edge crossings at a corner. One vertex is obtained for each orbit of the composite.}\label{fig:corner}
+\end{figure}
+
+\begin{proof}[Upper bound]
+For a finite-genus block remove the designated faces in \cref{lem:triang}, with $g=g(\mathbf w)$. Apply the genus criterion in the reversed orientation. In the original orientation the puncture classes are conjugate to $w_j^{-1}$ and follow the canonical color order. For a base path $p_u$ to each vertex, label $e:u\to v$ by $\ell(e)=\rho(p_u e p_v^{-1})$. The inverse edge has inverse label. A filled face is a null loop and has word $1$.
+
+A vertex change $\ell(e)\mapsto s_u\ell(e)s_v^{-1}$ conjugates each face word. On puncture $j$ choose $s_u xyzs_u^{-1}=w_j^{-1}$, $s_v=s_u x$, $s_w=s_v y$ (\cref{fig:gauge}). Disjoint puncture vertices make the choices independent. Filled faces now contribute at $(x,y)$ with their signs. Interior edges cancel; each puncture edge has one positive neighbor. The resulting $\nu$ satisfies
+\[
+ P\nu=(b\delta_1,b\delta_1,\textstyle\sum_j\delta_{w_j}),\qquad
+ \|\nu_-\|_1\le 2g+2b-2 .
+\]
+For $w=u_1\cdots u_m$, put $a_j=u_1\cdots u_j$. For $j\ge2$ add
+\[
+ \tau_j=\delta_{(a_{j-1},1)}+\delta_{(1,u_j)}-\delta_{(a_{j-1},u_j)},
+ \qquad
+ P\tau_j=(\delta_1,\delta_1,\delta_{a_{j-1}}+\delta_{u_j}-\delta_{a_j}).
+\]
+The sum replaces $\delta_w$ by $\sum_j\delta_{u_j}$ and adds at most $m-1$ negative units. A block of $D_0$ letters therefore costs at most $D_0+2g+b-2$. Summing proves the upper bound.
+
+A finite-genus partition abelianizes to $\prod_i d_i=1$ in $G_{\rm ab}$. Conversely a trivial abelianized product gives a finite-genus partition with one word.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=small]
+ u\arrow[r,"x"]\arrow[d,"s_u^{-1}"']&v\arrow[r,"y"]\arrow[d,"s_v^{-1}"]&
+ w\arrow[r,"z"]\arrow[d,"s_w^{-1}"]&u\arrow[d,"s_u^{-1}"]\\
+ u\arrow[r,"1"']&v\arrow[r,"1"']&w\arrow[r,"w_j^{-1}"']&u
+\end{tikzcd}
+\caption{Puncture normalization. Read path labels from left to right: $x s_v^{-1}=s_u^{-1}$ and $s_u xyzs_u^{-1}=w_j^{-1}$.}\label{fig:gauge}
+\end{figure}
+
+For a repeated letter $d$, set $b_d=(\delta_1,\delta_1,\delta_d)$ and $N_D(d)=K(d,\ldots,d)/D$. For $P\mu=b_d$ set $N(\mu)=\|\mu_-\|_1=(\|\mu\|_1-1)/2$.
+
+\section{Character evaluation for finite groups}
+For finite $G$, let $A_g(\mathbf w)$ count assignments to the handle pairs and conjugators satisfying the boundary relation. The classical prescribed-conjugacy count \cite{klug} has multiplicity $\prod_j |C_G(w_j)|$ here, since $C_G(w)=\{h:hw=wh\}$ acts freely on the choices of a conjugator.
+
+\begin{proposition}
+With $\chi$ running over irreducible complex characters,
+\[
+ A_g(\mathbf w)=|G|^{2g+b-1}
+       \sum_\chi\chi(1)^{2-2g-b}\prod_j\chi(w_j).
+\]
+Then $g(\mathbf w)=\min\{g:A_g(\mathbf w)>0\}$, at most $|[G,G]|-1$ when finite.
+\end{proposition}
+\begin{proof}
+In $\C[G]$, $A_g=[1](C^g\prod_jC_j)$ for $C=\sum_{a,b}[a,b]$ and $C_j=\sum_h hw_jh^{-1}$. These sums are central. Let $\pi$ be irreducible of degree $n$ and character $\chi$. Schur's lemma and orthogonality \cite{serrechar} give
+\[
+ \pi(C_j)=\frac{|G|\chi(w_j)}{n}I,\qquad
+ \tr\pi(C)=\frac{|G|}{n}\sum_b\chi(b)\chi(b^{-1})
+           =\frac{|G|^2}{n},\qquad
+ \pi(C)=\frac{|G|^2}{n^2}I .
+\]
+Here the trace comes from averaging $\pi(aba^{-1})$ over $a$ before multiplying by $\pi(b^{-1})$. The regular representation contains $\pi$ with multiplicity $n$, and $[1]T=\tr_{\rm reg}(T)/|G|$. These identities give the count. A shortest word in commutators has distinct partial products in $[G,G]$, proving the genus bound.
+\end{proof}
+
+\section{Finite and summable costs}
+The normalized bar boundary uses $[x]+[y]-[xy]$, $[1]=0$ (\cref{fig:filling}). The classical stable filling formula concerns the combined boundary \cite[Lemma 6.7]{heuer}; \cref{thm:denom} prescribes all three marginals separately.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=small]
+\Z^{(G^2)}\arrow[r,"P"]\arrow[d,"B"']&
+                 (\Z^{(G)})^3\arrow[d,"\Sigma"]\\
+\Z^{(G\setminus\{1\})}\arrow[r,"\mathrm{id}"']&\Z^{(G\setminus\{1\})}
+\end{tikzcd}
+\caption{$B\delta_{(x,y)}=[x]+[y]-[xy]$ and $\Sigma(z_X,z_Y,z_Z)=[z_X+z_Y-z_Z]$, with the identity coordinate omitted.}\label{fig:filling}
+\end{figure}
+
+Put $r=\operatorname{ord}(d)$ and $a=\operatorname{ord}([d])$ in $G_{\rm ab}$. If $a<\infty$, subadditivity gives
+\[
+ \operatorname{scl}(d)=\lim_{n\to\infty}\frac{\operatorname{cl}(d^{an})}{an}.
+\]
+On each feasible finite support the integral marginal equations give a rational particular solution and rational homogeneous basis by elimination. Rational solutions are dense and cost is continuous. Thus the finite-support infimum is $N_{\rm fin}(d)=\inf_D N_D(d)$.
+
+\begin{theorem}\label{thm:finite}
+\[
+ N_{\rm fin}(d)=
+ \begin{cases}
+  1-1/r&r<\infty,\\
+  1+2\operatorname{scl}(d)&r=\infty,\ a<\infty,\\
+  +\infty&a=\infty .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Feasibility requires $[d]^D=1$, giving the third case. For finite $r$, only disks have $\chi>0$, and their winding is a multiple of $r$. Thus $DN_D\ge D-\lfloor D/r\rfloor$, with equality when $r\mid D$ via $D/r$ disks.
+
+For infinite $r$ no disk occurs. For each component take $q$ an odd prime above the total boundary count. In \cref{fig:cover} the permutations satisfy the boundary relation, every boundary acts as a $q$-cycle, and hence each action is transitive. The associated $q$-sheeted cover retains the number of components $c$ and boundaries $b$, with each boundary of degree $q$. Its total genus is $c-b/2-q\chi(F)/2$. Boundary products are conjugates of powers $d^{qm_j}$, $\sum_j m_j=D$. The surface relations express their product using at most the total genus in commutators. Replacing a conjugate adds one commutator:
+\[
+ h d^s h^{-1}=[h,d^s]d^s,\qquad
+ d^t[u,v]d^{-t}=[d^tu d^{-t},d^tv d^{-t}].
+\]
+Consequently $\operatorname{cl}(d^{qD})\le c+b/2-q\chi(F)/2$. Divide by $qD$ and take $q\to\infty$ to get $\operatorname{scl}(d)\le-\chi(F)/(2D)$. The reverse cost bound comes from a single boundary:
+\[
+ N_D\le1+(2\operatorname{cl}(d^D)-1)/D
+ \ \xrightarrow[\ a\mid D\ ]{D\to\infty}\ 1+2\operatorname{scl}(d).
+ \qedhere
+\]
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=small,row sep=small]
+ b_0\ge2\arrow[r,mapsto]& (T,\ldots,T,T^{-(b_0-1)})\arrow[r]&
+          \text{\(b_0\) boundary \(q\)-cycles}\\
+ b_0=1\arrow[r,mapsto]& (T,S)\arrow[r,"{[T,S]=T^2}"]&
+          T^{-2}\ \text{on the boundary}
+\end{tikzcd}
+\caption{Covering permutations on $\F_q$, with $T(t)=t+1$ and $S(t)=-t$. Unlisted handles act trivially. The upper row's translations multiply to the identity.}\label{fig:cover}
+\end{figure}
+
+For $a<\infty$ and $r=\infty$, Bavard duality on $d^a$ \cite[Theorem 2.70]{calegari} and homogeneity give
+\[
+ N_{\rm fin}(d)-1=\sup_\phi |\phi(d)|/D(\phi),\qquad
+ D(\phi)=\sup_{x,y}|\phi(x)+\phi(y)-\phi(xy)|.
+\]
+Here $\phi(u^n)=n\phi(u)$, $0<D(\phi)<\infty$, with empty supremum zero.
+
+\begin{proposition}\label{prop:attainment}
+For infinite-order $d$, $N_D(d)=1$ exactly when $D$ is a sum of $m+n$ with $m,n>0$ and $d^m\sim d^{-n}$ (conjugate). The finite-support cost $1$ is attained exactly when such a pair exists.
+\end{proposition}
+\begin{proof}
+Only annuli have $\chi=0$ among disk-free components. The annulus condition is precisely $d^m\sim d^{-n}$. Thus \eqref{eq:formula} gives the denominator criterion and a finite-support optimizer when a pair exists. Indeed $h d^m h^{-1}=d^{-n}$ gives $[h,d^{mk}]=d^{-(m+n)k}$ for $k\ge1$, so $\operatorname{scl}(d)=0$. Conversely, a real optimizer of cost $1$ satisfies rational affine equations on its support, including the sum $-1$ on its negative entries. Rational approximation preserves those signs and this sum. Clearing a denominator gives an annulus partition.
+\end{proof}
+
+\begin{example}
+In the integer Heisenberg group put $x=I+E_{12}$, $y=I+E_{23}$, and $d=I+E_{13}$. Then $[x^D,y]=d^D$ and $d$ is central of infinite order. Each block needs genus at least one, since its central boundary product is a nontrivial power. A single boundary of winding $D$ needs only genus one. Thus $DN_D=D+1$ and the infimum $1$ is unattained.
+\end{example}
+
+\begin{example}
+Two distinct transpositions in $S_3$ have cost $K=2$: they fit an annulus but no disk. Two inverse $3$-cycles instead have $K=1$, from their product disk. For $d=(123)$ write $D=3q+j$. A disk needs a multiple of three letters. Use $q$ disks and, for $j=1,2$, the surfaces of \cref{fig:remainders}. With $j=1$, fewer than $q$ disks give $\chi(F)\le q-1$; with exactly $q$, the winding-one remainder gives $\chi(F)\le q-1$ as well. Otherwise $\chi(F)\le q$. Hence
+\[
+ DN_D(d)=D-q+\mathbf1_{j=1}.
+\]
+\end{example}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\fill[black!10] (-.84,-.47) rectangle (.84,.47);
+\filldraw[fill=white] (0,0) circle (.24);
+\draw[->] (-.84,-.47)--(.84,-.47);
+\draw[->] (-.84,.47)--(.84,.47);
+\draw[->] (-.84,-.47)--(-.84,.47) node[midway,left] {$b$};
+\draw[->] (.84,-.47)--(.84,.47) node[midway,right] {$b$};
+\node[below] at (0,-.47) {$a$};
+\node[above] at (0,.47) {$a$};
+\node at (0,0) {$d$};
+\node at (0,-1.04) {$j=1:\ \chi=-1$};
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[>=Stealth]
+\filldraw[fill=black!10] (0,0) ellipse (.78 and .55);
+\filldraw[fill=white] (0,0) ellipse (.39 and .27);
+\node at (0,-.97) {$j=2:\ \chi=0$};
+\node[above] at (0,.59) {$d\sim d^{-1}$};
+\end{tikzpicture}
+\caption{Identify equal labels on the square to obtain a punctured torus with $[a,b]=d$. For two remaining letters the annulus uses $d\sim d^{-1}$.}\label{fig:remainders}
+\end{figure}
+
+\section{Absolutely summable arrays}
+\begin{theorem}
+Over absolutely summable solutions of $P\mu=b_d$, the minimum is $1-1/r$, with $1/\infty=0$.
+\end{theorem}
+\begin{proof}
+Set $H=\langle d\rangle$ and
+$L(d^j)=\{-j/r\}$ for finite $r$, $L(d^j)=\mathbf1_{j>0}$ otherwise. Extend by $1/2$ on $G\setminus H$. For $\Delta L(x,y)=L(x)+L(y)-L(xy)$:
+\[
+\begin{array}{ll}
+ x,y\in H,\ r<\infty & \Delta L\in\{0,1\}\quad\text{(fractional-part carry)},\\
+ x,y\in H,\ r=\infty & \mathbf1_{i>0}+\mathbf1_{j>0}-\mathbf1_{i+j>0}
+                             \in\{0,1\}\quad(x=d^i,y=d^j),\\
+ x\in H,\ y\notin H & \Delta L=L(x),\\
+ x\notin H,\ y\in H & \Delta L=L(y),\\
+ x,y\notin H & \Delta L=1-L(xy).
+\end{array}
+\]
+Hence $0\le\Delta L\le1$, so $-L(d)=\sum_{x,y}\mu(x,y)\Delta L(x,y)\ge-N(\mu)$.
+
+For $r<\infty$, take $U$ uniform on $H$ and $\mu=\delta_1\otimes U+\delta_d\otimes(\delta_1-U)$. The rows sum to $\delta_1$, the columns to $U+\delta_1-U$ and the product marginal to $U+\delta_d-dU=\delta_d$. Its negative mass is at most $1-1/r$.
+
+For $r=\infty$, let $d_j=d^{2^j}$ and take
+\[
+ \mu=\sum_{j\ge0}2^{-j-1}
+          (\delta_{(1,d_j)}+\delta_{(d_j,1)}-\delta_{(d_j,d_j)}).
+\]
+The terms' norms sum to $3$. Pushforwards contract the $\ell^1$ norm. The coordinate marginals sum geometrically to $\delta_1$ and the product marginal telescopes to $\delta_d$ (\cref{fig:telescoping}). Negative masses sum to $1$, proving equality.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+\foreach \x/\t/\s in {0/0/1,1.65/1/{\tfrac12},3.3/2/{\tfrac14},4.95/3/{\tfrac18}}{
+  \node[circle,fill=black,inner sep=1.5pt] at (\x,0) {};
+  \node[below] at (\x,-.06) {$d_{\t}$};
+  \node[above] at (\x,.06) {$\s$};
+}
+\draw[->] (.09,0)--(1.54,0) node[midway,below=4pt] {$-\tfrac12$};
+\draw[->] (1.74,0)--(3.19,0) node[midway,below=4pt] {$-\tfrac14$};
+\draw[->] (3.39,0)--(4.84,0) node[midway,below=4pt] {$-\tfrac18$};
+\node at (5.68,0) {$\cdots$};
+\end{tikzpicture}
+\caption{Term $j$ supplies $2^{-j}$ at $d_j$ and $-2^{-j-1}$ at $d_{j+1}$. Each incoming label cancels the next positive mass.}\label{fig:telescoping}
+\end{figure}
+
+Truncate at $j<J$ and add $2^{-J}\delta_{(1,1)}$. The coordinate marginals remain fixed, $N\le1-2^{-J}$, and the product error is $2^{-J}(\delta_1-\delta_{d_J})$, at total variation distance $2^{-J}$ in the half-$\ell^1$ convention.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{abramsky} S.~Abramsky and A.~Brandenburger, \emph{The sheaf-theoretic structure of non-locality and contextuality}, New J. Phys. \textbf{13} (2011), no.~11, 113036. \href{https://doi.org/10.1088/1367-2630/13/11/113036}{doi:10.1088/1367-2630/13/11/113036}.
+\bibitem{calegari} D.~Calegari, \emph{scl}, MSJ Memoirs 20, Mathematical Society of Japan, Tokyo, 2009.
+\bibitem{heuer} N.~Heuer and C.~L\"oh, \emph{The spectrum of simplicial volume}, Invent. Math. \textbf{223} (2021), 103--148. \href{https://doi.org/10.1007/s00222-020-00989-0}{doi:10.1007/s00222-020-00989-0}.
+\bibitem{klug} M.~R. Klug, \emph{Counting homomorphisms from surface groups to finite groups}, Canad. Math. Bull. \textbf{68} (2025), no.~1, 141--153. \href{https://doi.org/10.4153/s0008439524000420}{doi:10.4153/s0008439524000420}.
+\bibitem{serrechar} J.-P.~Serre, \emph{Linear Representations of Finite Groups}, Graduate Texts in Mathematics 42, Springer, New York, 1977.
+\end{thebibliography}
+\end{document}

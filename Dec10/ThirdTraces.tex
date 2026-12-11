@@ -1,0 +1,557 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Third Frobenius Traces of Ordinary Abelian Varieties}
+\newcommand{\PaperShortTitle}{Prescribed Third Frobenius Traces}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Absolutely simple ordinary abelian surfaces over every finite field
+realize third Frobenius traces \(2\) and \(-2\). A fixed integer occurs
+over every sufficiently large prime field on such surfaces precisely when
+\(t\notin\{0,1,-1\}\) and either \(3\nmid t\) or \(9\mid t\). Every remaining
+target first occurs eventually in dimension three. Explicit reciprocal
+polynomials and tests on their Frobenius fields prove the constructions.
+\end{abstract}
+\maketitle
+
+\section{Trace targets}
+
+For \(A/\F_q\), \(q=p^h\), denote the roots of its Frobenius
+polynomial \(P_A\in\Z[X]\) by \(\alpha_i\) and put
+\(T_j(A)=\sum_i\alpha_i^j\). Absolute simplicity means simplicity
+over \(\overline{\F}_q\). Honda--Tate realizes suitable Weil
+polynomials \cite{Honda,Tate}. R\"uck treats surface polynomials
+and Jacobians \cite{Ruck}. Howe--Zhu already prove unconstrained
+existence and classify the splitting of simple ordinary surfaces
+\cite[Theorems 1, 6 and 7]{HoweZhu}. We impose the additional
+equation \(T_3=t\).
+
+\begin{theorem}\label{thm:main}
+Put \(\mathcal S=(\Z\setminus\{0,1,-1\})\cap
+ \{t:3\nmid t\text{ or }9\mid t\}\). Among absolutely simple ordinary
+abelian varieties of positive dimension:
+\begin{enumerate}
+\item Both \(2,-2\) occur as \(T_3\) on surfaces over every \(\F_q\).
+\item If \(t\in\mathcal S\), a surface realizes \(t\) for all sufficiently
+large \(q\) outside finitely many characteristics. If \(t\notin\mathcal S\),
+no surface realizes \(t\) over any \(\F_q\).
+\item Every \(t\in\Z\) occurs in dimension three for \(q>Q_t\) and
+\(p>3\), with \(Q_t\) effective.
+\end{enumerate}
+The least dimension over every sufficiently large prime field is
+\(2\) for \(t\in\mathcal S\) and \(3\) otherwise.
+\end{theorem}
+
+\section{Frobenius criteria}
+
+Normalize \(v_p(p)=1\). Ordinary dimension \(g\) means \(g\) root
+valuations \(0\) and \(g\) valuations \(h\). For a reciprocal monic
+polynomial \(P=\sum_{i=0}^{2g}c_iX^i\) with \(q\)-Weil roots,
+\[
+ c_i=q^{g-i}c_{2g-i}\ (i\le g),\qquad
+ p\nmid c_g
+ \ \Longleftrightarrow\
+ \mathrm{NP}_p(P)=[(0,gh),(g,0),(2g,0)].
+\]
+Here \(\mathrm{NP}_p\) is the lower Newton polygon. The forward
+implication uses \(v_p(c_i)\ge (g-i)h\) for \(i\le g\) and
+\(v_p(c_i)\ge0\) thereafter. Conversely the slopes give just one
+unit product in the elementary symmetric sum \(c_g\).
+\Cref{fig:np} records the two root multiplicities.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.66cm,>=Latex]
+ \fill[black!8] (0,2.5)--(2.8,0)--(5.6,0)--(5.6,3.1)--(0,3.1)--cycle;
+ \draw[->] (0,0)--(6.2,0) node[right] {\(i\)};
+ \draw[->] (0,0)--(0,3.35) node[above] {\(v_p(c_i)\)};
+ \draw[thick] (0,2.5)--(2.8,0)--(5.6,0);
+ \draw[dotted] (0,2.5)--(2.8,2.5)--(2.8,0);
+ \node[left] at (0,2.5) {\(gh\)};
+ \node[below] at (0,0) {\(0\)};
+ \node[below] at (2.8,0) {\(g\)};
+ \node[below] at (5.6,0) {\(2g\)};
+ \node[rotate=-31,above] at (1.47,1.2) {slope \(-h\)};
+ \node[above] at (4.22,0.18) {slope \(0\)};
+ \foreach \x/\y in {0/2.5,2.8/0,5.6/0}{\fill (\x,\y) circle (2pt);}
+\end{tikzpicture}
+\caption{Valuation bounds above the ordinary Newton polygon. The
+horizontal lengths of the two lower segments give the root multiplicities.}
+\label{fig:np}
+\end{figure}
+
+\begin{lemma}\label{lem:honda}
+For an irreducible reciprocal \(P\) as above with \(p\nmid c_g\),
+Honda--Tate gives a simple ordinary variety with polynomial \(P\).
+A simple ordinary variety has irreducible Frobenius polynomial.
+For such a variety with Frobenius \(\pi\), absolute simplicity is
+equivalent to \(\Q(\pi^n)=\Q(\pi)\) for every \(n\ge1\).
+\end{lemma}
+\begin{proof}
+The simple class of \(\pi\) has polynomial \(m_\pi^e\). The exponent
+\(e\) is the least common denominator of the local division algebra
+invariants \cite[Th\'eor\`eme~1]{Tate}. At places \(v\mid p\) these are
+\([\Q(\pi)_v:\Q_p]v(\pi)/v(q)\equiv0\bmod\Z\).
+Other finite and complex invariants vanish. A real conjugate
+\(\pm\sqrt q\) would have slope \(1/2\), so there is no real place.
+Thus \(e=1\) for an ordinary Weil number and for an ordinary simple
+class. Over \(\F_{q^n}\), ordinariness persists and the roots are
+\(\alpha_i^n\). This polynomial is irreducible exactly when
+\([\Q(\pi^n):\Q]=[\Q(\pi):\Q]\). Indeed a proper abelian subvariety
+would contribute a proper integral factor, by the inclusion of Tate
+modules and monic division over \(\Q\). Conversely simplicity implies
+irreducibility by \(e=1\). Subvarieties over \(\overline{\F}_q\)
+descend to finite extensions. This also yields the power-field criterion
+of \cite[Proposition 3]{HoweZhu} in the ordinary case.
+\end{proof}
+
+\section{Surfaces}
+
+Write the reciprocal quartic in paired coordinates:
+\begin{align}
+ P_{a,B}(X)&=X^4-aX^3+(q+B)X^2-aqX+q^2
+             =X^2R(X+q/X), \label{eq:quartic}\\
+ R(U)&=U^2-aU+B-q,\qquad
+ u_\pm=(a\pm\sqrt\Delta)/2,\qquad \Delta=4q+a^2-4B . \label{eq:centers}
+\end{align}
+For \(u\in(-2\sqrt q,2\sqrt q)\), the quadratic \(X^2-uX+q\)
+has two conjugate roots of modulus \(\sqrt q\), with sum of cubes
+\(u^3-3qu\). Since \(u_++u_-=a\) and \(u_+u_-=B-q\),
+\begin{equation}\label{eq:surfaceTrace}
+ T_3=a^3-3a(B-q)-3qa=a(a^2-3B).
+\end{equation}
+
+\begin{lemma}[A sufficient norm test]\label{lem:norm}
+Assume \(\Delta>0\) is nonsquare, \(|u_\pm|<2\sqrt q\), and
+\(p\nmid B\). The quartic is simple ordinary. It is absolutely
+simple if \(M=9q^2+(6B-4a^2)q+B^2\) is nonsquare.
+\end{lemma}
+\begin{proof}
+For a root \(\pi\), set \(u=\pi+q/\pi\),
+\(F=\Q(u)\), \(D=u^2-4q\), and \(K=\Q(\pi)=F(\sqrt D)\).
+The nonsquare discriminant gives \([F:\Q]=2\). Both conjugates of
+\(D\) are negative, so \([K:F]=2\). Apply \cref{lem:honda}, since
+\(p\nmid q+B\). Also
+\[
+ \operatorname N_{F/\Q}(D)
+ =(u_+u_-)^2-4q(u_+^2+u_-^2)+16q^2=M .
+\]
+If \(K\) contained \(\Q(\sqrt d)\) with \(d<0\), then \(K=F(\sqrt d)\).
+Writing \(\sqrt D=r+s\sqrt d\) over \(F\) gives
+\(rs=0,\ s\ne0,\ D=ds^2\). Thus \(M=(d\operatorname N_{F/\Q}(s))^2\),
+an integer square since it is integral. Further,
+\[
+ \pi^n\in\R\ \Longrightarrow\ \pi^n=(q/\pi)^n\
+ \Longrightarrow\ v_p(\pi)=v_p(q/\pi),
+\]
+contrary to slopes \(0,1\). A proper \(\Q(\pi^n)\subsetneq K\)
+would therefore be imaginary quadratic. The nonsquare norm
+excludes it.
+\end{proof}
+
+\subsection{\texorpdfstring{Every field at \(t=\pm2\)}{Every field at t = 2 or -2}}
+
+Set \(B=1\). The displayed intervals have consecutive square endpoints
+and the strict bounds hold for \(q\ge2\), with \(s=\sqrt q\ge2\)
+in the square case:
+\[
+\begin{array}{c|c|l|l}
+ q & a & \Delta & M\\ \hline
+ \text{nonsquare} & 2 &4q&(3q-2)^2<9q^2-10q+1<(3q-1)^2\\
+ q=s^2 &-1 &(2s-1)^2<4q-3<(2s)^2 &(3q)^2<9q^2+2q+1<(3q+1)^2
+\end{array}
+\]
+In the first row \(|u_\pm|\le1+\sqrt q<2\sqrt q\).
+In the second, \(|u_\pm|\le(1+\sqrt{4q-3})/2<2\sqrt q\).
+Apply \cref{lem:norm} and \(a(a^2-3B)=2\). Negating \(a\) negates
+the roots and the trace. At \(q=2\) the roots give \cref{fig:roots}.
+At \(q=4\) the polynomial is \(X^4+X^3+5X^2+4X+16\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=1.55,>=Latex]
+  \pgfmathsetmacro{\xpos}{(1+sqrt(2))/(2*sqrt(2))}
+  \pgfmathsetmacro{\xneg}{(1-sqrt(2))/(2*sqrt(2))}
+  \pgfmathsetmacro{\ypos}{sqrt(1-\xpos*\xpos)}
+  \pgfmathsetmacro{\yneg}{sqrt(1-\xneg*\xneg)}
+  \draw[black!55] (0,0) circle (1);
+  \draw[->,black!55] (-1.27,0)--(1.26,0) node[right] {\(\Re z\)};
+  \draw[->,black!55] (0,-1.14)--(0,1.14) node[above] {\(\Im z\)};
+  \draw[densely dashed] (\xpos,-\ypos)--(\xpos,\ypos);
+  \draw[densely dashed] (\xneg,-\yneg)--(\xneg,\yneg);
+  \fill (\xpos,\ypos) circle[radius=0.024];
+  \fill (\xpos,-\ypos) circle[radius=0.024];
+  \fill (\xneg,\yneg) circle[radius=0.024];
+  \fill (\xneg,-\yneg) circle[radius=0.024];
+  \node[above right] at (\xpos,\ypos) {\(\frac{1+\sqrt2}{2\sqrt2}\)};
+  \node[above left,xshift=-4pt] at (\xneg,\yneg) {\(\frac{1-\sqrt2}{2\sqrt2}\)};
+\end{tikzpicture}
+\caption{The four normalized roots \(z=\alpha/\sqrt 2\) of
+\(X^4-2X^3+3X^2-4X+4\). Each dashed chord joins a complex
+conjugate pair. The labels give their real parts
+\(u_\pm/(2\sqrt2)\).}
+\label{fig:roots}
+\end{figure}
+
+\subsection{All eventual targets}
+
+For \(t\ne0\), necessarily \(a\mid t\) and
+\begin{equation}\label{eq:target}
+ B=(a^2-t/a)/3,\qquad C=a^2-4B,\qquad \Delta=4q+C .
+\end{equation}
+If \(3\mid t\), then \(3\mid a\) by \cref{eq:surfaceTrace}, hence
+\(9\mid t\). For \(t=\pm1\), integrality gives \(a=t,B=0\), which
+fails ordinariness. If \(t=0\), the Frobenius polynomial over
+\(\F_{q^3}\) is reciprocal with zero cubic coefficient. Its
+linear coefficient also vanishes, so it has the form \(G(X^2)\)
+with \(\deg G=2\). For any Frobenius root \(\pi\) over \(\F_q\),
+this gives \(G(\pi^6)=0\), contradicting the degree-four
+power-field condition of \cref{lem:honda} for an absolutely
+simple ordinary surface.
+
+For \(t\in\mathcal S\), choose two \(a\)'s as follows, with
+\(\epsilon\in\{\pm1\}\) and \(\epsilon\equiv t\bmod3\):
+\[
+\begin{array}{c|c|c|c}
+ & a_1,a_2 & B_1,B_2 & C_1,C_2\\ \hline
+ 3\nmid t & t,\epsilon &(t^2-1)/3,\ (1-t/\epsilon)/3
+                    &(4-t^2)/3,\ (4t/\epsilon-1)/3\\
+ 9\mid t,\ |t|\ne27 &3,-3&3-t/9,\ 3+t/9&-3+4t/9,\ -3-4t/9\\
+ t=\pm27 &-t/9,\ t/3 &6,\ 26&-15,\ -23
+\end{array}
+\]
+All \(B_i\ne0\). Equality \(C_1=C_2\) in the first row requires
+\((t/\epsilon-1)(t/\epsilon+5)=0\), hence \(|t|=5\) and \(C_i=-7\).
+In that case \(\Delta=(2m+1)^2\) would give \(q=m^2+m+2\) even.
+Otherwise \(C_1\ne C_2\), and the unbounded gaps between consecutive
+squares ensure that for large \(q\) at most one \(\Delta_i\) is square.
+
+For each pair \((a,B)\), \(u_\pm/\sqrt q\to\pm1\). Exclude
+the characteristics dividing either \(B_i\), and \(2\) if \(|t|=5\).
+For \(H=6B-4a^2\),
+\[
+ M=z^2\ \Longrightarrow\
+ (18q+H-6z)(18q+H+6z)=H^2-36B^2=16at .
+\]
+The nonzero right-hand side has finitely many integral factor pairs,
+each specifying at most one \(q\). After these exceptions,
+\cref{lem:norm} applies. The square gaps and factor pairs give effective
+cutoffs.
+
+\section{Threefolds}
+
+Fix \(t\in\Z\). Choose \(a\in\{1,2,3\}\) with \(a\equiv t\bmod3\).
+For \(\eta=(t-a^3)/3\) and \(j\in\{0,1,2,3\}\) put
+\begin{equation}\label{eq:cubic}
+ c_j=-\lfloor4q/5\rfloor+j,\qquad d_j=a(c_j+q)+\eta,\qquad
+ R_j(U)=U^3-aU^2+c_jU-d_j .
+\end{equation}
+Writing \(Q_j(X)=q^{-3/2}R_j(\sqrt q X)\) gives the coefficientwise
+limit \(Q_\infty(X)=X^3-\tfrac45X\). The three roots of the limit are
+simple. For small disjoint intervals with opposite endpoint signs
+around them (\cref{fig:cubic}), the signs persist for all four \(j\).
+Thus for the ordered roots \(U_{j,-},U_{j,0},U_{j,+}\),
+\[
+ |U_{j,\sigma}|<2\sqrt q,\qquad
+ (U_{j,-},U_{j,0},U_{j,+})/\sqrt q
+    \ \longrightarrow\ (-2/\sqrt5,0,2/\sqrt5).
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=2.7cm,y=1.4cm,>=Latex]
+ \pgfmathsetmacro{\zeroa}{2/sqrt(5)}
+ \foreach \c in {-\zeroa,0,\zeroa}
+   \fill[black!10] ({\c-.10},-0.83) rectangle ({\c+.10},0.83);
+ \draw[->,black!65] (-1.31,0)--(1.32,0) node[right] {\(X\)};
+ \draw[->,black!65] (0,-0.85)--(0,0.91) node[above] {\(Y\)};
+ \draw[thick,domain=-1.18:1.18,samples=90,smooth]
+   plot (\x,{\x*\x*\x-.8*\x});
+ \foreach \c in {-\zeroa,0,\zeroa}{\fill (\c,0) circle (1.7pt);}
+ \node[below right] at (-\zeroa,-0.04) {\(-2/\sqrt5\)};
+ \node[below right] at (0,-0.04) {\(0\)};
+ \node[above left] at (\zeroa,0.04) {\(2/\sqrt5\)};
+ \node[right] at (0.88,-0.62) {\(Y=X^3-\tfrac45X\)};
+\end{tikzpicture}
+\caption{Opposite signs at the endpoints of the three shaded root
+intervals persist under the four coefficient perturbations.}
+\label{fig:cubic}
+\end{figure}
+
+For the middle root, the equation gives
+\[
+ U_{j,0}=\frac{d_j/q}{U_{j,0}^2/q-aU_{j,0}/q+c_j/q}\longrightarrow -a/4
+ \notin\Z .
+\]
+For either outer sign \(\sigma\), the derivative \(R_j'(U)/q\)
+on the interval between \(U_{j,\sigma}\) and \(U_{l,\sigma}\)
+tends uniformly to \(8/5\). The mean value theorem and
+\(R_j(U)-R_l(U)=(j-l)(U-a)\) yield, for large \(q\),
+\[
+ |U_{j,\sigma}-U_{l,\sigma}|
+ \le 3(2\sqrt q+a)/q <1 .
+\]
+If both roots were integral they would agree, forcing their common
+value \(a\) for \(j\ne l\), contrary to the outer root limits.
+Thus at most two indices have an integral root, and all other monic
+cubics are irreducible. Since \(p>3\), at most one \(j\) has
+\(p\mid d_j\) by \(d_j-d_l=a(j-l)\). One index avoids all three
+possible exclusions.
+
+Fix this \(j\), and define
+\[
+ \begin{aligned}
+ F(X)&=X^3R_j(X+q/X)\\
+ &=X^6-aX^5+(c_j+3q)X^4-(d_j+2aq)X^3\\
+ &\hspace{15mm}+(c_j+3q)qX^2-aq^2X+q^3 .
+ \end{aligned}
+\]
+Its Weil roots lie over the three paired centers. For such a root
+\(\pi\), put \(u=\pi+q/\pi\). The field \(\Q(u)\) has degree three,
+and \(u^2-4q\) is negative at each real embedding. Hence
+\([\Q(\pi):\Q(u)]=2\), so \(F\) is irreducible.
+Since \(p\nmid d_j+2aq\), \cref{lem:honda} applies. Newton's
+identities for \(R_j\) give
+\[
+ T_3=\sum_i (U_i^3-3qU_i)=a^3-3ac_j+3d_j-3qa=a^3+3\eta=t .
+\]
+
+\subsection{Persistence over extensions}
+
+Let \(K_n=\Q(\pi^n)\subseteq\Q(\pi)\). Ordinary slopes imply
+\(\pi^n\ne(q/\pi)^n\). Conjugation acts nontrivially on \(K_n\),
+so \([K_n:\Q]\) is even and divides six. If the degree is two,
+all six roots of \(F\) have \(n\)th powers in one conjugate pair.
+Take upper-half-plane roots \(\beta,\alpha\) over the middle and
+positive centers, respectively. One of
+\[
+ \beta/\alpha,\qquad \beta/(q/\alpha)
+\]
+would be a root of unity in a field of degree at most \(6^2\).
+For an order \(N\), \(\varphi(N)^2/N\ge1/2\), since at each
+prime power \(\ell^r\) its factor \(\ell^{r-2}(\ell-1)^2\)
+is \(\ge1\) for odd \(\ell\) and \(\ge1/2\) for \(\ell=2\).
+Thus \(N\le2\cdot36^2\).
+
+As \(q\to\infty\), the two ratios tend to \(ie^{-i\theta}\) and
+\(ie^{i\theta}\) with \(0<\theta<\pi/2\) and \(4\cos^2\theta=4/5\)
+(\cref{fig:ratios}). If either were a root of unity, then so would
+\(e^{i\theta}\), implying that \(2\cos(2\theta)=-6/5\) is an
+algebraic integer. Both limits therefore have positive distance
+from the finite set of allowed roots of unity. For sufficiently
+large \(q\), degree two is excluded simultaneously for all \(n\).
+\Cref{lem:honda} proves absolute simplicity.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=1.55,>=Latex]
+  \pgfmathsetmacro{\xx}{1/sqrt(5)}
+  \pgfmathsetmacro{\yy}{2/sqrt(5)}
+  \draw[black!55] (0,0) circle (1);
+  \draw[black!35] (-1.17,0)--(1.13,0);
+  \draw[black!35] (0,-1.13)--(0,1.13);
+  \draw[->] (0,0)--(\xx,\yy);
+  \draw[->] (0,0)--(\xx,-\yy);
+  \draw[->,densely dashed] (0,0)--(\yy,\xx);
+  \draw[->,densely dashed] (0,0)--(-\yy,\xx);
+  \fill (0,1) circle[radius=0.021];
+  \node[above left] at (0,1) {\(i\)};
+  \node[above right] at (\xx,\yy) {\(e^{i\theta}\)};
+  \node[below right] at (\xx,-\yy) {\(e^{-i\theta}\)};
+  \node[right] at (\yy,\xx) {\(i e^{-i\theta}\)};
+  \node[left] at (-\yy,\xx) {\(i e^{i\theta}\)};
+\end{tikzpicture}
+\caption{The normalized roots used in the threefold argument
+have limits \(i\) and \(e^{\pm i\theta}\). The dashed arrows
+indicate the limiting ratios, with \(\cos\theta=1/\sqrt5\).}
+\label{fig:ratios}
+\end{figure}
+
+For effectivity use, on \(|X|\le2\),
+\[
+ |Q_j(X)-Q_\infty(X)|
+ \le\frac{4a}{\sqrt q}+\frac8q+
+       \frac{a/5+(4a+|\eta|)/q}{\sqrt q}.
+\]
+Choose rational endpoints with nonzero limiting signs. Narrow the
+intervals and enlarge \(q\) so the middle-root ratio is within
+\(1/8\) of \(-a/4\), the outer-interval derivatives exceed \(q\),
+and \(|U_{j,\sigma}|>a\) for outer \(\sigma\).
+For the final test, take a positive rational lower bound for the
+distance of \(ie^{\pm i\theta}\) to the finite cyclotomic set.
+The normalized root map \(x\mapsto(x+i\sqrt{4-x^2})/2\) has bounded
+derivative on the chosen intervals. Narrow those intervals until
+the two ratio errors are below that lower bound, and apply the
+endpoint inequalities again.
+
+\section{The lower bound in dimension one}
+
+For an elliptic curve with trace \(u\), \(T_3=u(u^2-3q)\).
+If \(T_3=t\ne0\), then \(u\mid t\) and \(q=(u^2-t/u)/3\).
+This gives finitely many fields. Ordinary slopes also exclude zero:
+the two cubed eigenvalues have distinct valuations. This completes
+the dimension assertion.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Honda}
+T.~Honda,
+Isogeny classes of abelian varieties over finite fields,
+\emph{J. Math. Soc. Japan} \textbf{20} (1968), no.~1--2, 83--95.
+\href{https://doi.org/10.2969/jmsj/02010083}{DOI}.
+
+\bibitem{HoweZhu}
+E.~W. Howe and H.~J. Zhu,
+On the existence of absolutely simple abelian varieties of a given
+dimension over an arbitrary field,
+\emph{J. Number Theory} \textbf{92} (2002), no.~1, 139--163.
+\href{https://doi.org/10.1006/jnth.2001.2697}{DOI}.
+
+\bibitem{Ruck}
+H.-G.~R\"uck,
+Abelian surfaces and Jacobian varieties over finite fields,
+\emph{Compositio Math.} \textbf{76} (1990), no.~3, 351--366.
+\href{https://www.numdam.org/item/CM_1990__76_3_351_0/}{Numdam}.
+
+\bibitem{Tate}
+J.~Tate,
+Classes d'isog\'enie des vari\'et\'es ab\'eliennes sur un corps fini
+(d'apr\`es T.~Honda),
+\emph{S\'eminaire Bourbaki 1968/69}, exp.~352,
+Lecture Notes in Math., vol.~179,
+Springer-Verlag, Berlin, 1971, 95--110.
+\href{https://www.numdam.org/item/SB_1968-1969__11__95_0/}{Numdam}.
+
+\end{thebibliography}
+
+\end{document}

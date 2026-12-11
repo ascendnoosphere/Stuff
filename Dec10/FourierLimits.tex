@@ -1,0 +1,412 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Weighted Recovery from Three Lattice Marginals}
+\newcommand{\PaperShortTitle}{Weighted Lattice Marginals}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For the marginals \(x,y,x+y\) on \(\Z^{2n}\), we determine the
+weighted \(\ell^p\) cost of recovering a finite target. Mass imbalance
+has critical weight exponent \(2n(p-1)\). First-moment imbalance at
+equal masses raises it to \(2n(p-1)+p\). At either exponent the
+logarithmic weight must have power below \(-1\) for exact recovery.
+The approximation energy has matching upper and lower bounds,
+including a \(\log\log(1/\varepsilon)\) law at the logarithmic endpoint.
+Equal masses and compatible first moments admit finite preimages.
+\end{abstract}
+\maketitle
+
+\section{The range and the cost}
+
+Take \(n\ge1,\ 1<p<\infty,\ r=p/(p-1)\). For \(z\in\Z^n\) use
+\(|z|=\|z\|_1\). On \(\Z^{2n}\) put
+\[
+ \rho=1+|x|+|y|,\qquad w=\rho^s(1+\log\rho)^\gamma,\qquad
+ \|u\|_{p,w}^p=\sum_{x,y}w(x,y)|u(x,y)|^p.
+\]
+Let \(P\) take the \(x,y,x+y\) marginals of a finite array.
+The target norm is \(\ell^p\) on the disjoint union of three
+copies of \(\Z^n\). For a finite triple \(b=(f,g,h)\) set
+\begin{align*}
+ m_b&=(\sum f,\sum g,\sum h),\qquad \lambda_b=\sum_z z(h-f-g)(z),\\
+ \kappa&=\begin{cases}
+ 0 &m_b\text{ has unequal entries},\\
+ 1 &m_b\text{ has equal entries},\ \lambda_b\ne0,\\
+ \infty &m_b\text{ has equal entries},\ \lambda_b=0.
+ \end{cases}
+\end{align*}
+Discrete tomography gives consistency criteria for line data
+on prescribed supports \cite{htconsistency,vhtbounds}.
+On \(\Z^2\), the cokernel formula of Stolk and Batenburg
+\cite[Theorem~4.2]{stolk} gives three consistency constraints
+for the directions of \(x,y,x+y\). We allow free support on
+\(\Z^{2n}\) and determine the weighted cost of these obstructions,
+including the two logarithmic thresholds.
+
+For bounded \(P\) let \(E(\varepsilon)=\inf_{\|Pu-b\|_p\le\varepsilon}
+\|u\|_{p,w}^p\), with \(\inf\varnothing=\infty\).
+\begin{theorem}\label{weighted}
+The map \(P\) has dense range whenever it is bounded, and
+\[
+ P\text{ bounded}\quad\Longleftrightarrow\quad
+ (s>n(p-1))\ \lor\ (s=n(p-1),\ \gamma>p-1).
+\]
+Assume this condition. If \(\kappa=\infty\), a finite preimage exists.
+Otherwise set \(s_*=2n(p-1)+p\kappa\), \(\ell_*=n/r+\kappa\).
+Exact recovery is possible iff \(s<s_*\) or \(s=s_*,\,\gamma<-1\).
+As \(\varepsilon\downarrow0\),
+\begin{equation}\label{eq:energy}
+ E(\varepsilon)\asymp\sum_{j=0}^{J(\varepsilon)}2^{(s-s_*)j}(1+j)^\gamma,\qquad
+ J(\varepsilon)=\left\lfloor\ell_*^{-1}\log_2(1/\varepsilon)\right\rfloor .
+\end{equation}
+For fixed \(\gamma,p,b\) the exact energy is comparable to the infinite
+sum uniformly as \(s\uparrow s_*\). Each feasible tolerance has a
+unique minimizing array.
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.63cm,>=Stealth,font=\small]
+ \foreach \a/\b/\c in {0/0/{2n},5.7/1/{2n+2}} {
+  \begin{scope}[shift={(\a,0)}]
+   \fill[black!7] (1.25,-1.85) rectangle (4.5,1.85);
+   \fill[black!22] (1.25,-1.85) rectangle (3.25,1.85);
+   \draw[->] (.1,0)--(4.7,0) node[right] {\(s\)};
+   \draw[->] (.35,-1.92)--(.35,2.01) node[above] {\(\gamma\)};
+   \draw[densely dotted] (.35,1)--(1.25,1) (.35,-1)--(3.25,-1);
+   \draw[densely dashed] (1.25,-1.85)--(1.25,1) (3.25,-1)--(3.25,1.85);
+   \draw[thick] (1.25,1)--(1.25,1.85) (3.25,-1.85)--(3.25,-1);
+   \draw[fill=white] (1.25,1) circle[radius=1.9pt] (3.25,-1) circle[radius=1.9pt];
+   \node[left] at (.35,1) {\(1\)};
+   \node[left] at (.35,-1) {\(-1\)};
+   \node[below left] at (1.25,0) {\(n\)};
+   \node[above right] at (3.25,0) {\(\c\)};
+   \node[above] at (2.4,1.93) {\(\kappa=\b\)};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{The bounded region (shaded) and the region of exact
+recovery (darker) for \(p=2\). Solid boundary segments are included.
+The logarithmic weight determines boundedness at \(s=n\) and
+exact recovery at \(s=2n+2\kappa\).}
+\label{fig:threshold}
+\end{figure}
+At \(s=s_*\) the sum in \eqref{eq:energy} is comparable to
+\[
+ \begin{cases}
+  (\log(1/\varepsilon))^{1+\gamma}, &\gamma>-1,\\
+  \log\log(1/\varepsilon),&\gamma=-1,\\
+  1,&\gamma<-1
+ \end{cases}
+\]
+by integration of \(t^\gamma\). Above \(s_*\) its last term gives
+\(\varepsilon^{-(s-s_*)/\ell_*}(\log(1/\varepsilon))^\gamma\).
+For \(\gamma=0,\ s\uparrow s_*\), the infinite sum is
+\((1-2^{s-s_*})^{-1}\asymp(s_*-s)^{-1}\).
+\Cref{fig:threshold} shows the logarithmic conditions on the two
+vertical boundaries for \(p=2\).
+
+\begin{proof}[Boundedness and density]
+On any fiber \(F\), H\"older gives
+\[
+ |\sum_F u|\le(\sum_F w|u|^p)^{1/p}
+                    (\sum_F w^{-1/(p-1)})^{1/r}.
+\]
+On the \(x=0\) fiber this ratio is attained on finite subsets by
+\(u=w^{-1/(p-1)}\). The shell sum there is comparable to
+\(\sum_{j\ge0}2^{j(n-s/(p-1))}(1+j)^{-\gamma/(p-1)}\).
+Its convergence implies \(s>0\); the weight then increases up to a
+constant, giving the same uniform bound on every fiber via its free
+lattice coordinate. This proves the boundedness criterion.
+An \(\ell^r\) annihilator satisfies \(a(x)+b(y)+c(x+y)=0\).
+Setting \(x=0,y=0\) gives additivity of \(c-c(0)\).
+Affine \(\ell^r\) functions vanish, first \(c\) and then \(a,b\).
+\end{proof}
+
+\section{Finite corrections and scale sums}
+
+For equal mass \(m\), the array
+\(f\otimes\delta_0+\delta_0\otimes g-m\delta_{(0,0)}\)
+leaves only the sum-marginal error \(q=h-f-g+m\delta_0\).
+In the Laurent polynomial ring let \(I=(X_i-1)_i\).
+Modulo \(I^2\), \(X^z\equiv1+\sum_i z_i(X_i-1)\), including
+negative powers by \((1+t)^{-1}\equiv1-t\).
+Hence mass and first moment characterize membership of \(q\) in
+\(I^2\). Each term \(u*v\) with \(u,v\in I\) lifts to \(u\otimes v\)
+with coordinate marginals zero. In general, subtract
+\(\sum_i(\lambda_b)_i q_{e_i}\) first, where \(q_d=\delta_d-\delta_0\).
+
+Take even probabilities \(a_j\) from a smooth nonnegative compactly
+supported bump positive near zero, sampled at scale \(2^j\) and normalized by a sum
+\(\asymp 2^{nj}\), and \(a_0=\delta_0\). The mean-value bound gives
+\[
+ \supp a_j\subset\{|x|\le C2^j\},\qquad
+ \|a_j\|_\infty\ll2^{-nj},\qquad \|q_d*a_j\|_\infty\ll_d2^{-(n+1)j}.
+\]
+With \(v_j=a_j-a_{j+1}\), the lifts in \cref{fig:telescoping} are
+\begin{align*}
+ D_j&=[q_d*(a_j+a_{j+1})]\otimes v_j,
+ & PD_j&=(0,0,q_d*(a_j^{*2}-a_{j+1}^{*2})),\\
+ W_j&=v_j\otimes a_{j+1}-a_{j+1}\otimes v_j,
+ & PW_j&=(v_j,-v_j,0).
+\end{align*}
+For mass deviations \(d_i\) from the mean, apply
+\(T(x,y)=(x+y,-y)\) to \(W_j\), giving \((0,-v_j,v_j)\) by evenness.
+Swapping coordinates gives \((-v_j,0,v_j)\). Their linear combination
+with coefficients \(-d_2,-d_1\) gives \((d_i v_j)_i\).
+The remaining equal-mass triple uses the preceding lifts.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=6em,row sep=large]
+ \sum_{j<J}D_j\arrow[r,"P"] & (0,0,q_d-q_d*a_J^{*2})\\
+ \sum_{j<J}(-d_2T_*W_j-d_1\operatorname{swap}_*T_*W_j)\arrow[r,"P"]
+   & (d_i\delta_0-d_i a_J)_i
+\end{tikzcd}
+\caption{The two scale sums telescope and leave a residual at scale \(2^J\).}
+\label{fig:telescoping}
+\end{figure}
+
+The residuals \(q_d*a_J^{*2}\) and \((d_i a_J)_i\) have
+\(O(2^{nJ})\) points and supremum bounds \(O(2^{-(n+\kappa)J})\)
+for \(\kappa=1,0\) respectively. Thus
+\(\|Pu^{(J)}-b\|_p\ll2^{-J\ell_*}\).
+Each lift at \(j\) has support \(\rho\lesssim2^j\) and
+supremum \(O(2^{-j(2n+\kappa)})\).
+For \(S_l=\{2^l\le\rho<2^{l+1}\}\), only \(j\ge l-O(1)\) contribute,
+and \(|S_l|\ll2^{2nl}\). Hence
+\[
+ \|u^{(J)}\|_{p,w}^p\ll\sum_{l=0}^{J+O(1)}2^{(s-s_*)l}(1+l)^\gamma .
+\]
+The same shell majorant gives exact convergence when the infinite
+series converges, since \(P\) is bounded. With \(J=J(\varepsilon)+O(1)\)
+this yields the upper energy bound.
+
+\section{Dual bounds}
+
+Choose a cutoff \(\eta=1\) on \(|z|\le1\), zero on \(|z|>2\).
+For \(\kappa=0\), take \(v_j=(c_i\eta(\cdot/2^j))_i\) with
+\(\sum_i c_i=0,\ c\cdot m_b=1\).
+For \(\kappa=1\), take \(v_j=(-\phi_j,-\phi_j,\phi_j)\) with
+\(\phi_j=L(z)\eta(z/2^j),\ L(\lambda_b)=1\).
+For all \(j\ge j_0\) the cutoff is one on the target support and
+\[
+ \langle v_j,b\rangle=1,\quad \|v_j\|_r\ll 2^{j\ell_*},\quad
+ B_j=P^*v_j=0\quad(\rho\le2^j).
+\]
+The last identity uses cancellation of constants or of the linear
+terms on the fibers. On \(S_l\), use the bounds
+\[
+ \|B_j\|_{\ell^r(S_l)}\ll 2^{\alpha l+\beta j},\qquad
+ (\alpha,\beta)=\begin{cases}(n/r,n/r),&\kappa=0,\\(2n/r,1),&\kappa=1.\end{cases}
+\]
+For \(\kappa=0\) the three strips each contain \(O(2^{nl+nj})\)
+points and \(B_j=O(1)\). For \(\kappa=1\) use the entire shell
+and \(B_j=O(2^j)\). See \cref{fig:strips}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.87cm,y=.87cm,>=Stealth]
+ \begin{scope}
+  \clip (-2.7,0)--(0,2.7)--(2.7,0)--(0,-2.7)--cycle;
+  \fill[black!26] (-.23,-3) rectangle (.23,3);
+  \fill[black!38] (-3,-.23) rectangle (3,.23);
+  \fill[black!50] (-3,2.67)--(2.67,-3)--(3,-2.67)--(-2.67,3)--cycle;
+ \end{scope}
+ \fill[white] (-1.35,0)--(0,1.35)--(1.35,0)--(0,-1.35)--cycle;
+ \draw (-2.7,0)--(0,2.7)--(2.7,0)--(0,-2.7)--cycle;
+ \draw[dashed] (-1.35,0)--(0,1.35)--(1.35,0)--(0,-1.35)--cycle;
+ \draw[->] (-2.92,0)--(3.1,0) node[right] {\(x\)};
+ \draw[->] (0,-2.92)--(0,3) node[above] {\(y\)};
+ \node[align=left,anchor=west,font=\small] at (3.72,0) {\(\rho\asymp2^l\)\\
+ \(\min(|x|,|y|,|x+y|)\lesssim2^j\)};
+\end{tikzpicture}
+\caption{In dimension \(n=1\), the mass test is supported in three strips on each shell.}
+\label{fig:strips}
+\end{figure}
+
+Write \(\|B\|_*=\||B|w^{-1/p}\|_r\).
+Since \(p(\alpha+\beta)=s_*\), weighting the shell estimate
+and summing over \(j\le l+1\) gives
+\[
+ \|\textstyle\sum_j A_jB_j\|_*\ll
+ \|(A_j2^{(s_*-s)j/p}(1+j)^{-\gamma/p})_j\|_{\ell^r}
+ \qquad (s>p\alpha).
+\]
+The shellwise sum is a convolution with the bound
+\[
+ (1+|l-j|)^{|\gamma|/p}2^{-(s/p-\alpha)(l-j)}1_{l-j\ge-1},
+ \qquad
+ 2^{-sl/p}2^{\alpha l+\beta j}
+ =2^{(s_*-s)j/p}2^{-(s/p-\alpha)(l-j)}.
+\]
+The kernel is summable uniformly near \(s_*\); apply the
+triangle inequality to translates of the input sequence.
+Here \(A_j\ge0\) have finite support.
+Take \(A_j=2^{(s-s_*)j}(1+j)^\gamma\) for \(j_0\le j\le J\).
+For \(J\le J(\varepsilon)-C_0\) the error pairing obeys
+\(\varepsilon\|v_j\|_r\le1/2\); for \(\varepsilon=0\) take arbitrary \(J\).
+Thus
+\[
+ \tfrac12\sum A_j\le\langle\sum A_jB_j,u\rangle
+       \ll(\sum A_j)^{1/r}\|u\|_{p,w}
+ \quad\Longrightarrow\quad \|u\|_{p,w}^p\gtrsim\sum A_j .
+\]
+If \(s\le p\alpha<s_*\), use \(\|P\|\|u\|_{p,w}\ge\|b\|_p-\varepsilon\)
+and the convergent series. This proves the lower and exact bounds.
+The feasible set is weakly closed and convex. Reflexivity and weak
+lower semicontinuity give attainment; strict convexity gives uniqueness.
+
+\FloatBarrier
+\begin{thebibliography}{3}
+\bibitem{htconsistency}
+L.~Hajdu and R.~Tijdeman,
+Consistency conditions for discrete tomography,
+\emph{Fund.~Inform.} \textbf{155} (2017), 425--447.
+\href{https://doi.org/10.3233/FI-2017-1593}{DOI}.
+
+\bibitem{vhtbounds}
+B.~van Dalen, L.~Hajdu and R.~Tijdeman,
+Bounds for discrete tomography solutions,
+\emph{Indag.~Math.} \textbf{24} (2013), 391--402.
+\href{https://doi.org/10.1016/j.indag.2012.12.005}{DOI}.
+
+\bibitem{stolk}
+A.~Stolk and K.~J.~Batenburg,
+\emph{An algebraic framework for discrete tomography: Revealing
+the structure of dependencies}, SIAM J. Discrete Math.
+\textbf{24} (2010), 1056--1079.
+\href{https://doi.org/10.1137/090766693}{DOI}.
+
+\end{thebibliography}
+\end{document}

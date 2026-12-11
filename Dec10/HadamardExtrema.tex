@@ -1,0 +1,369 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Low-Rank Fourth Moments from Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Low-rank fourth moments}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Consider positive semidefinite fourth-moment tensors on signs with identity second moment. Their Gram rank is at least the number \(n\) of coordinates. At rank \(n+1\) for odd \(n>1\), and at rank \(n+2\) for \(n\equiv2\pmod4\), \(n\ge6\), the tensors are exactly the uniform moments of Hadamard matrices after deletion of one and two rows, respectively. The tensor determines the retained columns and the deleted rows up to the natural permutations and signs. Commuting orthogonal dilations of the Gram operators yield the classification.
+\end{abstract}
+\maketitle
+
+\section{Setup and classification}
+Bandeira and Kunisky characterize degree-four extensions of an elliptope matrix and bound the witness rank in terms of that matrix \cite[Theorems 2.15 and 2.17]{bk}. Here the second moment is \(I_n\). We classify two small excess ranks of the witness itself by recovering the sign rows from its Gram data, as in \cref{fig:scheme}. Completion of partial Hadamard matrices concerns the subsequent step from sign rows to a square matrix \cite{verheiden}.
+
+Index coordinates by \(0,\ldots,n-1\). Let \(\mathcal P_n\) consist of completely symmetric real tensors \(Q\) such that \(Q_{iijk}=\delta_{jk}\) and \(Q_{(ab),(cd)}\succeq0\), the usual Gram constraint for fourth moments \cite{laurent}. The \emph{rank} of \(Q\) is the rank of this flattening. A Hadamard matrix \(H\) of order \(N\) satisfies \(HH^t=NI_N\) and has entries in \(\{\pm1\}\) \cite{horadam}. Retain \(n\) rows, including a distinguished all-one row numbered zero. For the retained matrix \(P=(p_{it})\), set
+\begin{equation}\label{eq:uniform}
+ \mathcal M(P)_{abcd}=N^{-1}\sum_{t=1}^{N}p_{at}p_{bt}p_{ct}p_{dt}.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+The following are exact descriptions.
+\begin{equation*}
+\begin{array}{c|c|c}
+ n & \rank Q & Q\\ \hline
+ n>1\ \text{odd} & n+1 & \mathcal M(P),\quad N=n+1\\
+ n\equiv2\bmod4,\ n\ge6 & n+2 & \mathcal M(P),\quad N=n+2
+\end{array}
+\end{equation*}
+The first stratum is empty for \(n\equiv1\bmod4\). In either stratum, \(Q\) determines the retained columns up to permutation and the deleted rows up to permutation and independent signs.
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ (v_{ij})\arrow[r, "{A_i e_j=v_{ij}}"]&
+ (A_i)\arrow[r, "{X_i|_V=A_i}"]&
+ (X_i)\arrow[r, "{X_i u_t=p_{it}u_t}"]&
+ P
+\end{tikzcd}
+\caption{A minimal Gram representation leads to commuting involutions \(X_i\). Their joint eigenvalues are the retained Hadamard columns.}\label{fig:scheme}
+\end{figure}
+
+\section{Gram operators and planar defects}
+In a minimal Gram representation \(Q_{abcd}=\inner{v_{ab},v_{cd}}\), let \(e_i=v_{0i}\), \(V=\Span(e_i)\), \(U=V^\perp\), and \(A_ie_j=v_{ij}\). Write \(A_i=\binom{L_i}{R_i}\) on \(V\oplus U\), and use \(t\) for transpose. Symmetry and the prescribed second moment give
+\begin{equation}\label{eq:gram}
+\begin{aligned}
+ \inner{e_i,e_j}&=Q_{00ij}=\delta_{ij},&
+ \norm{v_{ii}-e_0}^2&=Q_{iiii}+Q_{0000}-2Q_{ii00}=0,\\
+ (L_i)_{jk}&=Q_{0j,ik}=Q_{0k,ij},&
+ (A_i^t A_j)_{ab}&=Q_{ia,jb}=Q_{ja,ib},\\
+ \tr(A_i^tA_j)&=\sum_a Q_{iaja}=\sum_a Q_{aaij}=n\delta_{ij},&
+ A_i^tA_i&=I .
+\end{aligned}
+\end{equation}
+Here \(A_0=\binom I0\), \(R_ie_i=R_ie_0=0\), and \(R_ie_j=R_je_i\). In particular
+\begin{equation}\label{eq:comm}
+ L_i=L_i^t,\quad \tr L_i=0\ (i>0),\quad I-L_i^2=R_i^tR_i,\quad
+ [L_i,L_j]=R_j^tR_i-R_i^tR_j .
+\end{equation}
+
+\begin{lemma}\label{lem:dilate}
+Suppose \(L=L^t\), \(\tr L=0\), \(R^tR=I-L^2\), and \(R\ne0\).
+If \(n=\dim V\) is odd and \(\dim U=1\), the unique symmetric orthogonal completion is \(\left(\begin{smallmatrix}L&R^t\\R&0\end{smallmatrix}\right)\), with determinant \((-1)^{(n+1)/2}\).
+If \(n\equiv2\pmod4\) and \(\dim U=2\), the unique symmetric
+orthogonal completion is
+\begin{equation}\label{eq:dilate}
+ X=\begin{pmatrix}L&R^t\\ R&D\end{pmatrix},\qquad
+ D=-\sigma^{-2}RLR^t,\qquad \sigma^2=1-\lambda^2,
+\end{equation}
+where the defect plane \(F=\im R^t\) has \(L\)-eigenvalues \(\lambda,-\lambda\). This completion has trace zero and determinant \(1\).
+\end{lemma}
+\begin{proof}
+Write \(b=\rank R\) and let \(\mu_1,\ldots,\mu_b\in(-1,1)\) be the defect eigenvalues. The other \(n-b\) eigenvalues are signs, so
+\[
+ \sum_{a=1}^{b}\mu_a\in(n-b)+2\Z,\qquad
+ \left|\sum_{a=1}^{b}\mu_a\right|<b.
+\]
+For \(b=1\), \(\mu_1\) is an integer in \((-1,1)\), so \(\mu_1=0\)
+and \(n-1\) is even. In the planar case \(n\equiv2\bmod4\), this
+excludes \(b=1\). Hence \(b=2\), and the even integer
+\(\mu_1+\mu_2\in(-2,2)\) equals zero.
+Write \(\lambda=0\) when \(b=1\). In both cases \(R\) maps \(F\)
+onto \(U\), with \(R^tR=\sigma^2\Pi_F\). It follows that
+\((RR^t-\sigma^2 I_U)R=0\), so \(RR^t=\sigma^2 I_U\).
+Since \(L\) commutes with \(I-L^2=R^tR\), \(LF\subseteq F\)
+as in \cref{fig:dilation}. The block equations are
+\[
+ X^2=I\quad\Longleftrightarrow\quad
+ L^2+R^tR=I,\quad DR=-RL,\quad RR^t+D^2=I .
+\]
+The second equation and \(RR^t=\sigma^2 I_U\) force
+\(D=-\sigma^{-2}RLR^t\). Indeed, \(R|_F:F\to U\) is invertible
+and \(D\) is conjugate to \(-L|_F\). Thus \(D^2=\lambda^2 I_U\)
+and \(\tr D=0\). Since \(RR^t+D^2=I_U\), the completion
+is orthogonal. Its trace is zero, so \(\det X=(-1)^{(n+b)/2}\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{minipage}[c]{.45\linewidth}\centering
+\begin{tikzpicture}[scale=.9]
+ \draw[->] (-2,0)--(2,0) node[right] {\(\mu\)};
+ \foreach \x/\l in {-1.65/-1,0/0,1.65/1}
+   {\draw (\x,.09)--(\x,-.09) node[below] {\(\l\)};}
+ \fill (0,0) circle (2.4pt) node[above] {\(b=1\)};
+ \draw[gray,thick] (-1.65,.6)--(1.65,.6);
+ \fill (-.65,.6) circle (2.4pt) node[above] {\(-\lambda\)};
+ \fill (.65,.6) circle (2.4pt) node[above] {\(\lambda\)};
+ \node[right] at (1.7,.6) {\(b=2\)};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.49\linewidth}\centering
+\begin{tikzpicture}[x=1.1cm,y=.74cm,>=Stealth]
+ \node[draw] (A) at (0,0) {\(F^\perp\)};
+ \node[draw,fill=black!12] (B) at (1.35,0) {\(F\)};
+ \node[draw,fill=black!23] (C) at (2.95,0) {\(U\)};
+ \draw[<->] (B)--node[above] {\(\scriptstyle R,\ R^t\)} (C);
+ \node at (0,-.55) {\(\scriptstyle L^2=I\)};
+ \node at (1.35,-.55) {\(\scriptstyle L^2=\lambda^2 I\)};
+ \node at (2.95,-.55) {\(\scriptstyle D^2=\lambda^2 I\)};
+\end{tikzpicture}
+\end{minipage}
+\caption{Trace parity restricts the defect eigenvalues. The dilation couples \(U\) to \(F\) and leaves \(F^\perp\) invariant.}\label{fig:dilation}
+\end{figure}
+
+We use the following comparison of two completions. If \(O=\left(\begin{smallmatrix}S&B\\C&D\end{smallmatrix}\right)\) is orthogonal with \(S=S^t\) traceless, then \(C^t C=I-S^2=BB^t\). If \(C\ne0\), let \(Y\) be the symmetric completion from \cref{lem:dilate}. Equality of their first \(n\) columns gives
+\begin{equation}\label{eq:compare}
+ O=Y(I_V\oplus K),\quad
+ \det K=\det O/\det Y,\quad B-C^t=C^t(K-I_U).
+\end{equation}
+On a plane, \(K\in SO(2)\setminus\{I\}\) implies \(\det(K-I)>0\), so \(\rank(B-C^t)=2\). If \(C=0\) and \(n\equiv2\bmod4\), then \(B=0\) and \(\det S=-1\) by trace parity. When \(\det O=1\), the lower block is a reflection.
+
+\section{Commutation}
+Take an index \(i>0\) with \(R_i\ne0\) and complete \(A_i\) to \(X_i\) by \cref{lem:dilate}. Call such indices active. Write \(F_i=\im R_i^t\).
+
+\begin{lemma}\label{lem:planes}
+For noncommuting active \(i,j\) in the planar case of \cref{lem:dilate}, \(\im[X_i,X_j]=F_i\oplus U=F_j\oplus U\).
+\end{lemma}
+\begin{proof}
+For \(O=X_iX_j\), the upper block is \(A_i^t A_j\) by symmetry, hence symmetric traceless by \cref{eq:gram}. Since \(\det O=1\), \cref{eq:compare} and the case \(C=0\) give \(J=[X_i,X_j]=\left(\begin{smallmatrix}0&Z\\-Z^t&Y_0\end{smallmatrix}\right)\) with \(\rank Z=2\). Now
+\[
+ X_iJ+JX_i=0\ \Longrightarrow\ ZR_i=R_i^tZ^t\
+ \Longrightarrow\ \im Z=\im R_i^t.
+\]
+The last step uses surjectivity of \(R_i\) and \(Z^t\). The same computation for \(j\) gives \(F_i=F_j=F\). For \(p\in F\), \(u\in U\), \(J(p,u)=0\) first implies \(Zu=0\), hence \(u=0\), and then \(Z^tp=0\), hence \(p=0\). The commutator vanishes on \(F^\perp\subset V\), giving the claim.
+\end{proof}
+
+\paragraph{Planar excess.} Suppose two active indices \(i,j\) fail to commute and put \(J=[X_i,X_j]\). Choose \(k\) with \(R_i e_k\ne0\). Then \(R_ke_i=R_ie_k\ne0\), whereas \(R_ie_i=0\). Hence \(F_k\ne F_i=F_j\), so \cref{lem:planes} forces \(X_k\) to commute with both \(X_i,X_j\). It preserves \(\im J=F_i\oplus U\) and its orthogonal complement as in \cref{fig:active}. Since \(e_i\in F_i^\perp\), this gives \(R_ke_i=0\), a contradiction.
+
+If \(R_i=0\) for some \(i>0\), put \(L=L_i\). Its sign eigenspaces \(V_\pm\) have odd dimension \(n/2\). For \(j\ne0,i\), \cref{eq:gram,eq:comm} give \([L,L_j]=0\) and
+\[
+ \tr(L_j|_{V_\pm})=\tfrac12\tr((I\pm L)L_j)=0.
+\]
+Each odd block therefore has a defect eigenvalue. Thus \(j\) is active and \(\dim(F_j\cap V_\pm)=1\). The planar reflection \(E_j=\sigma_j^{-2}R_j L R_j^t\) satisfies \(E_jR_j=R_j L\). Commuting \(L\) with the commutator in \cref{eq:comm} gives \(M_{jk}+M_{jk}^t=0\) for \(M_{jk}=R_j^t(E_j-E_k)R_k\). Distinct \(E_j,E_k\) have an invertible difference because it is nonzero symmetric traceless of size two. Then \(F_j=\im M_{jk}=\im M_{jk}^t=F_k\).
+
+The planes \(F_j\) cannot all coincide. A common plane is orthogonal to \(e_j\) for each active \(j\) by \(R_j e_j=0\), and to \(e_0,e_i\) by \(R_j e_0=R_i e_j=0\). Therefore at least two planes differ. For different planes \(E_j=E_k\), and comparing through an index of different plane gives a common \(E\) for every \(j\). Set \(X_i=L\oplus E\). The block commutation equations with \(X_j\) follow from
+\[
+ [L,L_j]=0,\qquad ER_j=R_jL,\qquad
+ E D_j R_j=-R_j L L_j=-R_j L_j L=D_j E R_j .
+\]
+Here \(D_j\) is as in \cref{eq:dilate} and \(R_j\) is onto. Both \(L\) and \(E\) are traceless, and \(\det X_i=(-1)(-1)=1\).
+
+\begin{figure}[!htbp]\centering
+\begin{minipage}[c]{.47\linewidth}\centering
+\begin{tikzpicture}[>=Stealth]
+ \node[draw,rounded corners] (V) at (0,0) {\(F^\perp\)};
+ \node[draw,fill=black!15] (F) at (1.55,0) {\(F\)};
+ \node[draw,fill=black!15] (U) at (2.73,0) {\(U\)};
+ \draw[<->] (F)--node[above] {\(\scriptstyle J\)} (U);
+ \node[below] at (0,-.33) {\(\scriptstyle \ker J\)};
+ \draw[|-|] (1.17,-.40)--node[below] {\(\scriptstyle \im J\)} (3.1,-.40);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.46\linewidth}\centering
+\begin{tikzpicture}[>=Stealth,x=1.2cm]
+ \node (a) at (0,.5) {\(F_j\cap V_+\)};
+ \node (b) at (0,-.5) {\(F_j\cap V_-\)};
+ \node (c) at (1.94,.5) {\(U_+(E_j)\)};
+ \node (d) at (1.94,-.5) {\(U_-(E_j)\)};
+ \draw[->] (a)--node[above] {\(\scriptstyle R_j\)} (c);
+ \draw[->] (b)--node[below] {\(\scriptstyle R_j\)} (d);
+\end{tikzpicture}
+\end{minipage}
+\caption{An active commutator has support \(F\oplus U\). At an inactive index, \(R_j\) identifies the two eigendirections of \(L|_{F_j}\) with those of the reflection \(E_j\).}\label{fig:active}
+\end{figure}
+
+\paragraph{One-dimensional excess.} For odd \(n\), a symmetric sign involution of size \(n\) cannot be traceless. Hence every \(i>0\) is active. For distinct positive \(i,j\), the symmetric traceless upper block of \(O=X_iX_j\) also has nonzero defect. In \cref{eq:compare},
+\[
+ \det O=1,\qquad K=(-1)^{(n+1)/2}.
+\]
+For \(n\equiv1\bmod4\) this gives a nonzero off-diagonal block \(Z\) in each commutator. The equation \(ZR_i=R_i^t Z^t\), now with both maps of rank one, gives \(F_i=F_j\). A common defect line would be orthogonal to every \(e_i\), including \(e_0\). Hence this stratum is empty. For \(n\equiv3\bmod4\), \(K=1\) and every pair commutes.
+
+\section{Reconstruction and uniqueness}
+Set \(X_0=I\). In both cases the \(X_i\) commute, and
+\(\tr(X_iX_j)=N\delta_{ij}\) for \(N=n+\dim U\). For distinct positive \(i,j\), the upper trace is zero by \cref{eq:gram}. The lower trace is zero by \cref{lem:dilate} and \cref{eq:compare}, including the reflection case \(C=0\). For \(i=0<j\) this follows from \(\tr X_j=0\), and \(X_i^2=I\) handles the diagonal.
+A joint orthonormal eigenbasis \((u_t)\) gives signs \(X_i u_t=p_{it}u_t\), hence \(PP^t=NI_n\) and \(p_{0t}=1\).
+
+The residual \(NI_N-P^tP\) is \(N\) times an orthogonal projection of rank \(N-n\). Its diagonal is \(N-n\).
+If \(N-n=1\), its Gram vectors are signs, giving one deleted row. If \(N-n=2\), its entries are even because \(n\) is even. The Gram vectors have norm \(\sqrt2\) and pairwise inner products \(0,\pm2\). Thus they lie on two perpendicular lines. Rotate these lines to the spans of \((1,1),(1,-1)\); the two rows of the Gram factor are signs and complete \(P\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[scale=.9,>=Stealth]
+ \draw[->,gray] (-1.55,0)--(1.55,0);
+ \draw[->,gray] (0,-1.55)--(0,1.55);
+ \draw[dashed] (-1.25,-1.25)--(1.25,1.25) (-1.25,1.25)--(1.25,-1.25);
+ \foreach \x in {-1,1} {\foreach \y in {-1,1} {\fill (\x,\y) circle (2.5pt);}}
+ \node[above right] at (1,1) {\((1,1)\)};
+ \node[below right] at (1,-1) {\((1,-1)\)};
+ \node[above left] at (-1,1) {\((-1,1)\)};
+ \node[below left] at (-1,-1) {\((-1,-1)\)};
+\end{tikzpicture}
+\caption{The rank-two residual yields the two deleted sign rows. Any sign factor uses the same two unoriented lines.}\label{fig:residual}
+\end{figure}
+
+Since \(X_iX_j e_0=X_i e_j=v_{ij}\), \(Q\) is a fourth moment with weights \(w_t=|\inner{e_0,u_t}|^2\). If \(p_t\) denotes the \(t\)-th column of \(P\), the Gram matrix of \(p_tp_t^t\) has diagonal \(n^2\) and off-diagonal row sum
+\[
+ \sum_{s\ne t}(p_s^t p_t)^2
+ =p_t^t PP^t p_t-n^2=(N-n)n<n^2 .
+\]
+Strict diagonal dominance gives independence. The weights satisfy \(\sum_t w_t p_tp_t^t=I_n\) by the prescribed second moment, so \(w_t=1/N\) is the only solution. Conversely, \cref{eq:uniform} has the prescribed second moment and its flattening is the Gram sum of these \(N\) independent matrices. Thus its rank is \(N\).
+
+A minimal Gram family is unique up to orthogonal isomorphism. Every active completion is intrinsic by \cref{lem:dilate}. An inactive completion has \(X_i=L_i\oplus E\), where \(ER_j=R_jL_i\) for an active \(j\). Surjectivity of \(R_j\) makes \(E\) unique. An active \(j\) exists as the \(v_{ij}\) span and \(U\ne0\). The projection of every \(v_{ij}=X_iX_j e_0\) onto a joint eigenspace is proportional to the projection of \(e_0\). Since the \(v_{ij}\) span, every joint eigenspace is one-dimensional. Thus the tuples \(p_t\) are intrinsic up to order. Their residual has sign factors unique up to an overall sign in rank one, and up to signed row permutations in rank two. Indeed both perpendicular lines in \cref{fig:residual} occur, and an orthogonal map of their unordered pair is a signed coordinate permutation.
+
+The distinguished row can always be kept all-one. At \(n=6\), an order-eight Sylvester deletion uses only eight of the \(2^5\) tuples for the nonidentity top rows. Multiply these variables by an absent sign tuple to obtain a retained matrix with no all-one column. The tensor changes by the factor \(\epsilon_a\epsilon_b\epsilon_c\epsilon_d\) in entry \(abcd\), preserving its defining equations and rank. Column uniqueness then excludes a fully normalized representation of the resulting tensor.
+
+\begin{corollary}
+Rank \(n\) in \(\mathcal P_n\) is equivalent to Hadamard existence at \(n\). Even \(n\) excludes rank \(n+1\). For \(n=4m-2\), \(m\ge2\), rank at most \(4m\) is equivalent to Hadamard existence at \(4m\).
+\end{corollary}
+\begin{proof}
+The \(e_i\) give \(\rank Q\ge n\). For equality, \(R_i=0\) and \cref{eq:gram,eq:comm} give commuting trace-orthogonal sign involutions on \(V\). Their joint signs form a Hadamard matrix. Conversely apply \cref{eq:uniform} with \(N=n\). With one-dimensional excess an active block is necessary, and the single-defect trace parity in \cref{lem:dilate} excludes even \(n\). At \(n\equiv2\bmod4\), \(n\ge6\), a Hadamard would have four joint sign counts \(n/4\) for any two nonidentity rows, by orthogonality of those rows and the identity row. Thus rank \(n\) fails there, leaving \cref{thm:main}.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bk} A.~S.~Bandeira and D.~Kunisky, A Gramian description of the degree \(4\) generalized elliptope, \href{https://arxiv.org/abs/1812.11583}{arXiv:1812.11583}, 2019.
+\bibitem{horadam} K.~J.~Horadam, \emph{Hadamard Matrices and Their Applications}, Princeton University Press, 2007.
+\bibitem{laurent} M.~Laurent, Sums of squares, moment matrices and optimization over polynomials, in \emph{Emerging Applications of Algebraic Geometry}, Springer, 2009, 157--270. \href{https://doi.org/10.1007/978-0-387-09686-5_7}{DOI}.
+\bibitem{verheiden} E.~Verheiden, Integral and rational completions of Hadamard matrices, \emph{J. Combin. Theory Ser. A} \textbf{29} (1980), no.~3, 336--345. \href{https://doi.org/10.1016/0097-3165(80)90028-X}{DOI}.
+\end{thebibliography}
+\end{document}

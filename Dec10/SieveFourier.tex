@@ -1,0 +1,933 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Fourier Approximation of Prime Sieves}
+\newcommand{\PaperShortTitle}{Fourier Approximation of Prime Sieves}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\E}{\mathbb{E}}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We determine the minimum Fourier dimension at relative \(L^2\) error
+on a full primorial period. At fixed error a corrected Dickman
+quantile gives the leading constant and logarithmic power. At
+vanishing error, unrestricted selection and conductor truncation
+have different second terms when the local Fourier intensity is
+nonconstant. At saturation the required fraction of the Fourier
+support has a normal or reflected Dickman limit. The proofs use
+the product of local Fourier energies and its exponential tilts.
+\end{abstract}
+\maketitle
+
+\section{Fourier energy on the primorial group}
+
+Fix a finite \(H\subset\Z\) and weights \(w_b\in\C\) with
+\(h=\sum_{b\in H}|w_b|^2>0\). Set \(L=\log y\),
+\(M_y=\prod_{p\le y}p\), \(S_y(a)=\prod_{p\le y}f_p(a\bmod p)\), and
+\[
+ f_p(a)=
+ \begin{cases}
+  1-\sum_{b\in H}w_b1_{a=-b\bmod p},&\text{weighted sieve},\\
+  1_{a\notin-H\bmod p},&\text{ordinary sieve }(w_b=1,\ |H\bmod p|<p).
+ \end{cases}
+\]
+Assume \(f_p\ne0\) for every \(p\). The ordinary sieve excludes each
+residue once, including at collisions. Define \(s_0=\sum_b w_b\)
+and \(W(u)=|\sum_b w_b e^{2\pi ibu}|^2\), so \(\int_0^1W=h\).
+
+All finite groups have normalized counting measure. Let \(r_y\) be
+the least Fourier dimension achieving relative error \(\varepsilon\)
+in \(L^2\). Write \(Y_y\) for the least successful initial
+conductor cutoff and \(R_y\) for its dimension, including zero-energy
+modes. The conductor \(\operatorname{cond}(\chi)\) is the order of \(\chi\).
+
+Put \(e(u)=e^{2\pi iu}\). The CRT and Parseval give
+\begin{align*}
+ \chi_{\boldsymbol j}(a)&=\prod_{p\le y} e(j_pa/p),
+ & \operatorname{cond}(\chi_{\boldsymbol j})&=\prod_{j_p\ne0}p,\\
+ q(\boldsymbol j)&=\frac{|\widehat S_y(\boldsymbol j)|^2}{\|S_y\|_2^2}
+     =\prod_{p\le y}q_{p,j_p},
+ & q_{p,j}&=|\widehat f_p(j)|^2/\|f_p\|_2^2.
+\end{align*}
+For a set \(E\) of characters the orthogonal projection has squared
+relative error \(1-\sum_{E}q\). Thus one retains the largest \(q\)'s,
+with arbitrary choices in the terminal tie. Under \(q\) let
+\(J_p=-\log q_{p,j_p}\), \(J=\sum_pJ_p\), and
+\(B=\sum_p(\log p)1_{j_p\ne0}\). Then
+\begin{equation}\label{eq:budgets}
+ r_y=\min\{|E|:\sum_Eq\ge1-\varepsilon^2\},\quad
+ \log Y_y=\inf\{x:\Pr(B\le x)\ge1-\varepsilon^2\},\quad
+ R_y=\sum_{\substack{d\mid M_y\\d\le Y_y}}\varphi(d).
+\end{equation}
+
+Outside finitely many primes, each exceptional value \(1-w_b\)
+replaces \(1\) at a different residue. Therefore
+\begin{equation}\label{eq:local}
+ N_p=\|f_p\|_2^2=1+(h-2\Re s_0)/p,\quad
+ q_{p,0}=|1-s_0/p|^2/N_p,\quad
+ q_{p,j}=W(j/p)/(p^2N_p)\quad (j>0).
+\end{equation}
+In particular \(\lambda_p:=\Pr(j_p\ne0)=h/p+O(p^{-2})\).
+For the ordinary sieve \(q_{p,0}=1-|H\bmod p|/p\) at every prime.
+
+For the one-shift ordinary sieve, a nonzero frequency has
+probability \(1/p\) under energy and \((p-1)/p\) under uniform
+sampling on support (\cref{tab:one}).
+\begin{table}[!t]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Frequency & Multiplicity & Energy per character & Conductor\\
+\midrule
+Zero & \(1\) & \(1-1/p\) & \(1\)\\
+Nonzero & \(p-1\) & \(1/[p(p-1)]\) & \(p\)\\
+\bottomrule
+\end{tabular}
+\caption{Local Fourier energies for one excluded residue.}
+\label{tab:one}
+\end{table}
+
+Let \(D_h\) be the sum of Poisson points of intensity \(h\,du/u\)
+on \((0,1]\); the expectation \(h\) gives almost-sure finiteness.
+Finite-intensity truncation gives
+\[
+ \E e^{-sD_h}=\exp\!\left(h\int_0^1(e^{-su}-1)\,du/u\right),\quad s\ge0.
+\]
+Generalized Dickman approximation for weighted independent sums
+is classical \cite{BG,BS}. For one excluded residue the weak limit of
+\(B/L\) also follows from Pinsky's squarefree prime product
+\cite[Theorem~1]{Pinsky}. Coupling the indicators by common uniform
+variables changes the prime success probabilities from \(1/(p+1)\)
+to \(1/p\), with \(\sum_p\abs{1/p-1/(p+1)}<\infty\).
+De la Bret\`eche and Tenenbaum give a
+strong local limit theorem for the integer-weight model
+\(\sum_{k\le n} k\,\operatorname{Bernoulli}(1/k)\)
+\cite[Theorem~1.1]{BT}. The local law below uses prime logarithms
+and the correction from \(W\) at a moving energy cutoff.
+Green and Tao use a Selberg majorant to prove \(L^p\)
+restriction estimates, \(p>2\), for sums along linear forms
+\cite[Theorem~1.1]{GT}. Here Parseval identifies a fixed-error
+minimum dimension in the exact periodic sieve. Two patterns with
+identical local exclusion counts can give different logarithmic powers.
+
+\section{Fixed error}
+
+Let \(a_h(\varepsilon)\) be the \((1-\varepsilon^2)\)-quantile of
+\(D_h\), and write \(F_c,f_c\) for the distribution and density
+of \(cD_h\), extending \(f_c\) by zero on \((-\infty,0)\).
+Define
+\begin{align*}
+ A&=\int_0^1W\log W,\qquad C=\prod_p(1-2p^{-2}+p^{-3}),\\
+ g_c(x)&=\int_0^1[f_c(x-cu)-f_c(x)]\,du/u\qquad(h>1),
+\end{align*}
+with \(0\log0=0\). The Dickman function \(\rho\) equals \(1\)
+on \([0,1]\) and solves \(x\rho'(x)=-\rho(x-1)\) for \(x>1\).
+
+\begin{theorem}\label{thm:fixed}
+Uniformly on compact \(\varepsilon\)-intervals in \((0,1)\),
+\(\log r_y=(2a_h(\varepsilon)+o(1))L\). If \(h>1\) or the sieve
+is an ordinary singleton, then
+\[
+ \kappa=\lim_y(\E J-2hL-(h-A)\log L),\qquad
+ \kappa_B=\lim_y(\E B-hL)
+\]
+exist. With \(a=a_h(\varepsilon)\), \(z=2a\), uniformly on those intervals,
+\begin{align}
+ r_y&\sim f_2(z)e^{\kappa-A g_2(z)/f_2(z)} y^z L^{h-A-1},\label{eq:fixed}\\
+ Y_y&\sim e^{\kappa_B}y^a,\qquad
+ R_y\sim\tfrac C2\,\rho(a)e^{2\kappa_B} y^{2a}.\label{eq:fixedcond}
+\end{align}
+For the ordinary singleton put \(A g_2=0\).
+\end{theorem}
+
+\subsection{Local transforms}
+
+The prime number theorem with its classical remainder \cite[Ch.~6]{MV},
+integrated against \(1/p\) and \(1/(p\log p)\) in the
+Chebyshev measure, gives
+\begin{align*}
+ \sum_{p\le y}p^{-1}&=\log L+\beta+O(L^{C_0}e^{-c_0\sqrt L}),\\
+ U(v):=\sum_{p\le e^v}(\log p)/p-v
+   &=K_1+O(v^{C_0}e^{-c_0\sqrt v})\quad (v\ge1).
+\end{align*}
+In particular \(U-K_1\) has finite absolute moments of all orders.
+Put \(I_c(t)=\int_0^1(e^{ictu}-1)\,du/u\) and
+\(M(u)=h^{-1}\int_0^1W(v)^{1-iu}\,dv\), with zero integrand at \(W=0\).
+Use \(c=2,M_Z=M\) for \(Z=J\), and \(c=1,M_Z=1\) for \(Z=B\).
+Since \(-\log q_{p,0}=h/p+O(p^{-2})\) for large \(p\), the
+sum \(C_J=-\sum_{q_{p,0}>0}\log q_{p,0}\) equals
+\(h\log L+\gamma_J+O(L^{C_0}e^{-c_0\sqrt L})\).
+Put \(C_B=0\). Then, near \(u=0\),
+\begin{equation}\label{eq:localchar}
+ \log\E e^{iu Z}=iuC_Z+
+  h\sum_{p\le y}\frac{e^{icu\log p}M_Z(u)-1}{p}+E_y(u).
+\end{equation}
+Here \(E_y(0)=0\), \(\sup|E_y''|=O(1)\) and \(E_y'(0)\)
+has a limit with error \(O((1+L)^2/y)\).
+Indeed, for large \(p\), subtract the zero-coordinate information.
+The remaining increment for \(J\) is
+\(2\log|p-s_0|-\log W(j/p)\) on \(j>0\); for \(B\) it is
+\(\log p\). With \(d_p\) the local characteristic function minus
+one after removal of the common term,
+\[
+ d_p^{(j)}=O_K((1+\log p)^j/p),\qquad
+ (\log(1+d_p)-d_p)^{(j)}=O_K((1+\log p)^j/p^2),\quad j\le2,\ |u|\le K.
+\]
+These follow from bounded \(W|\log W|^j\).
+Replacing \(|p-s_0|\) by \(p\) has the same summable error.
+The grid averages of \(W^{1-iu}(\log W)^j\) have \(O_K(p^{-1})\)
+error: \(|W'|\ll\sqrt W\) bounds their derivatives, including
+the limit at zeros. Thus \(d_p\) equals the summand in
+\eqref{eq:localchar} up to the stated summable derivative errors.
+Finite exceptional factors can be restored near zero, where
+they admit a logarithm, and otherwise kept as finite factors.
+
+For \(u=t/L\), Stieltjes integration with
+\(g(v)=(e^{icu v}-1)/v\) gives
+\begin{equation}\label{eq:primeosc}
+ \sum_{p\le y}\frac{e^{icu\log p}-1}p
+ = I_c(t)+icuK_1+O(u^2+|u|L^{C_0}e^{-c_0\sqrt L}).
+\end{equation}
+Indeed \(g(0)=icu,\ g'(v)=O(u^2)\), and the remaining terms
+are \((U(L)-K_1)g(L)-\int_0^L(U-K_1)g'\).
+Their \(u\)-derivatives are bounded for bounded \(u\) using the
+first absolute moment of \(U-K_1\).
+Split \(I_c\) at \(1/|t|\) and integrate by parts above that point:
+\begin{align*}
+ \Re I_c(t)&=-\log(1+|t|)+O(1),\qquad \Im I_c(t)=O(1),\\
+ \left|\sum_{p\le y}e^{icu\log p}/p\right|
+ &\ll_K1+|\log|u||\qquad(1\le |t|\le KL).
+\end{align*}
+For \(|t|\le1\) the last sum is \(O(1+\log L)\).
+Thus \(J/L\Rightarrow2D_h,\ B/L\Rightarrow D_h\).
+Laplace differentiation gives \(x\,dF_c=h(dF_c*1_{[0,c]}dx)\);
+the transform tends to zero at infinity, excluding an atom at zero.
+Hence
+\begin{equation}\label{eq:density}
+  x f_c(x)=h\int_{\max(0,x-c)}^x f_c(v)\,dv .
+\end{equation}
+This gives continuity for \(x>0\) and \(f_c(x)=C_c x^{h-1}\)
+on \((0,c]\). If \(C_c=0\), the equation on successive intervals
+of length \(c\) forces zero density everywhere. Thus \(C_c>0\),
+and the integral propagates positivity. For \(h\ge1\), \(f_c\)
+is bounded by this formula near zero and \(h/x\) away from zero.
+
+The modes \(J\le(z+\delta)L\) meet the target for large \(y\)
+and number at most \(e^{(z+\delta)L}\).
+Any feasible selection needs a positive mass from
+\(J>(z-\delta)L\), of energy at most \(e^{-(z-\delta)L}\) per mode.
+This proves the leading exponent. Uniform convergence of distribution
+functions to a continuous limit and strict positive density on
+compact positive intervals give compact-uniform bounds.
+
+\subsection{Centered local law}
+
+Let \((b_Z,A_Z)=(h-A,A)\) for \(J\), and \((0,0)\) for \(B\).
+For the refined hypotheses of \cref{thm:fixed}, define
+\[
+ \kappa_Z=\lim_y(\E Z-chL-b_Z\log L),\quad
+ D_y(x)=\Pr((Z-b_Z\log L)/L\le x)-F_c(x).
+\]
+If \(\psi_y,\phi=e^{hI_c}\) are the centered and limiting
+transforms, \eqref{eq:localchar}--\eqref{eq:primeosc} give, for
+\(u=t/L\) in a fixed neighborhood of zero,
+\begin{align*}
+ M_Z(u)&=1-iA_Zu/h+O(u^2),\\
+ \log(\psi_y/\phi)
+  &=iu(\kappa_Z-A_ZI_c(t))+O(u^2(1+\log L)+|u|\eta_y),
+       \qquad \eta_y=o((\log L)^{-1}).
+\end{align*}
+Here \(u=t/L\). The linear term follows by differentiation at
+zero, and the term \(uI_c(t)\) comes from
+\((M_Z(u)-1)\sum_p e^{icu\log p}/p\). The prime remainder and
+convergent local derivative errors give \(\eta_y\).
+On \(|t|\le KL\) for fixed \(K\), the band bound is
+\[
+ |\psi_y(t)|+|\phi(t)|\ll_K(1+|t|)^{-h}.
+\]
+Use \(|M_Z(u)-1|\ll_K |u|\) and
+\(|u|(1+|\log|u||)=O_K(1)\) in \cref{eq:primeosc}.
+Finite exceptional factors have modulus at most one.
+If \(M_Z=1\), replace \(u^2(1+\log L)\) by \(u^2\), and
+differentiation with \(I_c'(t)=(e^{ict}-1)/t\) yields
+\[
+ |\psi_y'|+|\phi'|\ll_K(1+|t|)^{-h}\big((1+|t|)^{-1}+L^{-1}\big).
+\]
+The finite factors have derivatives \(O_K(L^{-1})\).
+
+We show
+\begin{equation}\label{eq:locallaw}
+ LD_y(x)\longrightarrow -\kappa_Z f_c(x)+A_Zg_c(x)
+ \quad\text{locally uniformly for }x>0,\qquad
+ \|D_y\|_\infty=O(L^{-1}).
+\end{equation}
+Let \(K_0\) be an even nonnegative Schwartz density with transform
+supported in \([-1,1]\), obtained by squaring an inverse transform
+of a real even smooth bump on \([-1/2,1/2]\). Finite first
+moments give \(\widehat D_y=-(\psi_y-\phi)/(it)\)
+with convention \(e^{itx}\). Convolve with \(K_{KL}(x)=KL K_0(KLx)\).
+
+For \(h>1\), take \(T=L^\alpha,\ 1/h<\alpha<1\).
+Replacing \(L(\psi_y-\phi)/(it)\) by
+\(\phi(\kappa_Z-A_ZI_c)\) on \(|t|\le T\) costs in \(L^1\) at most
+\[
+ O\!\left(\int_0^T (1+t)^{-h}
+ [\eta_y+(t/L)(1+\log L+\log^2(2+t))]\,dt\right)=o(1).
+\]
+The tail up to \(KL\) costs \(O_K(LT^{-h})=o(1)\).
+Also \(f_c\) is Hölder continuous of each exponent
+\(0<\delta<\min(1,h-1)\), since \(|t|^\delta|\phi(t)|\) is integrable.
+Inverting \(\phi I_c\) gives \(g_c\) by translation and
+\(\int|\phi(t)|\int_0^1|e^{ictu}-1|\,du/u\,dt<\infty\).
+
+For \(h=1\), \(M_Z=1\). With \(1/2<\alpha<1\), the low-band
+error is \(O(\eta_y\log(2+T)+T/L)=o(1)\). For \(x\ge x_0>0\),
+integration by parts against \(e^{-itx}\), using the derivative
+bound above and \(\frac d{dt}\widehat K_0(t/(KL))=O_K(L^{-1})\),
+bounds the unscaled tail by \(O_{K,x_0}(T^{-2}+(LT)^{-1})\).
+The limiting inverse transform of \(\phi\) on \(x>0\) is \(f_c\):
+its tail is controlled by \(\phi'=O(t^{-2})\) and the same
+approximate identity. Thus the smoothed limit holds in both cases.
+
+For a difference \(D=F-G\) of distribution functions with
+\(\|G'\|_\infty=M_0\), monotonicity on \(u\le d\) gives
+\begin{equation}\label{eq:desmooth}
+ (D*K_{KL})(x+d/(KL))\ge
+ D(x)-\frac{M_0}{KL}\int(d+|u|)K_0(u)\,du
+       -2\|D\|_\infty\int_d^\infty K_0(u)\,du .
+\end{equation}
+At \(x-d/(KL)\) the reverse bound uses \(u\ge-d\).
+For \(h>1\) the transform bounds give smoothed supremum \(O(L^{-1})\).
+For \(h=1\) first translate \(F_c\) by \(\kappa_Z/L\);
+the divided-transform difference on a small fixed band is
+\(O((1+|t|)^{-1}(\eta_y/L+|t|/L^2))\), of integral \(O(L^{-1})\).
+Fix \(d\) with \(2\int_d^\infty K_0<1/2\), absorb the supremum
+term, and translate back. To recover the local limit use
+\eqref{eq:desmooth} with \(y\to\infty\), then \(d\to\infty\)
+and \(K\to\infty\). After scaling, the residual error is
+\(O(\int_d^\infty K_0+(d+1)/K)\). This proves \eqref{eq:locallaw}.
+
+\subsection{Quantiles and Fourier dimension}
+
+For the least successful energy threshold \(j_y\),
+\cref{eq:locallaw} evaluated at \(z+u/L\) gives the centered
+mass difference \(L^{-1}((u-\kappa)f_2(z)+Ag_2(z))+o(L^{-1})\).
+Bracketing its zero yields
+\[
+ j_y=zL+(h-A)\log L+\kappa-Ag_2(z)/f_2(z)+o(1),\qquad
+ \log Y_y=aL+\kappa_B+o(1).
+\]
+Subtracting the local law at two points gives
+\(L\Pr(J-j_y\in(u,v])\to(v-u)f_2(z)\). In particular, for
+each fixed \(\eta>0\),
+\[
+ \limsup_y L\Pr(J=j_y)
+ \leq\lim_y L\Pr(-\eta<J-j_y\leq\eta)=2\eta f_2(z).
+\]
+Letting \(\eta\downarrow0\) removes the terminal atom. The same
+bound is uniform on compact tolerance intervals because the local
+law is uniform there and \(f_2\) is bounded.
+For \(U=J-j_y\), the measures \(L\Pr(U\in du)\) converge on
+bounded intervals to \(f_2(z)\,du\), including at \(u=0\) by
+the atom bound. The global bound in \cref{eq:locallaw}, together
+with bounded \(f_2\), gives \(L\Pr(U\in I)\ll1\) on every unit
+interval \(I\). For integer \(D\ge1\), this yields
+\[
+ L\E(e^U1_{U<-D})\ll\sum_{j\ge D}e^{-j}\ll e^{-D}.
+\]
+On \([-D,0)\) approximate \(e^u\) by step functions and let
+\(D\to\infty\). The resulting count is
+\[
+ Le^{-j_y}\E(e^J1_{J<j_y})
+   \longrightarrow f_2(z)\int_{-\infty}^0 e^u\,du=f_2(z).
+\]
+The terminal tie contributes \(o(e^{j_y}/L)\).
+For selection in decreasing energy, the fraction of retained modes
+with \(j_y-J\le d\) tends to \(1-e^{-d}\) for each fixed \(d>0\).
+Restrict the integral to \([-d,0]\) and divide by the total.
+
+For \(x=y^{a+o(1)}\), \(\Psi(x,y)\sim x\rho(a)\) counts the
+\(y\)-smooth integers \cite{HT}. In the bounded \(a\)-range,
+inclusion and exclusion gives this from the order-\(j\) integrals
+\(j!^{-1}\int_{u_i\ge1,\,\sum u_i\le a}\prod_i du_i/u_i\).
+Floor errors divided by \(x\) are \(O(1/L)\): count the last
+prime using \(\pi(T)\ll T/\log T\), \(T\ge y\), and sum the
+other prime reciprocals. Repeated reciprocals cost \(O(1/y)\).
+Prime partial summation gives these integrals uniformly on
+compact \(a\)-intervals by monotonicity. On \(\sum u_i=a\)
+insert \(1=\sum u_i/a\); the alternating sum obeys the
+Dickman equation and equals one for \(a\le1\).
+
+Now \(\mu^2(d)\varphi(d)/d=(1*v)(d)\), with \(v\) multiplicative,
+\(v(p)=-1/p,\ v(p^2)=-(1-1/p)\), and \(v(p^j)=0\) for \(j\ge3\).
+Thus \(\sum|v(m)|/m<\infty,\ \sum v(m)/m=C\), and
+\[
+ \sum_{\substack{d\le x\\d\mid M_y}}\varphi(d)/d
+ =\sum_{m\ y\text{-smooth}}v(m)\Psi(x/m,y)\sim C\rho(a)x .
+\]
+Domination uses \(\Psi(x/m,y)\le x/m\).
+The same estimate at \(tx\), \(0<t\le1\), and partial summation
+give \(C\rho(a)x^2/2\) for the sum of \(\varphi(d)\).
+Together with the energy count above this proves
+\cref{thm:fixed}, uniformly on compact tolerance intervals.
+
+For \(h>1\), \(A\ge h\log h>h-1\) makes \(R_y/r_y\) grow like a
+positive constant times \(L^{1-h+A}\). For the ordinary singleton,
+\cref{tab:one} and Mertens' product give
+\[
+ \kappa=\gamma+2\kappa_B+2\sum_p\log(1-1/p)/p,\qquad
+ f_1=e^{-\gamma}\rho.
+\]
+For the latter, \eqref{eq:density} gives proportionality;
+the Laplace logarithm plus \(\log s\) tends to
+\(\lim_{\eta\downarrow0}(\Gamma(\eta)-1/\eta)=-\gamma\)
+by separating the gamma integral at \(1\).
+The ratio tends to \(C\exp(-2\sum_p\log(1-1/p)/p)>1\),
+by applying strict arithmetic-geometric mean at each prime to
+\((1-1/p)\cdot1+(1/p)(1-1/p)^2\).
+
+\begin{example}\label{ex:counts}
+The admissible sets \(\{0,6,12\}\), \(\{0,6,18\}\) have the same
+\(\nu_p\): one at \(2,3\), three elsewhere. Dilation reduces their
+intensities to \(|P(e(u))|^2,|Q(e(u))|^2\) in \cref{fig:profiles},
+with \(P=1+z+z^2,\ Q=1+z+z^3\).
+From \(P=(1-z^3)/(1-z)\), the coefficients of \(\log|P|^2\)
+at orders \(0,1,2\) are \(0,1,1/2\); those of \(|P|^2\) are \(3,2,1\).
+The logarithm series extends in \(L^1\) by the integrable
+logarithmic bound at each root. Hence \(A=5\).
+For \(Q\), the roots are \(-r,\alpha,\bar\alpha\), with
+\(2/3<r<7/10,\ r^3+r=1,\ \alpha+\bar\alpha=r,\ |\alpha|^2=1/r\).
+Expanding at the inner root in \(z^{-1}\) and outer roots in \(z\),
+\begin{align*}
+ A'&=-6\log r-2\sum_{j=1}^3
+          \bigl((-r)^j+\alpha^{-j}+\bar\alpha^{-j}\bigr)/j\\
+ &<\tfrac52+
+   2\left(\tfrac14+\tfrac{7/5-4/9-16/81}{2}+\tfrac{4(7/10)^3}{3}\right)<5 .
+\end{align*}
+The three numerators are \(-r+r^2,r^2+r^4-2r,r^6-4r^3\).
+The bound uses \(e^{5/12}>3/2\), hence \(-6\log r<5/2\).
+The logarithmic powers differ.
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=8cm,y=.31cm]
+ \draw[-Stealth] (0,0)--(1.08,0) node[right] {\(u\)};
+ \draw[-Stealth] (0,0)--(0,10) node[above] {\(W\)};
+ \foreach \x/\n in {0/0,.5/{1/2},1/1}
+  \draw (\x,0)--(\x,-.3) node[below] {\(\n\)};
+ \draw[thick,domain=0:1,samples=95] plot
+  (\x,{3+4*cos(360*\x)+2*cos(720*\x)});
+ \draw[dashed,thick,domain=0:1,samples=95] plot
+  (\x,{3+2*cos(360*\x)+2*cos(720*\x)+2*cos(1080*\x)});
+ \node[above] at (.50,7.6) {\(\lvert P\rvert^2\) solid,\quad \(\lvert Q\rvert^2\) dashed};
+\end{tikzpicture}
+\caption{Equal residue counts leave different Fourier intensities, and hence different \(A\).}
+\label{fig:profiles}
+\end{figure}
+\section{Vanishing error}
+
+Now let \(\varepsilon=\varepsilon_y\to0\), and put
+\(w=-\log(\varepsilon_y^2)\). All the weighted patterns of
+Section~1 are allowed. For \(t<1\) put
+\(m(t)=\int_0^1W(u)^{1-t}\,du\). In the following statement,
+\(\mathcal H(c)=-c\log c-(1-c)\log(1-c)\) is the binary
+entropy.
+
+\begin{theorem}\label{thm:vanishing}
+If \(v>1\) is the solution of \(v\log v=\min(w,y)\), then
+\[
+ \log r_y(\varepsilon_y)\sim 2L v-\min(w,y).
+\]
+When \(\alpha=(\log w)/L\) ranges in a compact subinterval of
+\((0,1)\), the two budgets satisfy
+\begin{align}
+ \log r_y&=(2/\alpha-1)w+
+      \frac{2w}{\alpha^2L}(1+\log m(\alpha/2))+o(w/L),\label{eq:polyJ}\\
+ \log R_y&=(2/\alpha-1)w+
+      \frac{w}{\alpha^2L}(2+(2-\alpha)\log h)+o(w/L).
+      \label{eq:polyB}
+\end{align}
+When \(c=w/y\) ranges in a compact subinterval of \((0,1)\),
+\begin{align}
+ \log r_y&=w+\frac{2y}{L}\big(\mathcal H(c)+c\log m(1/2)\big)
+                 +o(y/L),\label{eq:critJ}\\
+ \log R_y&=w+\frac{y}{L}\big(2\mathcal H(c)+c\log h\big)
+                 +o(y/L).\label{eq:critB}
+\end{align}
+These four expansions are uniform on the indicated compact
+sets. If \(W\) is nonconstant then \(R_y/r_y\to\infty\) in
+each of the two expansion regimes.
+\end{theorem}
+
+\subsection{Growing tails}
+
+Uniformly for \(q\to\infty\) and \(q\le(1-\delta_0)y/L\) at
+fixed \(0<\delta_0<1\), we claim
+\begin{equation}\label{eq:tail}
+ -\log\Pr(J\ge 2Lq)\sim q\log q.
+\end{equation}
+For \(t=u/(2L),\,1\le u\le L\), subtracting the common
+zero information in \eqref{eq:local} bounds the excess local moment by
+\(O((p^{2t}-1+t p^{2t})/p)\). Indeed
+\[
+ |W^{-t}-1|\le t|\log W|\max(1,W^{-t}),\qquad
+ |p-s_0|^{2t}/p^{2t}=1+O(t/p);
+\]
+multiply by \(W\) and use \(t\le1/2\).
+The common and exceptional contributions to the log moment
+are \(O(t(1+\log L))\). Grouping \(\log p\) in unit intervals,
+where \(\sum(\log p)/p=O(1)\), gives
+\[
+ \sum_{p\le y}(p^{2t}-1)/p
+ \ll e^u/L+\int_0^L(e^{uv/L}-1)\,dv/v\ll e^u .
+\]
+Thus \(\log\E e^{uJ/(2L)}\ll e^u\). Chernoff at \(u=\log q\)
+gives the lower bound for the rate.
+
+A success \(j_p\ne0\) contributes at least \(2\log p-C_1\).
+For \(q\le\sqrt y\), require \(k=\lceil q/(1-2\delta)\rceil\)
+successes in \(y^{1-\delta}<p\le y\), \(0<\delta<1/4\).
+Here \(\sum\lambda_p\to h\log(1/(1-\delta))>0\) and
+\(k\max\lambda_p=o(1)\). The probability of exactly \(k\)
+successes is the failure product times the distinct-list sum
+of success odds divided by \(k!\). Each remaining odds sum is
+at least \(b>0\); the failure product is bounded below.
+This gives rate at most \(k\log k+O(k)\); let \(\delta\downarrow0\).
+For \(q>\sqrt y\), use primes in \([\eta y,y]\), \(0<\eta<\delta_0/4\),
+and \(k=\lceil2Lq/(2L+2\log\eta-C_1)\rceil\).
+Their count \(M\sim(1-\eta)y/L\) exceeds \(k\).
+Every success odds is \(\gg1/y\), so the event has probability
+\(\gg\binom{M}{k}(b_0/y)^k\), with \(b_0>0\).
+Using \(\binom Mk\ge(M/k)^k\) gives rate at most
+\(k(\log k+\log L+O(1))\sim q\log q\). Both events force
+\(J\ge2Lq\), proving \eqref{eq:tail}.
+
+For \(w\le(1-\delta_0)y\), bracket with \(2Lv_\pm\) for
+\(v_\pm\log v_\pm=(1\pm\delta)w\) and fixed small \(\delta>0\).
+Holding all modes below \(x=2Lv_+\) suffices and
+\begin{equation}\label{eq:countJ}
+ \#\{J\le x\}=\E(e^J1_{J\le x})\le e^{(1-t)x}\E e^{tJ}.
+\end{equation}
+At \(t=\log(v_+)/(2L)\) the log moment is \(O(v_+)\).
+The mass above or at \(2Lv_-\) is \(e^{-(1-\delta+o(1))w}\);
+all but \(e^{-w}\) must be kept, at mass \(\le e^{-2Lv_-}\) each.
+Let \(\delta\downarrow0\) to get \(2Lv-w\) to relative error \(o(1)\).
+For \(w/y\) approaching or exceeding one, monotonicity from
+\((1-\delta_0)y\) and \(\log M_y\sim y\) give \(\log r_y\sim y\)
+as \(\delta_0\downarrow0\). This also covers arbitrary sequences
+by subsequences.
+
+\subsection{Precise tilts}
+
+Let \(K_Z(t)=\log\E e^{tZ}\).
+Use \((a,m_Z)=(2,m)\) for \(J\) and \((1,h)\) for \(B\).
+Uniformly for \(at\) in compact subsets of \((0,1)\),
+\begin{equation}\label{eq:polyK}
+ K_Z(t)=\frac{m_Z(t)y^{at}}{atL}(1+O(L^{-1})),\quad
+ K'_Z(t)=\frac{m_Z(t)y^{at}}t(1+O(L^{-1})),\quad K_Z''(t)=O(y^{at}L).
+\end{equation}
+For \(t=1/a+d/(aL)\) at bounded \(d\), set \(z=m_Z(1/a)e^d\).
+Then
+\begin{equation}\label{eq:critK}
+ K_Z(t)=\tfrac yL(\log(1+z)+o(1)),\quad
+ K'_Z(t)=ay(z/(1+z)+o(1)),\quad K_Z''(t)=O(yL).
+\end{equation}
+For \(J\), \(\sum q_{p,j}^{1-t}=1+p^{2t-1}m(t)\) with error
+\(O(p^{-1}+p^{2t-1-\eta})\); at derivative order \(j\le2\)
+multiply the error by \(O((1+\log p)^j)\).
+Indeed \(W^{1-t}(\log W)^j\) is uniformly Hölder:
+the derivative of \(s^{1-t}(\log s)^j\) is \(O(s^{\eta-1})\)
+at zero for small fixed \(\eta>0\). For \(B\) use
+\(1-\lambda_p+\lambda_pp^t\) directly.
+In \eqref{eq:polyK} the log expansion adds
+\(O(p^{2at-2}(1+\log p)^j)\); all errors are \(o(L^{-1})\)
+relative to the leading prime sum, which is
+\[
+ \sum_{p\le y}p^{at-1}(\log p)^j
+   = y^{at}L^{j-1}(at)^{-1}(1+O(L^{-1})).
+\]
+This is partial summation from the prime number theorem.
+For \eqref{eq:critK}, on \([\eta y,y]\) the local moment
+and its log derivative divided by \(aL\) tend to \(1+z\)
+and \(z/(1+z)\). The remaining first two sums cost \(O(\eta)\)
+in the displayed units by the bounds \(O(1)\) and \(O(1+\log p)\)
+per prime. The log second derivatives are \(O((1+\log p)^2)\).
+Let \(\eta\downarrow0\).
+
+Set \(\mathcal I(t)=tK'_Z(t)-K_Z(t)\), \(x=K'_Z(t)\) at
+\(\mathcal I(t)=w\). Equations \eqref{eq:polyK}, \eqref{eq:critK}
+bracket the root and \(\mathcal I'=tK_Z''>0\).
+Chernoff gives omitted mass \(\le e^{-w}\) at \(x\).
+Put \(\Delta=w/L^2\), and use \(t_-\) at rate \(w-C_2\Delta\).
+Since \(d\mathcal I/dx=t\), its mean \(x_-\) differs by \(O(\Delta)\).
+The tilt \(d\Pr_t=e^{tZ-K_Z(t)}\,d\Pr\) has variance \(O(wL)\)
+which is \(o(\Delta^2)\). Hence
+\begin{align*}
+ \Pr_{t_-}(|Z-x_-|\le\Delta)&=1-o(1),\\
+ \Pr(|Z-x_-|\le\Delta)&\ge (1-o(1))e^{-w+C_2\Delta-t_-\Delta}
+                  \ge e^{-w+\Delta}.
+\end{align*}
+Choose \(C_2\) fixed and large. This band forces the cutoff for
+\(B\) to be \(x+O(\Delta)\); for \(J\), retaining at least half its
+mass at energy at most \(e^{-x_-+\Delta}\) and using
+\eqref{eq:countJ} gives
+\begin{equation}\label{eq:tiltcount}
+ \log r_y=x-w+O(\Delta)=w(1/t-1)+K_J(t)/t+O(\Delta).
+\end{equation}
+
+In the polynomial regime
+\(\mathcal I(t)=m_Z(t)y^{at}(1+O(L^{-1}))\), so
+\(t=\alpha/a-\log m_Z(\alpha/a)/(aL)+O(L^{-2})\) and
+\(K_Z(t)=w/(\alpha L)(1+O(L^{-1}))\).
+In the linear regime \(d=\log(c/(1-c))-\log m_Z(1/a)+o(1)\).
+Substitution gives \eqref{eq:polyJ}, \eqref{eq:critJ}, and
+\begin{equation}\label{eq:condquant}
+ x_B=\log Y_y=
+ \begin{cases}
+ w/\alpha+w(1+\log h)/(\alpha^2L)+o(w/L),\\
+ w+(y/L)(\mathcal H(c)+c\log h)+o(y/L).
+ \end{cases}
+\end{equation}
+The log moment bracket and band estimates are uniform on the
+compact parameter sets.
+
+For character counting use
+\(C_y(\xi)=\sum_{p\le y}\log(1+(p-1)p^{-\xi})\).
+The tilt by \(\operatorname{cond}(\chi)^{-\xi}\) has log-conductor
+mean \(-C_y'(\xi)\) and variance \(C_y''(\xi)\).
+With \(u=2-\xi\) its odds are \((1-1/p)p^{u-1}\).
+Matching the mean to \(x_B\), the prime sums in
+\eqref{eq:polyK}, \eqref{eq:critK} give
+\[
+ (\xi,C_y(\xi))=
+ \begin{cases}
+ (2-\alpha+O(L^{-2}),\,w(1+o(1))/(\alpha L)),\\
+ (1-\log(c/(1-c))/L+o(L^{-1}),\, (y/L)(-\log(1-c)+o(1))).
+ \end{cases}
+\]
+In the first line compare \(y^u/u\,(1+O(L^{-1}))\) with
+\eqref{eq:condquant} and take logarithms.
+The upper count is \(e^{C_y(\xi)+\xi x_B}\).
+Tilt instead to mean \(x_B-2\Delta\) at \(\xi'\);
+variance \(O(wL)\) gives \(1-o(1)\) mass within \(\Delta\).
+Removing the tilt counts at least
+\((1-o(1))e^{C_y(\xi')+\xi'(x_B-3\Delta)}\) characters.
+The matched value has derivative \(\xi\) with respect to the mean.
+Thus \(\log R_y=C_y(\xi)+\xi x_B+O(\Delta)\).
+Substituting yields \eqref{eq:polyB}, \eqref{eq:critB};
+strict Jensen \(m(t)<h^{1-t}\) for nonconstant \(W\)
+makes the second-order gaps positive.
+
+For the ordinary sieve \(H=\{0,2\}\), \(h=2\) and
+\[
+ m(1/2)=\int_0^1 |1+e(2u)|\,du=\frac4\pi.
+\]
+\Cref{fig:tilt} shows the two corrections to the common leading
+term \(w\) in \eqref{eq:critJ} and \eqref{eq:critB}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.85\linewidth]{Figures/SieveBudgets.pdf}
+\caption{The solid curve is \(2\mathcal H(c)+c\log 2\).
+The dashed curve is \(2\mathcal H(c)+2c\log(4/\pi)\).
+At fixed \(c\in(0,1)\), the vertical separation \(g\) gives
+\(\log(R_y/r_y)=(y/L)(g+o(1))\).}
+\label{fig:tilt}
+\end{figure}
+
+\FloatBarrier
+\section{The fraction of modes needed at saturation}
+
+Let \(s_y\) be the log of the number of positive-energy
+characters. Define
+\[
+ \theta_y=\sum_{p\le y}\log p,\qquad n_y=\pi(y),\qquad
+ \mu=\int_0^1\log W(u)\,du,\qquad
+ b_y=2\theta_y-\mu n_y-s_y .
+\]
+Here \(\pi(y)\) counts the primes up to \(y\).
+The log integrals exist, since a nonzero Laurent polynomial
+has finitely many zeros of finite order on the circle.
+
+\begin{theorem}\label{thm:saturation}
+One has \(s_y=\theta_y+O(1)\).
+If \(W\) is nonconstant, put
+\(\sigma^2=\int_0^1(\log W(u)-\mu)^2\,du>0\).
+For \((w-b_y)/\sqrt{n_y}\to x\) one has
+\[
+ r_y(\varepsilon_y)e^{-s_y}\longrightarrow \Phi(x/\sigma),
+\]
+where \(\Phi\) is the standard normal distribution function.
+If \(W\) is constant, replace \(\sqrt{n_y}\) by \(2L\)
+and the limiting function by \(\Pr(-D_1\le x)\).
+The limits at \(x=-\infty,+\infty\) are \(0,1\), respectively.
+\end{theorem}
+
+\begin{proof}
+Use the uniform law \(\mathcal U_y\) on the positive-energy
+characters. Under this law the local positive coordinates
+are independent and uniform. At sufficiently large primes
+all \(p\) coordinates are positive. The zero coordinate
+is positive by \cref{eq:local}. For the other coordinates,
+a nonzero rational argument can occur at only one prime, its
+reduced denominator. The finitely many roots therefore give
+\(s_y=\theta_y+O(1)\).
+
+For nonconstant \(W\), clip \(J_p\) to \(2\log p\) when a positive
+nonzero coordinate lies within \(p^{-3}\) of an irrational root.
+Two sufficiently large exceptional primes \(p<q\) for the same
+root satisfy \(1/(pq)\le p^{-3}+q^{-3}\), hence \(q\ge p^2/2\).
+Their reciprocals are summable. The chance of a change is \(O(1/p)\)
+there; by Borel--Cantelli only finitely many changes occur.
+Rational roots stay \(\gg p^{-1}\) from unequal grid points.
+Writing \(\widetilde J_p\) for the clipped variable,
+\begin{align*}
+ |\widetilde J_p-2\log p|&\ll1+\log p,\\
+ \E_{\mathcal U_y}(\widetilde J_p-2\log p)
+ &=-\mu+O((1+\log p)/p),\\
+ \operatorname{Var}_{\mathcal U_y}\widetilde J_p
+ &=\sigma^2+O((1+\log p)^2/p).
+\end{align*}
+Indeed, at distance \(d\) from the roots,
+\(|((\log W)^j)'|\ll(1+|\log d|)^{j-1}/d\) for \(j=1,2\).
+Integrate outside radius \(2/p\) and multiply by the mesh.
+Inside, the integrals cost \(O((1+\log p)^j/p)\), as do the
+\(O(1)\) retained samples after clipping and the zero coordinate.
+The extra \(\log N_p\) is \(O(p^{-1})\).
+Summing gives errors \(O(L),O(L^2)\) in the mean and variance.
+Lindeberg applies since \(L=o(\sqrt{n_y})\), so
+\((J-2\theta_y+\mu n_y)/\sqrt{n_y}\Rightarrow\mathcal N(0,\sigma^2)\).
+
+Constant \(W\) implies one active shift: with two or more, the
+largest exponent difference has a nonzero coefficient.
+Now \(\mu=\log h\). The zero coordinate, drawn with probability
+\(1/p\), loses \(2\log p-\log h+O(p^{-1})\) relative to a
+nonzero mode. The summed baseline errors and expected loss
+correction are \(O(1+\log L)\). Thus after scaling by \(2L\)
+the centered sum has the limit of
+\(-\sum_p(\log p/L)\operatorname{Bernoulli}(1/p)\), namely \(-D_1\).
+Indeed the log Laplace transform of the positive sum has linear
+term \(\sum_p(e^{-s\log p/L}-1)/p\to\int_0^1(e^{-su}-1)\,du/u\)
+by the Stieltjes calculation in \eqref{eq:primeosc};
+its quadratic error tends to zero by
+\(p^{-2}\) domination.
+
+Put \(a_y=2\theta_y-\mu n_y\) and \(d_y=\sqrt{n_y}\) or \(2L\).
+At \(w=b_y+(x+o(1))d_y\), retaining \(J\le a_y+(x+\delta)d_y\)
+omits mass \(\le e^{s_y-a_y-(x+\delta)d_y}\le e^{-w}\).
+Among \(J\le a_y+(x-\delta)d_y\), at most
+\(e^{-w+a_y+(x-\delta)d_y}=o(e^{s_y})\) can be omitted.
+Apply the two uniform-law limits, then let \(\delta\downarrow0\).
+Monotonicity supplies the infinite endpoints.
+\end{proof}
+
+\Cref{fig:saturation} compares the two limits on their own scales.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.85cm,y=3.4cm]
+  \draw[-{Stealth}] (-2.2,0)--(1.2,0)
+        node[below right,font=\small]{centered coordinate};
+  \draw[-{Stealth}] (-2.2,0)--(-2.2,1.1);
+  \foreach \x in {-2,-1,0,1}
+    \draw (\x,0)--(\x,-.018) node[below,font=\small]{\(\x\)};
+  \foreach \a/\b in {0.5/{1/2},1/{1}}
+    \draw (-2.2,\a)--(-2.25,\a) node[left,font=\small]{\(\b\)};
+  \draw[dashed,thick] plot coordinates {
+    (-2,.02275) (-1.75,.04006) (-1.5,.06681) (-1.25,.10565)
+    (-1,.15866) (-.75,.22663) (-.5,.30854) (-.25,.40129)
+    (0,.5) (.25,.59871) (.5,.69146) (.75,.77337) (1,.84134)};
+  \draw[thick,domain=-2:-1,samples=26]
+    plot (\x,{1-.56145948*(-2*\x+\x*ln(-\x)-1)});
+  \draw[thick] (-1,{1-.56145948})--(0,1)--(1,1);
+  \node[above left,font=\small] at (-.18,.92) {reflected Dickman};
+  \node[below right,font=\small] at (.50,.69) {standard normal};
+\end{tikzpicture}
+\caption{Limits of the fraction of modes in \cref{thm:saturation}.
+The horizontal scale is \(2L\) for constant \(W\) and
+\(\sigma\sqrt{n_y}\) otherwise. On the interval shown, the
+solid curve is \(1-e^{-\gamma}\int_0^{(-x)_+}\rho(u)\,du\);
+the dashed curve is \(\Phi(x)\).}
+\label{fig:saturation}
+\end{figure}
+
+\FloatBarrier
+\newpage
+\begin{thebibliography}{9}
+\bibitem{BG}
+C.~Bhattacharjee and L.~Goldstein,
+Dickman approximation in simulation, summations and perpetuities,
+\emph{Bernoulli} \textbf{25} (2019), 2758--2792.
+\href{https://doi.org/10.3150/18-BEJ1070}{DOI}.
+
+\bibitem{BS}
+C.~Bhattacharjee and M.~Schulte,
+Dickman approximation of weighted sums of independent random
+variables in the Kolmogorov distance,
+\emph{Ann.~Appl.~Probab.} \textbf{35} (2025), 3271--3309.
+\href{https://doi.org/10.1214/25-AAP2194}{DOI}.
+
+\bibitem{BT}
+R.~de la Bret\`eche and G.~Tenenbaum,
+On strong and almost sure local limit theorems for a probabilistic
+model of the Dickman distribution,
+\emph{Lith.~Math.~J.} \textbf{61} (2021), 301--311.
+\href{https://doi.org/10.1007/s10986-021-09529-6}{DOI}.
+
+\bibitem{GT}
+B.~Green and T.~Tao,
+Restriction theory of the Selberg sieve, with applications,
+\emph{J.~Th\'eor.~Nombres Bordeaux} \textbf{18} (2006), 147--182.
+\href{https://doi.org/10.5802/jtnb.538}{DOI}.
+
+\bibitem{HT}
+A.~Hildebrand and G.~Tenenbaum,
+Integers without large prime factors,
+\emph{J.~Th\'eor.~Nombres Bordeaux} \textbf{5} (1993), 411--484.
+\href{https://doi.org/10.5802/jtnb.101}{DOI}.
+
+\bibitem{MV}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{Multiplicative Number Theory I: Classical Theory},
+Cambridge Studies in Advanced Mathematics, vol.~97,
+Cambridge University Press, Cambridge, 2007.
+\href{https://doi.org/10.1017/CBO9780511618314}{DOI}.
+
+\bibitem{Pinsky}
+R.~G. Pinsky,
+A natural probabilistic model on the integers and its relation to
+Dickman-type distributions and Buchstab's function,
+in \emph{Probability and Analysis in Interacting Physical Systems},
+Springer Proc. Math. Stat., vol.~283, Springer, Cham, 2019, 267--294.
+\href{https://doi.org/10.1007/978-3-030-15338-0_10}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,909 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Field Degrees for Exact Torsion on CM Elliptic Curves}
+\newcommand{\PaperShortTitle}{Field Degrees for Exact CM Torsion}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Fix an imaginary quadratic order \(\mathcal O\) and a finite abelian
+group \(A\). We determine the degrees of number fields over which an
+elliptic curve with geometric endomorphism ring \(\mathcal O\) has full
+rational torsion \(A\). The degrees form the union of at most two
+divisibility progressions, according as the field contains or omits the
+CM field. Explicit local formulas for the generators include conductor
+primes and \(2\). We compute the full fixed subgroup of the pointwise
+stabilizer of a marking and use Kummer descent to realize it. Both
+progressions can be necessary.
+\end{abstract}
+
+\maketitle
+
+\section{The degree spectrum}
+
+Let \(\mathcal O\) be an imaginary quadratic order of discriminant
+\(\Delta\), fraction field \(k\), class number \(h\), and unit group of
+order \(w\). Write \(C_n=\Z/n\Z\). For
+\(A=C_m\oplus C_n\) with \(1\leq m\mid n\), let \(S_+(A)\) and
+\(S_-(A)\) be the sets of degrees \([K:\Q]\) of number fields \(K\)
+admitting an elliptic curve \(E/K\) with
+\[
+  \End(E_{\overline K})\simeq\mathcal O,\qquad E(K)_{\mathrm{tors}}\simeq A,
+\]
+where \(k\subseteq K\) for \(S_+\) and \(k\not\subseteq K\) for
+\(S_-\). If \(A\) needs more than two generators then both sets are
+empty, since \(E[n](\overline K)\simeq C_n^2\).
+
+Bourdon and Clark give the divisibility spectrum for
+\(C_m\oplus C_n\hookrightarrow E(K)\) when \(K\) contains \(k(j)\),
+and the least degree for that inclusion over \(\Q(j)\)
+\cite[Theorems~1.1, 1.3 and 1.4]{bc2}. They classify full torsion
+over \(k(j)\) in \cite[Sections~6.6 and 7.5]{bc1}.
+The odd-degree classification with variable CM order is
+\cite[Theorem~1.2]{bp}; see \cite{bcs} for the real-field setting.
+Bourdon, Ryalls and Watson minimize the degree of a prime-power
+point marking across a geometric isogeny class, allowing the
+CM order to vary \cite[Theorem~1.1]{brw}.
+We fix the order, retain both orientations and require equality
+\(E(K)_{\mathrm{tors}}\simeq C_m\oplus C_n\).
+For an inert prime \(p\), when \(k\subseteq K\) the
+\(\mathcal O\)-action on a rational point of order \(p\)
+forces all of \(E[p]\) to be rational. Thus cyclic \(C_p\)
+can occur as a marking in this orientation and cannot be the
+full torsion.
+
+At \(p\), write \(a=v_p(n)\), \(b=v_p(m)\), \(r=a-b\), with \(v_p(0)=\infty\).
+Put \(R=\mathcal O\otimes\Z_p\), with conjugation \(\tau\). For
+\(p\nmid\Delta\), \(R/pR\) is split \((\F_p\times\F_p)\) or inert
+\((\F_{p^2})\). For \(a>0\), \cref{tab:local,tab:two} give the
+factors \(L_\pm(p)\), with \(\bot\) denoting impossibility.
+A root test modulo \(p^0\) always passes.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Local ring & \(L_+(p)\) & \(L_-(p)\)\\
+\midrule
+Split
+& \(\begin{cases}
+ (p-1)p^{a-1}, & b=0,\ p\ne 2,\\
+ (p-1)^2p^{a+b-2}, & b\geq 1,\\
+ \bot,&\text{otherwise}
+ \end{cases}\)
+& \(\begin{cases}
+ (p-1)^2p^{2a-2},&b=0,\\
+ \bot,&b\geq 1
+ \end{cases}\)\\[8pt]
+Inert
+& \(\begin{cases}
+ (p^2-1)p^{2a-2},&a=b,\\
+ \bot,&a>b
+ \end{cases}\)
+& \(\begin{cases}
+ (p^2-1)p^{2a-2},&b=0,\\
+ \bot,&b\geq 1
+ \end{cases}\)\\[8pt]
+\(p\mid \Delta,\ p\) odd
+& \(\begin{cases}
+ (p-1)p^{a+b-1},&x^2\equiv\Delta\bmod p^r\text{ soluble},\\
+ \bot,&\text{otherwise}
+ \end{cases}\)
+& \(\begin{cases}
+ (p-1)p^{2a-\min(a,v_p(\Delta))-1},&b=0,\\
+ \bot,&b\geq 1
+ \end{cases}\)\\
+\bottomrule
+\end{tabular}
+\caption{Indices at primes dividing \(n\), except \(p=2\) with \(\Delta\) even.}
+\label{tab:local}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Containing \(k\) & \(L_+(2)\)\\
+\midrule
+\(x^2\equiv D\bmod 2^r\) soluble & \(2^{a+b-1}\)\\
+Otherwise & \(\bot\)\\[2pt]
+\midrule
+Omitting \(k\) & \(L_-(2)\)\\
+\midrule
+\(b=1\) & \(2^{2a-\min(a-1,d)-1}\)\\
+\(b=0,\ a=1\) & \(1\)\\
+\(b=0,\ a\geq 2,\ d\geq a\) & \(2^{a-1}\)\\
+\(b=0,\ a\geq 2,\ 3\leq d<a\) & \(2^{2a-d-1}\)\\
+\(b=0,\ a\geq 2,\ d=0,\ D\equiv 3\bmod 4\) & \(2^{2a-2}\)\\
+Otherwise & \(\bot\)\\
+\bottomrule
+\end{tabular}
+\caption{Indices at \(2\) for \(2\mid n\) and even \(\Delta\), with \(D=\Delta/4\) and \(d=v_2(D)\).}
+\label{tab:two}
+\end{table}
+
+If \(p\nmid n\), set \(L_+(p)=L_-(p)=1\), except that both factors
+are \(\bot\) when \(p=2\) and \(\mathcal O/2\mathcal O\not\simeq
+\F_4\). Define the unit factor
+\begin{equation}\label{eq:units}
+ u=\begin{cases}
+ w,&n=1,\\
+ 4,&\Delta=-4,\ A=C_2,\\
+ 2,&n=2\text{ in all other cases},\\
+ 3,&\Delta=-3,\ A=C_3,\\
+ 1,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{theorem}\label{thm:degree}
+For each sign, \(S_\pm(A)=\varnothing\) if any of its local factors
+is \(\bot\). In every other branch,
+\(S_\pm(A)=D_\pm\N_{>0}\), where
+\[
+ D_+=\frac{2hu}{w}\prod_pL_+(p),\quad
+ D_-=\frac{hu}{w}\prod_pL_-(p).
+\]
+The same formulas hold on specifying any one \(\mathcal O\)-CM
+\(j\)-invariant, with the field required to contain that value.
+\end{theorem}
+
+The least degree is the least viable generator. When both
+branches occur, one progression contains the other exactly when
+its generator divides the other's.
+For \((\Delta,A)=(-99,C_{27})\), the reduced primitive forms satisfy
+\[
+ 1\le A_0\le5,\quad
+ B_0\equiv1\bmod2,\quad
+ |B_0|\le A_0\le C_0=\frac{B_0^2+99}{4A_0}.
+\]
+The reduced boundary convention and primitivity give
+\((1,1,25),(5,1,5)\), hence \(h=2\) \cite{cox}. Also \(w=2\),
+\(2\) is inert, and
+\[
+\begin{aligned}
+ v_3(-99)=2,\quad 6^2\equiv-99\bmod27
+   &\ \Longrightarrow\ (L_+(3),L_-(3))=(18,54),\\
+ (h,w,u)=(2,2,1)&\ \Longrightarrow\ (D_+,D_-)=(36,54).
+\end{aligned}
+\]
+Neither generator divides the other (\cref{fig:progressions}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.66cm,y=.52cm,>=Stealth,font=\small]
+ \fill[black!14] (1,3) rectangle (5.3,5.3);
+ \fill[black!23] (2,2) rectangle (5.3,5.3);
+ \fill[black!45] (2,3) rectangle (5.3,5.3);
+ \draw[black!55,densely dashed] (1,5.3)--(1,3)--(5.3,3);
+ \draw[semithick] (2,5.3)--(2,2)--(5.3,2);
+ \draw[->] (-.25,0)--(5.62,0) node[right] {\(v_2([K:\Q])\)};
+ \draw[->] (0,-.25)--(0,5.64) node[above] {\(v_3([K:\Q])\)};
+ \foreach \i in {1,2,3,4,5} {
+   \node[below] at (\i,0) {\(\i\)};
+   \node[left] at (0,\i) {\(\i\)};
+   \foreach \j in {1,2,3,4,5} \fill[black!70] (\i,\j) circle[radius=1.05pt];
+ }
+ \draw[fill=white] (1,3) circle[radius=2.05pt];
+ \fill (2,2) circle[radius=2.05pt];
+ \node[below left,inner sep=2pt] at (1,3) {\(54\)};
+ \node[below left,inner sep=2pt] at (2,2) {\(36\)};
+ \draw[semithick] (6,4.5)--(6.56,4.5) node[right] {\(k\subseteq K\)};
+ \draw[black!55,densely dashed] (6,3.5)--(6.56,3.5)
+   node[right] {\(k\not\subseteq K\)};
+ \fill[black!45] (6,2.28) rectangle (6.56,2.72);
+ \node[right] at (6.56,2.5) {Both orientations};
+\end{tikzpicture}
+\caption{Degree divisibility for \(C_{27}\) and \(\Delta=-99\).
+The minimal degrees \(36\) and \(54\) give incomparable northeast
+regions. The overlap begins at \(\operatorname{lcm}(36,54)=108\).
+Valuations at other primes are unrestricted.}
+\label{fig:progressions}
+\end{figure}
+
+For \(d=v_p(D_0)\), use \(D_0=\Delta\) at odd \(p\) and
+\(D_0=\Delta/4\) at non\'etale \(2\). If \(r\le d\), take \(x=0\).
+If \(r>d\), valuation gives
+\[
+ x^2\equiv D_0\bmod p^r
+ \ \Longleftrightarrow\
+ \left\{\,\begin{array}{l}
+  d\ \text{even},\quad x=p^{d/2}z,\\
+  z^2\equiv D_0/p^d\bmod p^{\,r-d}.
+ \end{array}\right.
+\]
+At odd \(p\), a unit root modulo \(p\) lifts by Hensel's lemma.
+At \(2\) the condition is \(D_0/2^d\equiv1\bmod 2^{\min(3,r-d)}\).
+Indeed the unit squares modulo \(2,4,8\) are \(1\), and for odd \(z\)
+\((z+2^{j-1})^2-z^2\equiv 2^j\bmod 2^{j+1}\) when \(j\ge3\).
+
+\section{Twisting and exact realization}
+
+Fix an elliptic curve \(E_0/F_0\) over a number field and \(12\mid M\).
+Take \(L/F_0\) finite Galois containing the \(M\)-division and
+automorphism fields. For the action \((u,g)x=u(gx)\), put
+\[
+ \begin{gathered}
+ G=\operatorname{Gal}(L/F_0),\qquad W=E_0[M](\overline F_0),
+ \qquad U=\Aut(E_{0,\overline F_0}),\\
+ \Gamma=U\rtimes G,\qquad \pi:\Gamma\to G,\qquad
+ T\le W,\qquad \Sigma=\{(u,g)\in\Gamma:(u,g)|_T=1\},\\
+ H=\pi(\Sigma),\qquad B=U\cap\Sigma,\qquad K_T=L^H .
+ \end{gathered}
+\]
+
+\begin{lemma}\label{lem:twist}
+A twist over \(K_T\) realizes \(\Sigma\) as its twisted image in \(\Gamma\).
+\end{lemma}
+\begin{proof}
+Invariant differentials identify \(U\simeq\mu_w\) as a Galois
+module \cite{silverman}. Put \(b_0=|B|\), \(e=w/b_0\). For \(g\in H\),
+the fiber of \(\Sigma\to H\) defines a coset \(c(g)\in U/B\).
+Group multiplication gives \(c(gh)=c(g)\,g(c(h))\).
+Inflate \(c\) to \(G_{K_T}\). Under \(U\to\mu_e,\ u\mapsto u^{b_0}\),
+Kummer theory gives the surjection \cite{serre}
+\[
+ H^1(K_T,U)\longrightarrow H^1(K_T,\mu_e),\qquad
+ K_T^\times/K_T^{\times w}\twoheadrightarrow K_T^\times/K_T^{\times e}.
+\]
+Choose \(q\in K_T^\times\) over \([c]\). An adjustment by a
+coboundary in \(U\) lifting one in \(\mu_e\) makes the cocycle
+\(\kappa\) of \(q\) satisfy \(\kappa\bmod B=c\). Its graph lies in \(\Sigma\).
+
+Take \(v\) unramified in \(L\), with \(v(q)=0\), and \(v(t)=1\).
+Replace \(q\) by \(qt^e\) and repeat the coboundary adjustment.
+On \(G_L\) the adjustment is trivial, and \(\mu_w\subseteq L\).
+For \(\alpha^w=qt^e\), the restriction of \(\kappa\) is the
+homomorphism \(\sigma\mapsto\sigma(\alpha)/\alpha\) into \(B\).
+At the extended valuation,
+\[
+ v_L(\alpha)=1/b_0,\qquad
+ b_0\le \mathrm{e}(L(\alpha)/L)
+ \le [L(\alpha):L]=|\kappa(G_L)|\le b_0.
+\]
+The first inequality follows from the denominator of the valuation.
+The graph therefore has kernel \(B\) over its projection \(H\).
+Its size is \(|B||H|=|\Sigma|\), so equality holds. Galois
+descent gives the twist \cite{silverman}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=small]
+1\arrow[r]&B\arrow[r,hook]\arrow[d,hook]&\Sigma\arrow[r]\arrow[d,hook]&H\arrow[r]\arrow[d,hook]&1\\
+1\arrow[r]&U\arrow[r,hook]&U\rtimes G\arrow[r,"\pi"]&G\arrow[r]&1
+\end{tikzcd}
+\caption{The stabilizer over the marking field \(L^H\). The quotient
+cocycle specifies the fibers above \(H\). The valuation twist realizes
+the kernel \(B\).}
+\label{fig:stabilizer}
+\end{figure}
+
+For a twist over \(K\supseteq F_0\) rationalizing \(T\), its
+twisted image \(S\) satisfies
+\[
+ S\subseteq\Sigma
+ \ \Longrightarrow\
+ \pi(S)=\operatorname{Gal}(L/L\cap K)\le H,\quad
+ K_T\subseteq K,\quad T\subseteq W^\Sigma\subseteq W^S=E(K)[M].
+\]
+Here the last identity uses the chosen identification with \(W\).
+Exact torsion \(T\) forces \(W^\Sigma=T\).
+
+For a realizing curve over \(K_T\) and \(q\ge1\), choose \(M\)
+divisible by all possible torsion orders in degree \(q[K_T:\Q]\)
+\cite{merel}. Take \(L'/K_T\) finite Galois containing \(E[M]\) and
+\(k\), and \(v(t)=1\) at a prime unramified in \(L'\). Then \(X^q-t\)
+is Eisenstein over both fields. For \(K'=K_T(t^{1/q})\),
+\[
+ [K':K_T]=[L'K':L']=q
+ \ \Longrightarrow\
+ \operatorname{Gal}(L'K'/K')\xrightarrow{\sim}
+ \operatorname{Gal}(L'/K_T),\qquad L'\cap K'=K_T.
+\]
+Consequently \(E(K')_{\rm tors}=T\), and \(k\subseteq K'\) holds
+exactly when \(k\subseteq K_T\).
+
+\section{The two CM stabilizers}
+
+All singular moduli of \(\mathcal O\) are conjugate over \(\Q\)
+\cite{cox,bc1}. Conjugating a realization preserves degree and
+the inclusion of the quadratic field \(k\). Use the principal
+\(j_0=j(\C/\mathcal O)\) and
+\[
+ \begin{gathered}
+  F=\Q(j_0)\subseteq\R,\qquad [F:\Q]=h,\qquad [Fk:F]=2,\\
+  V=k/\mathcal O,\qquad \mathcal O/M\mathcal O\xrightarrow{\ x\mapsto x/M\ }V[M].
+ \end{gathered}
+\]
+Let \(C=\widehat{\mathcal O}^{\times}=\prod_p R^\times\).
+Stevenhagen's reduced CM reciprocity \cite{stevenhagen,bc1}
+and multiplication by global units give the full scalar image
+\(C_M=(\mathcal O/M\mathcal O)^\times\) over \(Fk\).
+Complex conjugation over \(F\) lifts on \(\C/\mathcal O\)
+to \(z\mapsto u\bar z\) with \(u\in\mathcal O^\times\). The
+enlarged image over \(F\) is thus \(C_M\rtimes\langle\tau\rangle\),
+with the orientation recorded on \(Fk\) at every level.
+
+Put \(I=\operatorname{Ann}_{\mathcal O}(T)\),
+\(C_T=\{u\in C:u|_T=1\}\), and
+\[
+ J_2=\bigcap_{\mathcal O/\mathfrak m=\F_2}\mathfrak m,\qquad
+ V[P]=\{x\in V:Px=0\}.
+\]
+The empty intersection is \(\mathcal O\).
+
+\begin{lemma}\label{lem:saturation}
+One has \([C:C_T]=|(\mathcal O/I)^\times|\), interpreted as \(1\)
+if \(I=\mathcal O\), and \(V^{C_T}=V[I\cap J_2]\).
+If \(\gamma=u\tau\) fixes \(T\), the joint fixed group is
+\(V[I\cap J_2]^\gamma\), independent of \(\gamma\).
+\end{lemma}
+\begin{proof}
+Factoring the completed order into local factors \(R_0\), write
+\(I_0=IR_0\), with residue field \(\kappa_0\) and maximal ideal
+\(\mathfrak m_0\). Reduction \(R_0^\times\to(R_0/I_0)^\times\)
+is onto, since a lift of a unit modulo proper \(I_0\) avoids
+\(\mathfrak m_0\). Its kernel fixes \(T\) in this factor.
+The ideal of its differences from \(1\) is
+\[
+ \begin{cases}
+  I_0,& I_0\ne R_0\quad(1+I_0\subset R_0^\times),\\
+  R_0,& I_0=R_0,\ |\kappa_0|>2\quad
+     (\exists u:\bar u\ne0,1),\\
+  \mathfrak m_0,& I_0=R_0,\ |\kappa_0|=2\quad
+     (R_0^\times=1+\mathfrak m_0).
+ \end{cases}
+\]
+The kernels give the index, and the product of difference ideals
+is \((I\cap J_2)\widehat{\mathcal O}\). Also
+\(\gamma_1\gamma_2^{-1}\in C_T\) for fixing reversals, so they
+agree on \(V^{C_T}\).
+\end{proof}
+
+A marking is retained in the \(+\) branch if \(T=V[I\cap J_2]\).
+In the \(-\) branch it requires a fixing reversal \(\gamma\)
+and \(T=V[I\cap J_2]^\gamma\). Use \(F_0=Fk\) or \(F\),
+respectively, and \(L\supseteq Fk\). Let \(C_{T,M}\) denote the
+image of \(C_T\) in \(C_M\). The second stabilizer is
+\(C_{T,M}\sqcup C_{T,M}\gamma\) if a reversal exists. Otherwise
+the marking field contains \(k\). Thus in both viable cases
+the enlarged stabilizer has index \([C:C_T]\). From
+\cref{fig:stabilizer}, with \(u_T=|\mathcal O^\times\cap C_T|\),
+\begin{equation}\label{eq:indices}
+ [C:C_T]=[\Gamma:\Sigma]=[G:H]\frac{w}{u_T},
+ \qquad
+ \delta_\pm(T)=[K_T:\Q]=
+ \begin{cases}
+ 2h\frac{u_T}{w}[C:C_T],&+,\\
+ h\frac{u_T}{w}[C:C_T],&-.
+ \end{cases}
+\end{equation}
+
+For \(12n\mid M\), the indices depend only on \(T\le V[n]\), and
+\(I\cap J_2\supseteq\operatorname{lcm}(2,n)\mathcal O\) puts
+all saturation in \(V[M]\). Enlarge \(M\) to bound torsion in
+\(\delta_\pm(T)\). \Cref{lem:twist} and degree enlargement give
+\[
+ T\ \text{retained}\quad\Longrightarrow\quad
+ \{\text{degrees realizing this marking}\}
+ =\delta_\pm(T)\N_{>0}
+\]
+in the indicated orientation. Necessity follows from
+\(T=W^\Sigma\) and \(K_T\subseteq K\).
+
+For \(2\nmid n\) the scalar and reversing fixed subgroups at
+\(2\) are respectively
+\[
+\begin{array}{c|cc}
+ \mathcal O/2\mathcal O & + & - \\ \hline
+ \F_4 & 0 & 0\\
+ \F_2[\epsilon]/(\epsilon^2) & (\epsilon) & (\epsilon)\\
+ \F_2\times\F_2 & \F_2^2 & \{(x,x):x\in\F_2\}.
+\end{array}
+\]
+The middle row is the annihilator of \((\epsilon)\), preserved
+by every reversal. In the last row the reversal swaps the factors,
+and both unit groups at level \(2\) are trivial.
+
+\section{Local scalar stabilizers}
+
+Let \(p\mid n\), \(R_a=R/p^a R\) and \(T_p\le R_a\) have type
+\(C_{p^b}\oplus C_{p^a}\). The case \(a=b\) gives \(T_p=R_a\).
+Otherwise choose \(t\) of order \(p^a\), hence primitive in \(R_a\).
+Then
+\begin{equation}\label{eq:mark}
+  T_p[p^b]=p^{a-b}R_a\quad (|T_p[p^b]|=p^{2b}),\qquad
+  T_p=\Z_p t+p^{a-b}R_a .
+\end{equation}
+The second equality follows since the class of \(t\) generates
+\(T_p/T_p[p^b]\), of order \(p^{a-b}\).
+Thus \(RT_p\subseteq T_p\) exactly when the line of \(t\) modulo
+\(p^r\) is \(R\)-stable.
+
+Scalar fixed subgroups are \(R\)-stable. For the converse use
+\(V_p=(R\otimes\Q_p)/R\) with \(R_a\simeq V_p[p^a]\) by division
+by \(p^a\). For an integral basis \(1,\omega\), put
+\(\xi=\omega-\bar\omega\). The trace (the product trace when split)
+gives a perfect pairing \(R\times V_p\to\Q_p/\Z_p\), because
+\[
+ \langle x,y\rangle=\operatorname{Tr}(xy/\xi)\bmod\Z_p,\qquad
+ \det\begin{pmatrix}0&1\\1&\operatorname{Tr}(\omega)\end{pmatrix}=-1.
+\]
+If \(RT_p\subseteq T_p\), then for \(x\in R\),
+\[
+ x\in T_p^\perp
+ \ \Longleftrightarrow\
+ \forall\, t\in T_p,\ y\in R,\quad \langle x,yt\rangle=0
+ \ \Longleftrightarrow\
+ xT_p=0.
+\]
+Likewise \(\langle I_p,v\rangle=0\) if and only if
+\(\langle x,av\rangle=0\) for all \(a\in I_p,\ x\in R\), since
+\(I_p=\operatorname{Ann}_R(T_p)\) is an ideal. Double annihilation gives
+\[
+   T_p=I_p^\perp=V_p[I_p],\qquad [R:I_p]=|T_p|=p^{a+b}.
+\]
+For a finite local \(R/I_p\) with residue field of size \(q_0\),
+the nonunits are the kernel of residue reduction. Thus
+\begin{equation}\label{eq:unit-count}
+  |(R/I_p)^\times|=|R/I_p|(1-q_0^{-1}).
+\end{equation}
+
+\subsection{The split and inert cases}
+
+For \(R=\Z_p^2\), projecting a primitive stable line onto a unit
+coordinate fixes its generator. Thus the other coordinate is zero.
+Up to exchanging factors,
+\[
+  R/I_p\simeq \Z/p^a\oplus\Z/p^b,\qquad
+  |(R/I_p)^\times|=\varphi(p^a)\varphi(p^b),\quad \varphi(1)=1.
+\]
+If \(b=0,p=2\), the inactive factor supplies another \(C_2\) by
+\cref{lem:saturation}. At an inert prime, \(r>0\) would yield a
+line invariant under \(\F_{p^2}\) on reduction modulo \(p\).
+Hence \(a=b\), \(I_p=p^aR\), \(q_0=p^2\), and \cref{eq:unit-count}
+gives \((p^2-1)p^{2a-2}\).
+
+\subsection{Non\'etale primes}
+
+Use \(R=\Z_p[\omega]\), \(\omega^2=D_0\), \(\tau(\omega)=-\omega\),
+where \(D_0=\Delta\) at odd \(p\) and \(\Delta/4\) at \(2\).
+The residue field is \(\F_p\). For \(r>0\), a stable primitive
+line modulo \(p^r\) has unit \(\omega\)-coordinate, since a
+nonzero constant modulo \(p\) maps to a nonzero multiple of
+\(\omega\) under multiplication by \(\omega\). Normalize to
+\(t=z+\omega\). Then
+\[
+ \omega t=zt+(D_0-z^2),\quad
+ RT_p\subseteq T_p\ \Longleftrightarrow\ p^r\mid z^2-D_0.
+\]
+In the stable case and at \(r=0\), \cref{eq:unit-count} with
+\(q_0=p\) gives \((p-1)p^{a+b-1}\). At \(p=2\), the proper
+\(I_p\) is already inside the maximal ideal, so \(J_2\) leaves
+the active group unchanged.
+
+For any primitive \(t=z+\omega\) put
+\(s=\min(a,v_p(z^2-D_0))\) and \(j=\max(b,a-s)\).
+Using \(t,1\) for the marking and \(1,\omega-z\) for multipliers,
+\[
+\begin{aligned}
+ (\alpha+\beta(\omega-z))t&=\alpha t+\beta(D_0-z^2),\\
+ (\alpha+\beta(\omega-z))T_p=0
+ &\ \Longleftrightarrow\relax
+ p^a\mid\alpha,\quad p^{a-s}\mid\beta,\quad p^b\mid\beta,\\
+ I_p&=\Z_p p^a+\Z_p p^j(\omega-z),\\
+ |R/I_p|&=p^{a+j},\qquad |(R/I_p)^\times|=(p-1)p^{a+j-1}.
+\end{aligned}
+\]
+The divisibility by \(p^b\) comes from annihilating \(p^{a-b}R_a\).
+Since \(p^a\in I_p\), \(V_p[I_p]\) lies in \(R_a\) under the
+identification above. There
+\[
+ (\omega-z)(xt+y)=yt+x(D_0-z^2)-2zy,
+\]
+and \(a-j\le s\). Taking the two coefficients modulo \(p^{a-j}\)
+gives
+\begin{equation}\label{eq:ann}
+ V_p[I_p]=\{xt+y:p^{a-j}\mid y\}\quad\text{in }R_a.
+\end{equation}
+
+\section{Reversing stabilizers}
+
+For \(a\ge1\), the scalar \(1+p^a\in R^\times\) fixes each mark
+of exponent \(p^a\). Its fixed subgroup on \(V_p\) is exactly
+\(V_p[p^a]\), since its difference from the identity is \(p^a\).
+Thus all remaining fixed-point tests take place in \(R_a=R/p^aR\).
+If two reversals fix the mark pointwise, their quotient is a scalar
+in \(C_T\). On the scalar-fixed subgroup it suffices to test one
+reversal.
+
+If \(b\ge1\), the restriction to \(p^{a-b}R_a\) gives
+\[
+ u\tau|_{p^{a-b}R_a}=1
+ \ \Longleftrightarrow\
+ u\equiv1\bmod p^bR,\quad \tau\equiv1\bmod p^bR.
+\]
+Use \(p^{a-b}\) first to obtain the condition on \(u\).
+In a basis \(1,\omega\), the coefficient of \(\omega\) in
+\(\bar\omega-\omega\) is \(-2\). At an \'etale prime
+\(\bar\omega-\omega\) is a unit by the discriminant criterion.
+Therefore \(b=0\) at odd or \'etale primes, and \(b\le1\)
+at non\'etale \(2\), where \(\tau(\omega)=-\omega\).
+
+For a cyclic marking at a split prime, \(u\tau(t)=t\) forces the
+two coordinates of \(t\) to have the same valuation truncated at
+\(a\). Primitivity makes both coordinates units. At an inert
+prime primitivity gives a unit directly. For any unit \(t\), write
+\(m_t\) for multiplication by \(t\). Then \(I_p=p^a R\) and
+\[
+ u=t/\tau(t),\qquad u\tau=m_t\tau m_t^{-1},\qquad
+ (R_a)^{u\tau}=t(R_a)^\tau.
+\]
+At each \'etale prime \((R_a)^\tau=\Z_p\cdot1\) because
+\(\bar\omega-\omega\) is a unit. This gives exact cyclic torsion
+and the full local unit count of \(R_a\).
+
+\subsection{Odd non\'etale primes}
+
+Here \(b=0\), and a unit \(t\) gives the cyclic mark since
+\(\bar\omega-\omega=-2\omega\) and \(\{1,\omega\}\) is a basis.
+Its index is \((p-1)p^{2a-1}\).
+A primitive nonunit has unit \(\omega\)-coordinate. Scale to
+\(t=z+\omega\), with \(p\mid z\), and write \(u=u_0+u_1\omega\).
+Comparing coefficients of \(u(z-\omega)=t\) gives
+\begin{equation}\label{eq:correction}
+ u_0=z u_1-1,\qquad (z^2-D_0)u_1\equiv 2z\bmod p^a .
+\end{equation}
+Every such \(u=-1+u_1t\) is a unit. The action on \(t,1\) is
+\(t\mapsto t,\ 1\mapsto u_1t-1\), hence
+\begin{equation}\label{eq:fixed}
+ (u\tau)(xt+y)=xt+y\ \Longleftrightarrow\
+ u_1y=0,\quad 2y=0\quad\text{in }\Z/p^a .
+\end{equation}
+
+Let \(\lambda=v_p(z)>0\), \(d=v_p(D_0)>0\). For any \(\ell\ge1\),
+the nonarchimedean valuation law gives
+\[
+ \min(\ell,v_p(z^2-D_0))\le\lambda
+ \ \Longleftrightarrow\
+ \lambda\ge\min(\ell,d).
+\]
+Indeed, if \(\lambda<\min(\ell,d)\), both \(2\lambda,d>\lambda\).
+If \(\lambda\ge\min(\ell,d)\), then \(2\lambda>d\) for \(d<\ell\),
+and both \(2\lambda,d\ge\ell\) for \(d\ge\ell\).
+In the latter two cases the truncated valuation is
+\(\min(\ell,d)\). Consequently \cref{eq:correction} is soluble
+exactly for \(\lambda\ge\min(a,d)\), and \(s=\min(a,d)\).
+Equation \eqref{eq:fixed} forces \(y=0\). Taking \(z=0,u=-1\)
+attains the index \((p-1)p^{2a-s-1}\), a divisor of the unit-line index.
+
+\subsection{Non\'etale 2}
+
+Write \(D=D_0\), \(d=v_2(D)\). For \(b=a=1\), \(\tau=1\) on
+\(R_1\) and \(|R_1^\times|=2\). For unit \(t\),
+\[
+  u=t/\tau(t)\equiv1\bmod2,\qquad
+  t(R_a)^\tau=\Z_2t+2^{a-1}R_a ,
+\]
+since \(\tau(x+y\omega)=x-y\omega\). Thus a unit mark is exact
+for \(b=1\) and has index \(2^{2a-1}\). It supplies excess torsion
+for \(b=0\).
+
+For primitive nonunit \(t=z+\omega\), \(z\equiv D\bmod2\).
+Use \cref{eq:correction,eq:fixed}. If \(a\ge2,b=1\),
+\[
+ u\equiv1\bmod2R
+ \ \Longleftrightarrow\ u_1=2v,\qquad
+ (z^2-D)v\equiv z\bmod 2^{a-1}.
+\]
+For \(d=0\) the odd right side and even coefficient preclude a
+solution. For \(d>0\), the valuation test above at \(\ell=a-1\)
+gives solvability exactly when \(v_2(z)\ge\min(a-1,d)\). Therefore
+\[
+  j=a-\min(a-1,d)\ge1,\qquad
+  V_2[I_2]^{u\tau}
+  =\{xt+y:2^{a-j}\mid y,\ 2^{a-1}\mid y\}=T_2.
+\]
+The index \(2^{2a-\min(a-1,d)-1}\) is attained by \(z=0\) for
+\(d>0\) and by a unit line for \(d=0\).
+\Cref{fig:lattice} gives an example of the intersection.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.44cm,y=.44cm,font=\small]
+\draw[->,black!60] (-.3,0)--(8.1,0) node[right] {\(x\)};
+\draw[->,black!60] (0,-.28)--(0,8.05) node[above] {\(y\)};
+\foreach \x in {0,...,7} {
+  \foreach \y in {0,...,7} \fill[black!35] (\x,\y) circle[radius=1pt];
+  \foreach \y in {2,6} \draw[fill=white] (\x,\y) circle[radius=2pt];
+  \foreach \y in {0,4} \fill (\x,\y) circle[radius=2pt];
+}
+\foreach \y in {0,2,4,6} \node[left] at (-.12,\y) {\(\y\)};
+\node[anchor=west] at (9.5,6.15) {\(\circ\ \ 2\mid y,\ 4\nmid y\)};
+\node[anchor=west] at (9.5,4.05) {\(\bullet\ \ 4\mid y\)};
+\node[anchor=west] at (9.5,1.85) {\(\{\bullet,\circ\}\quad V_2[I_2]\)};
+\end{tikzpicture}
+\caption{Coordinates \(xt+y\) modulo \(8\) for \(D=-2,\ b=1,\ t=\omega\).
+The scalar condition keeps four rows. The reversal \(-\tau\) fixes
+two rows, giving the exact group \(C_2\oplus C_8\).}
+\label{fig:lattice}
+\end{figure}
+
+For \(b=0\) the scalar condition is \(2^s\mid y\).
+Combining with \cref{eq:fixed} gives exactness if and only if
+\(s=a\) or \(u_1\) is odd. For \(s=a\), \cref{eq:correction}
+requires \(2z\equiv0\bmod 2^a\). At \(a=1\), take \(z\equiv
+D\bmod2\). At \(a\ge2\), \(2^{a-1}\mid z\) implies \(2^a\mid z^2\),
+hence \(d\ge a\). Conversely \(z=0\) works for \(d\ge a\).
+The resulting index is \(2^{a-1}\).
+
+For \(s<a\), cancellation of \(2^s\) in \cref{eq:correction}
+shows that an odd \(u_1\) exists exactly when
+\(v_2(z^2-D)=v_2(2z)=s<a\). The equality is evaluated by
+\[
+\begin{array}{c|l}
+ \lambda=v_2(z) &\text{condition for equality}\\ \hline
+ 0 & s=1,\ D\equiv3\bmod4\quad (z^2\equiv1\bmod4)\\
+ 1 & s=2,\ d>2\quad (z^2\equiv4\bmod8)\\
+ 2\le\lambda<\infty & s=d=\lambda+1\quad (2\lambda>\lambda+1).
+\end{array}
+\]
+For \(3\le d<a\), \(z=2^{d-1}\) gives the largest \(s=d\).
+For \(d=1,2<a\) there is no solution.
+As the index is \(2^{2a-s-1}\), maximization of \(s\) gives
+the minimum and proves divisibility of the other indices.
+\Cref{fig:valuations} shows the equality test at \(D=-8\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.58\linewidth}
+\centering
+\begin{tikzpicture}[x=.72cm,y=.41cm,font=\small]
+\draw[->,black!65] (.65,.65)--(5.5,.65) node[right] {\(\lambda\)};
+\draw[->,black!65] (.65,.65)--(.65,6.65) node[above] {valuation};
+\foreach \x in {1,...,5} \node[below] at (\x,.65) {\(\x\)};
+\foreach \y in {2,...,6} {
+ \draw[black!15] (.65,\y)--(5.1,\y);
+ \node[left] at (.65,\y) {\(\y\)};
+}
+\draw[black!40,densely dashed] (1,2)--(5,6);
+\draw[black,line width=.65pt] (1,2)--(2,3)--(5,3);
+\foreach \x in {3,4,5} {
+ \fill[black!40] (\x,{\x+1}) circle[radius=1.6pt];
+ \fill (\x,3) circle[radius=1.6pt];
+}
+\foreach \x in {1,2} \draw[fill=white] (\x,{\x+1}) circle[radius=2.7pt];
+\node[anchor=west,text=black!65] at (5.35,5.65) {\(v_2(2z)=\lambda+1\)};
+\node[anchor=west] at (5.35,3) {\(v_2(z^2+8)=\min(2\lambda,3)\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.40\linewidth}
+\setlength{\captionindent}{0pt}
+\raggedright
+\caption{Odd reversing coefficients at \(D=-8,\ a=6\).
+Open markers are the two equal valuations. The larger value \(s=3\)
+gives the minimum cyclic index \(2^{2a-s-1}=256\).}
+\label{fig:valuations}
+\end{minipage}
+\end{figure}
+
+\section{Global unit factors}
+
+For a marking \(T\), a unit \(v\ne1\) can fix \(T\) only when
+\(T\subseteq V[(v-1)\mathcal O]\), a group of size
+\(|\operatorname{Nm}(v-1)|=2-v-\bar v\). The possible norms are
+\[
+\begin{array}{c|rrrr}
+ \operatorname{ord}(v) & 2 & 3 & 4 & 6\\ \hline
+ |\operatorname{Nm}(v-1)| &4&3&2&1 .
+\end{array}
+\]
+All units fix the trivial mark, and \(-1\) fixes exactly levels
+\(n\le2\). The exceptions to \(\{1,-1\}\) occur at \(\Delta=-4,-3\).
+For \(\Delta=-4,A=C_2\), either orientation forces the nonunit line,
+killed by \(i-1\) since \(2=i(i-1)^2\). For \(\Delta=-3,A=C_3\),
+\((\zeta_3-1)^2=-3\zeta_3\) identifies the kernel as the nonunit
+line at \(3\). The containing branch uses this stable line.
+In the omitting branch the pairs of unit factor and local index
+at \(3\) are \((3,2)\) and \((1,6)\), with product \(6\) in both cases.
+This gives \cref{eq:units} after adjustment of the scalar index.
+
+Finally, \(V[n]=\bigoplus_{p\mid n}V_p[p^a]\) and
+\(C=\prod_pR^\times\), so the local retained marks and correcting
+units assemble independently. Each viable branch has
+\[
+ \min_T u_T[C:C_T]=u\prod_pL_\pm(p),\qquad
+ u\prod_pL_\pm(p)\mid u_T[C:C_T]\quad\text{for every retained }T .
+\]
+The minimum uses the local choices above. Divisibility follows
+from the local index divisibilities and the exceptional products.
+Apply \cref{eq:indices} and degree enlargement to obtain
+\cref{thm:degree}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bc1}
+A.~Bourdon and P.~L.~Clark,
+\emph{Torsion points and Galois representations on CM elliptic curves},
+Pacific J. Math. \textbf{305} (2020), no.~1, 43--88,
+\href{https://doi.org/10.2140/pjm.2020.305.43}{doi:10.2140/pjm.2020.305.43}.
+
+\bibitem{bc2}
+A.~Bourdon and P.~L.~Clark,
+\emph{Torsion points and isogenies on CM elliptic curves},
+J. Lond. Math. Soc. (2) \textbf{102} (2020), no.~2, 580--622,
+\href{https://doi.org/10.1112/jlms.12329}{doi:10.1112/jlms.12329}.
+
+\bibitem{bcs}
+A.~Bourdon, P.~L.~Clark and J.~Stankewicz,
+\emph{Torsion points on CM elliptic curves over real number fields},
+Trans. Amer. Math. Soc. \textbf{369} (2017), no.~12, 8457--8496,
+\href{https://doi.org/10.1090/tran/6905}{doi:10.1090/tran/6905}.
+
+\bibitem{bp}
+A.~Bourdon and P.~Pollack, \emph{Torsion subgroups of CM elliptic
+curves over odd degree number fields}, Int. Math. Res. Not. IMRN
+(2017), no.~16, 4923--4961.
+
+\bibitem{brw}
+A.~Bourdon, N.~Ryalls and L.~D.~Watson,
+\emph{Minimal torsion curves in geometric isogeny classes},
+arXiv:2407.14322v2, 2025.
+\href{https://arxiv.org/abs/2407.14322v2}{Preprint}.
+
+\bibitem{cox}
+D.~A.~Cox,
+\emph{Primes of the Form \(x^2+ny^2\): Fermat, Class Field Theory,
+and Complex Multiplication}, 2nd ed., Wiley, Hoboken, NJ, 2013.
+
+\bibitem{merel}
+L.~Merel,
+\emph{Bornes pour la torsion des courbes elliptiques sur les corps de nombres},
+Invent. Math. \textbf{124} (1996), 437--449,
+\href{https://doi.org/10.1007/s002220050059}{doi:10.1007/s002220050059}.
+
+\bibitem{serre}
+J.-P.~Serre, \emph{Galois Cohomology}, Springer, Berlin, 1997.
+
+\bibitem{silverman}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed.,
+Graduate Texts in Mathematics, vol.~106, Springer, Dordrecht, 2009.
+
+\bibitem{stevenhagen}
+P.~Stevenhagen, \emph{Hilbert's 12th problem, complex multiplication and
+Shimura reciprocity}, in Class Field Theory: Its Centenary and Prospect,
+Adv. Stud. Pure Math., vol.~30, Math. Soc. Japan, Tokyo, 2001, 161--176.
+\end{thebibliography}
+\end{document}

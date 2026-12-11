@@ -1,0 +1,604 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Reconstructing Spectra from Powers}
+\newcommand{\PaperShortTitle}{Reconstructing Spectra from Powers}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(\tau\) be the minimum number of primes meeting the prime
+divisors of each observed power degree. The first collision of
+multisets in \(\C^\times\) has size \(2^{\tau-1}\), and every
+minimal collision is a parity trade on a cube of prime coordinates.
+The proof bounds signed marginal supports on finite products.
+For elliptic curves, isogeny descent from degrees of gcd one has
+one exception. Over \(\F_q\) with \(q=3^{2h+1}\), curves with opposite traces
+of square \(3q\) become isogenous exactly in degrees divisible
+by two or three.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Write \(A^{[m]}=\{a^m:a\in A\}\) with multiplicities. In
+\cref{fig:first}, a square and a cube collapse different edges
+of the same four-point set. For finite nonempty
+\(\mathcal M\subseteq\Z_{\ge2}\), put
+\[
+ \tau(\mathcal M)=
+ \min\{|J|: J\text{ consists of primes and }
+              \forall m\in\mathcal M\ \exists p\in J\ (p\mid m)\}.
+\]
+This number controls the first collision across all observed powers.
+
+Fixed marginals give integer fibers in the sense of \cite{DS}.
+For a common alphabet of size \(q\), zero marginals through size \(k\)
+put a function in the sum of Hamming eigenspaces with indices
+\(k+1,\ldots,n\). For \(q\ge4\), the minimum total support in this sum
+follows from \cite[Theorem~3]{VV}. For binary alphabets its minimum
+and equality case follow from \cite[Theorems~1 and~2]{Valyuzhenich}.
+We bound each sign on arbitrary finite alphabets and use equality
+to recover all minimal power collisions. Tate's theorem gives the isogeny
+application \cite{Tate}. The characteristic-three counts are
+classical \cite{Waterhouse,Morain,Orlov}. We classify when the
+associated quadratic spectra can collide in degrees of gcd one.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex]
+ \node (a) at (0,0) {\(1\ (+)\)};
+ \node (b) at (2.2,0) {\(-1\ (-)\)};
+ \node (c) at (0,-1.5) {\(\omega\ (-)\)};
+ \node (d) at (2.2,-1.5) {\(-\omega\ (+)\)};
+ \draw (a)--node[above,sloped]{\(\scriptstyle(\cdot)^2\)}(b);
+ \draw (c)--node[below,sloped]{\(\scriptstyle(\cdot)^2\)}(d);
+ \draw[loosely dashed] (a)--node[left]{\(\scriptstyle(\cdot)^3\)}(c);
+ \draw[loosely dashed] (b)--node[right]{\(\scriptstyle(\cdot)^3\)}(d);
+ \node[align=left,anchor=west] at (3.7,-.75)
+ {\(\{1,-\omega\}^{[2]}=\{-1,\omega\}^{[2]}=\{1,\omega^2\}\)\\[4pt]
+  \(\{1,-\omega\}^{[3]}=\{-1,\omega\}^{[3]}=\{1,-1\}\)};
+\end{tikzpicture}
+\caption{For \(\omega=e^{2\pi i/3}\), each observation matches
+the two signs along its indicated edges.}
+\label{fig:first}
+\end{figure}
+
+\section{Signed marginals}\label{sec:marginals}
+
+For nonempty finite alphabets \(Y_i\) indexed by \(I\), write
+\(Y=\prod_iY_i\). For \(J\subseteq I\) and \(f:Y\to\R\), set
+\[
+ P_Jf(z)=\sum_{y:\,y_J=z} f(y),\qquad f_\pm(y)=\max(\pm f(y),0),
+ \qquad w(f)=\sum_y f_+(y).
+\]
+The empty marginal is the total. A coordinate is active when
+it takes two or more values on \(\supp f\).
+For disjoint nonempty blocks \(B_1,\ldots,B_r\subseteq I\),
+a binary block cube has vertices \(v(t)\), \(t\in\{0,1\}^r\),
+with
+\begin{equation}\label{eq:block}
+ v_i(t)=
+ \begin{cases}
+   b_i(t_j), & i\in B_j,\\
+   b_i, & i\notin\bigcup_j B_j ,
+ \end{cases}
+ \qquad b_i(0)\ne b_i(1)\quad(i\in\textstyle\bigcup_j B_j).
+\end{equation}
+A parity array assigns \(c(-1)^{\sum_jt_j}\), \(c\ne0\), to
+\(v(t)\) and zero elsewhere. It is a parity trade if \(c=\pm1\).
+A missed block pairs opposite signs in each fiber. A scope meeting
+all blocks distinguishes every vertex. Thus
+\begin{equation}\label{eq:missed}
+             P_Jf=0\iff \exists j\ (J\cap B_j=\varnothing).
+\end{equation}
+
+\begin{theorem}\label{thm:marginals}
+If \(k\ge0\), \(f\ne0\), and \(P_Jf=0\) for \(|J|\le k\), then
+\begin{equation}\label{eq:signbounds}
+             |\supp f_\pm|\ge2^k .
+\end{equation}
+Equality for both signs holds exactly for rank-\((k+1)\) parity
+arrays. For integer \(f\), equality \(w(f)=2^k\) holds exactly
+for rank-\((k+1)\) parity trades.
+\end{theorem}
+\begin{proof}
+For \(k=0\), the zero total forces both signs. At equality the
+two coefficients are \(c,-c\), and their differing coordinates
+form one block.
+
+For \(k\ge1\), the zero total gives two distinct support points.
+Choose a coordinate \(i\) where they differ and write \(f_a\)
+for the slice at \(y_i=a\). For \(J\subseteq
+I\setminus\{i\}\),
+\[
+  |J|\le k-1\ \Longrightarrow\
+  (P_Jf_a)(z)=(P_{J\cup\{i\}}f)(z,a)=0.
+\]
+At least two slices are nonzero. Induction gives
+\[
+          |\supp f_\pm|
+          =\sum_{a:f_a\ne0}|\supp (f_a)_\pm|
+          \ge 2\cdot2^{k-1}.
+\]
+At equality, the same calculation at any active coordinate gives
+exactly two labels. Both sign bounds are equalities in each of
+the two nonzero slices \(g,h\) at \(i\), so they are rank-\(k\)
+parity arrays. If \(|J|=k\) and \(i\notin J\), then
+\(P_Jg+P_Jh=P_Jf=0\).
+
+By \cref{eq:missed}, their common nonzero \(k\)-scopes are their
+block transversals. The union of transversals gives the active
+coordinates. Two active coordinates belong to one block exactly
+when no transversal contains both. Thus the slices have common
+blocks \(B_1,\ldots,B_k\) and use the same two labels at each
+active coordinate. Choose the labels of \(g\) as \(0,1\). If the
+relative flip at coordinate \(j\) in \(h\) is \(\delta_j\), the
+transversal equation reads
+\begin{equation}\label{eq:slices}
+        c_h(-1)^{\sum_{j\in J}\delta_j}=-c_g .
+\end{equation}
+Varying one choice in \(J\) proves that \(\delta_j\) is constant
+on each block. Reverse the corresponding bits in \(h\) to align
+the labels. Its coefficient is then \(-c_g\). The remaining
+coordinates with different fixed labels across the slices,
+including \(i\), form one additional block
+(\cref{fig:reassembly}). This proves the equality form.
+The converse is \cref{eq:missed}. Finally, for integral \(f\),
+each nonzero entry contributes at least one to its sign mass.
+Equality of the masses at \(2^k\) therefore forces both support
+equalities and unit absolute coefficients.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x={(1.64cm,0cm)},y={(.52cm,1.10cm)},z={(2.90cm,0.22cm)},font=\small]
+ \foreach \t in {0,1}{
+  \fill[black!7] (0,0,\t)--(1,0,\t)--(1,1,\t)--(0,1,\t)--cycle;
+  \draw[black!67] (0,0,\t)--(1,0,\t)--(1,1,\t)--(0,1,\t)--cycle;
+ }
+ \foreach \a in {0,1}{\foreach \b in {0,1}
+  {\draw[densely dashed,black!50] (\a,\b,0)--(\a,\b,1);}}
+ \foreach \a/\b/\c/\s in
+  {0/0/0/+,1/0/0/-,0/1/0/-,1/1/0/+,0/0/1/-,1/0/1/+,0/1/1/+,1/1/1/-}{
+    \node[circle,draw,fill=white,inner sep=2pt] at (\a,\b,\c) {\(\s\)};}
+ \node[above left=4pt] at (0,1,0) {\(g\colon (i,j)=(0,a)\)};
+ \node[above right=4pt] at (1,1,1) {\(h\colon (i,j)=(1,b)\)};
+ \node[below=8pt] at (.52,0,.49) {\(B_{k+1}=\{i,j\}\)};
+\end{tikzpicture}
+\caption{Reassembly for \(k=2\). The two faces have aligned block
+labels and opposite signs along each dashed edge. Along an edge the
+coordinates \(i,j\) both change, so they form one block when \(a\ne b\).}
+\label{fig:reassembly}
+\end{figure}
+
+For arbitrary observed scopes, assume the total is known.
+Let \(r\) be the least size of a subset of nonsingleton
+coordinates contained in no observed scope. Smaller scopes are
+obtained by projection. For two arrays of equal mass \(N\),
+\begin{equation}\label{eq:cancel-mass}
+   w(g-h)=N-\sum_y\min(g(y),h(y)).
+\end{equation}
+For nonnegative integer arrays, \cref{thm:marginals} forces
+\(N\ge2^{r-1}\) at a collision. Singleton blocks on a missing
+\(r\)-set attain equality. All equality cases are rank-\(r\)
+parity classes with every scope missing a block, by
+\cref{eq:missed,eq:cancel-mass}. On a restricted product subset,
+require the cube to lie in that subset. If no missing set exists,
+one scope contains all nonsingleton coordinates.
+
+\section{The prime-transversal bound}\label{sec:power}
+
+A signed spectrum is a finite real sum \(f=\sum_\alpha c_\alpha[\alpha]\)
+over \(\C^\times\). Define \(\Psi_m[\alpha]=[\alpha^m]\) linearly.
+Write \(L=\operatorname{lcm}(\mathcal M)\), \(e_p=v_p(L)\), and
+\(\mu_d=\{z:z^d=1\}\). Multiplication identifies
+\(\mu_L\) with \(\prod_{p\mid L}\mu_{p^{e_p}}\) by coprimality
+and cardinality. Distinct cosets of \(\mu_L\) have disjoint images
+under each observed power, since
+\begin{equation}\label{eq:coset}
+        \alpha^m=\beta^m\ \Longrightarrow\
+        \alpha/\beta\in\mu_m\subseteq\mu_L .
+\end{equation}
+Normalize a coset and its image by representatives \(a,a^m\).
+For \(|J|<\tau\) some \(m\in\mathcal M\) has \(p\nmid m\)
+for every \(p\in J\). Hence its coordinatewise power map is
+bijective on the \(J\)-coordinates. The arrows in
+\cref{fig:commute} give \(\Psi_m f=0\Rightarrow P_Jf=0\)
+on that coset.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ \R[\mu_L]\arrow[r,"\Psi_m"]\arrow[d,"P_J"']
+ & \R[\mu_L]\arrow[d,"P_J"]\\
+ \R\bigl[\prod_{p\in J}\mu_{p^{e_p}}\bigr]
+     \arrow[r,"\Psi_{m,J}"']
+ & \R\bigl[\prod_{p\in J}\mu_{p^{e_p}}\bigr]
+\end{tikzcd}
+\caption{Marginalization commutes with raising to powers. The
+lower arrow is invertible when every \(p\in J\) is prime to \(m\).}
+\label{fig:commute}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+ \node (a) at (0,0) {\(2\)};
+ \node (b) at (2.3,0) {\(3\)};
+ \node (c) at (4.6,0) {\(5\)};
+ \draw (a)--node[below]{\(6\)}(b)
+       --node[below]{\(15\)}(c);
+ \draw (a) to[bend left=27] node[above]{\(10\)} (c);
+ \node[anchor=west,align=left] at (6.05,.6)
+ {\(\mathcal M=\{6,10,15\}\)\\
+  \(\tau=2\)\\
+  \(2^{\tau-1}=2\)};
+\end{tikzpicture}
+\caption{Every marked edge must meet the chosen primes.
+No single vertex meets all edges. Every vertex pair does.}
+\label{fig:transversal}
+\end{figure}
+
+\begin{theorem}\label{thm:prime}
+For \(0\ne f\in\bigcap_{m\in\mathcal M}\ker\Psi_m\),
+\(|\supp f_\pm|\ge2^{\tau-1}\). The first multiset collisions
+have size \(2^{\tau-1}\). They are the parity classes of
+\begin{equation}\label{eq:products}
+      a\prod_{j=1}^{\tau}u_j^{t_j},\qquad
+      t\in\{0,1\}^{\tau},
+\end{equation}
+where \(a\in\C^\times\) and \(u_j\in\mu_L\setminus\{1\}\)
+have pairwise coprime orders, with
+\begin{equation}\label{eq:kill}
+               \forall m\in\mathcal M\ \exists j\ (u_j^m=1).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply \cref{thm:marginals} with \(k=\tau-1\) on each nonzero
+coset of the difference. For a collision of size \(2^{\tau-1}\),
+\cref{eq:cancel-mass} leaves no common entries and only one coset.
+Its difference is a parity trade. Relative to the zero-bit vertex
+\(a\), the one-bit ratios \(u_j\) have disjoint prime supports
+by \cref{eq:block}. This gives \cref{eq:products} and the
+coprimality of the orders.
+
+For each \(m\), if \(u_j^m=1\), flipping bit \(j\) cancels the
+power image. Otherwise
+\[
+   \prod_j (u_j^m)^{t_j-t'_j}=1
+     \ \Longrightarrow\ (u_j^m)^{t_j-t'_j}=1\ \ (\forall j)
+     \ \Longrightarrow\ t=t',
+\]
+using pairwise coprimality. In that case no cancellation occurs.
+Taking primitive roots of the \(\tau\) primes in a minimum
+transversal gives \cref{eq:kill}, and the vertices are distinct
+by the same argument with \(m=1\). See \cref{fig:transversal}.
+\end{proof}
+
+The degree \(1\) gives the identity. For pairwise coprime
+degrees greater than one, \(\tau=|\mathcal M|\), so
+\(\lfloor\log_2 N\rfloor+2\) observations suffice at size \(N\ge1\).
+Below that count, pad both sides of a minimal collision by the
+same entries.
+
+\section{Elliptic isogeny descent}\label{sec:elliptic}
+
+Over \(\F_{q^m}\), the Frobenius spectrum of an abelian variety
+is the \(m\)-th power spectrum. Thus for dimension \(g\), Tate's
+theorem and \cref{thm:prime} give descent if \(2g<2^{\tau-1}\).
+
+\begin{theorem}\label{thm:elliptic}
+Let \(E,E'/\F_q\) have traces \(a,a'\), and let
+\(\gcd(\mathcal M)=1\) for a finite nonempty set of positive
+degrees. They are isogenous over all \(\F_{q^m}\), \(m\in\mathcal M\),
+exactly if \(a=a'\) or
+\begin{equation}\label{eq:exception}
+ q=3^{2h+1},\quad a'=-a,\quad a^2=3q,\quad
+          \mathcal M\subseteq 2\Z_{\ge1}\cup3\Z_{\ge1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The spectra \(\{\alpha,\beta\},\{\gamma,\delta\}\) have
+characteristic polynomials \(X^2-aX+q,X^2-a'X+q\).
+By Tate's theorem, isogeny over each observed extension
+is equivalent to equality of its two power multisets.
+Relabel so that \(\gamma^m=\alpha^m\) for at least one
+\(m\in\mathcal M\). If this holds for every \(m\), the
+matching ratio has order dividing \(\gcd(\mathcal M)=1\),
+and equal determinants give equal spectra. Otherwise
+\(\gamma^n=\beta^n\) for some observed \(n\).
+Both ratios \(\gamma/\alpha,\gamma/\beta\) are then roots of unity, so
+\[
+    (\alpha/\sqrt q)^2=\alpha/\beta\in\mu_\infty,
+    \qquad \mu_\infty=\bigcup_{n\ge1}\mu_n .
+\]
+All four normalized roots are then roots of unity. For each
+normalized trace \(s=u+u^{-1}\), the power trace is \(u^m+u^{-m}\).
+The determinant is one after normalization. Thus we compare only
+power traces, with
+\[
+ s^2=a^2/q\in\Q\cap\{\text{algebraic integers}\}=\Z,
+ \qquad s^2\in\{0,1,2,3,4\}.
+\]
+If \(q\) is square, \(s\in\Z\) and the normalized roots lie in
+\(\mu_{12}\). A degree coprime to six is injective there.
+Otherwise gcd one gives degrees \(m\) even with \(3\nmid m\)
+and \(n\) odd with \(3\mid n\). By \cref{tab:square}, the
+distinct trace pairs surviving \(n\) are \((2,-1)\),
+\((-2,1)\), up to order. Both fail at \(m\).
+
+\begin{table}[htbp]
+\centering
+\caption{Square \(q\). At traces \(1,-1,0\) the normalized root
+angles are \(\pm\pi/3,\pm2\pi/3,\pm\pi/2\), respectively.}
+\label{tab:square}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Base trace \(s\) & \(2\) & \(-2\) & \(1\) & \(-1\) & \(0\)\\
+\midrule
+Odd \(n\), \(3\mid n\) & \(2\)&\(-2\)&\(-2\)&\(2\)&\(0\)\\
+Even \(m\), \(3\nmid m\)&\(2\)&\(2\)&\(-1\)&\(-1\)&\(2(-1)^{m/2}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(q=p^{2h+1}\) and \(s\ne0\), the equality
+\(2v_p(a)=2h+1+v_p(s^2)\) requires \(v_p(s^2)\) odd.
+Thus \(p\ge5\) allows only zero, and \(p=2\) allows
+\(s=0,\pm\sqrt2\) with roots in \(\mu_8\), distinguished by
+any odd observed degree. For \(p=3\), the traces are
+\(0,\pm\sqrt3\), with roots in \(\mu_{12}\).
+A degree coprime to six is again injective. Otherwise choose
+\(m\) even with \(3\nmid m\). The absolute power trace is
+\(2\) at \(s=0\) and \(1\) at \(s=\pm\sqrt3\), so zero is
+excluded. Put \(u=e^{\pi i/6}\). The normalized spectra of
+trace \(\sqrt3\) and \(-\sqrt3\) are \(\{u,u^{-1}\}\) and
+\(\{-u,-u^{-1}\}\). Their within-pair sign changes are killed
+by even powers. For odd \(m\), the two traces are opposite,
+so their spectra coincide if and only if
+\(u^m+u^{-m}=2\cos(m\pi/6)=0\), which holds precisely for
+\(3\mid m\). \Cref{fig:elliptic} shows the two matchings.
+Tate's theorem gives the stated equivalence.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+ \draw[black!30] (0,0) circle[radius=1.52];
+ \draw[black!20] (-1.69,0)--(1.69,0) (0,-1.69)--(0,1.69);
+ \draw[thick] (30:1.52)--(210:1.52) (150:1.52)--(330:1.52);
+ \draw[densely dashed,thick] (30:1.52) arc (30:150:1.52)
+                            (210:1.52) arc (210:330:1.52);
+ \fill (30:1.52) circle[radius=2.2pt];
+ \fill (330:1.52) circle[radius=2.2pt];
+ \draw[fill=white,thick] (150:1.52) circle[radius=2pt];
+ \draw[fill=white,thick] (210:1.52) circle[radius=2pt];
+ \node[right] at (30:1.65) {\(u\)};
+ \node[right] at (330:1.65) {\(u^{-1}\)};
+ \node[left] at (150:1.65) {\(-u^{-1}\)};
+ \node[left] at (210:1.65) {\(-u\)};
+ \draw[thick] (2.85,.43)--(3.43,.43)
+     node[right=4pt] {\(2\mid m\)};
+ \draw[densely dashed,thick] (2.85,-.43)--(3.43,-.43)
+     node[right=4pt] {\(3\mid m\)};
+\end{tikzpicture}
+\caption{Normalized roots \(u=e^{\pi i/6}\). Filled and open
+points have opposite trace signs. The diameters pair roots
+with ratio \(-1\). The arcs pair roots with ratio of order
+three. Each indicated power identifies the endpoints.}
+\label{fig:elliptic}
+\end{figure}
+
+\begin{proposition}\label{prop:realize}
+For \(q=3^{2h+1}\) and \(c\in\F_q\) of nonzero absolute trace,
+\(E_{\pm c}:y^2=x^3-x\pm c\) have opposite traces of square \(3q\).
+\end{proposition}
+\begin{proof}
+The affine cubic has derivative \(-1\), and its projective
+model is smooth at \([0:1:0]\). Write \(T=\operatorname{Tr}_{\F_q/\F_3}\)
+and let \(\chi\) be the quadratic character, with \(\chi(0)=0\).
+The trace polynomial has degree \(q/3<q\), so \(T\) is a
+nonzero \(\F_3\)-linear map. The map \(x\mapsto x^3-x\) has
+kernel \(\F_3\) and image in \(\ker T\), hence image \(\ker T\)
+by dimension. Counting fibers,
+\[
+ a_c=-3\sum_{T(y)=T(c)}\chi(y),\qquad
+ \sum_{T(y)=-b}\chi(y)=-\sum_{T(y)=b}\chi(y)
+\]
+because \(\chi(-1)=-1\). Put \(A=\sum_{T(y)=1}\chi(y)\) and
+\(\psi(y)=\zeta^{T(y)}\) for \(\zeta=e^{2\pi i/3}\). Then
+\[
+ \begin{aligned}
+ G&=\sum_{y\ne0}\chi(y)\psi(y)=(\zeta-\zeta^{-1})A,\\
+ |G|^2
+   &=\sum_{x,y\ne0}\chi(xy)\psi(x-y)
+     =\sum_{t\ne0}\chi(t)\sum_{y\ne0}\psi((t-1)y)\\
+   &=(q-1)-\sum_{t\ne0,1}\chi(t)=q .
+ \end{aligned}
+\]
+Here \(x=ty\), and the inner sum is \(-1\) for \(t\ne1\)
+by nontrivial additive character orthogonality. The quadratic
+character likewise sums to zero. Since
+\(|\zeta-\zeta^{-1}|^2=3\), we obtain \(9A^2=3q\), and
+\(a_{-c}=-a_c\).
+\end{proof}
+
+For \(q=3,c=1\), the counts are \(7\) and \(1\) since
+\(x^3-x=0\) for every \(x\in\F_3\). The curves become
+isogenous over \(\F_9\) and \(\F_{27}\) by \cref{thm:elliptic}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{DS}
+P.~Diaconis and B.~Sturmfels,
+Algebraic algorithms for sampling from conditional distributions,
+\emph{Ann. Statist.} \textbf{26} (1998), no.~1, 363--397.
+\href{https://doi.org/10.1214/aos/1030563990}{DOI}.
+
+\bibitem{Morain}
+F.~Morain, Classes d'isomorphismes des courbes elliptiques
+supersinguli\`eres en caract\'eristique \(\ge3\),
+\emph{Util. Math.} \textbf{52} (1997), 241--253.
+
+\bibitem{Orlov}
+A.~Orlov, The classification of supersingular elliptic curves
+in characteristic 3,
+\href{https://arxiv.org/abs/2601.21756}{arXiv:2601.21756}, 2026.
+
+\bibitem{Tate}
+J.~Tate, Endomorphisms of abelian varieties over finite fields,
+\emph{Invent. Math.} \textbf{2} (1966), 134--144.
+\href{https://doi.org/10.1007/BF01404549}{DOI}.
+
+\bibitem{Valyuzhenich}
+A.~Valyuzhenich, Optimal functions with spectral constraints
+in hypercubes, \emph{Discrete Math.} \textbf{347} (2024), no.~3,
+article 113816.
+\href{https://doi.org/10.1016/j.disc.2023.113816}{DOI}.
+
+\bibitem{VV}
+A.~Valyuzhenich and K.~Vorob'ev,
+Minimum supports of functions on the Hamming graphs with spectral constraints,
+\emph{Discrete Math.} \textbf{342} (2019), 1351--1360.
+\href{https://doi.org/10.1016/j.disc.2019.01.015}{DOI}.
+
+\bibitem{Waterhouse}
+W.~C.~Waterhouse, Abelian varieties over finite fields,
+\emph{Ann. Sci. \'Ec. Norm. Sup\'er.} (4)
+\textbf{2} (1969), no.~4, 521--560.
+\href{https://doi.org/10.24033/asens.1183}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

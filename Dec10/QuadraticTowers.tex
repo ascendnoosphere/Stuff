@@ -1,0 +1,642 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Matching Local Fibers in Quadratic Towers}
+\newcommand{\PaperShortTitle}{Matching local fibers in quadratic towers}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For \(f(x)=(x^2-330)/7\), the fibers above \(22\) and \(-15\)
+split completely over \(\R\) and \(\Q_7\) at every depth \(n\).
+Over \(\Q\), each has two rational points and one field factor
+of each degree \(2,4,\ldots,2^{n-1}\). The fields form two towers
+that are linearly disjoint at every pair of levels by asymmetric
+ramification at \(11\). For the family at primes \(p\ge7\), we
+compare the two Cantor sets by their binary addresses, give their
+dimension formulas, and classify all rational preperiodic points.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a prime \(p\ge7\), set
+\[
+ (L,M,e)=(3p+1,2p+1,(3p+1)(2p+1)),\qquad
+ f(x)=(x^2-e)/p,\qquad (y_+,y_-)=(L,-M).
+\]
+The two \(y_\pm\) satisfy \(y_\pm^2-e=py_\pm\). For a ring \(R\),
+a terminal value \(y\in R\), and \(n\ge1\), put
+\begin{equation}\label{eq:algebra}
+ A_{R,n}(y)=R[X_0,\ldots,X_{n-1}]
+       /(X_i^2-e-pX_{i+1}:0\le i<n),\qquad X_n=y .
+\end{equation}
+An \(R\)-point is an \(n\)-step backward path. The successive monic
+quadratic extensions give rank \(2^n\) over \(R\). If \(p\in R^\times\),
+eliminating \(X_i=f^i(X_0)\) gives
+\(A_{R,n}(y)\cong R[t]/(f^n(t)-y)\), with \(f^0(t)=t\).
+
+\begin{theorem}\label{thm:main}
+Let \(p=7\) and \(y\in\{22,-15\}\). For all \(n\ge1\),
+\begin{equation}\label{eq:localsplit}
+ A_{\R,n}(y)\cong\R^{2^n},
+ \qquad A_{\Z_7,n}(y)\cong\Z_7^{2^n}.
+\end{equation}
+Over \(\Q\) the respective fibers are
+\begin{equation}\label{eq:globalsplit}
+ A_{\Q,n}(22)\cong\Q^2\times\prod_{k=1}^{n-1}K_k^+,
+ \qquad
+ A_{\Q,n}(-15)\cong\Q^2\times\prod_{k=1}^{n-1}K_k^- .
+\end{equation}
+Each \(K_k^\pm\) is totally real of degree \(2^k\), completely split
+at \(7\), and embeds in \(K_{k+1}^\pm\) with index two. For all
+\(j,k\ge1\), \([K_j^+K_k^-:\Q]=2^{j+k}\).
+At \(11\) the \(K_j^+\) are totally ramified and the \(K_k^-\)
+unramified. The rational fibers are nonisomorphic at each \(n\ge2\).
+\end{theorem}
+
+Odoni's preimage trees encode Galois actions \cite{Odoni,Jones}.
+Jones and Levy study eventual stabilization of the number of
+irreducible factors of iterated fibers \cite{JonesLevy}.
+Here the fixed-point factorization in \cref{fig:factors} gives
+exactly \(n+1\) factors at depth \(n\).
+An Eisenstein prime for one branch stays unramified in the
+other, proving disjointness of the root fields. For the two
+completions we use the standard inverse-branch construction
+\cite{Benedetto,Silverman}. The real dimension uses repeller pressure
+\cite{Ruelle}, with an explicit depth error for these branches.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=3.9em,row sep=2em]
+ f^{-(n-1)}(y)\sqcup f^{-(n-1)}(-y)
+   \arrow[r,"\text{union}","\sim"']\arrow[d,"\text{terminal value}"']
+   & f^{-n}(y)\arrow[d,"f^{n-1}"]\\
+ \{y,-y\}\arrow[r,equal]&\{y,-y\}
+ \end{tikzcd}
+ \caption{At the first backward choice, the predecessor
+ \(-y\) accounts for the factor \(f^{n-1}(t)+y\).
+ The predecessor \(y\) gives the same problem at depth \(n-1\).
+ Here \(f^{-m}(u)\) denotes the set of solutions of \(f^m(t)=u\).}
+ \label{fig:factors}
+\end{figure}
+
+\section{Local splitting and the field towers}\label{sec:fields}
+
+Put \(I=[-L,L]\), \(s=\sqrt{L(L-2p)}\). The real inverse branches are
+\[
+ g_\pm(u)=\pm\sqrt{e+pu},\qquad
+ g_-(I)=[-L,-s],\quad g_+(I)=[s,L].
+\]
+For \(u\in\Z_p\), the roots \(h_\pm(u)\) of \(x^2=e+pu\) lift
+the residues \(\pm L\bmod p\). Given \(x_j\bmod p^j\), the digit is
+uniquely determined by
+\[
+ 2x_j d\equiv(e+pu-x_j^2)/p^j\pmod p,\qquad x_{j+1}=x_j+p^jd .
+\]
+Here \(2x_j\) is a unit. The two linear factors are comaximal
+over \(\R\) or \(\Z_p\), since in each case the root difference is a
+unit. Apply the Chinese remainder theorem successively in
+\eqref{eq:algebra}; each root stays in its window. Thus
+\begin{equation}\label{eq:localsplitall}
+ A_{\R,n}(y)\cong\R^{2^n}\ (y\in I),\qquad
+ A_{\Z_p,n}(y)\cong\Z_p^{2^n}\ (y\in\Z_p).
+\end{equation}
+Extending scalars in the second identity gives the splitting over
+\(\Q_p\).
+
+For either fixed point \(y\), use \(f(t)-y=p^{-1}(t-y)(t+y)\)
+repeatedly:
+\begin{equation}\label{eq:fibfactor}
+ f^n(t)-y=p^{-n}(t-y)(t+y)\prod_{k=1}^{n-1}(f^k(t)+y).
+\end{equation}
+The local splitting is simple, so these factors are pairwise
+coprime. The recurrence for the leading coefficient of \(f^k\)
+is \(a_0=1,\ a_{k+1}=a_k^2/p\). The monic factors are
+\[
+ B_{y,k}(t)=p^{2^k-1}(f^k(t)+y)\in\Z[1/p][t]\qquad(k\ge1).
+\]
+
+\begin{proposition}\label{prop:general}
+If odd primes \(q_+,q_-\) satisfy \(v_{q_+}(L)=v_{q_-}(M)=1\),
+then \cref{thm:main} holds with \(7,22,-15,11\) replaced by
+\(p,L,-M,q_+\), respectively. The valuations are normalized by
+\(v_q(q)=1\).
+\end{proposition}
+\begin{proof}
+Since \(2L-3M=-1\) and \(L,M\equiv1\bmod p\), the primes
+\(p,q_+,q_-\) are distinct. At either \(q=q_\pm\),
+\[
+ f(t)\equiv p^{-1}t^2\bmod q,\qquad
+ B_{y,k}(t)\equiv t^{2^k}+p^{2^k-1}y\bmod q,\qquad
+ f^k(0)\equiv-e/p\bmod q^2 .
+\]
+For the last congruence, \(f(0)=-e/p\) has positive valuation
+and \(f^i(0)\in q\Z_q\) implies \(f^{i+1}(0)\equiv-e/p\bmod q^2\).
+Consequently
+\[
+ f^k(0)+L\equiv-L(p+1)/p\bmod q_+^2,\qquad
+ f^k(0)-M\equiv-M(4p+1)/p\bmod q_-^2 .
+\]
+Now \(L-3(p+1)=-2\) and \(4p+1=2M-1\).
+Both constants have valuation one at their indicated primes, which
+also holds after monic normalization. Thus \(B_{y_\pm,k}\) is
+Eisenstein at \(q_\pm\).
+
+Choose roots \(a_k^\pm\) with \(f(a_{k+1}^\pm)=a_k^\pm\)
+recursively, and put \(K_k^\pm=\Q(a_k^\pm)\). Each such choice
+satisfies \(f^k(a_k^\pm)=-y_\pm\).
+Eisenstein gives degree \(2^k\), and \(f(a_{k+1}^\pm)=a_k^\pm\)
+gives the nested quadratic extensions. Equations
+\eqref{eq:fibfactor} and \eqref{eq:localsplitall} give the rational
+decompositions, total reality and complete splitting at \(p\).
+
+At \(q_+\), \(B_{-M,k}\bmod q_+\) is \(t^{2^k}\) plus a nonzero
+constant. Its derivative has no common root with it. All reduced
+roots lift in an unramified extension with a splitting residue field
+\cite{Serre}, hence all completions of \(K_k^-\) at \(q_+\) are
+unramified. The Eisenstein polynomial \(B_{L,j}\) stays Eisenstein
+over any such completion. It is therefore irreducible over
+\(K_k^-\), giving the compositum degrees in \cref{fig:degrees}.
+
+At \(q_+\) a root \(a\) of \(B_{L,j}\) has \(v(a)>0\) by reduction;
+the intermediate terms have valuations greater than one. The leading
+and constant terms must have equal valuation, so \(v(a)=2^{-j}\).
+The ramification index equals \(2^j\), the local degree. At each
+\(n\ge2\) the unique degree-two factors of the two rational fibers
+have different ramification at \(q_+\), preventing an isomorphism.
+\end{proof}
+
+Taking \((p,q_+,q_-)=(7,11,3)\) proves \cref{thm:main}.
+\Cref{fig:polygons} shows the first quadratic factors.
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzpicture}[x=0.94cm,y=0.78cm,>=Stealth]
+ \draw[->] (-0.34,0)--(2.74,0) node[right] {\(i\)};
+ \draw[->] (0,-0.14)--(0,1.55) node[above] {\(v_{11}\)};
+ \draw[very thick] (0,1)--(2,0);
+ \fill (0,1) circle[radius=1.8pt] node[left=4pt] {\(1\)};
+ \fill (2,0) circle[radius=1.8pt] node[below=3pt] {\(2\)};
+ \node at (1,-0.80) {\(t^2-176\)};
+ \end{tikzpicture}
+ \qquad
+ \begin{tikzpicture}[x=0.94cm,y=0.78cm,>=Stealth]
+ \draw[->] (-0.34,0)--(2.74,0) node[right] {\(i\)};
+ \draw[->] (0,-0.14)--(0,1.55) node[above] {\(v_{11}\)};
+ \draw[very thick] (0,0)--(2,0);
+ \fill (0,0) circle[radius=1.8pt] node[left=4pt] {\(0\)};
+ \fill (2,0) circle[radius=1.8pt] node[below=3pt] {\(2\)};
+ \node at (1,-0.80) {\(t^2-435\)};
+ \end{tikzpicture}
+ \caption{Newton polygons of \(B_{22,1}\) and \(B_{-15,1}\) at \(11\).
+ Each plotted point is the valuation of a nonzero coefficient at its
+ exponent \(i\). The changing slope illustrates the constant-term
+ valuation used in the proof.}
+ \label{fig:polygons}
+\end{figure}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=5em,row sep=2.25em]
+ \Q\arrow[r,hook,"2^j"]\arrow[d,hook,"2^k"'] &
+ K_j^+\arrow[d,hook,"2^k"]\\
+ K_k^-\arrow[r,hook,"2^j"'] & K_j^+K_k^-
+ \end{tikzcd}
+ \caption{The inclusions preserve their degrees in the
+ compositum. At \(q_+=11\) for \(p=7\), the upper field
+ \(K_j^+\) is totally ramified and the lower field \(K_k^-\)
+ is unramified.}
+ \label{fig:degrees}
+\end{figure}
+
+\section{Addresses in the two completions}\label{sec:address}
+
+Define \(C_\R=\bigcap_{n\ge0}f^{-n}(I)\) and
+\(C_p=\bigcap_{n\ge0}f^{-n}(\Z_p)\), with inverse images in their
+respective fields. For a word \(w=\sigma_1\cdots\sigma_n\) in \(+,-\),
+put \(g_w=g_{\sigma_1}\circ\cdots\circ g_{\sigma_n}\), with \(h_w\)
+defined likewise. Write \(I_w=g_w(I)\), \(U_w=h_w(\Z_p)\); the empty
+word gives the original window. Their depth-\(n\) unions are exactly
+the \(n\)-th inverse images. Set
+\[
+ a=\frac{p}{2L}\le |g_\pm'(u)|\le b=\frac{p}{2s}<1,\qquad
+ |h_\sigma(u)-h_\sigma(v)|_p=p^{-1}|u-v|_p .
+\]
+The second identity comes from
+\(p(u-v)=(h_\sigma(u)-h_\sigma(v))(h_\sigma(u)+h_\sigma(v))\),
+whose second factor is a unit. Moreover
+\[
+ \begin{aligned}
+ h_\sigma(u+p^m\Z_p)&=h_\sigma(u)+p^{m+1}\Z_p,\\
+ x\equiv h_\sigma(u)\bmod p^{m+1}&\ \Longrightarrow\
+ f(x)-u=p^{-1}(x-h_\sigma(u))(x+h_\sigma(u))\in p^m\Z_p .
+ \end{aligned}
+\]
+The displayed implication gives surjectivity onto the smaller ball
+by uniqueness in the sign class. Thus each \(U_w\) is one residue
+class modulo \(p^{|w|}\).
+
+Cylinders at each depth are disjoint, by first-level disjointness and
+injectivity. They are nested under word extension and shrink with
+diameters \(\le2Lb^n\) and \(p^{-n}\), respectively. Hence both
+survivor sets are homeomorphic to \(\Sigma=\{+,-\}^{\N}\):
+each address gives a unique limit, and each survivor selects one
+cylinder per depth. The maps \(\pi_\R,\pi_p\) are continuous by
+the diameter bounds, with continuous inverses by compactness.
+Both convert \(f\) into the left shift. Set \(T=\pi_\R\pi_p^{-1}\).
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzcd}[column sep=4.8em,row sep=2em]
+ C_p \arrow[r,"f"] \arrow[d,"T"'] & C_p\arrow[d,"T"]\\
+ C_\R\arrow[r,"f"'] & C_\R
+ \end{tikzcd}
+ \par\vspace{0.8em}
+ \begin{tikzpicture}[x=0.22cm,y=0.74cm,>=Stealth]
+  \pgfmathsetmacro{\Edge}{sqrt(176)}
+  \pgfmathsetmacro{\Hi}{sqrt(330+7*\Edge)}
+  \pgfmathsetmacro{\Lo}{sqrt(330-7*\Edge)}
+  \draw[thin,black!60] (-22,0)--(22,0);
+  \draw[line width=1.6pt] (-22,0)--(-\Hi,0);
+  \draw[line width=1.6pt] (-\Lo,0)--(-\Edge,0);
+  \draw[line width=1.6pt] (\Edge,0)--(\Lo,0);
+  \draw[line width=1.6pt] (\Hi,0)--(22,0);
+  \foreach \x in {-22,0,22}
+   {\draw (\x,-0.12)--(\x,0.12)
+     node[above=2pt] {\(\x\)};}
+  \node[below=4pt] at (-21,0) {\(-+\)};
+  \node[below=4pt] at (-14,0) {\(--\)};
+  \node[below=4pt] at (14,0) {\(+-\)};
+  \node[below=4pt] at (21,0) {\(++\)};
+ \end{tikzpicture}
+ \par\vspace{0.45em}
+ \(\begin{array}{c@{\qquad}cccc}
+     w&-+&--&+-&++\\
+     U_w\bmod 49&27&34&15&22
+    \end{array}\)
+ \caption{The address map intertwines the two restrictions
+ of \(f\). Below the diagram, the thick intervals are the
+ real depth-two cylinders at \(p=7\), drawn at their actual
+ real positions. The displayed \(7\)-adic classes are
+ labeled by the same words.}
+ \label{fig:address}
+\end{figure}
+
+In \cref{fig:address}, the first sign \(+\) gives \(x=1+7d\bmod49\).
+The next sign gives \(1+14d\equiv36\pm7\bmod49\), hence \(d=3,2\),
+respectively. Negation gives the first sign \(-\) and preserves
+the second sign by evenness of \(f\).
+
+\begin{theorem}\label{thm:metrics}
+For \(p\ge7\), let \(\alpha_1=\log(2L/p)/\log p\) and
+\(\alpha_2=\log(2s/p)/\log p\). Then \(0<\alpha_2\le\alpha_1<1\) and
+\begin{equation}\label{eq:holder}
+ 2s|u-v|_p^{\alpha_1}\le |T(u)-T(v)|
+              \le 2L|u-v|_p^{\alpha_2}\qquad(u,v\in C_p).
+\end{equation}
+In particular
+\[
+ \dim_H C_p=\frac{\log2}{\log p}
+ <\frac{\log2}{\log(2L/p)}
+ \le\dim_H C_\R\le\frac{\log2}{\log(2s/p)}.
+\]
+\end{theorem}
+\begin{proof}
+For common prefix length \(k\), the next cylinders have \(p\)-adic
+distance \(1\) and real gap \(2s\) before applying the prefix.
+The branch derivative bounds give
+\[
+ |u-v|_p=p^{-k},\qquad 2sa^k\le |T(u)-T(v)|\le2Lb^k .
+\]
+Use \(2s>p\) and \(2L/p=6+2/p<p\).
+In the word metric \(\rho^k\), \(0<\rho<1\), the \(2^n\) cylinders
+of diameter \(\rho^n\) give dimension at most \(d_\rho=\log2/\log(1/\rho)\).
+A set of diameter \(\rho^{n+1}<r\le\rho^n\) lies in a single
+depth-\(n\) cylinder, so its uniform binary mass is bounded by
+\(2^{-n}\le2r^{d_\rho}\). This gives the reverse bound by summing
+over a cover. The \(p\)-adic address map is isometric for \(\rho=1/p\).
+The real address map from \(\rho=b\) and its inverse into \(\rho=a\)
+are Lipschitz by the same inequalities, giving the real bounds.
+\end{proof}
+
+In the product maximum metric, the graph of \(T\) is isometric to
+\(C_\R\), since \eqref{eq:holder} gives
+\(\abs{T(u)-T(v)}\ge\abs{u-v}_p\). To draw the graph for \(p=7\),
+embed \(u=\sum_{i\ge0}d_i7^i\) in the line by
+\(\mathcal D(u)=\sum_{i\ge0}d_i8^{-i-1}\). If \(u,v\) first differ
+at digit \(k\), their tails differ by at most \((6/7)8^{-k-1}\).
+The digit contribution at \(k\) is at least \(8^{-k-1}\), so
+\(\mathcal D\) is injective. Each address fixes the first \(n\) digits
+and gives a paired real interval and digit interval
+(\cref{fig:metric}).
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.94\linewidth]{Figures/QuadraticAddress.pdf}
+ \caption{The address graph at \(p=7\). Rectangles pair the exact
+ real cylinder \(I_w\) with the interval of digit coordinates for
+ \(U_w\). Each dot for a depth-seven word has abscissa \(g_w(22)\)
+ and ordinate the first seven digits of \(h_w(22)\) in the embedding
+ \(\mathcal D\). The right panel enlarges one cylinder to show
+ its four descendants two levels down.}
+ \label{fig:metric}
+\end{figure}
+
+\section{Pressure and the real dimension}\label{sec:pressure}
+
+Put \(\lambda_w=|I_w|/(2L)\), \(Z_n(t)=\sum_{|w|=n}\lambda_w^t\)
+for \(t\ge0\), and \(B=\exp(Lp/(s^2(1-b)))\).
+
+\begin{theorem}\label{thm:pressure}
+The limit \(\mathcal P(t)=\lim_n n^{-1}\log Z_n(t)\) exists, with
+\begin{equation}\label{eq:pressureerror}
+ |n^{-1}\log Z_n(t)-\mathcal P(t)|\le t\log B/n\qquad(n\ge1).
+\end{equation}
+Its unique zero \(d\) is \(\dim_H C_\R\).
+\end{theorem}
+\begin{proof}
+Since \(|(\log |g_\pm'|)'|\le p/(2s^2)\), the chain rule at
+successive suffixes of \(w\) gives
+\[
+ \left|\log |g_w'(x)|-\log |g_w'(y)|\right|
+ \le\frac{p}{2s^2}\sum_{j=0}^{|w|-1}2Lb^j\le\log B .
+\]
+The mean of \(|g_w'|\) over \(I\) is \(\lambda_w\). Thus
+\(B^{-1}\lambda_w\le |g_w'|\le B\lambda_w\), and integration over
+\(I_v\) yields
+\[
+ B^{-1}\lambda_u\lambda_v\le\lambda_{uv}\le B\lambda_u\lambda_v
+ \ \Longrightarrow\
+ |\log Z_{n+m}(t)-\log Z_n(t)-\log Z_m(t)|\le t\log B .
+\]
+Adding or subtracting \(t\log B\) gives a subadditive or a
+superadditive sequence. Dividing an index by a fixed block length
+gives the infimum or supremum, respectively, as the normalized
+limit. The difference between the normalized sequences tends to zero,
+giving \eqref{eq:pressureerror}. Also
+\[
+ \mathcal P(0)=\log2,\qquad
+ q\log a\le\mathcal P(t+q)-\mathcal P(t)\le q\log b\quad(q\ge0)
+\]
+by \(a^n\le\lambda_w\le b^n\), so the zero is unique and positive.
+For \(t>d\) the cylinder-cover sum \((2L)^t Z_n(t)\) tends to zero.
+
+For the reverse bound, put mass \(\lambda_w^d/Z_n(d)\) on one
+infinite extension of each depth-\(n\) word. By the product bound
+and \eqref{eq:pressureerror}, for \(n\ge|u|\) the mass of cylinder
+\(u\) is at most
+\(B^d\lambda_u^d Z_{n-|u|}(d)/Z_n(d)\le B^{3d}\lambda_u^d\).
+A weak subsequential limit on the compact word space inherits
+the bound since the cylinders are clopen. Push this probability to
+\(C_\R\). For an interval \(J\) of length \(0<r<2L\), stop each word
+at the first \(|I_u|\le r\), as in \cref{fig:stop}.
+The parent length exceeds \(r\), so
+\(B^{-1}ar<|I_u|\le r\). The stopped intervals are disjoint.
+At most two meet the boundary of \(J\), and at most \(B/a\) others
+fit inside. The probability of \(J\) is at most
+\((2+B/a)B^{3d}(r/(2L))^d\); points have zero mass by shrinking \(r\).
+Sum this bound over any small-interval cover to obtain
+\(\dim_H C_\R\ge d\).
+\end{proof}
+
+\begin{figure}[!htbp]
+ \centering
+ \begin{tikzpicture}[
+  level distance=0.67cm, level 1/.style={sibling distance=6.0cm},
+  level 2/.style={sibling distance=2.73cm},
+  level 3/.style={sibling distance=1.08cm},
+  node font=\small,
+  stop/.style={draw,rounded corners=2pt,inner sep=2.1pt}]
+ \node {\(I\)}
+ child {node {\(I_-\)}
+  child {node[stop] {\(I_{-+}\)}}
+  child {node {\(I_{--}\)}
+   child {node[stop] {\(I_{--+}\)}}
+   child {node[stop] {\(I_{---}\)}}}}
+ child {node {\(I_+\)}
+  child {node {\(I_{+-}\)}
+   child {node[stop] {\(I_{+-+}\)}}
+   child {node[stop] {\(I_{+--}\)}}}
+  child {node[stop] {\(I_{++}\)}}};
+ \end{tikzpicture}
+ \caption{The stopping rule at \(p=7\), \(r=2\). The outer
+ depth-two intervals have length \(22-\sqrt{330+7s}<2\), the
+ inner ones length \(\sqrt{330-7s}-s>2\), and all depth-three
+ lengths are bounded by \(44b^3<2\). Boxes mark the first
+ cylinders small enough.}
+ \label{fig:stop}
+\end{figure}
+
+\section{Rational points and finite addresses}\label{sec:rational}
+
+\begin{proposition}\label{prop:rational}
+For every prime \(p\ge7\), the rational preperiodic points, and
+the integers in both survivor sets, form \(\{-L,L,-M,M\}\).
+At \(y=L,-M\) the fraction of rational points among the \(2^n\)
+local points is \(2^{1-n}\). Any pair of finite real and
+\(p\)-adic prefixes is realized by a rational input.
+\end{proposition}
+\begin{proof}
+If \(v_q(x)<0\), then \(v_q(f(x))=2v_q(x)-v_q(p)<v_q(x)\),
+because \(e\) is integral. For \(u=|x|>L\),
+\(u^2-pu-e=(u-L)(u+M)>0\), hence \(f(x)>u\).
+Thus a rational preperiodic orbit consists of integers in \(I\).
+For an integer in both survivor sets, \(s\le|x|\le L\) and
+\(x\equiv\pm1\bmod p\). Since \(s>p+1\), the table lists all
+possible positive magnitudes:
+\[
+ \begin{array}{c|rrrr}
+ x&2p-1&2p+1&3p-1&3p+1\\ \hline
+ f(x)&-2p-9&-M&3p-11&L .
+ \end{array}
+\]
+For \(p\ge7\) neither \(-9\) nor \(-11\) is \(\pm1\bmod p\).
+Evenness and the fixed points give the four claimed points.
+Only \(y,-y\) can reach \(y\) in \(n\ge1\) steps, since both other
+points reach the other fixed point. Divide by the local count \(2^n\).
+
+Given \(I_u\) and \(U_w=c+p^m\Z_p\), fix a prime \(q\ne p\).
+For each \(N\), the rationals \(k/q^N\) with
+\(k\equiv c q^N\bmod p^m\) lie in \(U_w\).
+Their real grid spacing is \(p^m/q^N\to0\), so a grid meets
+the nonempty interior of \(I_u\).
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Benedetto}
+R. L. Benedetto, \emph{Dynamics in One Non-Archimedean Variable},
+Grad. Stud. Math., vol.~198, American Mathematical Society,
+Providence, RI, 2019,
+\href{https://doi.org/10.1090/gsm/198}{doi:10.1090/gsm/198}.
+
+\bibitem{Jones}
+R. Jones, \emph{Galois representations from pre-image trees:
+an arboreal survey}, Publ. Math. Besan\c{c}on Alg\`ebre
+Th\'eorie Nr. (2013), 107--136,
+\href{https://doi.org/10.5802/pmb.a-154}{doi:10.5802/pmb.a-154}.
+
+\bibitem{Odoni}
+R. W. K. Odoni, \emph{The Galois theory of iterates and
+composites of polynomials}, Proc. London Math. Soc. (3)
+\textbf{51} (1985), no.~3, 385--414,
+\href{https://doi.org/10.1112/plms/s3-51.3.385}{doi:10.1112/plms/s3-51.3.385}.
+
+\bibitem{JonesLevy}
+R. Jones and A. Levy,
+\emph{Eventually stable rational functions},
+Int. J. Number Theory \textbf{13} (2017), 2299--2318.
+\href{https://doi.org/10.1142/S1793042117501263}{DOI}.
+
+\bibitem{Ruelle}
+D. Ruelle, \emph{Repellers for real analytic maps},
+Ergodic Theory Dynam. Systems \textbf{2} (1982), no.~1, 99--107,
+\href{https://doi.org/10.1017/S0143385700009603}{doi:10.1017/S0143385700009603}.
+
+\bibitem{Serre}
+J.-P. Serre, \emph{Local Fields}, translated by M. J. Greenberg,
+Grad. Texts in Math., vol.~67, Springer-Verlag,
+New York--Berlin, 1979,
+\href{https://doi.org/10.1007/978-1-4757-5673-9}{doi:10.1007/978-1-4757-5673-9}.
+
+\bibitem{Silverman}
+J. H. Silverman, \emph{The Arithmetic of Dynamical Systems},
+Grad. Texts in Math., vol.~241, Springer, New York, 2007,
+\href{https://doi.org/10.1007/978-0-387-69904-2}{doi:10.1007/978-0-387-69904-2}.
+
+\end{thebibliography}
+
+\end{document}

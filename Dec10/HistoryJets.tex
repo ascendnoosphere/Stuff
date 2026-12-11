@@ -1,0 +1,904 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Recovery of Symbolic Pasts from Taylor Jets}
+\newcommand{\PaperShortTitle}{Recovering Past Orbits}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For bounded orbits of \(x_{i+1}=x_i^{\circ2}-16\mathbf1+tMx_{i-1}\), the first unequal past sign determines the first unequal Taylor coefficient when \(M\) is invertible. A nilpotent shift has a finite history fiber. A different square-zero matrix of rank one retains a full two-sided shift: the state jet of degree \(k\) recovers exactly the signs from time \(-1-k\) onward on its opposite-sign subsystem. We also give precision and noise bounds at the Taylor scales.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+On $\R^h\times\R^h$, write
+\begin{equation}\label{eq:map}
+  F_B(x,y)=(x^{\circ2}-16\,\mathbf{1}+By,x),
+\end{equation}
+where $\circ$ denotes coordinatewise multiplication and $\mathbf{1}=(1,\ldots,1)$. We fix a future sign word and observe the first coordinate as $B=tM$ tends to zero.
+
+The scalar horseshoe is classical \cite{DevaneyNitecki}. Inverse-branch
+contraction continues symbolic orbits in anti-integrable limits
+\cite{BolotinTreschev,HamptonMeiss}. Sterling and Meiss
+\cite[Theorem~1]{SterlingMeiss} scale both time shifts by their
+small parameter. Related methods appear in \cite{SterlingDullinMeiss}.
+Hubbard and Oberste-Vorth \cite{HubbardObersteVorth} model complex
+degeneration by inverse limits, and Wolf \cite{Wolf} studies
+complex hyperbolic dimension. In \cref{eq:map} the forward term
+keeps coefficient one. We compare two continuations at their first
+unequal Taylor coefficient to derive deterministic and statistical
+precision limits.
+
+\section{The square map and its bounded orbits}
+
+Use $\norm{x}_\infty=\max_j\abs{x_j}$ and its induced matrix norm. For $s\in\Sigma^\Z$ with $\Sigma=\{-1,1\}^h$, write $s^+=(s_i)_{i\ge0}$ for the future and $m=-i$ for past depth. A bounded full orbit is a bounded sequence satisfying
+\begin{equation}\label{eq:rec}
+ x_{i+1}=x_i^{\circ2}-16\,\mathbf{1}+Bx_{i-1},\qquad i\in\Z.
+\end{equation}
+Its state is $(x_i,x_{i-1})$. The observed fiber over $s^+$ comprises $x_0$ from all such orbits with that future.
+
+\subsection{A square-map realization}
+
+Let $B$ be a real $h\times h$ matrix. Give $A_B$ the basis
+$1,e$, $u_1,\dots,u_h$, and $v_1,\dots,v_h$. Put
+$U(x)=\sum_j x_ju_j$ and $V(y)=\sum_j y_jv_j$. Make $1$ the unit and
+define all other products by commutativity and bilinearity from
+\begin{align*}
+ e^2&=e-16U(\mathbf{1}), &
+ eU(x)&=\tfrac12V(x), &
+ eV(y)&=\tfrac12U(By),\\
+ U(x)U(z)&=U(x\circ z), &
+ U(x)V(y)&=0, &
+ V(y)V(w)&=0 .
+\end{align*}
+Here $\circ$ is coordinatewise multiplication. The algebra is
+nonassociative, since $(u_j^2)e-u_j(u_je)=v_j/2$. Direct expansion gives
+\begin{equation}\label{eq:square}
+ (e+U(x)+V(y))^2=e+U(x^{\circ2}-16\,\mathbf{1}+By)+V(x).
+\end{equation}
+
+The slice is intrinsic. For a unital multiplicative linear map $\chi:A_B\to\R$,
+\[
+ \chi(v_j)^2=0,\qquad
+ \chi(u_j)^2=\chi(u_j),\qquad
+ \chi(u_j)\chi(u_k)=0\quad(j\ne k).
+\]
+If $\chi(u_j)=1$, then $eu_j=v_j/2$ gives $\chi(e)=0$, and $e^2=e-16U(\mathbf 1)$ gives $0=-16$. Thus the two characters $\chi_\lambda$ are zero on $u_j,v_j$ and send $e$ to $\lambda\in\{0,1\}$. Let $J=\ker\chi_0\cap\ker\chi_1$ and $W=\{v\in J:vJ=0\}$. The table gives
+\[
+ J^2=U(\R^h),\quad W=V(\R^h),\qquad
+ \pi L_a|_W=\chi_0(a)\pi|_W,\qquad \pi|_W:W\xrightarrow{\sim}J/J^2.
+\]
+Here $J^2$ is the product span, $\pi:J\to J/J^2$, and $L_a(v)=av$. This identifies $\chi_0$ and the slice $\{a:\chi_0(a)=0,\ \chi_1(a)=1\}$. For $a=e+U(x)+V(y)$ in the slice,
+\[
+ aJ^2\subset W\ \Longrightarrow\ x=0,\qquad
+ a^2-a=-16U(\mathbf 1)\ \Longrightarrow\ -V(y)=0
+ \quad(x=0).
+\]
+The first implication tests $a u_j$; the second takes the $W$ component. Thus $e$ is intrinsic, with $U(\mathbf 1)$ the unit of $J^2$. Its primitive idempotents $u_j$ and $v_j=2eu_j$ recover $B$ via $2eV(y)=U(By)$, up to simultaneous permutation.
+
+\subsection{Existence and analytic continuation}
+
+\begin{lemma}\label{lem:coding}
+If $\norm B_\infty\le1$, every $s\in\Sigma^\Z$ codes a unique bounded full orbit with $\operatorname{sign}x_i=s_i$ and $2\le\abs{x_{i,j}}\le\sqrt{28}$. Its coordinates depend continuously on $s$. For $B=tM$, $\norm M_\infty\le1$, each coordinate extends holomorphically to $\abs t<1$ with modulus at most $\sqrt{28}$.
+\end{lemma}
+\begin{proof}
+Use the supremum over time and channel. On the closed radius-$6$ ball define
+\begin{equation}\label{eq:contraction}
+ (T_sx)_i=s_i\circ\sqrt{16\,\mathbf 1+x_{i+1}-Bx_{i-1}} .
+\end{equation}
+Each radicand $u$ satisfies $\Re u\ge4$ and $\abs u\le28$, also for complex $B=tM$ with $\abs t\le1$. Use the principal square root:
+\[
+ \Re\sqrt u=\sqrt{(\abs u+\Re u)/2}\ge2,\qquad
+ \norm{T_sx-T_sz}_\infty
+  \le\frac{1+\norm B_\infty}{4}\norm{x-z}_\infty .
+\]
+The bound on the difference follows by division by $\sqrt u+\sqrt v$. The image lies in the ball, and convergence to the unique fixed point follows from the factor $1/2$. For any bounded real orbit, $L=\sup_i\norm{x_i}_\infty$ satisfies
+\[
+ L^2\le16+2L\ \Longrightarrow\
+ L\le1+\sqrt{17}<6\ \Longrightarrow\
+ \abs{x_{i,j}}\ge2.
+\]
+Thus every real orbit has a sign word and satisfies \cref{eq:contraction}. The iterates from zero use only finitely many signs per coordinate. Uniform convergence in the signs gives continuity, and locally uniform convergence of the holomorphic iterates gives analyticity.
+\end{proof}
+
+The sign-to-state map intertwines the left shift with $F_B$. For invertible $B$ its injectivity follows from
+\[
+ F_B^{-1}(X,Y)=\bigl(Y,B^{-1}(X-Y^{\circ2}+16\,\mathbf 1)\bigr).
+\]
+For $B=0$, \cref{eq:contraction} reads only later signs in each channel, and iteration from $x_{-1}$ recovers exactly the signs at $i\ge-1$. Both codings are homeomorphisms by compactness. The singular system is one-sided, with $2^h$ predecessors per state (\cref{fig:state}). For either shift the join of $n$ one-coordinate partitions has $|\Sigma|^n$ atoms. Every open cover admits a finite-coordinate refinement, whose $n$-fold join has at most $|\Sigma|^{n+O(1)}$ atoms. Both entropies equal $\log|\Sigma|$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.55cm,>=Stealth]
+   \node[anchor=east] at (-2.94,1.3) {$B$ invertible};
+   \node[anchor=east] at (-2.94,0) {$B=0$};
+   \foreach \i in {-2,-1,0,1,2,3}{
+     \node[draw,minimum size=13pt,inner sep=1pt] at (\i,1.3) {\scriptsize$\i$};
+     \ifnum\i<-1
+       \node[draw=gray!90,dashed,text=gray!90,minimum size=13pt,inner sep=1pt]
+         at (\i,0) {\scriptsize$\i$};
+     \else
+       \node[draw,minimum size=13pt,inner sep=1pt] at (\i,0) {\scriptsize$\i$};
+     \fi
+   }
+   \draw[->] (3.34,1.3)--(4,1.3);
+   \draw[->] (3.34,0)--(4,0);
+   \node at (-2.55,1.3) {$\cdots$};
+   \node[text=gray!90] at (-2.55,0) {$\cdots$};
+\end{tikzpicture}
+\caption{Signs fixed by $(x_0,x_{-1})$. Dashed signs are undetermined. At $B=0$, $x_0$ alone determines $s^+$.}
+\label{fig:state}
+\end{figure}
+
+\section{Exact Taylor order}
+
+Assume $B=tM$ with $\norm M_\infty\le1$. A depth-$k$ jet of $x_0$
+is the tuple $([t^r]x_0(t))_{0\le r\le k}$, where $[t^r]$ denotes
+coefficient extraction in the Taylor series at zero.
+
+\begin{theorem}\label{thm:jets}
+Suppose $M$ is invertible. Let $x,x'$ be the orbits of two words with
+the same future and first past discrepancy at depth $m\ge1$.
+Set $\delta_i=x_i-x'_i$ and $D_i=\operatorname{diag}(x_i+x'_i)$.
+The first nonzero Taylor coefficient of $\delta_0$ has degree $m$
+and is
+\begin{equation}\label{eq:lead}
+ [t^m]\delta_0=(-1)^m D_0(0)^{-1}M D_{-1}(0)^{-1}M
+       \cdots D_{-m+1}(0)^{-1}M\,\delta_{-m}(0).
+\end{equation}
+For every real $0<\abs t\le1$,
+\begin{equation}\label{eq:bounds}
+ 4\Bigl(\frac{\abs t}{11\norm{M^{-1}}_\infty}\Bigr)^m
+ \le \norm{\delta_0(t)}_\infty
+ \le 2\sqrt{28}\Bigl(\frac{3\abs t}{11}\Bigr)^m .
+\end{equation}
+Consequently two words have equal depth-$k$ jets if and only if
+they agree at times $i\ge-k$.
+\end{theorem}
+\begin{proof}
+Subtract \cref{eq:rec} to obtain $\delta_{i+1}=D_i\delta_i+tM\delta_{i-1}$. Common signs and the real-part bound on the square root give $\abs{(D_i)_{jj}}\ge4$ for $i\ge1-m$. For matrix sequences in the supremum ball of radius $1/3$, set
+\begin{equation}\label{eq:R}
+ (\mathcal R R)_i=-t(D_i-R_{i+1})^{-1}M.
+\end{equation}
+The Neumann series and the inverse difference identity give
+\[
+ \norm{(D_i-R_{i+1})^{-1}}_\infty\le\tfrac3{11},\qquad
+ \norm{\mathcal R R}_\infty\le\tfrac3{11},\qquad
+ \norm{\mathcal R R-\mathcal R S}_\infty
+ \le(\tfrac3{11})^2\norm{R-S}_\infty .
+\]
+Iteration from zero gives the fixed point $R$ and, by uniform convergence on subdisks, holomorphic entries. Put $w_i=\delta_i-R_i\delta_{i-1}$. Substitution gives
+\[
+ w_{i+1}=(D_i-R_{i+1})w_i,\qquad
+ \norm{w_i}_\infty\le(\tfrac3{11})^n\norm{w_{i+n}}_\infty
+ \xrightarrow[n\to\infty]{}0 ,
+\]
+since $\delta$ and $R$ are bounded. Therefore
+\begin{equation}\label{eq:prod}
+  \delta_0=R_0R_{-1}\cdots R_{-m+1}\delta_{-m}.
+\end{equation}
+Now $R_i/t\to-D_i(0)^{-1}M$, and $\delta_{-m}(0)\ne0$ by opposite signs in a channel. This proves \cref{eq:lead} using invertibility of the factors. For real $t\ne0$,
+\[
+ \norm{R_i}_\infty\le3\abs t/11,\qquad
+ \norm{R_i^{-1}}_\infty
+ \le\frac{\norm{M^{-1}}_\infty}{\abs t}\bigl(2\sqrt{28}+\tfrac13\bigr)
+ <\frac{11\norm{M^{-1}}_\infty}{\abs t}.
+\]
+Apply both estimates to \cref{eq:prod}, using $4\le\norm{\delta_{-m}}_\infty\le2\sqrt{28}$. Finally $x_0(0)$ determines the future by forward iteration and is determined by it via \cref{eq:contraction}. Thus equality of depth-$k$ jets requires the same future and no discrepancy at $m\le k$.
+\end{proof}
+
+Let $X_k=\Sigma^{\{i:i\ge-k\}}$ and $\mathcal J_k$ be the depth-$k$ jet image. By Cauchy's formula and uniform convergence of the finite-sign iterates of \cref{eq:contraction}, the coefficient maps are continuous. \Cref{thm:jets} induces a homeomorphism $q_k:X_k\to\mathcal J_k$. In \cref{eq:forget}, restriction forgets one sign, so compatible jets determine the full word.
+\begin{equation}\label{eq:forget}
+ \begin{tikzcd}[column sep=large,row sep=large]
+   X_{k+1} \arrow[r,"q_{k+1}","\sim"'] \arrow[d,two heads,"\mathrm{res}"'] &
+   \mathcal J_{k+1} \arrow[d,two heads,"\mathrm{trunc}"]\\
+   X_k \arrow[r,"q_k"'," \sim"] & \mathcal J_k
+ \end{tikzcd}
+\end{equation}
+
+For fixed future and $t\ne0$, \cref{eq:bounds} gives a continuous injection from the past product onto the fiber $K_t$, a Cantor set. If $d_a=a^m$ at first differing depth $m$, a length-$k$ cylinder $C_k$ satisfies
+\[
+ \operatorname{diam}_{d_a} C_k=a^{k+1},\quad
+ \mu(C_k)=q^{-k},\qquad q=|\Sigma|,\quad 0<a<1,
+\]
+for product-uniform $\mu$. These $q^k$ cylinders give the upper dimension bound $b=\log q/\log(1/a)$. For $a^{k+1}\le r<a^k$, a diameter-$r$ set lies in one $C_k$ and has outer measure $\le q^{-k}\le qr^b$. Summing over covers gives the lower bound $b$. The two Lipschitz comparisons in \cref{eq:bounds} yield
+\begin{equation}\label{eq:dim}
+ \frac{h\log 2}{\log(11\norm{M^{-1}}_\infty/\abs t)}
+ \le\dim_H K_t
+ \le\frac{h\log 2}{\log(11/(3\abs t))}.
+\end{equation}
+In particular, $\dim_H K_t\,\log(1/\abs t)\to h\log2$.
+
+For $h=1$, $M=(1)$ and the all-positive word, $x_i(0)=p=(1+\sqrt{65})/2$. Change only $s_{-m}$. Later coordinates at $0$ agree, and $\delta_{-m}(0)=2p$. Then \cref{eq:lead} gives
+\[
+ \delta_0(t)=(-1)^m(2p)^{1-m}t^m+O(t^{m+1}) .
+\]
+\section{A nilpotent shift and a weighted cycle}
+
+For $h\ge1$ let $N$ be the nilpotent matrix with $(Nx)_j=x_{j+1}$
+for $1\le j<h$ and $(Nx)_h=0$. Consider first $B=tN$.
+The first channel can respond to past signs at depths up to $h-1$.
+The $h$th channel has no past dependence. The retained signs across
+all channels form the triangle in \cref{fig:mask}.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[x=.92cm,y=.60cm,>=Stealth]
+    \node[anchor=east] at (.6,3.65) {Depth $m$};
+    \node[anchor=west] at (4.62,4.12) {Channel $k$};
+    \foreach \k in {1,2,3,4}{
+      \node at (\k,4.05) {\small$\k$};
+    }
+    \foreach \m in {1,2,3,4}{
+      \node at (.45,{4-\m}) {\small$\m$};
+      \foreach \k in {1,2,3,4}{
+        \ifnum\m<\k\relax
+          \fill (\k,{4-\m}) circle[radius=2.15pt];
+        \else
+          \draw[gray!72] (\k,{4-\m}) circle[radius=2.15pt];
+        \fi
+      }
+    }
+    \fill (5.1,2.42) circle[radius=2.15pt];
+    \node[anchor=west] at (5.22,2.42) {retained};
+    \draw[gray!72] (5.1,1.2) circle[radius=2.15pt];
+    \node[anchor=west] at (5.22,1.2) {erased};
+  \end{tikzpicture}
+  \caption{For the nilpotent shift with $h=4$, the observation retains
+  precisely the six past signs with $m<k$. All signs at depth
+  $m\ge4$ are erased.}
+  \label{fig:mask}
+\end{figure}
+
+\begin{theorem}\label{thm:nilpotent}
+Fix a future. At every real $0<\abs t\le1$, two pasts give the same
+$x_0$ if and only if they agree on the signs
+\begin{equation}\label{eq:triangle}
+  s_{-m,k},\qquad 1\le m<k\le h .
+\end{equation}
+The observed fiber has $2^{h(h-1)/2}$ points. For any $r\ge0$, its
+depth-$r$ jet distinguishes precisely the signs in \cref{eq:triangle}
+with $m\le r$.
+\end{theorem}
+\begin{proof}
+The dependencies in \cref{eq:contraction} are
+\[
+ (i,j)\longrightarrow(i+1,j),\ (i-1,j+1),
+\]
+with the second edge absent for $j=h$. A path to $(n,k)$ therefore has $k-j$ backward steps and $n\ge i-(k-j)$. Iteration and its uniform limit show that the past signs which can affect $x_0$ satisfy \cref{eq:triangle}.
+
+Set irrelevant signs equal and let $m$ be the first differing depth. In \cref{eq:R} with $M=N$, iteration from zero preserves strict upper triangularity: $(D_i-R_{i+1})^{-1}$ has diagonal entries $1/(D_i)_{jj}$, and right multiplication by $N$ shifts columns one place. Hence
+\begin{gather*}
+ (R_i)_{j,j+1}=-t/(D_i)_{jj},\qquad Q=R_0\cdots R_{-m+1},\\
+ Q_{jk}=
+ \begin{cases}
+ 0 & k<j+m,\\
+ \displaystyle\prod_{\ell=0}^{m-1}(R_{-\ell})_{j+\ell,j+\ell+1}
+       & k=j+m.
+ \end{cases}\qquad(k\le j+m).
+\end{gather*}
+Let $k$ be the last nonzero channel of $\delta_{-m}(t)$. It satisfies $k\ge m+1$ by a differing visible sign. Thus $(Q\delta_{-m})_{k-m}=Q_{k-m,k}\delta_{-m,k}\ne0$ for $t\ne0$. At $t=0$ use $R_i/t\to-D_i(0)^{-1}N$ and the last nonzero channel of $\delta_{-m}(0)$ in the same product. This gives Taylor order $m$. There are $\sum_{k=1}^h(k-1)=h(h-1)/2$ signs in \cref{eq:triangle}, all free by \cref{lem:coding}.
+\end{proof}
+
+\subsection{A square-zero coupling with unbounded history}
+Consider the rank-one map
+\[
+ M(u,v)=\tfrac12(u-v)(1,1),\qquad M^2=0 .
+\]
+We observe the full state \(S_t(s)=(x_0,x_{-1})\). The derivative
+of \(F_{tM}\) sends \((u,v)\) to \((2x\circ u+tMv,u)\), hence has
+rank three for \(t\ne0\), two at zero.
+
+\begin{theorem}\label{thm:mixed}
+Let \(0<|t|\le1\) and \(d_i=x_{i,1}-x_{i,2}\).
+If \(d_{-2}\ne0\), the state determines the entire sign word.
+If \(d_{-2}=0\), its fiber consists exactly of the words with the
+same signs from time \(-1\) onward and equal coordinate signs at
+time \(-2\). The common sign at \(-2\) and all earlier signs are free.
+On words with opposite coordinate signs at every index, the state
+dynamics is the full two-sided two-symbol shift for \(t\ne0\) and
+the full one-sided shift at zero. On these words the state jets
+through degree \(k\) agree precisely when the words agree for
+every \(i\ge-1-k\).
+\end{theorem}
+\begin{proof}
+Existence, uniqueness and continuity are \cref{lem:coding}. Subtraction
+of the two scalar recurrences cancels the coupling. In particular
+\[
+ d_{i+1}=(x_{i,1}+x_{i,2})d_i,\qquad
+ d_{i-1}=\frac{2}{t}(x_{i+1,1}-x_{i,1}^2+16).
+\]
+From \((x_0,x_{-1})\) the second identity recovers \(d_{-2}\).
+If it is nonzero, \(d_{-1}/d_{-2}\) gives the sum at \(-2\).
+Sum and difference recover \(x_{-2}\). A zero difference propagates
+forward, so all earlier differences are nonzero; induction recovers
+the past. Forward iteration gives the future.
+
+If \(d_{-2}=0\), the tail from \(-2\) is synchronized. Conversely
+suppose the coordinate signs agree at every \(i\ge-2\). In the
+inverse recurrence the forcing \(t d_{i-1}/2\) is the same in both
+coordinates. Subtraction and division by the sum of the two
+same-sign coordinates gives \(|d_i|\le |d_{i+1}|/4\). Iterating and
+using boundedness gives \(d_i=0\) throughout that tail. On \(i\ge-1\)
+the common coordinate solves the unforced scalar inverse recurrence,
+so its signs from \(-1\) determine it uniquely by contraction.
+This proves both inclusions in the fiber description and the freedom
+of the earlier signs by full coding. Opposite signs exclude a zero
+difference. Compactness now makes the injective coding a homeomorphism
+onto its image. At zero the inverse branches use only the future,
+and the state fixes exactly the signs from \(-1\).
+
+For the jet assertion, if two words agree from \(s\), their constant
+coefficients agree there by the scalar inverse recurrence. Suppose
+by induction that coefficients of order \(j<k\) agree for \(i\ge s+j\).
+Equating degree \(k\) in the squared recurrence at \(i\ge s+k\)
+cancels all lower products and the order \(k-1\) coupling.
+The remaining differences satisfy
+\(2x_i(0)\circ D_i=D_{i+1}\). Their sequence is bounded by Cauchy's
+estimate on \(|t|=1/2\). Each multiplier has absolute value at least
+four, so \(D_i=0\). Taking \(s=-1-k\) proves sufficiency.
+
+Conversely the constant state determines the signs from \(-1\)
+by iteration. The formula for \(d_{-2}\) divides by \(t\), using
+one Taylor coefficient. Its constant term is nonzero on opposite-sign
+words. Division of \(d_{-1}\) by \(d_{-2}\) therefore loses no further
+order. The sum and difference recover the order-\((k-1)\) jet at
+\(-2\). Repetition recovers the signs through \(-1-k\).
+\end{proof}
+
+\Cref{fig:jet-history} records the earliest sign determined at each depth.
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.68cm,y=.44cm]
+\filldraw[fill=black!5,draw=white] (0,4) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (1,4) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (2,4) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (3,4) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (4,4) rectangle ++(1,1);
+\filldraw[fill=teal!70!black,draw=white] (5,4) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (6,4) rectangle ++(1,1);
+\node[left] at (0,4.5) {\scriptsize 0};
+\filldraw[fill=black!5,draw=white] (0,3) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (1,3) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (2,3) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (3,3) rectangle ++(1,1);
+\filldraw[fill=teal!70!black,draw=white] (4,3) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (5,3) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (6,3) rectangle ++(1,1);
+\node[left] at (0,3.5) {\scriptsize 1};
+\filldraw[fill=black!5,draw=white] (0,2) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (1,2) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (2,2) rectangle ++(1,1);
+\filldraw[fill=teal!70!black,draw=white] (3,2) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (4,2) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (5,2) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (6,2) rectangle ++(1,1);
+\node[left] at (0,2.5) {\scriptsize 2};
+\filldraw[fill=black!5,draw=white] (0,1) rectangle ++(1,1);
+\filldraw[fill=black!5,draw=white] (1,1) rectangle ++(1,1);
+\filldraw[fill=teal!70!black,draw=white] (2,1) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (3,1) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (4,1) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (5,1) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (6,1) rectangle ++(1,1);
+\node[left] at (0,1.5) {\scriptsize 3};
+\filldraw[fill=black!5,draw=white] (0,0) rectangle ++(1,1);
+\filldraw[fill=teal!70!black,draw=white] (1,0) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (2,0) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (3,0) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (4,0) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (5,0) rectangle ++(1,1);
+\filldraw[fill=black!28,draw=white] (6,0) rectangle ++(1,1);
+\node[left] at (0,0.5) {\scriptsize 4};
+\node[above] at (0.5,5) {\scriptsize $-6$};
+\node[above] at (1.5,5) {\scriptsize $-5$};
+\node[above] at (2.5,5) {\scriptsize $-4$};
+\node[above] at (3.5,5) {\scriptsize $-3$};
+\node[above] at (4.5,5) {\scriptsize $-2$};
+\node[above] at (5.5,5) {\scriptsize $-1$};
+\node[above] at (6.5,5) {\scriptsize $0$};
+\node[left] at (-.15,2.5) {\small $k$};
+\node[above] at (3.5,5.55) {\small time $i$};
+\end{tikzpicture}
+\caption{History recovered from a state jet on the opposite-sign subsystem.
+Row $k$ determines all signs from $i=-1-k$ onward. The dark cell
+is the earliest determined sign. Earlier signs can be chosen freely.}
+\label{fig:jet-history}
+\end{figure}
+
+\subsection{Closing the cycle}
+
+For $M_\varepsilon=N+\varepsilon E_{h1}$, $0<\varepsilon\le1$, let $E_{h1}$ have a single unit entry. With $S_{jj}=\varepsilon^{-(j-1)/h}$, entrywise conjugation gives
+\[
+ S M_\varepsilon S^{-1}=\varepsilon^{1/h}P,\qquad
+ (P x)_j=x_{j+1}\ (j<h),\quad (P x)_h=x_1.
+\]
+Since $SD_i=D_iS$, the difference recurrence for $S\delta_i$ has coupling $(t\varepsilon^{1/h})P$. In \cref{eq:bounds}, replace $\abs t$ by $\rho=\abs t\varepsilon^{1/h}$ and the initial bound by $4\le\norm{S\delta_{-m}}_\infty\le2\sqrt{28}\norm S_\infty$. For fixed $(t,\varepsilon)$ the change $S$ and the constant factor preserve the dimension. Thus
+\begin{equation}\label{eq:cycdim}
+ \frac{h\log 2}{\log(11/\rho)}
+ \le\dim_H K_{t,\varepsilon}
+ \le\frac{h\log2}{\log(11/(3\rho))}.
+\end{equation}
+For fixed $t\ne0$ and $\varepsilon\downarrow0$, these bounds give
+$\dim_H K_{t,\varepsilon}\log(1/\varepsilon)\to h^2\log2$. At $\varepsilon=0$ the fiber is finite by \cref{thm:nilpotent}.
+
+\subsection{Precision in the original coordinates}
+
+Take $0<t\le1$, $\varepsilon=t^\beta$, and $\beta\ge0$. A backward path of length $m$ ending in channel $k$ wraps $\lfloor(m+h-k)/h\rfloor$ times. Its explicit power of $t$ is
+\begin{equation}\label{eq:a}
+ a_{m,k}=m+\beta\left\lfloor\frac{m+h-k}{h}\right\rfloor .
+\end{equation}
+See \cref{fig:cycle,fig:thresholds}.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[c]{.37\textwidth}
+    \centering
+    \begin{tikzpicture}[>=Stealth,x=1cm,y=.9cm]
+      \node[draw,circle,inner sep=2.5pt] (o) at (0,0) {$1$};
+      \node[draw,circle,inner sep=2.5pt] (t) at (2.35,0) {$2$};
+      \node[draw,circle,inner sep=2.5pt] (b) at (1.17,-1.56) {$3$};
+      \draw[->,thick] (o)--node[above] {$t$}(t);
+      \draw[->,thick] (t)--node[right=2pt] {$t$}(b);
+      \draw[->,thick,dashed] (b)--node[left=2pt] {$t^3$}(o);
+    \end{tikzpicture}
+  \end{minipage}
+  \begin{minipage}[c]{.57\textwidth}
+    \centering
+    \begin{tabular}{@{}c ccc@{}}
+      \toprule
+      Depth & \multicolumn{3}{c}{Terminal channel}\\
+       & $1$ & $2$ & $3$\\
+      \midrule
+      $1$ & $3$ & $1$ & $1$\\
+      $2$ & $4$ & $4$ & $2$\\
+      $3$ & $5$ & $5$ & $5$\\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+  \caption{Backward dependency steps for $h=3$ and $\beta=2$,
+  with their explicit factors in $t$. The table gives $a_{m,k}$.
+  The dashed edge is absent at the nilpotent matrix.}
+  \label{fig:cycle}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=2.04cm,y=.42cm,>=Stealth]
+ \draw[->] (0,0)--(3.23,0) node[right] {$\beta$};
+ \draw[->] (0,0)--(0,6.52) node[above] {$\gamma$};
+ \draw[densely dotted,gray!75] (2,0)--(2,6.25);
+ \draw[thick] (0,1)--(3,1) node[right] {$a_{1,2}=a_{1,3}$};
+ \draw[thick] (0,2)--(3,2) node[right] {$a_{2,3}$};
+ \draw[thick,dashed] (0,1)--(3,4) node[right] {$a_{1,1}$};
+ \draw[thick,dashed] (0,2)--(3,5) node[right] {$a_{2,1}=a_{2,2}$};
+ \draw[thick,dashed] (0,3)--(3,6) node[right] {$a_{3,k}$};
+ \foreach \b in {1,2,3}{\draw (\b,.07)--(\b,-.07) node[below] {$\b$};}
+ \foreach \g in {1,2,3,4,5,6}{\draw (.03,\g)--(-.03,\g) node[left] {\small$\g$};}
+\end{tikzpicture}
+\caption{Thresholds through depth $3$ when $h=3$. A sign is distinguishable at noncritical error exponent $\gamma$ above its line. Dashed lines include a wrap. The dotted slice $\beta=2$ gives \cref{fig:cycle}.}
+\label{fig:thresholds}
+\end{figure}
+
+\begin{theorem}\label{thm:weighted}
+For two distinct pasts with the same future put
+$a=\min\{a_{m,k}:s_{-m,k}\ne s'_{-m,k}\}$. Then in the original
+maximum norm, $\norm{x_0-x'_0}_\infty=\Theta(t^a)$ as $t\downarrow0$,
+with constants uniform in the words when $a$ stays in a fixed bounded
+range.
+
+Suppose the measurement error in $x_0$ is at most $t^\gamma$, with
+$\gamma>0$ different from all the numbers in \cref{eq:a}. For
+uniformly small $t$, two pasts with the same future admit a common
+measurement if and only if they agree on all signs of exponent
+$a_{m,k}<\gamma$.
+\end{theorem}
+\begin{proof}
+Set $c_j=1$ for $j<h$, $c_h=t^\beta$, with cyclic channel indices. At an equal-sign site,
+\begin{equation}\label{eq:paths}
+ \delta_{i,j}=d_{i,j}\bigl(\delta_{i+1,j}-tc_j\delta_{i-1,j+1}\bigr),
+ \quad d_{i,j}=(x_{i,j}+x'_{i,j})^{-1},
+ \quad \frac1{2\sqrt{28}}\le\abs{d_{i,j}}\le\frac14 .
+\end{equation}
+Expand from $(0,j)$ until the first differing sign. At path length $n$ the absolute weights sum to at most $((1+t)/4)^n$. Thus the unstopped remainder tends to zero, bounded by $2\sqrt{28}((1+t)/4)^n$, and the stopped series converges absolutely.
+
+With $b$ backward and $f$ forward steps a stopped path ends at $(-m,k)$ for $m=b-f\ge1$. Its exponent satisfies
+\begin{equation}\label{eq:pathcost}
+ b+\beta\left\lfloor\frac{b+h-k}{h}\right\rfloor
+ \ \ge\ a_{m,k}+f\ \ge\ a.
+\end{equation}
+Hence an exponent-$a$ term must use backward steps only. Their cost increases strictly along the path from any starting channel, so the path to a least-cost mismatch cannot stop early and is unique in its row. Its size is at least $4(2\sqrt{28})^{-m}t^a$.
+
+The sum of absolute values for $b\ge D$ is at most
+\begin{equation}\label{eq:tails}
+ 2\sqrt{28}\sum_{b\ge D}t^b\sum_{f<b}\binom{b+f}{f}4^{-b-f}
+ \le4\sqrt{28}\sum_{b\ge D}(t/2)^b.
+\end{equation}
+Use $\binom{b+f}{f}\le2^{b+f}$. With $D>a$, the tail is $O(t^D)$. For $b<D$ the finite list of exponents exceeds $a$ by a positive gap whenever it differs from $a$. This error is uniform in the words, and bounded $a$ ranges contain only finitely many $a_{m,k}$. The least term gives the lower bound, and all rows satisfy the upper bound.
+
+If some mismatching exponent is below $\gamma$, the distance exceeds $2t^\gamma$ for small $t$. Otherwise each stopped exponent is above $\gamma$ and \cref{eq:tails} with $D>\gamma$ gives $o(t^\gamma)$. Uniformity follows from the same finite exponent gap. Two balls of radius $t^\gamma$ intersect exactly at center distances $\le2t^\gamma$ by the midpoint test.
+\end{proof}
+
+At a critical exponent $\gamma$, fix the future and all signs of cost $<\gamma$. For $a_{m,k}=\gamma$ let $p_0=(0,j),\ldots,p_m=(-m,k)$ be the backward-only path, with $j+m\equiv k\pmod h$. Put $X_{i,j}=x_{i,j}(0)$. The values $X_{p_0},\ldots,X_{p_{m-1}},X_{-m+1,k}$ are fixed: at zero each coordinate reads its own later signs, and their past costs are smaller by \cref{eq:a}. Define
+\begin{equation}\label{eq:Amk}
+ A_{m,k}=(-1)^m\sqrt{16+X_{-m+1,k}}
+                      \prod_{\ell=0}^{m-1}(2X_{p_\ell})^{-1}.
+\end{equation}
+Then
+\begin{equation}\label{eq:critical}
+ t^{-\gamma}(x_0-x'_0)\ \longrightarrow\
+ \sum_{a_{m,k}=\gamma} A_{m,k}(s_{-m,k}-s'_{-m,k})\,e_j ,
+\end{equation}
+with $e_j$ the coordinate vector for the starting channel. Only the indicated paths survive \cref{eq:pathcost,eq:tails}. The fixed-point comparison gives
+\[
+ \sup_i\norm{x_i(t)-x_i(0)}_\infty
+ \le (1-\tfrac12)^{-1}(6t/4)=3t .
+\]
+Thus both factors converge uniformly:
+\[
+ d_{p_\ell}\to(2X_{p_\ell})^{-1},\qquad
+ \delta_{-m,k}\to(s_{-m,k}-s'_{-m,k})\sqrt{16+X_{-m+1,k}}.
+\]
+Their product gives \cref{eq:critical}. Critical sites have distinct starting channels by strict increase of path cost. For radius $Ct^\gamma$, $C>0$, a critical mismatch with $\abs{A_{m,k}}>C$ is detected. If no $\abs{A_{m,k}}=C$, the midpoint test shows that overlap for small $t$ is equivalent to agreement on those critical signs, given the lower-cost signs.
+
+\section{Probability laws on one past fiber}
+
+Fix $h=1$, $B=t$, $0\le t\le1$, and a common future. On $\Omega=\{-1,1\}^{\N_{>0}}$ let $\pi_k$ read the first $k$ signs and $[c]$ denote a cylinder. Write $x(t,\omega)$ for the observation and $\mu_t=x(t,\cdot)_*\mu$ for the image of a probability law $\mu$. Our distance conventions are
+\[
+ \operatorname{TV}(\alpha,\beta)=\sup_E\abs{\alpha(E)-\beta(E)},\qquad
+ W_p(\alpha,\beta)^p=\inf_{\lambda\in\Pi(\alpha,\beta)}
+                         \int\abs{u-v}^{p}\,d\lambda(u,v),\quad p\ge1,
+\]
+where $\Pi$ is the set of probability couplings. For densities, TV is half their $L^1$ distance.
+
+\subsection{The first differing level}
+
+For $\abs c=m-1$, $j=\pm1$ and $\omega\in[cj]$, \cref{thm:jets} gives
+\begin{equation}\label{eq:prefixpoly}
+ x(t,\omega)=z_{c,j}(t)+O_m(t^{m+1}),\qquad
+ z_{c,j}=Q_c(t)+b_{c,j}t^m,\quad \deg Q_c<m .
+\end{equation}
+Uniformity follows by summing $\abs{[t^n]x}\le\sqrt{28}\,2^n$ from Cauchy's formula on $\abs t=1/2$. For $X_i=x_i(0)$ determined by $c$ and the future, \cref{eq:lead} gives
+\begin{equation}\label{eq:Dc}
+ D_c=\abs{b_{c,+}-b_{c,-}}
+     =\frac{2\sqrt{16+X_{-m+1}}}{\displaystyle\prod_{i=-m+1}^0
+                                  2\abs{X_i}}>0 .
+\end{equation}
+The two inverse branches at time $-m$ give the numerator.
+
+\begin{theorem}\label{thm:wp}
+Let $m$ be the first depth at which the cylinder distributions of
+$\mu$ and $\nu$ differ. For each $p\ge1$,
+\begin{equation}\label{eq:wp}
+ \lim_{t\downarrow0}t^{-mp}W_p(\mu_t,\nu_t)^p
+    =\sum_{\abs c=m-1}\abs{\mu[c+]-\nu[c+]}\,D_c^p .
+\end{equation}
+For $0<t\le1$ the noiseless total variation equals $\operatorname{TV}(\mu,\nu)$. At $t=0$ it is zero.
+\end{theorem}
+\begin{proof}
+Replace the observation in $[cj]$ by $z_{c,j}$ and denote the approximate measures by $\widehat\mu_t,\widehat\nu_t$. Distinct prefixes give distinct centers for small $t$ by \cref{thm:jets}. Push any coupling to these centers. Conversely, lift a center coupling by replacing each positively weighted pair with the product of the normalized restrictions to the corresponding observed cylinders. These cylinders are Borel by the homeomorphism onto the fiber. In either direction Minkowski's inequality and \cref{eq:prefixpoly} bound the change in $W_p$ by $O_m(t^{m+1})$.
+
+For $u<u'$ and $v<v'$, monotonicity of $x\mapsto\abs{x-v}^p-\abs{x-v'}^p$ by convexity gives
+\begin{equation}\label{eq:uncross}
+ \abs{u-v}^p+\abs{u'-v'}^p
+    \le \abs{u-v'}^p+\abs{u'-v}^p .
+\end{equation}
+Among finite optimal couplings choose one maximizing $\int uv\,d\lambda$. Switching crossed mass $\eta>0$ in \cref{eq:uncross} does not raise cost and increases the secondary objective by $\eta(u'-u)(v'-v)$. Thus crossings are absent.
+\[
+ \begin{aligned}
+ c\ne c' &\Longrightarrow
+ \operatorname{ord}_t(Q_c-Q_{c'})\le m-1,\\
+ &\Longrightarrow \text{the two children of each parent are consecutive}.
+ \end{aligned}
+\]
+Here $\operatorname{ord}_t$ is the lowest nonzero Taylor degree. Parent masses agree, so crossing a parent boundary would require crossing both ways, excluded by monotonicity. Only surplus mass crosses a child gap (\cref{fig:transport}):
+\[
+ W_p(\widehat\mu_t,\widehat\nu_t)^p
+   =\sum_{\abs c=m-1}\abs{\mu[c+]-\nu[c+]}\,(D_ct^m)^p .
+\]
+The approximation proves \cref{eq:wp}. For $t>0$, the observation is a homeomorphism onto its image, so preserves TV. At zero it is constant.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.95cm,>=Stealth]
+ \node[anchor=east] at (-.5,1.45) {$\widehat\mu_t$};
+ \node[anchor=east] at (-.5,0) {$\widehat\nu_t$};
+ \draw[gray!75] (-.22,1.45)--(4.24,1.45);
+ \draw[gray!75] (-.22,0)--(4.24,0);
+ \fill (0,1.45) circle[radius=2pt] node[above] {$3/4$};
+ \fill (4,1.45) circle[radius=2pt] node[above] {$1/4$};
+ \fill (0,0) circle[radius=2pt] node[below] {$1/4$};
+ \fill (4,0) circle[radius=2pt] node[below] {$3/4$};
+ \draw[->] (0,1.30)--node[left] {$1/4$}(0,.15);
+ \draw[->] (4,1.30)--node[right] {$1/4$}(4,.15);
+ \draw[very thick,->] (.12,1.32)--node[above,sloped] {$1/2$}(3.86,.16);
+ \draw[<->] (.1,-.65)--node[below] {$D_ct^m$}(3.9,-.65);
+\end{tikzpicture}
+\caption{Optimal transport inside one parent of mass $1$. Only excess mass crosses the two-child gap. The drawn weights give cost $(D_ct^m)^p/2$.}
+\label{fig:transport}
+\end{figure}
+
+\subsection{Gaussian noise at the Taylor scales}
+
+Let $\Gamma_\sigma$ have centered Gaussian density $g_\sigma$ of standard deviation $\sigma$ and let $\Phi$ be the distribution function for $\Gamma_1$. The finite-depth variation is
+\begin{equation}\label{eq:Vk}
+ V_k=\operatorname{TV}\big((\pi_k)_*\mu,(\pi_k)_*\nu\big)
+       =\tfrac12\sum_{\abs c=k}\abs{\mu[c]-\nu[c]}.
+\end{equation}
+Here $V_k\uparrow\operatorname{TV}(\mu,\nu)$. Indeed, the sets approximable in $\mu+\nu$ measure by the cylinder algebra form a $\sigma$-algebra. Complements preserve error, and countable unions reduce to finite unions by continuity from below. The approximants all belong to some finite depth.
+
+\begin{theorem}\label{thm:gaussian}
+Suppose $\sigma=\sigma(t)>0$. For fixed $k\ge0$, if
+$t^{k+1}/\sigma\to0$ and $\sigma/t^k\to0$, then
+\begin{equation}\label{eq:Tvplateau}
+ \operatorname{TV}(\mu_t*\Gamma_\sigma,\nu_t*\Gamma_\sigma)\longrightarrow V_k .
+\end{equation}
+For $m\ge1$, if $\sigma/t^m\to s\in(0,\infty)$, put
+$A_c=\mu[c-]-\nu[c-]$ and $B_c=\mu[c+]-\nu[c+]$ for $\abs c=m-1$.
+The limiting variation is
+\begin{equation}\label{eq:Tvcrit}
+ L_m(s)=\frac12\sum_{\abs c=m-1}\int_\R
+       \abs{A_cg_s(z)+B_cg_s(z-D_c)}\,dz .
+\end{equation}
+It tends to $V_m$ as $s\downarrow0$ and to $V_{m-1}$ as $s\to\infty$.
+If $m$ is the first differing depth, then
+\begin{equation}\label{eq:Tvnormal}
+ L_m(s)=\sum_{\abs c=m-1}\abs{B_c}\bigl(2\Phi(D_c/(2s))-1\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The fundamental theorem of calculus and the unimodality of $g_\sigma$ give
+\begin{equation}\label{eq:translations}
+ \norm{g_\sigma(\cdot-u)-g_\sigma}_1
+ \le\abs u\,\norm{g_\sigma'}_1
+ =2g_\sigma(0)\abs u=\sqrt{2/\pi}\,\abs u/\sigma.
+\end{equation}
+Thus replacing observations by their degree-$r$ Taylor polynomials costs $O_r(t^{r+1}/\sigma)$ in $L^1$. For \cref{eq:Tvplateau} take $r=k$. The error vanishes. If $k=0$ the common center gives zero. If $k\ge1$, the minimum gap $\Delta_k$ between the centers satisfies $\Delta_k\gtrsim t^k$. Restrict each translated density to its interval of radius $\Delta_k/3$. The lost mass is $o(1)$ because $\Delta_k/\sigma\to\infty$. Disjoint intervals reduce the norm to the sum of absolute signed weights, up to $o(1)$.
+
+For \cref{eq:Tvcrit} use $r=m$. The minimum cross-parent gap is $\gtrsim t^{m-1}$ if there are distinct parents. The same restriction by parent costs $o(1)$ since the child gaps are $O(t^m)$ and $\sigma/t^m\to s$. In each parent translate the $-$ child to zero, scale by $t^{-m}$ and reflect if needed. This gives means $0,D_c$ and standard deviation $\sigma/t^m\to s$. Gaussian densities converge in $L^1$ under this change of standard deviation by dominated convergence. Therefore the limit is \cref{eq:Tvcrit}.
+
+For $I_c(s)=\norm{A_cg_s+B_cg_s(\cdot-D_c)}_1$, separation as $s\downarrow0$ and \cref{eq:translations} as $s\to\infty$ give
+\[
+ I_c(0^+)=\abs{A_c}+\abs{B_c},\qquad
+ I_c(\infty)=\abs{A_c+B_c}.
+\]
+These are the child and parent sums in \cref{eq:Vk}. At the first differing depth $A_c=-B_c$. The density difference changes sign at $D_c/2$, so
+\[
+ \tfrac12 I_c(s)
+ =\abs{B_c}\int_{-\infty}^{D_c/2}(g_s(z)-g_s(z-D_c))\,dz
+ =\abs{B_c}\bigl(2\Phi(D_c/(2s))-1\bigr).
+\]
+See \cref{fig:gaussian,fig:noisecurve}.
+\end{proof}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[x=.98cm,y=5.5cm,>=Stealth]
+    \draw[->] (-3,0)--(5.35,0) node[right] {$z$};
+    \draw[->] (0,0)--(0,.47);
+    \fill[gray!30]
+      plot[domain=-2.9:1,samples=65] (\x,{exp(-\x*\x/2)/sqrt(2*pi)})
+      -- plot[domain=1:-2.9,samples=65] (\x,{exp(-(\x-2)*(\x-2)/2)/sqrt(2*pi)})
+      -- cycle;
+    \draw[thick] plot[domain=-2.9:4.7,samples=93] (\x,{exp(-\x*\x/2)/sqrt(2*pi)});
+    \draw[thick,dashed] plot[domain=-2.9:5,samples=93] (\x,{exp(-(\x-2)*(\x-2)/2)/sqrt(2*pi)});
+    \draw[densely dotted] (1,0)--(1,{exp(-.5)/sqrt(2*pi)});
+    \node[below] at (1,0) {$D/2$};
+    \node[below] at (2,0) {$D$};
+    \node[above left] at (-.06,.405) {$g_s(z)$};
+    \node[above right] at (2.04,.405) {$g_s(z-D)$};
+  \end{tikzpicture}
+  \caption{A single parent at the first differing depth, illustrated
+  with $s=1$ and $D=2$. The shading represents the total variation
+  between the two unit-mass densities, $2\Phi(D/(2s))-1$. The absolute
+  child mass difference multiplies this area in \cref{eq:Tvnormal}.}
+  \label{fig:gaussian}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.91cm,y=2.2cm,>=Stealth]
+ \draw[densely dotted] (-4,1)--(4,1);
+ \draw[->] (-4,0)--(4.25,0) node[right] {$\log_2(s/D_c)$};
+ \draw[->] (-4,0)--(-4,1.15);
+ \node[above right] at (-3.9,1.05) {$I_c(s)/(2\abs{B_c})$};
+ \draw[thick] plot coordinates {(-4.000,1.00000) (-3.875,1.00000) (-3.750,1.00000) (-3.625,1.00000) (-3.500,1.00000) (-3.375,1.00000) (-3.250,1.00000) (-3.125,0.99999) (-3.000,0.99994) (-2.875,0.99976) (-2.750,0.99923) (-2.625,0.99796) (-2.500,0.99532) (-2.375,0.99050) (-2.250,0.98261) (-2.125,0.97082) (-2.000,0.95450) (-1.875,0.93335) (-1.750,0.90739) (-1.625,0.87698) (-1.500,0.84270) (-1.375,0.80531) (-1.250,0.76564) (-1.125,0.72451) (-1.000,0.68269) (-0.875,0.64086) (-0.750,0.59959) (-0.625,0.55936) (-0.500,0.52050) (-0.375,0.48329) (-0.250,0.44789) (-0.125,0.41442) (0.000,0.38292) (0.125,0.35341) (0.250,0.32584) (0.375,0.30017) (0.500,0.27633) (0.625,0.25422) (0.750,0.23376) (0.875,0.21486) (1.000,0.19741) (1.125,0.18133) (1.250,0.16651) (1.375,0.15287) (1.500,0.14032) (1.625,0.12878) (1.750,0.11817) (1.875,0.10843) (2.000,0.09948) (2.125,0.09126) (2.250,0.08371) (2.375,0.07679) (2.500,0.07043) (2.625,0.06460) (2.750,0.05925) (2.875,0.05434) (3.000,0.04984) (3.125,0.04570) (3.250,0.04191) (3.375,0.03844) (3.500,0.03525) (3.625,0.03233) (3.750,0.02964) (3.875,0.02719) (4.000,0.02493)};
+ \foreach \x in {-4,-2,0,2,4}{\draw (\x,.03)--(\x,-.03) node[below] {$\x$};}
+ \node[left] at (-4,1) {$1$};
+\end{tikzpicture}
+\caption{Normalized contribution of one parent with $A_c=-B_c\ne0$. The plotted curve is $2\Phi(D_c/(2s))-1$, from full to vanishing discrimination as noise increases relative to the gap.}
+\label{fig:noisecurve}
+\end{figure}
+
+\newpage
+\subsection{Prescribing the visible depths}
+
+On $\F_2^{\N_{>0}}$ take product-uniform $\mu$. To define $\nu$, choose independent uniform bits outside $S\subset\N_{>0}$ and impose $b_j=\ell_j(b_1,\dots,b_{j-1})$ at $j\in S$, with $\ell_j$ linear. If $E_k$ is the set satisfying the rules through depth $k$, the two prefix distributions are uniform on $2^k$ and $2^{k-\abs{S\cap[1,k]}}$ words. Hence
+\begin{equation}\label{eq:parity}
+ V_k=1-\mu(E_k)=1-2^{-\abs{S\cap[1,k]}}.
+\end{equation}
+The limiting variation changes at precisely $S$. For infinite $S$, $\mu(\bigcap E_k)=0$, $\nu(\bigcap E_k)=1$, so noiseless observations at $t>0$ are mutually singular. \Cref{eq:Tvplateau,eq:parity} permit zero variation for noise powers below the first constraint, while \cref{eq:wp} gives a positive transport coefficient at order $\min S$ for nonempty $S$.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{BolotinTreschev}
+S.~V. Bolotin and D.~V. Treschev,
+\emph{The anti-integrable limit},
+Russian Math. Surveys \textbf{70} (2015), 975--1030.
+\href{https://doi.org/10.1070/RM2015v070n06ABEH004972}{DOI}.
+
+\bibitem{DevaneyNitecki}
+R.~L. Devaney and Z.~Nitecki,
+\emph{Shift automorphisms in the H\'enon mapping},
+Commun. Math. Phys. \textbf{67} (1979), 137--146.
+\href{https://doi.org/10.1007/BF01221362}{doi:10.1007/BF01221362}.
+
+\bibitem{HamptonMeiss}
+A.~E. Hampton and J.~D. Meiss,
+\emph{Anti-integrability for three-dimensional quadratic maps},
+SIAM J. Appl. Dyn. Syst. \textbf{21} (2022), 650--675.
+\href{https://doi.org/10.1137/21M1433289}{doi:10.1137/21M1433289}.
+
+\bibitem{HubbardObersteVorth}
+J.~H. Hubbard and R.~W. Oberste-Vorth,
+\emph{H\'enon mappings in the complex domain II: Projective and
+inductive limits of polynomials}, in \emph{Real and Complex
+Dynamical Systems} (B.~Branner and P.~Hjorth, eds.),
+NATO ASI Ser. C Math. Phys. Sci., vol.~464, Kluwer, Dordrecht,
+1995, pp. 89--132.
+\href{https://doi.org/10.1007/978-94-015-8439-5_5}{doi:10.1007/978-94-015-8439-5\_5}.
+
+\bibitem{SterlingDullinMeiss}
+D.~G. Sterling, H.~R. Dullin, and J.~D. Meiss,
+\emph{Homoclinic bifurcations for the H\'enon map},
+Phys. D \textbf{134} (1999), 153--184.
+\href{https://doi.org/10.1016/S0167-2789(99)00125-6}{doi:10.1016/S0167-2789(99)00125-6}.
+
+\bibitem{SterlingMeiss}
+D.~G. Sterling and J.~D. Meiss,
+\emph{Computing periodic orbits using the anti-integrable limit},
+Phys. Lett. A \textbf{241} (1998), 46--52.
+\href{https://doi.org/10.1016/S0375-9601(98)00094-2}{doi:10.1016/S0375-9601(98)00094-2}.
+
+\bibitem{Wolf}
+C.~Wolf,
+\emph{Hausdorff and topological dimension for polynomial automorphisms
+of $\C^2$},
+Ergodic Theory Dynam. Systems \textbf{22} (2002), 1313--1327.
+\href{https://doi.org/10.1017/S0143385702000676}{doi:10.1017/S0143385702000676}.
+
+\end{thebibliography}
+\end{document}

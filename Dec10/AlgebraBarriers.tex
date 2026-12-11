@@ -1,0 +1,459 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Deformation Barriers in the Space of Associative Algebras}
+\newcommand{\PaperShortTitle}{Deformation Barriers in Associative Algebras}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+A finite graph of square-zero contractions classifies connected and
+path components of associative laws under a radical-dimension bound.
+Escaping \(M_m(k)\), for \(k=\R,\C\), requires and attains height
+\(2m-2\). At that height its complex component has two isomorphism classes.
+\end{abstract}
+\maketitle
+
+\section{Contraction and trace}
+
+Fix \(k\in\{\R,\C\}\), \(V=k^n\), \(1\in V\setminus\{0\}\).
+Let \(\mathcal A\) be the Euclidean locus of associative laws with unit \(1\).
+\[
+ J_A=\operatorname{Jac}(A),\qquad h(A)=\dim_k J_A,\qquad
+ \mathcal A_b=\{A\in\mathcal A:h(A)\le b\}.
+\]
+Gerstenhaber proves formal rigidity when the second Hochschild
+cohomology vanishes \cite{gerstenhaber}. For commutative laws,
+Poonen's weighted cone contracts all laws with the first basis
+vector as unit to the square-zero law
+\cite[Proposition~7.1 and Theorem~7.6]{poonen}.
+We contract toward arbitrary semisimple subalgebras and impose
+the bound \(h\le b\) along Euclidean paths.
+
+For unital semisimple \(S\subset A\), separability makes
+\(S^e=S\otimes S^{\mathrm{op}}\) semisimple \cite{deuring,pierce}.
+Split \(A=S\oplus M\) as \(S^e\)-modules, with projections \(P_S,P_M\).
+For \(f_t(s+u)=s+tu\), \(t>0\),
+\begin{equation}\label{eq:squarezero}
+ (s+u)*_t(s'+u')
+ = f_t^{-1}(f_t(s+u)f_t(s'+u'))
+ =ss'+su'+us'+t^2P_S(uu')+tP_M(uu').
+\end{equation}
+The polynomial identities persist at \(t=0\). There \(A_0=S\ltimes M\);
+\(M^2=0,\ A_0/M=S\) give \(J_{A_0}=M\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ M\otimes M\arrow[r,"\mu_t"]\arrow[dr,"t^2 P_S\mu"']&
+ A\arrow[d,"P_S"]\arrow[r,"P_M"]&M\\
+ &S&
+\end{tikzcd}
+\caption{On \(M\otimes M\), \(\mu_t=*_t\) has projections \(t^2P_S\mu\) and \(tP_M\mu\), where \(\mu=*_1\).}
+\label{fig:edge}
+\end{figure}
+
+\begin{proposition}\label{prop:trace}
+For left multiplication \(L_a\), set \(B_A(a,b)=\tr(L_aL_b)\)
+\cite{dickson}. Then
+\(\ker B_A=J_A\), \(\mathcal A_b=\{\rank B_A\ge n-b\}\).
+A real factor \(M_d(D)\) of \(A/J_A\) contributes
+\[
+\begin{array}{c|cc}
+D & + & -\\ \hline
+\R & d(d+1)/2 & d(d-1)/2\\
+\C & d^2 & d^2\\
+\mathbb H & 2d^2-d & 2d^2+d
+\end{array}
+\]
+to the inertia.
+\end{proposition}
+\begin{proof}
+\(a\in J_A\Rightarrow ab\in J_A\Rightarrow
+L_{ab}^q=L_{(ab)^q}=0\) for \(q\) sufficiently large.
+With \(J=J_A,\ J^0=A\),
+\[
+ B_A(a,b)=\sum_{i\ge0}\tr(L_{ab}|_{J^i/J^{i+1}}),\qquad
+ J(J^i/J^{i+1})=0 .
+\]
+Every simple type occurs in grade zero. On \(D^d\) the action trace
+is \(\dim_{\R}D\,\operatorname{Re}\tr_D X\) over \(\R\), and
+\(\tr X\) over \(\C\), where \(\tr_D X\) sums the diagonal entries.
+Thus the quotient pairing is a sum of positive multiples of
+factor trace pairings. Matrix units give nondegeneracy over \(\C\).
+Over \(\R\), cyclicity and conjugation give
+\[
+ X=X_++X_-,\quad X_\pm^*=\pm X_\pm,\quad
+ \operatorname{Re}\tr_D(X_+X_-)=0,\quad
+ \operatorname{Re}\tr_D(X_\pm^2)=\pm\sum_{ij}|(X_\pm)_{ij}|^2 .
+\]
+For \(\epsilon=\dim_\R D\), the respective dimensions are
+\(\epsilon d(d-1)/2+d\) and \(\epsilon d(d-1)/2+(\epsilon-1)d\).
+Thus the quotient pairing is nondegenerate. Its minors express the
+rank condition polynomially in the structure constants.
+\end{proof}
+
+\section{Local persistence}
+
+\begin{lemma}\label{lem:persistence}
+For semisimple unital \(S\subset A\) and \(A'\to A\), there are embeddings
+\(f:S\hookrightarrow A'\) tending to inclusion and extending to
+\(S^e\)-isomorphisms \(A\to A'\) tending to \(I\).
+\end{lemma}
+\begin{proof}
+Choose a separability element with
+\(\sum x_i y_i=1\) and \(\sum a x_i\otimes y_i=\sum x_i\otimes y_i a\)
+\cite{pierce}. For unital \(f:S\to A'\), set
+\[
+ D_f(a,b)=f(a)f(b)-f(ab),\quad
+ h(a)=\sum_i f(x_i)D_f(y_i,a),\quad
+ R_f(a,b)=\sum_i D_f(a,x_i)D_f(y_i,b).
+\]
+Then \(h(1)=0\). Centrality and associativity yield
+\[
+\begin{aligned}
+ f(a)h(b)-R_f(a,b)&=\sum_i f(x_i)D_f(y_i a,b),\\
+ D_f(ya,b)-D_f(y,ab)+D_f(y,a)f(b)&=f(y)D_f(a,b).
+\end{aligned}
+\]
+With \(\partial_f h(a,b)=f(a)h(b)-h(ab)+h(a)f(b)\), this gives
+\[
+ \partial_f h-R_f=\left(1+\sum_i D_f(x_i,y_i)\right)D_f,\qquad
+ D_{f-h}(a,b)=D_f(a,b)-\partial_f h(a,b)+h(a)h(b).
+\]
+Locally \(\norm h\le C\norm{D_f}\), \(\norm{D_{f-h}}\le C'\norm{D_f}^2\)
+in operator norm. At inclusion,
+\(\delta=\norm{D_{f_0}}\to0\) as \(A'\to A\). Choose \(C'\delta<1/2\)
+and \(2C\delta\)
+inside the injective neighborhood. Inductively,
+\[
+ f_{j+1}=f_j-h_{f_j},\quad
+ \norm{D_{f_j}}\le2^{-j}\delta,\quad
+ \sum_j\norm{f_{j+1}-f_j}\le2C\delta.
+\]
+Thus \(D_{f_\infty}=0\) and \(f_\infty\) is injective.
+For \(S^e\)-actions \(\rho,\rho'\) using the inclusion and \(f_\infty\),
+use a separability element of \(S^e\):
+\[
+ U=\sum_i\rho'(u_i)\rho(v_i),\quad
+ U\rho(p)=\rho'(p)U,\quad
+ U\to\sum_i\rho(u_iv_i)=I .
+\]
+The middle identity is centrality. Replace \(U|_S\) by the
+intertwiner \(f_\infty\), retaining \(U\) on an invariant complement.
+The limit remains \(I\).
+\end{proof}
+
+\section{Incidence graph}
+
+Let \(G=\{g\in GL_k(V):g1=1\}\cong k^{n-1}\rtimes GL_{n-1}(k)\).
+Use its identity component \(G^0\). The graph has
+\[
+\begin{aligned}
+ \text{vertices}&:\ [S\ltimes M]_{G^0},\quad S\text{ semisimple},\quad h=\dim M,\\
+ \text{edges}&:\ S\hookrightarrow T\ \text{extends to an }S^e\text{-isomorphism }
+ S\oplus M\longrightarrow T\oplus N\text{ in }G^0.
+\end{aligned}
+\]
+Edges are unoriented. Wedderburn types and bimodule multiplicities
+give finiteness, since \([G:G^0]\le2\).
+
+\begin{theorem}\label{thm:graph}
+The connected and path components of \(\mathcal A_b\) correspond
+to those of the height-\(\le b\) graph. The minimum maximal height is
+\[
+ \min_P\max_{(S,M)\in P}\dim M=n-\max_P\min_{(S,M)\in P}\dim S,
+\]
+with \(P\) running over paths between the endpoint vertices.
+\end{theorem}
+\begin{proof}
+Wedderburn--Malcev \cite{pierce} gives \(A=S\oplus J_A\), with
+complement conjugacies via \(1+tx\), \(x\in J_A\), in \(G^0\).
+Thus the vertex \([S\ltimes J_A]_{G^0}\) is well-defined.
+By \cref{eq:squarezero,fig:edge},
+\[
+\begin{aligned}
+ A&\xrightarrow{\,t\downarrow0\,}S\ltimes J_A
+                   &&\text{at height }h(A),\\
+ T\ltimes N&\xrightarrow[\text{marked edge isomorphism}]{\,t\downarrow0\,}
+                  S\ltimes M&&\text{within height }\dim M.
+\end{aligned}
+\]
+The \(G^0\)-orbits are path-connected.
+For nearby \(A'\), persistence gives \(f:S\hookrightarrow A'\).
+Since \(f(S)\cap J_{A'}\) is a nilpotent ideal of \(f(S)\), it
+vanishes. Projecting to a complement gives \(g:S\hookrightarrow T\).
+Separability yields
+\[
+ u=\sum_i f(x_i)g(y_i)\equiv1\bmod J_{A'},\qquad
+ f(s)u=\sum_i f(sx_i)g(y_i)=u g(s).
+\]
+Conjugation by \(u^{-1}\) aligns the embeddings. It belongs to \(G^0\)
+by the path of conjugations by \(1+t(u-1)\), since \(u-1\in J_{A'}\)
+is nilpotent. Composed with persistence it gives an edge or equality.
+The component label
+is locally constant, and its path-connected fibers are therefore also
+connected components. The full graph connects via \(k1\), whose
+square-zero complement admits every linear automorphism.
+The minimax formula follows.
+\end{proof}
+
+\section{Matrix-algebra threshold}
+
+\begin{corollary}\label{cor:escape}
+For \(m\ge2\), the escape height from \(M_m(k)\) is \(2m-2\).
+\end{corollary}
+\begin{proof}
+For proper semisimple \(S\subset M_m(k)\) containing \(1\),
+let \(d_i,a_i>0\) be simple dimensions and multiplicities.
+Put \(\epsilon_i=\dim_\R D_i\) over \(\R\), \(1\) over \(\C\). Then
+\[
+ m=\sum_i a_i d_i,\qquad
+ \dim_k S=\sum_i\frac{d_i^2}{\epsilon_i}\le
+ \begin{cases}
+ u^2+v^2\le(m-1)^2+1 & \text{multiple factors},\\
+ m^2/4 & \text{one factor, }a_i\ge2,\\
+ m^2/2\le(m-1)^2+1 & \text{one factor, }a_i=1 .
+ \end{cases}
+\]
+For the first row, each merge increases the square sum by \(2d_i d_j\).
+For fixed \(u+v=M\le m\), the maximum on \(1\le u\le M-1\)
+occurs at the endpoints by convexity.
+For the last, properness forces \(\epsilon_i\ge2\).
+The maximum is attained by the block-diagonal copy of
+\(M_{m-1}(k)\times k\). The corresponding edge is realized by
+\cref{eq:squarezero}.
+Every first edge out of the matrix vertex uses a proper \(S\).
+Its least possible height is \(m^2-((m-1)^2+1)=2m-2\).
+\end{proof}
+
+\begin{theorem}\label{thm:critical}
+For \(k=\C\), \(m\ge2\), put \(l=m-1\), \(S=M_l(k)\times k\),
+\(M=k^{l\times1}\oplus k^{1\times l}\) with off-diagonal actions.
+At height \(2m-2\) the matrix component has classes \(M_m(k)\)
+and \(S\ltimes M\).
+\end{theorem}
+\begin{proof}
+Equality in \cref{cor:escape} over \(\C\) requires
+\[
+ (d_1,d_2)=(l,1),\quad (a_1,a_2)=(1,1)
+ \quad\text{up to order}.
+\]
+The repeated single factor is strictly smaller, each merge is
+strict, and \(u^2+v^2=(m-1)^2+1\) holds only at the two end
+partitions. The embeddings of \(S\) are conjugate by the
+decomposition \(k^m=k^l\oplus k\). Thus \(S\ltimes M\) is the unique neighbor.
+Any further neighbor either has the same vertex, at equal semisimple
+dimension, or embeds \(S\subsetneq T\) with total \(S\)-bimodule \(M_m(k)\).
+For the central idempotents \(e,f\in S\),
+\[
+ eTe=eSe,\quad fTf=fSf,\qquad
+ T\ne S\Rightarrow eTf\ne0\text{ or }fTe\ne0 .
+\]
+The diagonal corners already fill their spaces. Any nonzero cross
+corner fills its simple bimodule. For \(u=euf\in T\), cyclicity gives
+\[
+ B_T(u,v)=\tr L_{uv}=\tr L_{u(fve)}.
+\]
+Nondegeneracy on \(T\) forces the opposite corner, and both fill.
+The simple diagonal corners place \(e,f\) in individual simple
+factors, and \(eTf\ne0\) places them in the same one. Hence \(e+f=1\)
+makes \(T\) simple of dimension \(l^2+1+2l=m^2\).
+At the vertex \(S\ltimes M\), the radical \(J\) has only cross corners:
+\[
+ (eJf)(fJe)\subset eJe=0,\qquad
+ (fJe)(eJf)\subset fJf=0,\qquad
+ (eJf)^2=(fJe)^2=0 .
+\]
+Thus \(J^2=0\), and the law is \(S\ltimes M\).
+\end{proof}
+
+Conjugacy by \(f_t:A_t\to M_m(\C)\) gives, for \(t>0\),
+\[
+ B_{A_t}(X,Y)=\tr(L_{f_t(X)}L_{f_t(Y)})
+             =m\,\tr\bigl(f_t(X)f_t(Y)\bigr).
+\]
+The polynomial identity extends to \(t=0\).
+On Hermitian matrices, \(S\perp M\) for \(\langle X,Y\rangle=\tr(XY)\).
+The operator of \(B_{A_t}/m\) is \(I\oplus t^2I\) in this splitting.
+\Cref{fig:critical} shows its positive square root on
+\(\Span_\R(E_{11},E_{1m}+E_{m1},\,i(E_{1m}-E_{m1}))\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+\foreach \offset/\radius/\value in {0/1/1,3.9/.4/{\tfrac{2}{5}}}{
+ \begin{scope}[shift={(\offset,0)},x={(1cm,.32cm)},
+     y={(.21cm,.42cm)},z={(0cm,.86cm)}]
+  \draw[black!36,->] (-1.2,0,0)--(1.34,0,0);
+  \foreach \angle in {-60,-30,0,30,60}{
+   \draw[black!45,domain=0:360,samples=36,smooth]
+     plot ({sin(\angle)},{\radius*cos(\angle)*cos(\x)},
+          {\radius*cos(\angle)*sin(\x)});
+  }
+  \foreach \angle in {0,30,...,150}{
+   \draw[black!65,domain=0:360,samples=36,smooth]
+     plot ({sin(\x)},{\radius*cos(\angle)*cos(\x)},
+          {\radius*sin(\angle)*cos(\x)});
+  }
+  \fill (-1,0,0) circle (1.2pt) (1,0,0) circle (1.2pt);
+ \end{scope}
+ \node at (\offset,-1.33) {\(t=\value\)};
+ \node at (\offset,-1.73) {\(\rank B_{A_t}=m^2\)};
+}
+\begin{scope}[shift={(7.8,0)},x={(1cm,.32cm)}]
+ \draw[black!36,->] (-1.2,0)--(1.34,0);
+ \draw[very thick] (-1,0)--(1,0);
+ \fill (-1,0) circle (1.2pt) (1,0) circle (1.2pt);
+\end{scope}
+\node at (7.8,-1.33) {\(t=0\)};
+\node at (7.8,-1.73) {\(\rank B_{A_0}=(m-1)^2+1\)};
+\draw[->,black!70] (1.45,.14)--(2.45,.14);
+\draw[->,black!70] (5.36,.14)--(6.35,.14);
+\end{tikzpicture}
+\caption{Image of the unit sphere in the Hermitian slice under
+\((x,y,z)\mapsto(x,ty,tz)\). The marked endpoints lie on the
+block-diagonal axis. At \(t=0\) the trace form loses all
+\(2m-2\) off-diagonal directions in the full matrix space.}
+\label{fig:critical}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{deuring} M.~Deuring, \emph{Algebren}, Springer, 1935.
+\bibitem{dickson} L.~E.~Dickson, \emph{Algebras and Their Arithmetics}, University of Chicago Press, 1923, pp.~106--107.
+\bibitem{pierce} R.~S.~Pierce, \emph{Associative Algebras}, Springer, 1982.
+\href{https://doi.org/10.1007/978-1-4757-0163-0}{doi:10.1007/978-1-4757-0163-0}.
+\bibitem{gerstenhaber} M.~Gerstenhaber, \emph{On the deformation of rings and algebras}, Ann. of Math. \textbf{79} (1964), 59--103.
+\href{https://doi.org/10.2307/1970484}{doi:10.2307/1970484}.
+\bibitem{poonen} B.~Poonen, The moduli space of commutative algebras
+of finite rank, \emph{J. Eur. Math. Soc.} \textbf{10} (2008), 817--836.
+\href{https://doi.org/10.4171/JEMS/131}{DOI}.
+\end{thebibliography}
+\end{document}

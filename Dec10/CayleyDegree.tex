@@ -1,0 +1,913 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Separating Abelian Two-Groups by Cayley-Table Invariants}
+\newcommand{\PaperShortTitle}{The Separating Degree of Cayley Tables}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For abelian groups of order \(2^m\), invariant Cayley-table
+polynomials of degree at most \(k\) agree in characteristic zero
+exactly when the \(2^j\)-torsion counts agree for \(0\le j<k\).
+The separating degree is \(\lfloor m/2\rfloor+1\) for \(m\ge2\).
+Multiplication systems give the polynomial counts, and a system
+of rank \(r>0\) has top determinantal divisor at most \(2^r-1\).
+An affine encoding transfers the lower bound to polynomial functions
+of local Gorenstein algebra laws over \(\F_2\) whose values are
+invariant under basis changes. Over \(\R\) and \(\C\),
+a rank decoder and determinant factors recover the group under
+Euclidean degeneration between encoded endpoints.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+Write \([n]=\{1,\ldots,n\}\) and \(T(A)_{abc}=\mathbf1_{ab=c}\)
+for an \(n\)-element group \(A\). Relabeling acts on all three
+indices at once. For additive \(A\) write \(A[d]=\ker(d:A\to A)\)
+and \(C_s=\Z/s\Z\). The first example is
+\[
+\begin{array}{c|rr}
+ A & |A[2]| & |A[4]|\\ \hline
+ C_2\times C_8 &4&8\\
+ C_4\times C_4 &4&16 .
+\end{array}
+\]
+Degree two gives equal values on this pair. \Cref{fig:chain}
+gives a degree-three count that separates it.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+x_0 \arrow[r,mapsto,"2(\,\cdot\,)"] &
+x_1 \arrow[r,mapsto,"2(\,\cdot\,)"] &
+x_2 \arrow[r,mapsto,"+y"] & y
+\end{tikzcd}
+\caption{The three equations are \(x_1=2x_0,\ x_2=2x_1,\
+x_2+y=y\). Summing over free \(y\) gives \(16|A[4]|\),
+hence \(128\) and \(256\) in the two groups.}
+\label{fig:chain}
+\end{figure}
+
+Lov\'asz determines a finite relational structure from all
+homomorphism counts~\cite{Lovasz}. Bounded-variable logic and
+group Weisfeiler--Leman refinement identify abelian groups
+\cite{Brachter,Gomaa}. Those bounds control the variables available
+to refinement. Here a system may have many variables and a fixed
+budget on multiplication equations, including repetitions.
+The result identifies the exact torsion information at each degree.
+The minor-product identity is
+standard Smith theory~\cite[Theorem~2.4]{Stanley}. The bound
+\(2^r-1\) uses the three summands of a multiplication row.
+
+\section{Equation counts and the degree bound}\label{sec:counts}
+
+Over a field \(K\), put
+\[
+ I_{n,k}(K)=K[T_{abc}:a,b,c\in[n]]_{\le k}^{S_n},\qquad
+ A\equiv_k^K B\iff
+ f(T(A))=f(T(B))\quad(f\in I_{n,k}(K)).
+\]
+The fixed space uses equality of formal polynomials.
+
+\begin{theorem}\label{thm:degree}
+Let \(A,B\) be abelian of order \(2^m\) and \(k\ge1\).
+In characteristic zero,
+\[
+ A\equiv_k^K B
+ \iff |A[2^j]|=|B[2^j]|\quad(0\le j<k).
+\]
+The right side implies the left over every field.
+The least characteristic-zero separating degree is
+\(\lfloor m/2\rfloor+1\) for \(m\ge2\), and zero for \(m\in\{0,1\}\).
+\end{theorem}
+
+\subsection{From polynomial invariants to equations}
+
+A system \(\mathcal E\) on \(s\) variables lists \(t\) equations
+\(x_i+x_j=x_\ell\), with repetitions allowed. Let \(N_A\) and
+\(N_A^{\rm inj}\) count all and injective solutions. An empty
+system has \(N_A=|A|^s\).
+
+\begin{lemma}\label{lem:counts}
+Integer equality of \(N_A(\mathcal E)\) and \(N_B(\mathcal E)\)
+for every \(t\le k\) implies \(A\equiv_k^K B\) for every \(K\).
+Each \(N_A(\mathcal E)\) is the evaluation in \(K\) of an
+invariant of degree at most \(t\).
+\end{lemma}
+\begin{proof}
+For \(P=\{\{i,j\}:1\le i<j\le s\}\), the quotient \(\mathcal E/S\)
+imposes \(x_i=x_j\) for the pairs in \(S\subseteq P\), retaining
+the \(t\) equations. Inclusion--exclusion gives
+\begin{equation}\label{eq:inclusion}
+ N_A^{\rm inj}(\mathcal E)=
+ \sum_{S\subseteq P}(-1)^{|S|}N_A(\mathcal E/S)
+ =N_B^{\rm inj}(\mathcal E).
+\end{equation}
+The second equality uses the hypothesis on every quotient.
+For example, \(u+v=w\) has \(n^2\) solutions. Each single
+equality of two variables gives \(n\), and any two of the
+equalities give one, so the injective count is \(n^2-3n+2\).
+
+The monomials form a permutation basis, so the orbit sums
+span \(I_{n,k}(K)\). The factors of a monomial \(M\) define a
+system \(\mathcal E_M\) on its used labels. Every injection of
+these labels extends to \(S_n\). Two injections give the same
+monomial precisely when they differ by a permutation in
+\(\Gamma_M=\Aut(\mathcal E_M)\), preserving the equation multiset.
+Each resulting monomial thus has \(|\Gamma_M|\) representatives.
+In the integers,
+\[
+ \left(\sum_{M'\in S_n\cdot M}M'\right)(T(A))
+   =N_A^{\rm inj}(\mathcal E_M)/|\Gamma_M|
+   =N_B^{\rm inj}(\mathcal E_M)/|\Gamma_M|.
+\]
+Reduce these integers in \(K\), using \cref{eq:inclusion}.
+Conversely, the polynomial
+\[
+ F_{\mathcal E}(T)=
+ \sum_{a\in[n]^s}\prod_{(i,j,\ell)\in\mathcal E}T_{a_i a_j a_\ell}
+\]
+has degree at most \(t\).
+Relabeling permutes the summands, and each summand at \(T(A)\)
+is the indicator of one solution.
+\end{proof}
+
+\subsection{The determinantal divisor}
+
+Let \(M\in\Z^{t\times s}\) have rows \(e_i+e_j-e_\ell\),
+where \(e_i\) are the standard rows. Let \(r=\rank_\Q M\).
+For \(r>0\), let \(\Delta_r(M)>0\) be the gcd of its \(r\)-minors.
+
+\begin{lemma}\label{lem:smith}
+For \(r>0\), \(\Delta_r(M)\le 2^r-1\). With positive Smith
+entries \(d_1\mid\cdots\mid d_r\),
+\begin{equation}\label{eq:solutioncount}
+ N_A(\mathcal E)=|A|^{s-r}\prod_{i=1}^r |A[d_i]| .
+\end{equation}
+For \(r=0\), use the empty product.
+\end{lemma}
+\begin{proof}
+Retain \(r\) independent rows with resulting columns \(c_j\).
+Their sum is \(\mathbf1\) since every row sums to one.
+Choose \(c_{j_1},\ldots,c_{j_{r-1}}\) completing \(\mathbf1\)
+to a basis. Then
+\[
+ 0\ne D=\det[c_{j_1},\ldots,c_{j_{r-1}},\mathbf1]
+       =\sum_j\det[c_{j_1},\ldots,c_{j_{r-1}},c_j],
+ \qquad \Delta_r(M)\mid D.
+\]
+Expand each row as \((e_i-e_\ell)+e_j\), keeping its sum
+in the last column. The all-difference term has zero last
+column. In each other term, negate that column. The resulting
+row types are
+\[
+\begin{array}{c|cc}
+ & \text{first \(r-1\) columns} & \text{last column}\\ \hline
+ e_i-e_\ell & \text{at most one \(+1\) and one \(-1\)} &0\\
+ e_j & \text{at most one \(+1\)} &-1 .
+\end{array}
+\]
+Every square matrix with at most two nonzeros per row,
+of opposite signs when both occur, has determinant in
+\(\{0,\pm1\}\) if its entries are \(0,\pm1\).
+Expand at a row with at most one nonzero and induct.
+If every row has two, then the matrix kills \(\mathbf1\).
+Thus \(|D|\le 2^r-1\).
+
+Unimodular integer matrices \(U,V\) give the Smith matrix
+\(UMV\). The \(r\)-minor ideal is unchanged: each minor
+after multiplication is an integral linear combination of
+the previous minors, and the inverse multiplication gives
+the reverse inclusion. Hence \(\Delta_r(M)=\prod_i d_i\).
+Acting on the finite abelian groups with \(U,V\) gives
+\[
+ \ker(M:A^s\to A^t)\cong\ker(UMV)
+       =\prod_{i=1}^r A[d_i]\times A^{s-r}.
+\]
+This proves \cref{eq:solutioncount}.
+\end{proof}
+
+\Cref{fig:smith-sharp} shows the two extremal systems. For
+arbitrary \(r\), solve \(x_{i+1}=2x_i\) successively.
+The final relation is \((2^r-1)x_1=0\) for the cycle and
+\(2^{r-1}x_1=0\) for the identity test. Eliminating each
+\(x_{i+1}\) pivots on its coefficient \(-1\) over \(\Z\).
+Both matrices have rank \(r\), with all Smith entries \(1\)
+except for the displayed final multiplier.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{.46\linewidth}
+\centering
+\begin{tikzcd}[column sep=1.8em]
+ x_1 \arrow[r,"2"] & x_2\arrow[r,"2"] &
+ x_3\arrow[ll,bend left=38,"2"]
+\end{tikzcd}
+
+\(\Delta_3=7\)
+\end{minipage}\quad
+\begin{minipage}{.46\linewidth}
+\centering
+\begin{tikzcd}[column sep=1.6em]
+ x_1 \arrow[r,"2"] & x_2\arrow[r,"2"] &
+ x_3\arrow[r,equal] &0
+\end{tikzcd}
+
+\(\Delta_3=4\)
+\end{minipage}
+\caption{Rank-three witnesses for the two sharp bounds.
+On the right \(x_3=0\) encodes the multiplication equation
+\(x_3+x_3=x_3\). The largest \(2\)-adic Smith valuation is \(2\).}
+\label{fig:smith-sharp}
+\end{figure}
+
+\subsection{Torsion profiles and sharpness}
+
+\begin{proof}[Proof of \cref{thm:degree}]
+Odd multiplication is invertible on \(A\). If \(t\le k\),
+then each Smith entry satisfies
+\[
+ A[d_i]=A[2^{v_2(d_i)}],\qquad
+ 2^{v_2(d_i)}\le d_i\le\Delta_r(M)\le 2^r-1,\qquad
+ v_2(d_i)\le r-1\le k-1.
+\]
+Thus equal torsion counts for \(0\le j<k\) give equal integers
+in \cref{eq:solutioncount} for every \(t\le k\).
+\Cref{lem:counts} gives \(A\equiv_k^K B\).
+For \(1\le j<k\), the degree-\((j+1)\) count for
+\[
+ x_i=2x_{i-1}\ (1\le i\le j),\qquad x_j+y=y
+\]
+has solution set \(A[2^j]\times A\) via \((x_0,y)\).
+In characteristic zero its value determines \(|A[2^j]|\).
+The count for \(j=0\) is one.
+
+Write \(A=\bigoplus_i C_{2^{\lambda_i}}\), \(\sum_i\lambda_i=m\),
+and set \(b_v=\#\{i:\lambda_i\ge v\}\). Then
+\begin{equation}\label{eq:columns}
+ \log_2|A[2^j]|=\sum_i\min(j,\lambda_i)=\sum_{v=1}^j b_v .
+\end{equation}
+Degree \(k\) fixes the prefix \(b_1,\ldots,b_h\) with \(h=k-1\).
+For \(h\ge1\), let \(e=m-\sum_{v=1}^h b_v\).
+The admissible tails are the nonincreasing sequences bounded
+above by \(b_h\) with sum \(e\). If \(b_h\le1\) or \(e\le1\),
+the tail is unique. Otherwise the distinct positive tails
+\[
+ (1^e),\qquad (2,1^{e-2})
+\]
+are both admissible, where \(1^a\) denotes \(a\) copies of \(1\).
+Ambiguity therefore requires \(m\ge 2h+2\); this suffices
+by taking \(b_1=\cdots=b_h=2\) and either tail.
+For \(h=0\) and \(m\ge2\), \(C_{2^m}\) and
+\(C_2\times C_{2^{m-1}}\) already give ambiguity.
+Thus the first separating \(h\) is \(\lfloor m/2\rfloor\).
+At \(m=0,1\) there is a single type.
+\end{proof}
+
+\Cref{fig:columns} shows the two tails when \(h=e=2\).
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.62cm,y=.62cm]
+\foreach \x in {0,1} {
+  \foreach \y in {0,1} {
+    \fill[black!14] (\x,\y) rectangle ++(1,1);
+    \draw (\x,\y) rectangle ++(1,1);
+    \fill[black!14] (\x+6,\y) rectangle ++(1,1);
+    \draw (\x+6,\y) rectangle ++(1,1);
+  }
+}
+\draw (2,1) rectangle ++(1,1);
+\draw (3,1) rectangle ++(1,1);
+\draw (8,0) rectangle ++(1,1);
+\draw (8,1) rectangle ++(1,1);
+\draw[densely dashed,thick] (2,-.18)--(2,2.18);
+\draw[densely dashed,thick] (8,-.18)--(8,2.18);
+\node at (1.7,-.62) {$C_4\times C_{16}$};
+\node at (7.5,-.62) {$C_8\times C_8$};
+\end{tikzpicture}
+\caption{At order \(64\), degree three fixes the shaded columns.
+Degree four reads \(|A[8]|=32\) at left and \(64\) at right.}
+\label{fig:columns}
+\end{figure}
+
+The lower bound holds for binary table entries in characteristic
+zero. The bit substitution \(B_{ab,i}=\sum_c\epsilon_i(c)T_{abc}\)
+is linear, with \(\epsilon_i(c)\) the \(i\)th bit of label \(c\).
+For a degree-\(k\) polynomial in the bits invariant on group
+tables, substitute \(B(T)\) and average over \(S_n\). The result
+belongs to \(I_{n,k}(K)\) and has the original values on those
+tables.
+
+\section{Encoding tables as local algebras}\label{sec:encoding}
+
+Let \(\dim Y=r=3n\) with coordinate forms
+\(\lambda_{L,a},\lambda_{R,a},\lambda_{P,a}\) for \(a\in[n]\).
+The roles \(L,R,P\) stand for the two inputs and the product.
+Each factor occurrence in \cref{tab:factors} indexes a basis
+vector \(e_j\) of \(X\), of dimension \(d=5n^2+14n\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Factor \(\ell_j\) & Indices & Copies \\
+\midrule
+\(\lambda_{L,a}\) & \(a\in[n]\) & \(1\) \\
+\(\lambda_{R,a}\) & \(a\in[n]\) & \(2\) \\
+\(\lambda_{P,a}\) & \(a\in[n]\) & \(3\) \\
+\(\lambda_{L,a}+\lambda_{R,a}\), \(\lambda_{L,a}+\lambda_{P,a}\)
+  & \(a\in[n]\) & \(4\) each \\
+\(\lambda_{L,a}+\lambda_{R,b}+\sum_c T_{abc}\lambda_{P,c}\)
+  & \((a,b)\in[n]^2\) & \(5\) \\
+\bottomrule
+\end{tabular}
+\caption{Multiplicities mark the roles, the equal-label links,
+and the multiplication triples.}
+\label{tab:factors}
+\end{table}
+
+Set \(q_y(e_i,e_j)=\delta_{ij}\ell_j(y)\) and
+\(Q_T=\{q_y:y\in Y\}\). The coordinate factors span \(Y^*\), so
+\(q_y=0\) implies \(y=0\). Every \(\ell_j\ne0\), so
+\(\bigcap_y\ker q_y=0\).
+
+\begin{lemma}\label{lem:factorlines}
+Two Cayley tables have congruent systems \(Q_T,Q_{T'}\) over
+\(K\) exactly when the tables are isomorphic.
+\end{lemma}
+\begin{proof}
+A congruence \(g\in\GL(X)\) induces \(h\in\GL(Y)\) such that
+\[
+ q^{T'}_{hy}(gx,gx')=q^T_y(x,x')
+ \ \Longrightarrow\
+ \det q^T_y=(\det g)^2\det q^{T'}_{hy},\qquad
+ \det q^T_y=\prod_j\ell_j(y).
+\]
+Unique factorization matches the factor lines with powers.
+The powers \(1,2,3\) give the coordinate lines and separate their
+roles. Thus the induced projective substitutions are monomial
+on these coordinates, with permutations \(\pi_L,\pi_R,\pi_P\).
+For support sets of factors the matching requires
+\[
+ \begin{aligned}
+ \{L_a,R_a\}&\mapsto\{L_{\pi_L(a)},R_{\pi_R(a)}\}
+       &&\Rightarrow \pi_L(a)=\pi_R(a),\\
+ \{L_a,P_a\}&\mapsto\{L_{\pi_L(a)},P_{\pi_P(a)}\}
+       &&\Rightarrow \pi_L(a)=\pi_P(a),\\
+ \{L_a,R_b,P_c\}&\mapsto\{L_{\pi(a)},R_{\pi(b)},P_{\pi(c)}\}
+       &&\Rightarrow \pi(a)\pi(b)=\pi(c)\quad\text{if }ab=c .
+ \end{aligned}
+\]
+Here \(L_a\) denotes the coordinate line of \(\lambda_{L,a}\),
+and likewise for \(R_a,P_a\). The first two rows use power
+\(4\), and the third uses power \(5\). There are \(5n+n^2\)
+distinct factors: each pair \((a,b)\) has its own first two
+coordinates, and factors of different support sizes differ.
+Conversely, a table isomorphism permutes the coordinates in all
+roles together and permutes the slots of \(X\) by this labeling
+and copy index. These maps intertwine the diagonal forms.
+\end{proof}
+
+\Cref{fig:support} illustrates the support test for a product.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=.90cm,every node/.style={font=\small}]
+\foreach \x/\col/\power in {0/L/1,1/R/2,2/P/3}{
+ \node[above=0.8em] at (\x,1) {\(\col:\ \power\)};
+ \foreach \y/\row in {1/1,0/2}{
+   \node[circle,draw,fill=white,inner sep=1.4pt] (\col\row)
+          at (\x,\y) {\(\col_{\row}\)};
+ }
+}
+\foreach \row in {1,2}{
+ \draw (L\row)--(R\row);
+ \draw (L\row) to[bend left=29] (P\row);
+}
+\draw[densely dashed,thick] (R2) to[bend right=13] (P1);
+\draw[densely dashed,thick] (L2) to[bend right=31] (P1);
+\draw[densely dashed,thick] (L2) to[bend right=24] (R2);
+\end{tikzpicture}
+\caption{Support at \(2\cdot2=1\) in \(C_2\). The solid links
+have multiplicity \(4\) and require equal labels across roles.
+The dashed triangle represents one factor of multiplicity \(5\).}
+\label{fig:support}
+\end{figure}
+
+For \(C\ge1\) choose \(\dim E=C\). Set
+\[
+ \begin{aligned}
+ S&=E\oplus\Hom(E,Y^*),& W&=S\oplus S^*,& N&=C(1+r),\\
+ P&=Kp_0\oplus Y,& U&=X\oplus W,& V&=P\oplus U.
+ \end{aligned}
+\]
+Here \(N=\dim S\).
+For \(t=(e,f),t'=(e',f')\in S\), define
+\begin{align}
+ D_y(t,t')&=f(e')(y)+f'(e)(y),\label{eq:dy}\\
+ H_{a,y}((t,\sigma),(t',\sigma'))&=
+     D_y(t,t')+a\big(\sigma(t')+\sigma'(t)\big).\label{eq:hy}
+\end{align}
+Define a symmetric trilinear form \(\Phi\) by
+\[
+ \Phi(ap_0+y,x+w,x'+w')=q_y(x,x')+H_{a,y}(w,w'),
+ \qquad x,x'\in X,\quad w,w'\in W.
+\]
+Only \(P,U,U\) slots and their permutations can be nonzero.
+
+Put \(B_T^{(C)}=K1\oplus V\oplus V^*\oplus Ks_0\), graded in
+degrees \(0,1,2,3\), with unit and products
+\begin{equation}\label{eq:gorenstein-product}
+ uv=\Phi(u,v,-),\quad u\alpha=\alpha u=\alpha(u)s_0
+ \quad (u,v\in V,\ \alpha\in V^*).
+\end{equation}
+Other positive-degree products vanish.
+Associativity follows from
+\((uv)w=u(vw)=\Phi(u,v,w)s_0\) in degree three and zero on both
+sides in higher degrees. Let \(J=V\oplus V^*\oplus Ks_0\).
+Then \(J^4=0\) and \(B_T^{(C)}/J=K\). Every \(a1+j\)
+with \(a\ne0\) has inverse \(a^{-1}\sum_{\ell=0}^3(-j/a)^\ell\),
+so \(J\) is the unique maximal ideal.
+
+The tensor \(\Phi\) has zero radical in its first slot.
+For \(v=ap_0+y+x+w\), vanishing of \(\Phi(v,-,-)\) forces
+\[
+ \begin{aligned}
+ &a=0 &&\text{by evaluation on \(S\times S^*\)},\\
+ &y=0 &&\text{by \(q_y=0\) on \(X\times X\)},\\
+ &w=0 &&\text{by the perfect \(H_{1,0}\) on \(\{p_0\}\times W\)},\\
+ &x=0 &&\text{by the common radical on \(Y\times X\)} .
+ \end{aligned}
+\]
+Thus the products \(uv\) span \(V^*\) by the annihilator test,
+and evaluation gives
+\[
+ J^2=V^*\oplus Ks_0,\qquad J^3=Ks_0,\qquad
+ \operatorname{Ann}(J)=Ks_0 .
+\]
+Indeed an element annihilating \(J\) is in \(J\), its
+\(V\)-component vanishes by the contraction test, and its
+\(V^*\)-component vanishes by evaluation.
+The one-dimensional socle makes \(B_T^{(C)}\) Gorenstein
+in the usual graded Artinian construction~\cite{IarrobinoKanev}.
+Its canonical triple product on \((J/J^2)^3\) takes values in
+\(J^3\) because \(J^4=0\). A generator of \(J^3\) identifies this
+tensor with \(\Phi\) up to nonzero scale.
+
+\section{Polynomial invariants over \texorpdfstring{\(\F_2\)}{F2}}\label{sec:f2}
+
+Use \(K=\F_2,\ C=1\), so
+\(\dim B_T^{(1)}=2d+6r+8=10n^2+46n+8\).
+For \(D\subseteq V^*\), let \(D^\circ\subseteq V\) be its
+annihilator.
+
+\begin{proposition}\label{prop:f2decoder}
+The algebra \(B_T^{(1)}\) determines \(Q_T\) up to congruence
+and therefore determines the underlying group of a Cayley table.
+\end{proposition}
+\begin{proof}
+Normalize the tensor by the unique nonzero element of \(J^3\).
+The square contraction \(v\mapsto\Phi(v,v,-)\) is linear over
+\(\F_2\): the symmetric cross terms cancel and \(a^2=a\).
+For \(v=p+x+w\) its restriction to \(U\) is zero.
+Its value at \(ap_0+y\) is \(q_y(x,x)\), since both terms
+of \(H_{a,y}\) vanish on the diagonal. The basis vectors
+of \(X\) give all \(\ell_j\), hence
+\[
+ \im(v\mapsto\Phi(v,v,-))=Y^*,
+ \qquad (Y^*)^\circ=Kp_0\oplus U.
+\]
+On \((Kp_0\oplus U)^3\) only the \(p_0,W,W\) slots survive,
+with the perfect form \(H_{1,0}\). Evaluating on
+\(W\times W\) and on \(Kp_0\times W\) excludes respectively
+a nonzero anchor component and a nonzero \(W\)-component
+from its radical. Thus that radical is \(X\), and
+\[
+ Q_T=\im\big(v\mapsto\Phi(v,-,-)|_{X\times X}\big).
+\]
+Apply \cref{lem:factorlines}.
+\end{proof}
+
+In the indexed bases the encoder \(\Psi_C:T\mapsto B_T^{(C)}\)
+is affine in structure coordinates. Only the last row of
+\cref{tab:factors} depends on \(T\), and all subsequent
+operations in \cref{eq:gorenstein-product} are linear or
+constant. For \(\pi\in S_n\), index permutation gives
+\[
+ (\pi T)_{\pi(a)\pi(b)\pi(c)}=T_{abc},\qquad
+ q^{\pi T}_{\pi y}(\pi x,\pi x')=q^T_y(x,x').
+\]
+Extend the permutations on \(Y,X\) by induced maps on
+\(\Hom(E,Y^*)\) and the duals, fixing \(E,p_0,1,s_0\).
+These preserve the evaluation pairings in
+\cref{eq:dy,eq:hy,eq:gorenstein-product}. Thus the identity
+in \cref{fig:equivariance} holds for every array \(T\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+T \arrow[r,"\Psi_C"] \arrow[d,"\pi"'] &
+\Psi_C(T) \arrow[d,"\rho(\pi)"] \\
+\pi\cdot T \arrow[r,"\Psi_C"'] &
+\Psi_C(\pi\cdot T)
+\end{tikzcd}
+\caption{Equivariance on the full array space. The right arrow
+is the induced change of basis on the law tensor.}
+\label{fig:equivariance}
+\end{figure}
+
+\begin{theorem}\label{thm:f2}
+For \(m\ge2,\ n=2^m\), two nonisomorphic algebras \(B_T^{(1)}\)
+over \(\F_2\) agree on every polynomial of degree at most
+\(\lfloor m/2\rfloor\) in the structure constants whose values
+on the full law space are invariant under basis changes.
+\end{theorem}
+\begin{proof}
+Let \(g\) be such a polynomial and \(F=g\circ\Psi_1\). The encoder
+is affine, so \(\deg F\le\deg g\), and equivariance gives
+\(F(\pi T)=F(T)\) at every array of \(\F_2\) entries.
+Replace every positive exponent of \(T_{abc}\) by \(1\) in every
+monomial of \(F\). The result \(\widetilde F\) is the unique
+multilinear representative of the same function: if its coefficients
+are \(d_I\) for subsets \(I\) of coordinates, evaluation at the indicator
+of a coordinate subset \(S\) gives \(\sum_{I\subseteq S}d_I\), which
+determines all coefficients by induction on \(|S|\).
+The action of \(S_n\) permutes coordinates and preserves multilinearity.
+Thus \(\widetilde F(\pi T)\) and \(\widetilde F(T)\) agree as
+polynomials by uniqueness. In particular
+\[
+  \widetilde F\in I_{n,\deg g}(\F_2).
+\]
+Choose the sharpness pair from \cref{thm:degree}. Its matching torsion
+counts give equality for \(\widetilde F\), hence for \(g\) at the encoded
+laws. \Cref{prop:f2decoder} gives nonisomorphic algebras.
+\end{proof}
+
+This includes polynomials fixed in the polynomial ring by
+\(\GL_{10n^2+46n+8}(\F_2)\), the finite-group invariant
+convention~\cite{DerksenKemper}. Over the infinite fields below,
+invariance on the full space of laws forces constants: scalar
+basis changes act by \(\mu\mapsto c\mu\) for all \(c\ne0\), so
+evaluation at \(c=0\) gives \(g(\mu)=g(0)\). The comparison
+over those fields uses orbit closure.
+
+\section{Real and complex orbit closures}\label{sec:closure}
+
+Use \(K=\R\) or \(\C\), \(C=d+r+2\), so \(C>r+1\) and
+\(2C+d<2N\). Let \(\mathcal O_K(\mu)\) be the change-of-basis
+orbit of a law in the full space of bilinear laws.
+
+\begin{theorem}\label{thm:closure}
+For Cayley tables \(T,T'\) on the same \(n\) labels,
+\[
+ B_{T'}^{(C)}\in\overline{\mathcal O_K(B_T^{(C)})}^{\,\mathrm{Eucl}}
+ \iff T'\cong T .
+\]
+Both endpoints use the same \(n,C\).
+\end{theorem}
+
+\subsection{Recovering the bilinear system}
+
+For \(y\ne0\), the evaluation \(f\mapsto(e\mapsto f(e)(y))\)
+onto \(E^*\) is surjective: given \(\eta\in E^*\), set
+\(f(e)=\eta(e)\theta\) with \(\theta(y)=1\).
+Thus \(D_y\) has two off-diagonal blocks of rank \(C\).
+For \(a\ne0\), the radical condition on \(H_{a,y}\),
+tested against \(S^*\) and then \(S\), forces \(t=\sigma=0\).
+Consequently
+\[
+ \rank H_{a,y}=
+ \begin{cases}
+ 2N & a\ne0,\\
+ 2C & a=0,\ y\ne0,\\
+ 0 & (a,y)=(0,0).
+ \end{cases}
+\]
+On \(v\in U\), the contraction has only two \(P,U\)
+off-diagonal blocks of rank at most \(r+1\) each. For
+\(v\notin U\), its \(U,U\) block has rank \(\ge2C>2(r+1)\).
+Therefore
+\begin{equation}\label{eq:u}
+ U=\{v\in V:\rank\Phi(v,-,-)\le 2(r+1)\}.
+\end{equation}
+For \([p]\in V/U\), let \(b_{[p]}=\Phi(p,-,-)|_{U\times U}\).
+Independence of the representative follows from \(\Phi(U,U,U)=0\).
+The rank is \(\rank q_y+\rank H_{a,y}\) for \(p=ap_0+y\).
+Since \(2C+d<2N\), the second closed test is
+\begin{equation}\label{eq:l}
+ L=\{[p]\in V/U:\rank b_{[p]}\le 2N-1\}=Y.
+\end{equation}
+\Cref{fig:ranks} displays the rank test on an affine coefficient slice.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=2.05cm,y=1.30cm,font=\small]
+ \fill[black!5] (-1.8,-1.0) rectangle (.9,1.17);
+ \draw[densely dashed,black!55] (-1,-1.0)--(-1,1.17)
+                                (0,-1.0)--(0,1.17);
+ \draw[line width=1.05pt] (-1.8,0)--(.9,0);
+ \foreach \x in {-1,0}{\fill (\x,0) circle[radius=2pt];}
+ \node[above] at (-1,1.18) {\(u=-1\)};
+ \node[above] at (0,1.18) {\(u=0\)};
+ \node[right] at (.94,0) {\(a=0\)};
+ \node at (-1.38,.69) {\(208\)};
+ \node at (-.48,.69) {\(208\)};
+ \node at (.45,.69) {\(208\)};
+ \node[fill=white,inner sep=1pt] at (-1,.69) {\(199\)};
+ \node[fill=white,inner sep=1pt] at (0,.69) {\(203\)};
+ \node[above] at (-1.38,0) {\(64\)};
+ \node[above] at (-.48,0) {\(64\)};
+ \node[above] at (.45,0) {\(64\)};
+ \node[below=2pt,fill=white,inner sep=1pt] at (-1,0) {\(55\)};
+ \node[below=2pt,fill=white,inner sep=1pt] at (0,0) {\(59\)};
+ \node at (-1.38,-.73) {\(208\)};
+ \node at (-.48,-.73) {\(208\)};
+ \node at (.45,-.73) {\(208\)};
+ \node[fill=white,inner sep=1pt] at (-1,-.73) {\(199\)};
+ \node[fill=white,inner sep=1pt] at (0,-.73) {\(203\)};
+\end{tikzpicture}
+\caption{Ranks at \(n=1\) on the slice
+ \((\lambda_{L,1},\lambda_{R,1},\lambda_{P,1})(y)=(u,1,0)\).
+ The diagonal contribution is
+ \(2+5\mathbf1_{u\ne0}+9\mathbf1_{u\ne-1}\).
+ The anchor contributes \(192\) for \(a\ne0\) and \(48\) for \(a=0\).
+ The test at \(191\) selects the horizontal stratum, including its two
+ intersections with the determinant lines.}
+\label{fig:ranks}
+\end{figure}
+
+Set
+\begin{equation}\label{eq:rt}
+ R_0=\bigcap_{\ell\in L}\rad b_\ell,\qquad
+ T_0=\{u\in U:b_p(u,R_0)=0\ \text{for every }p\in V/U\}.
+\end{equation}
+The common radical of \(Q_T\) on \(X\) is zero. For \(S\),
+\[
+ D_y((e,f),(0,f'))=f'(e)(y),\qquad
+ D_y((0,f),(e',0))=f(e')(y).
+\]
+Joint vanishing over \(y,f',e'\) gives \(e=f=0\).
+Thus \(R_0=S^*\). Since \(b_{[p_0]}\) pairs \(R_0\) perfectly
+with \(S\) and the forms from \(L\) annihilate \(R_0\),
+we have \(T_0=X\oplus S^*\). Restriction descends from \(T_0\)
+to \(T_0/R_0\simeq X\), with image \(Q_T\).
+\Cref{fig:decoder} summarizes the intrinsic operations.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=normal]
+ (V,\Phi) \arrow[r,"\text{rank}"] &
+ U \arrow[r,"\text{rank on }U"] &
+ L \arrow[d,"\text{common radical}"] \\
+ Q_T & T_0/R_0 \arrow[l,"\text{restriction}"'] &
+ R_0 \arrow[l,"\text{quotient}"']
+\end{tikzcd}
+\caption{Closed rank loci recover \(U,L\). Perpendicularity
+gives \(T_0\), then forms from \(L\) descend to \(T_0/R_0\).}
+\label{fig:decoder}
+\end{figure}
+
+\subsection{Continuity at encoded endpoints}
+
+Let \(\mu_i\to\mu\) with \(\mu_i\) in the orbit of an encoded
+law and \(\mu\) an encoded endpoint. For each law,
+\[
+ \tr(L_{a1+j})=a\dim B,\qquad J=\ker(x\mapsto\tr L_x),
+\]
+since \(L_j\) is nilpotent. The spaces \(J,J^2,J^3\) are,
+respectively, the kernel of this rank-one map and the images
+spanned by pair and triple products of a frame for \(J\).
+Their ranks are constant. At the limit choose a full-rank minor
+for each map: its columns frame the image, and solving for
+the dependent variables frames the kernel. Fixed complements
+give quotient frames. Thus the tensors on \((J/J^2)^3\)
+with values in \(J^3\) converge in these frames.
+
+For a subsequential Grassmannian limit \(U_i\to U_*\),
+each \(u\in U_*\) is a limit of \(u_i\in U_i\).
+Passing to the rank minors in \cref{eq:u} gives
+\(U_*\subseteq U\); the dimensions are equal.
+Grassmannian compactness follows from the closed, bounded set
+of orthogonal projections of the fixed rank.
+So \(U_i\to U\); in converging frames on \(U_i,V/U_i\),
+\cref{eq:l} gives \(L_i\to L\) by the same inclusion and
+dimension argument. In \cref{eq:rt} both subspaces are
+kernels of constant rank, written using frames of \(L,V/U,R_0\).
+Hence \(T_0/R_0\) and the rank-\(r\) restriction images
+converge in local frames. All the constructions respect
+linear isomorphisms and scale of the tensor, so on an orbit
+the recovered systems are congruent.
+
+\subsection{Stability of the table}
+
+\begin{proof}[Proof of \cref{thm:closure}]
+The preceding argument gives \(Q_i\to Q_{T'}\) from an
+approaching law sequence, with \(Q_i\) congruent to \(Q_T\).
+In convergent bases on a fixed \(X\) the determinant
+polynomials converge to the nonzero endpoint determinant.
+Label the factors of \(Q_i\) by the \(5n+n^2\) distinct lines
+of \(Q_T\), using congruence. Along a subsequence, compactness
+of projective space gives limits
+\[
+ \ell_{\nu,i}\longrightarrow\ell_\nu,\qquad
+ [\det Q_{T'}]=\left[\prod_\nu\ell_\nu^{m_\nu}\right],
+\]
+where \(m_\nu\) are the original powers. The second equality
+uses continuity of the product in projective coordinates.
+The endpoint also has \(5n+n^2\) distinct lines, so no two
+limits coincide and unique factorization preserves all powers.
+
+The limiting lines of powers \(1,2,3\) therefore form the
+endpoint coordinate basis. If a factor of power \(4\) or \(5\)
+had support index set \(I\), then
+\[
+ \ell_{\nu,i}\in\operatorname{span}_{j\in I}(\ell_{j,i})
+ \ \Longrightarrow\
+ \ell_\nu\in\operatorname{span}_{j\in I}(\ell_j).
+\]
+The spans converge since the endpoint coordinate lines are
+independent. By \cref{tab:factors} the endpoint support still
+has size \(|I|\), so equality of supports follows.
+The support test of \cref{lem:factorlines} yields \(T'\cong T\).
+Conversely, a table isomorphism gives the basis change
+in \cref{fig:equivariance} and hence orbit membership.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Brachter}
+J.~Brachter and P.~Schweitzer,
+\emph{On the Weisfeiler--Leman dimension of finite groups},
+Proc. 35th Annu. ACM/IEEE Symp. Logic Comput. Sci., ACM,
+2020, 287--300.
+\href{https://doi.org/10.1145/3373718.3394786}
+     {doi:10.1145/3373718.3394786}.
+
+\bibitem{DerksenKemper}
+H.~Derksen and G.~Kemper,
+\emph{Computational invariant theory}, second enlarged ed.,
+Springer, Berlin, 2015.
+\href{https://doi.org/10.1007/978-3-662-48422-7}
+     {doi:10.1007/978-3-662-48422-7}.
+
+\bibitem{Gomaa}
+W.~Gomaa, \emph{Descriptive complexity of finite abelian groups},
+Internat. J. Algebra Comput. \textbf{20} (2010), no.~8, 1087--1116.
+\href{https://doi.org/10.1142/S0218196710006047}
+     {doi:10.1142/S0218196710006047}.
+
+\bibitem{IarrobinoKanev}
+A.~Iarrobino and V.~Kanev,
+\emph{Power sums, Gorenstein algebras, and determinantal loci},
+Lecture Notes in Mathematics, vol.~1721, Springer, Berlin, 1999.
+\href{https://doi.org/10.1007/BFb0093426}{doi:10.1007/BFb0093426}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz, \emph{Operations with structures},
+Acta Math. Acad. Sci. Hungar. \textbf{18} (1967), no.~3--4, 321--328.
+\href{https://doi.org/10.1007/BF02280291}{doi:10.1007/BF02280291}.
+
+\bibitem{Stanley}
+R.~P. Stanley, \emph{Smith normal form in combinatorics},
+J. Combin. Theory Ser. A \textbf{144} (2016), 476--495.
+\href{https://doi.org/10.1016/j.jcta.2016.06.013}
+     {doi:10.1016/j.jcta.2016.06.013}.
+
+\end{thebibliography}
+
+\end{document}

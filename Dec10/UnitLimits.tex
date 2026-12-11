@@ -1,0 +1,1050 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Torsion Units in Degenerating Real Algebras}
+\newcommand{\PaperShortTitle}{Torsion Units in Degenerating Algebras}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For distinct positive $\rho_j$, let
+$A_t=\R[T]/(\prod_{j=1}^s(T^2+\rho_j^2t^2))$
+and $K_t[m]=\{u\in A_t^\times:u^m=1\}$.
+For $s=2$ a single ratio of irrationality exponent $2$ realizes every
+lattice of covolume $\kappa^{-2}$ and every line in normalized logarithm
+coordinates at $m(t)t^2\to\kappa>0$. We give the sharp order
+thresholds for arbitrary irrational ratios. For $s=3$ an explicit
+family has nonrepeating finite logarithm lattices and a circle of
+full-rank limits at $m(t)t^3\to\kappa>0$. The limits are pairwise
+inequivalent under real automorphisms of $A_0$. We prove these
+statements using exact angle constraints, continued fractions, and
+an explicit periodic model.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Use $1,T,\ldots,T^{2s-1}$ as the common basis of
+\begin{equation}\label{eq:family}
+ A_t=\R[T]\Big/\Big(\prod_{j=1}^s(T^2+\rho_j^2t^2)\Big),
+ \qquad A_0=\R[T]/(T^{2s}).
+\end{equation}
+Evaluation at $i\rho_jt$ for $t>0$ yields $A_t\simeq\C^s$.
+Its kernel is zero because a real polynomial vanishing at
+$i\rho_jt$ also vanishes at $-i\rho_jt$. Reduction by the monic
+polynomial gives continuous multiplication in the common basis.
+We take $m=m(t)$ to be a positive even integer.
+
+Pourezza and Hubbard describe the space of closed subgroups of
+$\R^2$ \cite{chabauty,hubbard}. The continued-fraction section of
+the modular geodesic flow supplies the planar basis dynamics
+\cite{katok,khinchin,series}. We use a digit construction with
+irrationality exponent two to realize planar lattices by \(u^m=1\).
+The order thresholds, the rank-three periodic limit model, and its
+distinction under special-fiber automorphisms use the exact logarithm
+lattices of this algebra family.
+
+\section{From unit groups to logarithm lattices}
+
+Local convergence of closed sets containing a common point means
+uniform convergence of distance functions on compact sets. Its two tests are
+\begin{align*}
+ x_{j_k}\in F_{j_k},\quad x_{j_k}\to x &\quad\Longrightarrow\quad x\in F,\tag{U}\\
+ x\in F &\quad\Longrightarrow\quad
+ \exists x_j\in F_j\text{ with }x_j\to x.\tag{L}
+\end{align*}
+Nearest points are bounded because the sets contain a common point.
+For fixed $x$, (U) bounds the liminf of distances and (L) bounds
+the limsup. The $1$-Lipschitz property gives uniform convergence
+on compact sets by finite nets. The reverse implications follow
+by evaluating distances at $x$, or at $x_{j_k}$. These tests also
+allow invertible coordinate changes $C_j\to C$ with $C$ invertible
+because $C_j^{-1}\to C^{-1}$.
+
+Write $J=TA_0$, $V=\Span_{\R}\{T,T^3,\ldots,T^{2s-1}\}$, and put
+\[
+ \mathrm{ev}_t(u)=(u(i\rho_jt))_{j=1}^s,\qquad
+ E_t(v)_j=-iv(i\rho_jt),\qquad
+ L_t[m]=E_t^{-1}((2\pi/m)\Z^s).
+\]
+Vandermonde matrices in the $\rho_j^2$ give
+$E_t\colon V\overset{\sim}{\to}\R^s$ and
+$\mathrm{ev}_t^{-1}((i\R)^s)=V$: even coefficients are detected
+by the real parts and odd coefficients by the imaginary parts.
+Write $K_t=\mathrm{ev}_t^{-1}((S^1)^s)$ for the bounded-power group.
+For a complex factor $z\ne0$, the powers $z^n$, $n\in\Z$,
+are bounded exactly when $\abs z=1$.
+The exponential intertwines the two evaluations in
+\cref{fig:evaluation}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=4.4em,row sep=2.2em]
+ V \arrow[r,"E_t"] \arrow[d,"\exp_{A_t}"']
+     & \R^s \arrow[d,"\theta\mapsto(e^{i\theta_j})_{j=1}^s"] \\
+ K_t \arrow[r,"\mathrm{ev}_t"']
+     & (S^1)^s
+\end{tikzcd}
+\caption{Evaluation of the exponential. The inverse image of the
+$m$th roots of unity on the upper right is $(2\pi/m)\Z^s$. The
+corresponding inverse image on the upper left is $L_t[m]$. Here
+$K_t$ is the group of units with bounded integer powers.}
+\label{fig:evaluation}
+\end{figure}
+
+\begin{proposition}\label{prop:transfer}
+If $L_{t_j}[m_j]\to L$ locally for $t_j\to0$, then
+\[
+ K_{t_j}[m_j]\to\mathcal U(L),\qquad
+ \mathcal U(L)=\{\sigma\exp_{A_0}(v):\sigma\in\{1,-1\},\ v\in L\}.
+\]
+The full compact groups $K_{t_j}$ have the limit $\mathcal U(V)$.
+\end{proposition}
+
+\begin{proof}
+For (L), choose $v_j\in L_{t_j}[m_j]$ tending to $v\in L$. Then
+$\sigma\exp_{A_{t_j}}(v_j)\in K_{t_j}[m_j]$, since the angles lie in
+$(2\pi/m_j)\Z^s$ and $m_j$ is even. Its limit is $\sigma\exp_{A_0}(v)$
+by uniform convergence of the exponential series for bounded
+multiplication operators. For $K_{t_j}$ use $v_j=v\in V$.
+
+For (U), suppose $u_j\in K_{t_j}$ tends to $u$. Every component
+of $\mathrm{ev}_{t_j}(u_j)$ tends to the real residue $\sigma$ of $u$.
+Its modulus is one, so $\sigma\in\{1,-1\}$. Set
+$z_j=\sigma u_j-1\to z=\sigma u-1\in J$. If $M_j$ denotes
+multiplication by $z_j$, then $M_j\to M_0$, multiplication by $z$.
+For $d=2s$ we have
+\[
+ M_0^d=0,\qquad \norm{M_j^d}<1/2,\qquad
+ \norm{z_j^{dn+r}}\le 2^{-n}\norm{M_j^r(1)}\quad(0\le r<d)
+\]
+for all large $j$. The finitely many $\norm{M_j^r(1)}$ are bounded.
+Hence the logarithm converges uniformly and
+\[
+ v_j=\sum_{n\ge1}\frac{(-1)^{n+1}z_j^n}{n}
+ \longrightarrow\log_{A_0}(1+z).
+\]
+In each evaluation the series is the scalar branch near $1$,
+with purely imaginary values on $S^1$. Thus $v_j\in V$.
+Exponentiation recovers $\sigma u_j$ because evaluation is
+injective. If $u_j^{m_j}=1$, then
+$E_{t_j}(v_j)\in(2\pi/m_j)\Z^s$. Now (U) for the lattices
+puts the limiting logarithm in $L$. For the full groups use
+closedness of $V$.
+\end{proof}
+
+The formal series identities modulo degree $2s$ identify the
+additive group $J$ with $1+J$ through $\exp_{A_0}$ and $\log_{A_0}$.
+In particular $\mathcal U(L)$ is closed for closed $L\subset V$.
+These maps commute with unital automorphisms and determine the
+logarithm uniquely in the positive residue chart. Therefore
+\[
+ \varphi\mathcal U(L)=\mathcal U(L')
+ \Longleftrightarrow\varphi L=L'.
+\]
+If $v\ne0$, $\exp_{A_0}(nv)$ is a nonconstant polynomial of $n$
+with logarithm $nv$. Units of residue modulus different from one
+also have unbounded integer powers. Thus the bounded-power group
+of $A_0$ is $\{1,-1\}$. \Cref{fig:one} shows the transfer in one factor.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.98cm,y=.49cm]
+\foreach \s/\n/\tagtext in {0/8/{1},3.05/24/{1/3},6.10/72/{1/9}}{
+  \begin{scope}[shift={(\s,0)}]
+  \begin{scope}
+    \clip (-1.2,-2.75) rectangle (1.2,2.75);
+    \draw[black!18] (-1.2,0)--(1.2,0) (0,-2.75)--(0,2.75);
+    \draw[black!50,samples=240,domain=0:360,variable=\a]
+      plot ({cos(\a)},{sin(\a)*(\n/8)});
+    \pgfmathtruncatemacro{\last}{\n-1}
+    \foreach \j in {0,...,\last}
+     \fill ({cos((360/\n)*\j)},{sin((360/\n)*\j)*(\n/8)}) circle[radius=1.2pt];
+  \end{scope}
+  \node[below] at (0,-2.84) {$t=\tagtext$};
+  \end{scope}
+}
+\begin{scope}[shift={(9.15,0)}]
+  \draw[black!18] (-1.2,0)--(1.2,0) (0,-2.75)--(0,2.75);
+  \foreach \s in {-1,1}{
+    \draw[black!50] (\s,-2.75)--(\s,2.75);
+    \foreach \j in {-3,...,3}
+      \fill (\s,{pi*\j/4}) circle[radius=1.2pt];
+  }
+  \node[below] at (0,-2.84) {$t=0$};
+\end{scope}
+\end{tikzpicture}
+\caption{Units $x+yT$ in the same window for $T^2=-t^2$.
+The gray curve is $x^2+t^2y^2=1$ and the dots are
+$(\cos(2\pi j/m),t^{-1}\sin(2\pi j/m))$, with $mt=8$.
+The last panel is the limit $(\pm1,(\pi/4)\Z)$ from
+\cref{prop:transfer}.}
+\label{fig:one}
+\end{figure}
+
+\section{The two-factor family}\label{sec:two}
+
+Let $s=2$ with ratios $(1,\rho)$, $\rho>1$, and put $C=\rho^3-\rho$.
+For $v=xT+yT^3$ the two angles are $tx-t^3y$ and
+$\rho tx-\rho^3t^3y$. Thus
+\begin{equation}\label{eq:two}
+ \begin{gathered}
+ X=(x-t^2y)/(2\pi),\qquad Y=Cy/(2\pi),\qquad a=mt^2,\\
+ L_t[m]\text{ in }(X,Y):\quad
+ M_t=a^{-1}\Lambda_t,\qquad
+ \Lambda_t=\{(tk,(\rho k-l)/t):k,l\in\Z\}.
+ \end{gathered}
+\end{equation}
+Indeed $mtX=k$ and $mt^3Y=\rho k-l$. The basis
+$(t,\rho/t),(0,-1/t)$ has determinant $-1$.
+The coordinate map back tends to $(X,Y)\mapsto(2\pi X,2\pi Y/C)$.
+
+\subsection{Reduced bases}
+
+Let $\ell u$ be a shortest vector of $M$ of covolume $D$, with
+$\norm{u}=1$. This vector is primitive and extends to a basis
+by B\'ezout's identity. Choose the sign of the second vector
+and subtract integral multiples of the first to obtain
+\begin{equation}\label{eq:reduced}
+ \ell u,\quad cu+hu^\perp,\qquad
+ \abs{c}\le\ell/2,\quad h=D/\ell\ge\sqrt3\ell/2.
+\end{equation}
+The inequality follows from $c^2+h^2\ge\ell^2$.
+The row coordinates are shown in \cref{fig:reduced}.
+After extracting the limits of $u,\ell,h$ and bounded $c$,
+\cref{tab:reduced} gives all limits. Each row follows from
+$X\in k c+\ell\Z$, $Y=k h$, in the frame $(u,u^\perp)$.
+If $h\to\infty$ bounded points have $k=0$. If $h\to H>0$
+their indices $k$ are bounded. For $\ell\to L>0$ the same then
+holds for the integer longitudinal index. For $\ell\to0$,
+round within a surviving row at error at most $\ell/2$.
+If both pitches vanish,
+round $Y$ within $h/2$, then $X$ within $\ell/2$.
+For $\ell\to\infty$ minimality excludes every bounded nonzero point.
+
+\begin{table}[htbp]
+\centering
+\caption{Limit of the reduced basis \eqref{eq:reduced}.
+Here $L,H\in(0,\infty)$ where specified.}
+\label{tab:reduced}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$\ell$ limit & $h$ limit & Closed subgroup \\
+\midrule
+$\infty$ & $\infty$ & $\{0\}$ \\
+$L$ & $\infty$ & $L\Z u$ \\
+$L$ & $H$ & $\Z Lu+\Z(cu+Hu^\perp)$ \\
+$0$ & $\infty$ & $\R u$ \\
+$0$ & $H$ & $\R u+H\Z u^\perp$ \\
+$0$ & $0$ & $\R^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.75cm,>=Stealth]
+  \begin{scope}
+  \clip (-3,-1.08) rectangle (3,2.08);
+  \foreach \k in {-1,0,1,2}{
+    \draw[black!24] (-3,\k)--(3,\k);
+    \foreach \j in {-3,-2,-1,0,1,2}
+      \fill ({1.03*\j+0.40*\k},\k) circle[radius=1.1pt];
+  }
+  \end{scope}
+  \draw[black!42] (0,0)--(1.03,0)--(1.43,1)--(.40,1)--cycle;
+  \draw[->,thick] (0,0)--(1.03,0) node[midway,below] {$\ell u$};
+  \draw[->,thick] (0,0)--(.40,1);
+  \draw[densely dashed] (.40,0)--(.40,1);
+  \draw[<->] (-2.35,0)--(-2.35,1) node[midway,left] {$h$};
+  \node[above] at (.40,1) {$cu+hu^\perp$};
+\end{tikzpicture}
+\caption{At row $Y=kh$, the longitudinal grid is $kc+\ell\Z$.
+The displayed parallelogram has area $\ell h$.}
+\label{fig:reduced}
+\end{figure}
+
+\subsection{Rational ratios}
+
+For $\rho=p/q$ in lowest terms, $j=pk-ql$ indexes all rows
+$Y=j/(qmt^3)$. In each row $k$ is fixed modulo $q$, so $X$
+has pitch $q/(mt)$ and offset in $[0,q/(mt))$. The offset is
+zero for $j=0$. If $mt^3\to0$ only the zero row stays bounded.
+If $mt^3$ tends to a positive or infinite limit, then $mt\to\infty$
+and every bounded row fills horizontally.
+Applying (U) and (L) by rowwise rounding gives \cref{tab:rational}.
+
+\begin{table}[htbp]
+\centering
+\caption{Rational-ratio limits of $M_t$ for $\alpha,\kappa\in(0,\infty)$.}
+\label{tab:rational}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Order scale & Limit \\
+\midrule
+$mt\to0$ & $\{0\}$ \\
+$mt\to\alpha$ & $(q/\alpha)\Z\times\{0\}$ \\
+$mt\to\infty,\quad mt^3\to0$ & $\R\times\{0\}$ \\
+$mt^3\to\kappa$ & $\R\times(q\kappa)^{-1}\Z$ \\
+$mt^3\to\infty$ & $\R^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Continued fractions at the critical scale}
+
+Take irrational $\rho=[a_0;a_1,\ldots]$. Write $p_n/q_n$ for
+its convergents, starting with $(p_{-1},q_{-1})=(1,0)$ and
+$(p_0,q_0)=(a_0,1)$. The recursion $b_n=a_nb_{n-1}+b_{n-2}$
+gives $p_nq_{n-1}-p_{n-1}q_n=(-1)^{n-1}$. For
+$\alpha=[a_{n+1};a_{n+2},\ldots]$ and
+$\beta=q_{n-1}/q_n=[0;a_n,\ldots,a_1]$, substitution gives
+\[
+ \rho=\frac{p_n\alpha+p_{n-1}}{q_n\alpha+q_{n-1}},\qquad
+ \varepsilon_n=q_n\rho-p_n=\frac{(-1)^n}{q_n(\alpha+\beta)},\qquad
+ \varepsilon_{n-1}=-\alpha\varepsilon_n.
+\]
+In particular $q_n\abs{\varepsilon_{n-1}}>1/2$.
+For $q_n\le k<q_{n+1}$ use the integral basis
+$(q_n,p_n),(q_{n+1},p_{n+1})$. If $(k,l)$ has basis coefficients $b,c$,
+then $c=0$ implies $\abs{b}\ge1$. If $c\ne0$, $b,c$ are nonzero
+with opposite signs by the bound on $k$. Since the consecutive
+errors have opposite signs,
+\[
+ \abs{k\rho-l}=\abs{b\varepsilon_n+c\varepsilon_{n+1}}
+ \ge\abs{\varepsilon_n}.
+\]
+The convergent vector thus minimizes both coordinates against
+its denominator range. The shortest length in $M_t$ is
+\begin{equation}\label{eq:short}
+ a^{-1}\min\left(t^{-1},\min_{n\ge0}
+ \sqrt{t^2q_n^2+\varepsilon_n^2/t^2}\right).
+\end{equation}
+The first term is vertical. The same comparison applies to the
+maximum norm.
+
+If $a\to\kappa>0$, choose $n$ by $q_n\le t^{-1}<q_{n+1}$ and
+put $r=tq_n$, $e=(-1)^n$. The determinant identity gives
+the following basis from convergents $n,n-1$:
+\begin{equation}\label{eq:basis}
+ v_t=\left(r,\frac{e}{r(\alpha+\beta)}\right),\qquad
+ w_t=\left(\beta r,-\frac{e\alpha}{r(\alpha+\beta)}\right),\qquad
+ (\lfloor\alpha\rfloor+\beta)^{-1}<r\le1 .
+\end{equation}
+The bound on $r$ uses $q_{n+1}/q_n=\lfloor\alpha\rfloor+\beta$.
+Extract fixed parity and limits in the extended parameter ranges.
+For $r\to r_0>0$, both basis vectors converge and the determinant
+is $-e$. At $\alpha\to\infty$ use
+$(\alpha+\beta)^{-1}\to0$ and $\alpha/(\alpha+\beta)\to1$.
+The other cases are
+\begin{align*}
+ r\to0,\quad r(\alpha+\beta)\to\lambda<\infty
+ &\quad\Longrightarrow\quad
+ (v_t,w_t+\lfloor\alpha\rfloor v_t)\to
+ ((0,e/\lambda),(\lambda,-e\vartheta/\lambda)),\\
+ r\to0,\quad r(\alpha+\beta)\to\infty
+ &\quad\Longrightarrow\quad
+ v_t\to0,\qquad
+ \mathrm{slope}(v_t)=e/(r^2(\alpha+\beta)).
+\end{align*}
+In the first case $\lambda\ge1$ and
+$\vartheta=\lim(\alpha-\lfloor\alpha\rfloor)$ after extraction.
+Its limit basis also has determinant $-e$. In the second case
+$\abs{\det(v_t,z)}\ge1$ for every independent $z\in\Lambda_t$.
+Thus bounded points lie in $\Z v_t$ and their limit is the
+line of the extracted direction. Conversely, for unbounded
+$\alpha$ on one parity, take $r=(b(\alpha+\beta))^{-1/2}$ for
+slope $eb$ with $b>0$. The powers $-1/3$ and $-2/3$ give the
+horizontal and vertical limits. All meet the interval
+in \eqref{eq:basis} eventually.
+
+\subsection{A universal ratio}
+
+The irrationality exponent $\mu$ is the supremum of $v$ for which
+$\abs{\rho-l/q}<q^{-v}$ holds for infinitely many $(q,l)$ with $q>0$.
+
+\begin{theorem}\label{thm:universal}
+One irrational $\rho>1$ of irrationality exponent $2$ realizes,
+for every $mt^2\to\kappa\in(0,\infty)$, precisely
+\[
+ \{M\subset\R^2:M\text{ is a lattice of covolume }\kappa^{-2}\}
+ \ \cup\ \{\R u:u\ne0\}
+\]
+as local cluster subgroups of $M_t$.
+In $A_0$ the full-rank family includes uncountably many
+automorphism classes. The line limits give exactly two.
+\end{theorem}
+
+\begin{proof}
+Build $\rho=[1;a_1,a_2,\ldots]$ by enumerating every finite
+positive digit word with each initial parity infinitely often.
+Append the prescribed word at each stage, with parity adjusted
+by inserting $1$. At stage $j$, first pad by enough $1$'s
+that its largest digit $A_j$ satisfies $A_j\le q^{1/j}$
+for the current denominator $q$. Denominators increase, so
+$\log a_{n+1}/\log q_n\to0$ and
+\[
+ \abs{\varepsilon_n}=q_n^{-1-o(1)},\qquad
+ q_n\le q<q_{n+1}\ \Longrightarrow \abs{q\rho-l}\ge\abs{\varepsilon_n}\ge q^{-1-\delta}
+\]
+for any $\delta>0$ and all large $q$. The convergents
+themselves give $\abs{\rho-p_n/q_n}<q_n^{-2}$, proving
+irrationality exponent $2$.
+
+Let $M$ be a unimodular lattice without an axis vector.
+Its $x$-projection is dense since the two basis first coordinates
+have irrational ratio. The pigeonhole principle gives arbitrarily
+small positive elements of the projection, whose multiples meet
+every interval. Choose $v$ of minimal $\abs y$ in $0<x\le1$,
+and $w$ of minimal $\abs y$ in $0<x<x(v)$
+(\cref{fig:tails}). Discreteness gives the minima in bounded
+rectangles, and equality of absolute heights would give a horizontal
+vector. Thus $\abs{y(v)}<\abs{y(w)}$, with opposite signs,
+since otherwise $v-w$ contradicts minimality of $w$.
+If they fail to span $M$ over $\Z$, reducing coefficients gives
+$z=\lambda v+\nu w\in M\setminus\{0\}$ with $0\le\lambda,\nu<1$.
+Opposite heights imply
+\[
+ \abs{y(z)}<\abs{y(w)},\qquad
+ x(z)\ge x(v)\ \Longrightarrow 0<x(v+w-z)\le x(w),\quad \abs{y(v+w-z)}<\abs{y(w)}.
+\]
+Either $z$ or $v+w-z$ violates minimality of $w$, so $v,w$
+are a basis.
+
+Set $r=x(v)$, $\beta=x(w)/r$, $\alpha=\abs{y(w)/y(v)}$,
+$e=\operatorname{sgn} y(v)$. A rational ratio $\alpha$ or $\beta$
+would give a nonzero integer combination of $v,w$ on an axis.
+The determinant gives \eqref{eq:basis}.
+Since $0<\abs{y(\lfloor\alpha\rfloor v+w)}<\abs{y(v)}$,
+minimality yields $r(\lfloor\alpha\rfloor+\beta)>1$.
+Choose increasing $n$ with $(-1)^n=e$ whose consecutive digits
+begin the forward tail $\alpha$ and the reversed backward tail
+$\beta$ with growing prefix lengths. A prefix of denominator
+$Q$ and previous denominator $Q'$ determines an interval of
+length $1/(Q(Q+Q'))$ by the fractional-linear formula. Hence
+both tail parameters converge. At $t=r/q_n$ the strict
+inequality selects this $n$, giving $\Lambda_t\to M$.
+
+For lattices with axis vectors, rotate by angles tending to zero
+outside the countable set of forbidden angles and approximate the
+$j$th rotation within $1/j$ in distance functions on the
+radius-$j$ ball with $t_j<1/j$. This recovers the original lattice.
+The unbounded digits on both parities give all lines by
+\eqref{eq:basis}. Its three cases exclude all other limits.
+Now $a^{-1}\to\kappa^{-1}$ gives the claimed covolume.
+\Cref{fig:planar} shows critical limits in a fixed window.
+
+For automorphisms of $A_0$, substitution
+$T\mapsto aT+bT^2+cT^3$ is triangular and invertible exactly
+when $a\ne0$. Identifying full-rank lattices forces preservation
+of $V$ and thus $b=0$. The action
+$(x,y)\mapsto(ax,cx+a^3y)$ has determinant $a^4$.
+Equal covolumes give $\abs a=1$. For the actual-log covolume
+$D=(2\pi)^2/(C\kappa^2)$, the lattices
+$r\Z\times(D/r)\Z$, $r>0$, have distinct first-coordinate
+projections, even up to sign. The vertical line lies in $J^3$.
+For every other line the shear $T\mapsto T+cT^3$ can set
+its slope arbitrarily. Use \cref{prop:transfer} to identify
+the corresponding unit groups.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+\begin{scope}[x=2.1cm,y=.86cm]
+  \fill[black!7] (0,-1.25) rectangle (.76,1.03);
+  \draw[->] (-.12,0)--(1.38,0) node[right] {$x$};
+  \draw[->] (0,-1.22)--(0,1.27) node[left] {$y$};
+  \draw[densely dashed] (.76,-1.14)--(.76,.50);
+  \draw[densely dashed] (1,-1.14)--(1,1.0) node[above] {$1$};
+  \draw[->,thick] (0,0)--(.76,.48) node[above right] {$v$};
+  \draw[->,thick] (0,0)--(.30,-.88) node[below right] {$w$};
+  \draw[black!55] (.76,.48)--(1.06,-.40)--(.30,-.88);
+  \node[above] at (.45,1.17) {$0<x<x(v)$};
+\end{scope}
+\begin{scope}[shift={(4.45cm,.0cm)}]
+ \node at (0,0) {$\cdots$};
+ \node at (.65,0) {$a_{n-1}$};
+ \node at (1.56,0) {$a_n$};
+ \node at (2.65,0) {$a_{n+1}$};
+ \node at (3.71,0) {$a_{n+2}$};
+ \node at (4.45,0) {$\cdots$};
+ \draw[-Stealth,thick] (1.67,-.47)--(.20,-.47)
+    node[midway,below] {backward $\beta$};
+ \draw[-Stealth,thick] (2.54,.47)--(4.31,.47)
+    node[midway,above] {forward $\alpha$};
+ \draw[densely dashed] (2.1,-.72)--(2.1,.72);
+\end{scope}
+\end{tikzpicture}
+\caption{Basis selection and digit matching. The shaded strip selects
+$w$ after $v$ is chosen in $0<x\le1$. On the right, a single
+digit word matches both tails in \eqref{eq:basis}.}
+\label{fig:tails}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.77cm,y=0.77cm]
+\foreach \shift/\ratio/\labeltext in
+  {0/1/{1},3.3/0.5/{1/2},6.6/0.25/{1/4}} {
+  \begin{scope}[shift={(\shift,0)}]
+    \draw[black!17] (-1.2,0)--(1.2,0) (0,-1.2)--(0,1.2);
+    \draw[black!32] (-1.2,-1.2) rectangle (1.2,1.2);
+    \begin{scope}
+    \clip (-1.2,-1.2) rectangle (1.2,1.2);
+    \foreach \j in {-7,...,7}
+      \foreach \k in {-2,...,2}
+      \fill ({(4*\ratio*\j-3*\k/\ratio)/5},
+             {(3*\ratio*\j+4*\k/\ratio)/5}) circle[radius=1.2pt];
+    \end{scope}
+    \node[below] at (0,-1.35) {$b=\labeltext$};
+  \end{scope}
+}
+\begin{scope}[shift={(9.9,0)}]
+  \draw[black!17] (-1.2,0)--(1.2,0) (0,-1.2)--(0,1.2);
+  \draw[black!32] (-1.2,-1.2) rectangle (1.2,1.2);
+  \draw[thick] (-1.2,-0.9)--(1.2,0.9);
+  \node[below] at (0,-1.35) {$b\downarrow0$};
+\end{scope}
+\end{tikzpicture}
+\caption{A fixed window in normalized logarithm coordinates.
+The covolume-one lattices generated by $b(4,3)/5$ and
+$b^{-1}(-3,4)/5$ occur as critical limits for $\kappa=1$. As
+$b\downarrow0$, the transverse rows leave the window and the short
+pitch fills the limiting line. All four panels depict exact
+limiting subgroups.}
+\label{fig:planar}
+\end{figure}
+
+\subsection{Sharp order thresholds}
+
+Write $\|x\|_{\Z}=\min_{l\in\Z}\abs{x-l}$.
+
+\begin{theorem}\label{thm:threshold}
+Let $m\sim t^{-p}$ with $p>0$. Set $p_-=1+2/\mu$ and $p_+=3-2/\mu$
+with $2/\infty=0$. The limit of $M_t$ is $\{0\}$ for $p<p_-$
+and $\R^2$ for $p>p_+$. At $p=1$ and $p=3$ the respective
+limits are still $\{0\}$ and $\R^2$. For $p_-<p<2$, precisely
+the types point, line and rank-one lattice occur. For $2<p<p_+$,
+the types are plane, line and parallel lines.
+
+For $1<p<2$ the exact boundary test is
+$d_p=\liminf_{q\to\infty}q^{(3-p)/(p-1)}\|q\rho\|_{\Z}$.
+\[
+\begin{array}{c|c}
+ d_p&\text{types occurring}\\ \hline
+ \infty&\text{point}\\
+ 0<d_p<\infty&\text{point, rank-one lattice}\\
+ 0&\text{point, line, rank-one lattice}
+\end{array}
+\]
+For $2<p<3$, use $d_{4-p}$ and replace point and rank-one
+lattice by plane and parallel lines respectively.
+\end{theorem}
+
+\begin{proof}
+Let $1<p<2$, $s=(3-p)/(p-1)$, and $\delta_q=\|q\rho\|_{\Z}$.
+For the closest numerator and denominator $q>0$, the maximum norm
+up to a relative factor tending to one is
+\begin{equation}\label{eq:balance}
+ \begin{gathered}
+ f_q(t)=\max(qt^{p-1},\delta_q t^{p-3}),\
+ t_q=(\delta_q/q)^{1/2},\qquad f_q(t_q)=(q^s\delta_q)^{(p-1)/2}.
+ \end{gathered}
+\end{equation}
+The terms cross at $t_q$ and vary with opposite monotonicity
+(\cref{fig:threshold}).
+The vertical pitch diverges, and bounded $f_q(t)$ as $t\to0$
+forces $q\to\infty$ since $\delta_q>0$. The minimum in
+\eqref{eq:balance} then bounds the liminf from below.
+If $d_p<\infty$, denominators realizing $d_p$ give equality
+by taking their $t_q\to0$. Thus
+\[
+ \liminf_{t\to0}\ell_\infty(M_t)=d_p^{(p-1)/2},
+\]
+where $\ell_\infty$ denotes the shortest maximum norm.
+At $t=q_n^{-1}$ the normalized lattice $\Lambda_t$ has shortest
+length at least $1/2$: $\abs{k}\ge q_n$ gives first coordinate
+at least one in magnitude, $0<\abs{k}<q_n$ gives
+second coordinate of magnitude at least
+$q_n\abs{\varepsilon_{n-1}}>1/2$, and the vertical pitch is $q_n$.
+Thus $a^{-1}\to\infty$ gives the point subsequence.
+
+Since $\operatorname{covol} M_t\to\infty$, every bounded Euclidean
+short pitch has $h\to\infty$. Norm equivalence and
+\cref{tab:reduced} now give the first two rows of the test and
+a line when $d_p=0$. For the rank-one limit when $d_p=0$, replace
+$m$ by $t^{-p}$. The shortest maximum norm is continuous,
+since \eqref{eq:short} reduces to a finite minimum locally.
+Arbitrarily small and large values occur near zero, so it takes
+any positive value along a sequence tending to zero. Restoring
+$m\sim t^{-p}$ leaves this limit unchanged. Extract Euclidean
+pitch and direction for the rank-one limit.
+
+For $s+1>\mu$ take $v\in(\mu,s+1)$,
+giving $q^s\delta_q\ge q^{s+1-v}$ eventually. For $s+1<\mu$
+take $v\in(s+1,\mu)$, giving $q^s\delta_q<q^{s+1-v}$
+infinitely often. Since $s+1=2/(p-1)$, these are $d_p=\infty$
+and $d_p=0$ at the stated strict thresholds. If $p\le1$,
+bounded coordinates force $k=O(mt)=O(1)$ and
+$\rho k-l=O(mt^3)\to0$, hence $k=l=0$ eventually by irrationality.
+This argument also permits the real scale $m=t^{-p}$ for $p\le0$.
+
+Write $M_t(p)=t^{p-2}\Lambda_t$ and let $R$ be positive
+$\pi/2$ rotation. Unimodularity gives $\Lambda_t^*=R\Lambda_t$:
+the inner products of rotated basis columns with the original
+columns form an integer matrix of determinant one. Thus
+$M_t(4-p)^*=R M_t(p)$. The true order schedule scales
+$M_t(p)$ by a factor tending to one. In the frame of \eqref{eq:reduced},
+dual coordinates satisfy $\ell X\in\Z$,
+$cX+hY\in\Z$. At $h\to\infty$ the second condition has pitch
+$1/h\to0$ in $Y$. If $\ell$ tends to $\infty$, $L>0$, or zero,
+the first condition gives respectively $\R$, $L^{-1}\Z$,
+or $\{0\}$ as local $X$-limits. This proves the upper test,
+including $p\ge3$ by the real-scale lower argument.
+\end{proof}
+
+For prescribed finite $\mu>2$, the boundary $d_{p_-}$ is independent
+of $\mu$ in the following sense. Set $a_{n+1}$ asymptotic to
+$q_n^{\mu-2}/d$ for $d\in(0,\infty)$, or multiply
+$q_n^{\mu-2}$ by $\log q_n$ for $d=0$ and its reciprocal for
+$d=\infty$. Round to positive integers. Then
+$q_n^{\mu-1}\abs{\varepsilon_n}=q_n^{\mu-2}/(a_{n+1}+O(1))\to d$.
+For large $n$, $\abs{\varepsilon_n}<1/2$, so
+$\abs{\varepsilon_n}=\|q_n\rho\|_{\Z}$.
+The best-error bound and increasing $q^{\mu-1}$ extend the
+liminf to all denominators. For an exponent above $\mu-1$,
+the product diverges on convergents and the same comparison
+extends divergence between them. For an exponent below $\mu-1$,
+the convergent products tend to zero. Hence the irrationality
+exponent stays $\mu$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+ \begin{scope}[x=.92cm,y=.57cm]
+  \draw[->] (-2.65,0)--(2.65,0) node[right] {$\log(t/t_q)$};
+  \draw[->] (0,-.85)--(0,3.98) node[above] {log relative norm};
+  \draw[black!45,densely dashed] (-2.25,-.90)--(2.25,.90);
+  \draw[black!45,densely dashed] (-2.25,3.60)--(.42,-.672);
+  \draw[thick] (-2.25,3.60)--(0,0)--(2.25,.90);
+  \fill (0,0) circle[radius=1.5pt];
+  \node at (-1.30,3.15) {$p-3$};
+  \node at (2.00,1.33) {$p-1$};
+ \end{scope}
+ \begin{scope}[shift={(6.95cm,.0cm)},x=.87cm,y=.85cm]
+  \fill[black!9] (0,0)--(2.35,1.2)--(0,2.4)--cycle;
+  \draw[->] (0,0)--(2.9,0) node[right] {$1/\mu$};
+  \draw[->] (0,0)--(0,2.88) node[above] {$p$};
+  \draw[thick] (0,0)--(2.35,1.2)--(0,2.4);
+  \draw[densely dashed] (0,1.2)--(2.35,1.2);
+  \draw[black!35,densely dashed] (2.35,0)--(2.35,1.2);
+  \node[left] at (0,0) {$1$};
+  \node[left] at (0,1.2) {$2$};
+  \node[left] at (0,2.4) {$3$};
+  \node[below] at (2.35,0) {$1/2$};
+  \node at (1.70,1.86) {$p_+$};
+  \node at (1.60,.42) {$p_-$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, $\log(f_q(t)/f_q(t_q))$ from \eqref{eq:balance}
+at $p=7/5$. Right, the threshold gap in $1/\mu$.
+Duality exchanges its halves by $p\mapsto4-p$.}
+\label{fig:threshold}
+\end{figure}
+
+\section{The three-factor family}\label{sec:three}
+
+For $s=3$, let $\rho$ be the column of ratios, $\rho^{[j]}$
+its componentwise power, and put
+\[
+ B=[\rho,\rho^{[3]},\rho^{[5]}],\qquad
+ G_t=\operatorname{diag}(t^2,1,t^{-2}),\qquad N_t=G_tB^{-1}\Z^3.
+\]
+For $v=x_1T+x_3T^3+x_5T^5$, use signed coordinates
+$y=(x_1,-x_3,x_5)$ and $S=\operatorname{diag}(1,-1,1)$, so
+$x=Sy$. The angles $B\operatorname{diag}(t,t^3,t^5)y$
+give the exact lattice
+\begin{equation}\label{eq:three}
+ \frac{2\pi}{mt^3}N_t .
+\end{equation}
+
+\begin{lemma}\label{lem:norepeat}
+For distinct positive ratios, $N_t=N_{t'}$ implies $t=t'$.
+The same holds for \eqref{eq:three} for any positive order schedule.
+\end{lemma}
+
+\begin{proof}
+Equality implies
+$P=B\operatorname{diag}(\eta,1,\eta^{-1})B^{-1}\in\operatorname{GL}_3(\Z)$
+for $\eta=(t/t')^2$. Its characteristic polynomial is
+$(X-1)(X^2-hX+1)$ with $h\in\Z$. If $\eta\ne1$, rational roots
+would force both $\eta,\eta^{-1}$ integral, which is impossible.
+Therefore these eigenvalues are real quadratic conjugates.
+The $1$-eigenline is rational and spanned by $\rho^{[3]}$.
+The $\eta$-eigenline has a basis over $\Q(\eta)$ and is spanned
+by $\rho$. Hence $r_i=\rho_i/\rho_1$ is in $\Q(\eta)$ and
+$r_i^3\in\Q$. Conjugation fixes $r_i$ by injectivity of the real
+cube map. Then $\rho/\rho_1$ is rational and its first
+coordinate in $P(\rho/\rho_1)=\eta(\rho/\rho_1)$ makes
+$\eta$ rational, a contradiction. For \eqref{eq:three}, equality
+forces equal scaling since $\operatorname{covol}N_t=\abs{\det B}^{-1}$.
+\end{proof}
+
+\subsection{A periodic model}
+
+Take $\rho=(1,1+\sqrt2,\sqrt2-1)^{\mathsf T}$ and
+$b=(-4,2,-2)^{\mathsf T}$. Put $B_*=[\rho,b,\bar\rho]$,
+where the bar denotes quadratic conjugation. With
+$s_0=(1,1,-1)^{\mathsf T}$ and $w_0=(0,1,1)^{\mathsf T}$,
+$\rho=s_0+\sqrt2w_0$ and $\det[s_0,w_0,b]=-12$.
+The identities $\rho^{[3]}=5\rho+b$ and
+$3\rho^{[5]}=85\rho+20b-2\bar\rho$ give
+\begin{equation}\label{eq:triangular}
+ \begin{gathered}
+ B=B_*U,\qquad
+ U=\begin{pmatrix}1&5&85/3\\0&1&20/3\\0&0&-2/3\end{pmatrix},
+ \qquad D=\operatorname{diag}(1,1,-3/2),\\
+ N_t=Q_tG_tB_*^{-1}\Z^3,\qquad
+ Q_t=G_tU^{-1}G_t^{-1}
+ =D+\begin{pmatrix}0&-5t^2&-15t^4/2\\0&0&10t^2\\0&0&0\end{pmatrix}.
+ \end{gathered}
+\end{equation}
+Set $\lambda=3+2\sqrt2$ and $\eta_0=\lambda^4=577+408\sqrt2$.
+The matrix
+\[
+ P_0=\begin{pmatrix}193&396&12\\464&957&28\\80&164&5\end{pmatrix}
+\]
+acts by $P_0s_0=577s_0+816w_0$, $P_0w_0=408s_0+577w_0$, and
+$P_0b=b$. Thus $\det P_0=577^2-2\cdot408^2=1$ and
+$P_0B_*=B_*\operatorname{diag}(\eta_0,1,\eta_0^{-1})$.
+It follows that $G_{q_*t}B_*^{-1}\Z^3=G_tB_*^{-1}\Z^3$
+for $q_*=\eta_0^{-1/2}$.
+
+To find the primitive multiplier, assume $\eta>1$ and
+$P=B_*\operatorname{diag}(\eta,1,\eta^{-1})B_*^{-1}$
+is integral unimodular. Since $\rho_1=1$, $P\rho=\eta\rho$
+puts $\eta$ in $\Q(\sqrt2)$. The monic polynomial as in
+\cref{lem:norepeat} gives irrationality and norm one.
+If $\eta=A+B'\sqrt2$, then $u=2A\in\Z$ and
+$u^2-2v^2=4$ for $v=2B'\in\Q$. The square of the reduced
+denominator of $v$ divides $2$, so $v\in\Z$. Modulo $4$,
+both $v$ and $u$ are even. Within $(1,\lambda)$ one would
+have $1<A=(\eta+\eta^{-1})/2<3$, and $A=2$ gives
+$2(B')^2=3$. Dividing by powers of $\lambda$ reduces any
+positive norm-one unit to $[1,\lambda)$, so $\eta=\lambda^j$.
+Now $Ps_0=As_0+2B'w_0$, $Pb=b$, and $e_1=s_0/3-b/6$
+give $P_{11}=(A+2)/3$. The values $A=3,17,99$ for $j=1,2,3$
+give no integer. Since $j=4$ occurs, the multiplier group is
+$\eta_0^\Z$ by division by powers of its least positive generator
+greater than one.
+
+\subsection{The critical circle}
+
+\begin{theorem}\label{thm:circle}
+For the explicit triple above and $mt^3\to\kappa\in(0,\infty)$,
+the local cluster set of \eqref{eq:three} is the circle
+\begin{equation}\label{eq:circle}
+ \mathcal L_\tau=(2\pi/\kappa)D G_\tau B_*^{-1}\Z^3,
+ \qquad q_*\le\tau\le1,\qquad q_*\sim1 .
+\end{equation}
+Only its endpoints identify, even after applying special-fiber
+automorphisms to the associated unit groups. For $mt^3\to0$
+or $mt^3\to\infty$, the respective logarithm limits are
+$\{0\}$ and $\R^3$.
+\end{theorem}
+
+\begin{proof}
+Write $t=\tau q_*^j$ with $q_*\le\tau\le1$ and $j\in\Z$.
+Then $G_tB_*^{-1}\Z^3=G_\tau B_*^{-1}\Z^3$. Along every
+sequence extract $\tau\to\tau_0$ and use \eqref{eq:triangular}
+to get $\mathcal L_{\tau_0}$ by basis convergence. Each $\tau_0$
+occurs with $t_j=\tau_0q_*^j$. Primitivity identifies only the
+endpoints. Continuity of the bases and compactness make this
+a homeomorphism from the circle onto its image
+(\cref{fig:period}).
+
+The basis matrices $G_\tau B_*^{-1}$ and their inverses are
+uniformly bounded on $[q_*,1]$. The same holds after multiplication
+by $Q_t\to D$. Thus as $2\pi/(mt^3)\to\infty$ the shortest
+pitch diverges. As $2\pi/(mt^3)\to0$, rounding coefficients in
+the scaled basis gives recovery sequences for every vector.
+
+An identifying automorphism preserves the span $V$ of
+$S\mathcal L_\tau$, hence has $T\mapsto aT+b_1T^3+c_1T^5$.
+Its action on actual logarithms is
+\[
+ H(x_1,x_3,x_5)=(ax_1,b_1x_1+a^3x_3,c_1x_1+3a^2b_1x_3+a^5x_5).
+\]
+Equal covolumes give $\abs{a}^9=1$. If $a=-1$, compose
+with $T\mapsto-T$, which preserves each odd lattice, to get $a=1$.
+Identification implies
+\[
+ P=B_*G_{\tau'}^{-1}D^{-1}S^{-1}HSDG_\tau B_*^{-1}
+  \in\operatorname{GL}_3(\Z).
+\]
+The matrix between $B_*$ and $B_*^{-1}$ is lower triangular
+with diagonal $(\zeta,1,\zeta^{-1})$, where $\zeta=(\tau/\tau')^2$.
+Its last column yields $P\bar\rho=\zeta^{-1}\bar\rho$.
+Since $\bar\rho_1=1$, $\zeta\in\Q(\sqrt2)$. The integer
+characteristic polynomial gives either $\zeta=1$ or
+$\bar\zeta=\zeta^{-1}$. Conjugation in either case gives
+$P\rho=\zeta\rho$. The bottom two entries of the triangular
+matrix's first column are scalar multiples of $b_1,c_1$
+with nonzero factors, so $H=I$. Then $\zeta\in\eta_0^\Z$
+by the primitive multiplier. This proves the asserted
+identifications by \cref{prop:transfer}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+  \draw[->] (0,0)--(11.3,0) node[right] {$-\log t$};
+  \foreach \x/\lab in {0/{0},3.35/{h},6.7/{2h},10.05/{3h}}{
+    \draw (\x,.1)--(\x,-.1) node[below] {$\lab$};
+  }
+  \foreach \x in {1.25,4.60,7.95}{
+    \draw[densely dashed,black!55] (\x,.06)--(\x,1);
+    \fill (\x,0) circle[radius=1.65pt];
+  }
+  \draw[-{Stealth},thick] (1.25,1)--(4.60,1)
+      node[midway,above] {$t\mapsto q_* t$};
+  \draw[-{Stealth},thick] (4.60,1)--(7.95,1)
+      node[midway,above] {$t\mapsto q_* t$};
+  \node[align=center] at (5,-1.0)
+      {distinct lattices at the three marked times};
+  \node[align=center] at (5,-1.6)
+      {one phase on $\R/h\Z$};
+  \draw[-{Stealth},semithick] (8.4,-1.6)--(9.6,-1.6);
+  \draw[semithick] (10.3,-1.6) circle[radius=.55];
+  \fill (10.65,-1.165) circle[radius=1.55pt];
+\end{tikzpicture}
+\caption{Geometric subsequences with logarithmic step
+$h=-\log q_*$. The filled dots on the time axis have the
+same residue in $\R/h\Z$. Their original lattices are distinct
+by \cref{lem:norepeat}. The periodic model takes the same value
+at these times, and the original scaled lattices converge to
+that phase along the continuing sequence.}
+\label{fig:period}
+\end{figure}
+
+\subsection{An isometric pair}
+
+For $\kappa=2\pi$, put $R_2=\operatorname{diag}(1,-1,1)$.
+The two unimodular matrices
+\[
+ U_0=\begin{pmatrix}1&0&1\\0&1&0\\0&0&1\end{pmatrix},
+ \quad U_1=\begin{pmatrix}5&12&5\\14&28&15\\2&5&2\end{pmatrix}
+\]
+give
+\[
+ DG_{\sqrt{q_*}}B_*^{-1}U_1=R_2 DB_*^{-1}U_0,\qquad
+ DB_*^{-1}U_0=\begin{pmatrix}
+ 1/6&1/6+\sqrt2/8&\sqrt2/8\\
+ -1/6&1/12&-1/4\\
+ -1/4&-1/4+3\sqrt2/16&3\sqrt2/16
+ \end{pmatrix}.
+\]
+These identities use $q_*=17-12\sqrt2$. Thus
+$\mathcal L_{\sqrt{q_*}}=R_2\mathcal L_1$, an isometry in
+\cref{fig:spatial}. The two unit groups are inequivalent by
+\cref{thm:circle}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x={(1.95cm,-0.52cm)},y={(-1.45cm,-0.70cm)},z={(0cm,2.10cm)}]
+\foreach \shift/\sig/\lab in {0/1/{1},5.05/-1/{\sqrt{q_*}}} {
+  \begin{scope}[xshift=\shift cm]
+    \foreach \a in {-.5,.5}
+      \foreach \b in {-.5,.5}{
+        \draw[black!35] (-.5,\a,\b)--(.5,\a,\b);
+        \draw[black!35] (\a,-.5,\b)--(\a,.5,\b);
+        \draw[black!35] (\a,\b,-.5)--(\a,\b,.5);
+      }
+    \draw[black!55] (.5,-.5,-.5)--(.5,.5,-.5)--(-.5,.5,-.5)
+       --(-.5,.5,.5)--(.5,.5,.5)--(.5,-.5,.5)--(.5,-.5,-.5)
+       (.5,.5,-.5)--(.5,.5,.5);
+    \foreach \i/\j/\k in
+      {-2/0/0,-1/-1/1,-1/0/-1,-1/0/0,-1/1/-1,-1/1/0,
+      0/-1/0,0/-1/1,0/0/-1,0/0/0,0/0/1,0/1/-1,0/1/0,
+      1/-1/0,1/-1/1,1/0/0,1/0/1,1/1/-1,2/0/0}{
+       \fill ({(\i+\j)/6+sqrt(2)*(\j+\k)/8},
+         {\sig*(-\i/6+\j/12-\k/4)},
+         {-(\i+\j)/4+3*sqrt(2)*(\j+\k)/16}) circle[radius=1.15pt];
+    }
+    \filldraw[fill=white,draw=black]
+        ({1/6},{-\sig/6},{-1/4}) circle[radius=1.7pt];
+    \node[below] at (0,0,-.86) {$\tau=\lab$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Two phases in the same cube $[-1/2,1/2]^3$
+of signed logarithm coordinates, viewed from the same direction.
+The dots are lattice points. The hollow point in each panel marks the
+first column of its displayed basis. Reflection in $y_2=0$ pairs the
+panels and preserves the Euclidean lattice geometry.}
+\label{fig:spatial}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{chabauty}
+C.~Chabauty, \emph{Limite d'ensembles et g\'eom\'etrie des nombres},
+Bull. Soc. Math. France \textbf{78} (1950), 143--151.
+\href{https://doi.org/10.24033/bsmf.1412}{doi:10.24033/bsmf.1412}.
+
+\bibitem{hubbard}
+I.~Pourezza and J.~H. Hubbard, \emph{The space of closed subgroups
+of $\R^2$}, Topology \textbf{18} (1979), no.~2, 143--146.
+\href{https://doi.org/10.1016/0040-9383(79)90032-6}{doi:10.1016/0040-9383(79)90032-6}.
+
+\bibitem{katok}
+S.~Katok and I.~Ugarcovici, \emph{Symbolic dynamics for the modular
+surface and beyond}, Bull. Amer. Math. Soc. (N.S.) \textbf{44}
+(2007), no.~1, 87--132.
+\href{https://doi.org/10.1090/S0273-0979-06-01115-3}{doi:10.1090/S0273-0979-06-01115-3}.
+
+\bibitem{khinchin}
+A.~Ya. Khinchin, \emph{Continued Fractions},
+translated by Scripta Technica, Inc., translation edited by
+H.~Eagle, Dover Publications, Mineola, NY, 1997.
+
+\bibitem{series}
+C.~Series, \emph{The modular surface and continued fractions},
+J. London Math. Soc. (2) \textbf{31} (1985), no.~1, 69--80.
+\href{https://doi.org/10.1112/jlms/s2-31.1.69}{doi:10.1112/jlms/s2-31.1.69}.
+
+\end{thebibliography}
+
+\end{document}

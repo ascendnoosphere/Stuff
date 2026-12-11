@@ -1,0 +1,488 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Preserving Torsion by Finitely Many Local Conditions}
+\newcommand{\PaperShortTitle}{Finite Local Torsion Certificates}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Local degree-one conditions preserve generic torsion in abelian
+specializations. At a fixed level, prescribed unramified places
+suffice exactly when their Frobenius classes derange every extra
+orbit. Degree partitions bound the test level. An explicit
+\(j=0\) family has local order three everywhere and exact \(C_3\)
+in global degrees \(2\N_{>0}\cup3\N_{>0}\).
+Applications include cyclic extensions and modular \(S_d\)-fibers.
+\end{abstract}
+\maketitle
+
+\section{Finite detectors}
+
+Hilbert irreducibility and Chebotarev \cite{serre,neukirch}
+give local realization. The fixed-level detector criterion gives
+the converse for prescribed places.
+
+Let \(U/F\) be smooth and geometrically integral over a number
+field. Let \(\mathcal A\to U\) be an abelian scheme with finite
+generic torsion \(T\) given by sections. For \(M\) divisible by
+\(\exp T\), write \(G_M\) for its arithmetic monodromy, with
+\(\mathcal A[M]^{G_M}=T\) on the geometric fiber.
+
+\begin{lemma}\label{lem:local}
+Every conjugacy class of \(G_M\) occurs as unramified Frobenius
+on a nonempty open in \(U(F_v)\) for infinitely many \(v\).
+\end{lemma}
+\begin{proof}
+Hilbert irreducibility gives a closed point over \(K\) with
+full division group \(G_M\). Let \(L/K\) be its division
+field and \(N/F\) a finite Galois extension containing \(L\).
+Lift \(g\in G_M\) to \(\widetilde g\in\operatorname{Gal}(N/K)\).
+By Chebotarev, infinitely many unramified \(v\) have a prime
+of \(N\) with Frobenius \(\widetilde g\). For its restriction
+\(w\) to \(K\), the local degree is
+\[
+ [K_w:F_v]=[\langle\widetilde g\rangle:
+               \langle\widetilde g\rangle\cap\operatorname{Gal}(N/K)]=1 .
+\]
+At the resulting \(F_v\)-point the level module is unramified
+with Frobenius class \([g]\). A finite étale scheme over \(U\)
+has locally constant fiber as a Galois set on \(U(F_v)\):
+apply the local inverse theorem to its geometric points over
+a common splitting field, using disjoint neighborhoods.
+Apply this to the level-frame torsor to preserve \([g]\)
+on an open neighborhood.
+\end{proof}
+
+\begin{theorem}\label{thm:certificate}
+There are finitely many nonempty opens \(\Omega_i\subset U(F_{v_i})\)
+such that if \(u\in U(K)\) has a place \(w_i\mid v_i\) with
+\(K_{w_i}=F_{v_i}\) and \(u_{w_i}\in\Omega_i\) for each \(i\),
+then \(\mathcal A_u(K)_{\rm tors}=T_u\).
+\end{theorem}
+\begin{proof}
+Choose a good place splitting a closed point and a neighborhood
+with fixed reduction order \(B_0\). Prime-to-\(p_0\) torsion
+injects, where \(p_0\) is the residue characteristic \cite{milne}.
+Put
+\[
+ S=\{\ell:\ell\mid p_0B_0\},\qquad
+ M=\prod_{\ell\in S}\ell^{1+v_\ell(\exp T)} .
+\]
+The selected reduction also bounds the prime-to-\(p_0\) part of
+\(T\), so \(\exp T\mid M\). In fact the torsion sections of order
+prime to \(p_0\) specialize injectively as sections of finite
+étale level schemes. If growth occurs, choose an \(\ell\)-primary
+point \(x\notin T_u\), of order \(\ell^a\). For
+\(h=1+v_\ell(\exp T)\), the point \(\ell^{\max(a-h,0)}x\)
+is outside \(T_u\): it is unchanged when \(a\le h\) and has order
+\(\ell^h\) otherwise. In either case it lies in the level \(M\).
+Each extra orbit \(\mathcal O\) has
+\(\#\mathcal O^{1}=|\mathcal O|>1=\operatorname{avg}_{g\in G_M}
+\#\mathcal O^g\), so a derangement exists.
+\Cref{lem:local} supplies distinct places. A \(K\)-point
+would be fixed at its orbit's detector.
+\end{proof}
+
+\begin{corollary}\label{cor:two}
+If \(G_M\) contains the full pointwise symplectic stabilizer
+of \(T\) on the free symplectic level module, two places suffice.
+\end{corollary}
+\begin{proof}
+Use \(M^{-1}L/L\) with \(L=\Z^{2g}\) and unimodular form \(J\).
+Lift \(T\) to \(\Lambda\supset L\) and use Smith form
+\(J\Lambda=U\Delta L\), where \(U\) is integral unimodular and
+\(\Delta=\operatorname{diag}(1/d_i)\), \(d_i\in\N_{>0}\).
+Choose strictly upper triangular \(R\) with
+\(R-R^t=-U^{-1}JU^{-t}\). Set \(B=U(\Delta+R)U^t\),
+\(D=B^{-1}J\). Then
+\[
+ I+\Delta^{-1}R\in{\rm GL}(L),\qquad
+ BL=J\Lambda,\quad D^{-1}L=\Lambda,\quad B-B^t=-J.
+\]
+The lattice inclusion implies \(DL\subset L\). Multiplication
+by \(D^{-t},D^{-1}\) identifies the symplectic equation for
+\(I+D\) with \(B-B^t+J=0\).
+Its fixed subgroup is \(D^{-1}L/L=T\), so its single Frobenius
+class suffices after the reduction in \cref{thm:certificate}.
+\end{proof}
+
+\section{Exact degrees and detector counts}
+
+Fix an abelian variety \(A/F\). For good \(v\) of residue
+characteristic \(p_v\), put
+\(a_v(f)=|\widetilde A_v(\F_{q_v^f})|\), where \(q_v\) is
+the residue cardinality at \(v\). Define
+\[
+ B_v(d)=\operatorname{lcm}_{\lambda\vdash d}
+                       \gcd_{f\in\lambda}a_v(f).
+\]
+\begin{proposition}\label{prop:partitions}
+For \([K:F]=d\), the prime-to-\(p_v\) torsion order divides
+\(B_v(d)\). At two good places of distinct residue
+characteristics, take the minimum eligible valuation at
+each prime. For any prime \(\ell\) and \(h\ge0\),
+\[
+ v_\ell(B_v(d))\ge h
+ \iff d\in \left\langle f\in[1,d]:\ell^h\mid a_v(f)
+                                  \right\rangle_{\Z_{\ge0}} .
+\]
+If a place above \(v\) has degree one, use \(a_v(1)\).
+\end{proposition}
+\begin{proof}
+Reduction gives divisibility by \(\gcd_{w\mid v}a_v(f_w)\).
+The partition \((f_w^{[e_w]})_{w\mid v}\) has sum
+\(\sum_we_wf_w=d\). Here \(f^{[e]}\) repeats the part \(f\)
+\(e\) times. The equivalence follows from
+\(v_\ell(B_v(d))=\max_{\lambda\vdash d}\min_{f\in\lambda}
+v_\ell(a_v(f))\).
+\end{proof}
+
+\begin{proposition}\label{prop:exact-detectors}
+Put \(L=F(A[M])\), \(G=\operatorname{Gal}(L/F)\),
+\(T=A(F)[M]\). Let \(v_i\) be unramified in \(L\) with
+Frobenius classes \(C_i\). The following are equivalent.
+\begin{enumerate}
+\item \(A(K)[M]=T\) for every finite \(K/F\) with a local
+degree-one place above each \(v_i\).
+\item Each orbit \(\mathcal O\subset A[M]\setminus T\)
+has a derangement in some \(C_i\).
+\end{enumerate}
+If (2) fails on \(Gx\), the single field \(F(x)\) defeats all
+the detectors and has degree \(|Gx|\).
+\end{proposition}
+\begin{proof}
+An embedding \(K\hookrightarrow F_{v_i}\) requires each
+rational point to be fixed by some \(g_i\in C_i\).
+Conversely, \(g_i(\sigma x)=\sigma x\) gives a prime in
+\(L\) with \(D_i=\langle\sigma^{-1}g_i\sigma\rangle\le G_x\).
+In \(F(x)=L^{G_x}\) its local degree is
+\([D_i:D_i\cap G_x]=1\). Choose each prime independently.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ g_i(\sigma x)=\sigma x\arrow[r,Rightarrow]&
+ \sigma^{-1}g_i\sigma\in G_x\arrow[r,Rightarrow]&
+ {[D_i:D_i\cap G_x]=1}
+\end{tikzcd}
+\caption{A local fixed point produces a degree-one place in the
+same counterexample field \(F(x)\) for every failing detector.}
+\label{fig:exact-detectors}
+\end{figure}
+By Chebotarev and \cref{fig:exact-detectors}, the minimum is
+the least number of conjugacy classes whose deranged-orbit
+sets cover the extra-point orbits.
+
+\section{Extensions and modular fibers}
+
+\begin{corollary}\label{cor:cyclic}
+For \(A/F\) abelian, \(r\ge1\), and finite \(L_0/F\), some
+totally real cyclic \(C/\Q\) of degree \(r\) satisfies
+\([FC:F]=[L_0C:L_0]=r\) and \(A(FC)_{\rm tors}=A(F)_{\rm tors}\).
+\end{corollary}
+\begin{proof}
+Let \(P\) be the rational primes below the detectors for the
+constant scheme. Choose \(q\notin P\) completely split in
+the normal closure of \(L_0\) and the splitting fields of
+\(X^{2r}-1\) and all \(X^r-p\), \(p\in P\).
+Thus \(2r\mid q-1\) and
+\(\{-1\}\cup P\subset((\Z/q\Z)^\times)^r\).
+The fixed field \(C\) has degree \(r\), is real, and splits
+\(P\). Its nontrivial subfields ramify at \(q\), so
+\(C\cap L_0=\Q\). Apply \cref{thm:certificate}.
+This prescribes a finite degree within the cyclotomic setting
+of \cite{ribet}.
+\end{proof}
+
+Derickx and Sutherland use Hilbert irreducibility on modular maps
+to obtain fibers with exact torsion \cite[Lemma~5.1]{derickxsutherland}.
+The construction below prescribes a symmetric normal closure
+and permits successive disjointness conditions.
+
+\begin{theorem}\label{thm:symmetric-fibers}
+Let \(X=X_1(m,n)/\Q(\zeta_m)\) be fine, with \(m\mid n\),
+\(n\ge5\), genus \(g\), and rational cusp. For \(d\ge2g+3\)
+there are infinitely many degree-\(d\) points with full
+torsion \(C_m\oplus C_n\), non-CM \(j\), and \(S_d\) normal
+closures, successively disjoint from prior closures and a
+prescribed finite extension.
+\end{theorem}
+\begin{proof}
+At \(M\) divisible by \(n\), the unipotents \(I+nE_{12}\)
+and \(I+mE_{21}\) occur in the level group \cite{diamond}.
+Their common fixed group is \(\langle(M/m,0),(0,M/n)\rangle\).
+Thus \cref{thm:certificate} applies to the universal curve.
+
+For a rational cusp \(c\), put \(\mathcal L=\mathcal O_X(dc)\).
+All jets along \(\operatorname{length}Z\le4\) are independent,
+since \(\deg\mathcal L(-Z)\ge2g-1\) gives \(H^1=0\).
+Use target charts with nonzero denominator for the following
+incidences in the space of pairs \((s,t)\).
+\[
+\begin{array}{l|cc}
+\text{excluded behavior}&\text{equations}&\text{point parameters}\\\hline
+s=t=0&2&1\\
+(s/t)'=(s/t)''=0&2&1\\
+\text{two critical points, equal images}&3&2
+\end{array}
+\]
+The last row uses independent first jets for two derivatives
+and one value difference. Thus each incidence has proper
+closure. An \(F\)-pencil outside them gives transitive
+geometric monodromy generated by simple branch transpositions.
+Their graph is connected, and the transpositions along its
+edges generate \(S_d\). The arithmetic group acts faithfully
+on the \(d\) sheets and contains the geometric group. Hence
+both groups are \(S_d\), so the normal closure \(Z/F(t)\)
+is regular over \(F\).
+
+The detector opens contain unramified points of the pencil,
+whose images contain open sets by the local inverse theorem.
+Near the cusp at another finite place impose \(v(j)<0\),
+which excludes the integral CM invariants. For a finite
+Galois \(F'/F\) containing the earlier and prescribed fields,
+regularity gives
+\(\operatorname{Gal}(ZF'/F(t))=S_d\times\operatorname{Gal}(F'/F)\).
+Hilbert irreducibility with weak approximation retains this
+product and the degree-one branches for infinitely many fibers.
+\end{proof}
+
+\section{Degree obstructions for the cubic family}
+
+Katz \cite[Theorem~2]{katz} treats torsion up to isogeny.
+Cullinan, Kenney and Voight \cite[Lemma~5.1.1]{ckv}
+describe the curves with \(3\mid\#E(\F_p)\) at a density-one
+set of primes by a quadratic twist. We require a point
+of order \(3\) at every completion and compute the degrees
+with full torsion \(C_3\) for \(E_n:Y^2=X^3-432n^2\),
+where \(n\in\Q^\times\).
+For \(y\ne0\), duplication gives
+\[
+ x(2P)-x=\frac{9x^4}{4y^2}-3x,\qquad
+ x(2P)=x\iff x(x^3-1728n^2)=0 .
+\]
+The equality forces \(2P=-P\) since \(2P=P\) forces \(P=0\).
+The branches are \((0,\pm12n\sqrt{-3})\) and
+\((12u^2,\pm36n)\), \(u^3=n\), obtained from \(u=12n/x\).
+\begin{equation}\label{eq:marking}
+ E_n(K)[3]\ne0\iff\sqrt{-3}\in K\ \text{or}\ n\in K^{\times3}.
+\end{equation}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=1.8em,column sep=large]
+ \operatorname{Spec}\Q(\sqrt{-3})\arrow[dr,"2"']
+ &\operatorname{Spec}\Q(\sqrt[3]{n})\arrow[d,"3"]
+ &\operatorname{Spec}\Q(\sqrt[3]{n})\arrow[dl,"3"]\\
+ &\operatorname{Spec}\Q&
+\end{tikzcd}
+\caption{The three components of \(E_n[3]\setminus\{0\}\) for
+noncube \(n\). The two cubic fields correspond to ordinates
+\(\pm36n\).}
+\label{fig:marking-cover}
+\end{figure}
+
+\begin{theorem}\label{thm:marking-degrees}
+For cube-free integers \(n>1\), \(E_n\) has an order-three point at
+every completion of \(\Q\) if and only if
+\(n\equiv1\bmod9\) and every \(p\mid n\) is \(1\bmod3\).
+Under these conditions the exact \(C_3\) degrees are
+\(2\N_{>0}\cup3\N_{>0}\), or \(2\N_{>0}\) for Galois fields.
+\end{theorem}
+\begin{proof}
+For \(p\ne3\), \(\sqrt{-3}\in\Q_p\) is equivalent to a primitive
+cube root of unity in \(\Q_p\). The roots of \(Z^2+Z+1\)
+are simple modulo \(p\). Reduction and Hensel's lemma give
+the condition \(3\mid p-1\), including at \(p=2\).
+At \(p\equiv2\bmod3\), cubing permutes residue units, so
+Hensel and cube-freeness give \(n\in\Q_p^{\times3}\iff p\nmid n\).
+At \(3\), \(v_3(-3)=1\), and a unit cube is \(\pm1\bmod9\).
+Conversely \(\epsilon(1+9b)\), \(\epsilon=\pm1\), is the cube
+of \(\epsilon(1+3z)\) where \(z+3z^2+3z^3=b\) by Hensel.
+Thus \(3\nmid n\) and \(n\equiv\pm1\bmod9\). The other prime
+conditions give \(n\equiv1\bmod3\), selecting \(1\bmod9\).
+Over \(\R\) every \(n\) is a cube.
+
+The rational-root test gives \([F_3:\Q]=3\) for
+\(F_3=\Q(\sqrt[3]{n})\). An order-three point requires
+\(F_2=\Q(\sqrt{-3})\) or a copy of \(F_3\) by
+\cref{eq:marking,fig:marking-cover}.
+At \(5,11\nmid n\), \(x\mapsto x^3-432n^2\) permutes
+the residue field, giving trace zero. The primes are inert
+in \(F_2\). In \(F_3\) the cubic has a simple local root.
+Over \(\F_{p^2}\) the Frobenius relation \(\pi^2=[-p]\)
+kills its point group by \(p+1\) \cite{silverman}.
+The two reductions give exponent dividing \(6\) in both
+fields, including at \(5,11\) by the opposite reduction.
+
+An order-two point over \(F_2\) would give a root of
+\(X^3-432n^2\), irreducible over \(\Q\) since
+\(v_2(432n^2)=4\). Over \(F_3\), division of such a root by
+\(6(\sqrt[3]{n})^2\) gives a cube root of \(2\).
+The resulting cubic is ramified at \(2\) by Eisenstein,
+while \(F_3\) is unramified there by the odd polynomial
+discriminant \(-27n^2\). Thus neither field has order two.
+Each has just one branch in \cref{eq:marking}, so its full
+torsion is \(C_3\).
+
+\Cref{cor:cyclic} realizes every multiple of either degree.
+For Galois fields, one cubic root implies all three, hence
+\(F_2\). The Galois composita \(F_2C/\Q\) realize even degrees.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=1.8em]
+ \Q\arrow[r,hook,"2"]\arrow[d,hook,"3"']&
+ F_2\arrow[r,hook,"r"]&F_2C\\
+ F_3\arrow[r,hook,"r"']& F_3C&
+\end{tikzcd}
+\caption{Choose a cyclic \(C\) of degree \(r\) for each branch,
+preserving full \(C_3\). The upper branch is Galois over \(\Q\).}
+\label{fig:degree-branches}
+\end{figure}
+For \(n=19\), the curve \(Y^2=X^3-155952\) exhibits the
+obstruction in \cref{fig:degree-branches}. At a completion
+where both branches of \cref{eq:marking} hold, the whole
+\(3\)-torsion is locally rational.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{ckv} J.~Cullinan, M.~Kenney and J.~Voight, \emph{On a probabilistic local-global principle for torsion on elliptic curves}, J. Th\'eor. Nombres Bordeaux \textbf{34} (2022), 41--90. \href{https://doi.org/10.5802/jtnb.1193}{DOI}.
+\bibitem{derickxsutherland} M.~Derickx and A.~V.~Sutherland, \emph{Torsion subgroups of elliptic curves over quintic and sextic number fields}, Proc. Amer. Math. Soc. \textbf{145} (2017), 4233--4245. \href{https://doi.org/10.1090/proc/13605}{DOI}.
+\bibitem{diamond} F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Springer, 2005.
+\bibitem{katz} N.~M.~Katz, \emph{Galois properties of torsion points on abelian varieties}, Invent. Math. \textbf{62} (1981), 481--502, doi:10.1007/BF01394256.
+\bibitem{milne} J.~S.~Milne, \emph{Abelian varieties}, in Arithmetic Geometry, Springer, 1986, 103--150.
+\bibitem{neukirch} J.~Neukirch, \emph{Algebraic Number Theory}, Springer, 1999.
+\bibitem{ribet} K.~A.~Ribet, \emph{Torsion points of abelian varieties in cyclotomic extensions}, appendix to N.~M.~Katz and S.~Lang, Finiteness theorems in geometric classfield theory, Enseign. Math. \textbf{27} (1981), 285--319.
+\bibitem{silverman} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Springer, 2009.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed., A K Peters, 2008.
+\end{thebibliography}
+\end{document}

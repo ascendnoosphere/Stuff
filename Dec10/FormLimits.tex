@@ -1,0 +1,620 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Limits and Conditioning of Positive Forms}
+\newcommand{\PaperShortTitle}{Limits and Conditioning of Positive Forms}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For real positive definite forms \(A_i(t),B(t)\to Q\ge0\),
+simultaneous limits \(B(t)^{-1}A_i(t)\to T_i\) exist with one
+reference form exactly when \(QT_i=Q\) and a common invariant
+flag in \(\ker Q\) makes the induced maps self-adjoint and
+positive semidefinite in one positive metric per quotient.
+The radical filtration has minimum length. At operator-norm error
+\(O(t)\) for an \(m\)-dimensional Jordan block, the optimal reference
+condition number has order \(t^{-(m-1)}\) at a positive eigenvalue and
+\(t^{-2(m-1)}\) at zero. Polynomial paths attain both orders.
+\end{abstract}
+\maketitle
+
+\section{Relative maps}
+
+Use Euclidean coordinates on \(V=\R^n\) and the spectral norm
+\(\norm{\cdot}_2\). For symmetric forms \(A,B>0\), the standard
+definite-pair reduction \cite{horn,taussky} gives
+\[
+ T=B^{-1}A,\qquad B^{1/2}TB^{-1/2}=B^{-1/2}AB^{-1/2}>0.
+\]
+Here the positive metric \(B\) varies and may become singular. Our
+classification concerns one metric for a tuple of limits, with the
+same limiting form \(Q\) for all the inputs.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ V\arrow[r,"B(t)^{-1}A_i(t)"]\arrow[dr,"A_i(t)"']&
+ V\arrow[d,"B(t)"]&&
+ V\arrow[r,"T_i"]\arrow[dr,"Q"']& V\arrow[d,"Q"]\\
+ & V^*&&&V^*
+\end{tikzcd}
+\caption{The relative factorization and its endpoint. The map \(T_i\) induces the identity on \(V/\ker Q\).}
+\label{fig:factor}
+\end{figure}
+
+Let \(E_{ij}\) denote a matrix unit. Even when \(Q=0\), a limit can
+be invertible and defective. For example, with \(0<t<1\),
+\[
+ B=\operatorname{diag}(t^2,t),\qquad
+ A=\begin{pmatrix}t^2&t^2\\t^2&t\end{pmatrix}>0,\qquad
+ B^{-1}A=\begin{pmatrix}1&1\\t&1\end{pmatrix}\longrightarrow I+E_{12}.
+\]
+Indeed, \(A_{11}=t^2\) and \(\det A=t^3(1-t)>0\). The task is to
+characterize the freedom left by \cref{fig:factor}.
+
+\section{A common flag criterion}
+
+\begin{theorem}\label{thm:flag}
+Let \(Q\ge0\), \(K=\ker Q\), and \(T_i\in\End(V)\), \(1\le i\le s\).
+The following conditions are equivalent.
+\begin{enumerate}
+\item For sufficiently small \(t>0\), symmetric
+\(A_i(t),B(t)>0\) satisfy \(A_i(t),B(t)\to Q\) and
+\(B(t)^{-1}A_i(t)\to T_i\).
+\item For every \(i\), \(QT_i=Q\). There is a common invariant flag
+\[
+ K=K_0\supsetneq\cdots\supsetneq K_r=0
+\]
+with inner products \(P_j>0\) on \(K_{j-1}/K_j\) such that every
+induced action \(D_{ij}\) satisfies
+\(P_jD_{ij}=D_{ij}^{\top}P_j\ge0\).
+\item The paths in condition 1 can be polynomial, with
+\(A_i(0)=B(0)=Q\).
+\end{enumerate}
+For \(K=0\) take \(r=0\).
+\end{theorem}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ K_j \arrow[r,hook]\arrow[d,"T_i|_{K_j}"']
+ &K_{j-1}\arrow[r,two heads,"\pi_j"]\arrow[d,"T_i|_{K_{j-1}}"']
+ & K_{j-1}/K_j\arrow[d,"D_{ij}"]\\
+ K_j\arrow[r,hook]&K_{j-1}\arrow[r,two heads,"\pi_j"']&K_{j-1}/K_j
+\end{tikzcd}
+\caption{A flag layer. The quotient metric \(P_j\) is common to all \(D_{ij}\).}
+\label{fig:quotients}
+\end{figure}
+
+\begin{lemma}\label{lem:compress}
+Suppose \(M_\ell>0\), \(M_\ell D_{i\ell}>0\) are symmetric,
+\(M_\ell\to H\ne0\), and \(D_{i\ell}\to D_i\).
+Put \(F=\ker H\). The \(D_i\) preserve \(F\) and satisfy the
+quotient condition of \cref{fig:quotients} on \(V/F\).
+If \(F\ne0\), there are \(M_\ell^F>0\) and
+\(D_{i\ell}^F\to D_i|_F\) with \(M_\ell^F D_{i\ell}^F>0\) symmetric.
+\end{lemma}
+\begin{proof}
+Limits give \(HD_i=D_i^\top H\ge0\); hence
+\(H D_iF=D_i^\top H F=0\). The form \(H\) descends to a
+positive inner product on \(V/F\). In \(F^\perp\oplus F\), write
+\[
+ M_\ell=\begin{pmatrix}P_\ell&R_\ell\\R_\ell^\top&S_\ell\end{pmatrix}
+ \longrightarrow\begin{pmatrix}P&0\\0&0\end{pmatrix},\qquad
+ G_\ell=\begin{pmatrix}I&-P_\ell^{-1}R_\ell\\0&I\end{pmatrix}
+ \longrightarrow I,\qquad P>0 .
+\]
+Multiplication gives
+\[
+ \widetilde M_\ell=G_\ell^\top M_\ell G_\ell
+ =P_\ell\oplus(S_\ell-R_\ell^\top P_\ell^{-1}R_\ell)>0,\quad
+ \widetilde D_{i\ell}=G_\ell^{-1}D_{i\ell}G_\ell\to D_i .
+\]
+Since \(\widetilde M_\ell\widetilde D_{i\ell}
+ =G_\ell^\top M_\ell D_{i\ell}G_\ell>0\), its lower principal
+block is positive definite. It equals
+\(M_\ell^FD_{i\ell}^F\), with \(M_\ell^F=(\widetilde M_\ell)_{22}\)
+and \(D_{i\ell}^F=(\widetilde D_{i\ell})_{22}\to D_i|_F\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ (M_\ell,D_{i\ell})\arrow[r,"G_\ell"]\arrow[d,"\ell\to\infty"']&
+ (P_\ell\oplus M_\ell^F,\widetilde D_{i\ell})\arrow[r,"\text{lower blocks}"]\arrow[d,"\ell\to\infty"]&
+ (M_\ell^F,D_{i\ell}^F)\arrow[d,"\ell\to\infty"]\\
+ (H,D_i)\arrow[r,equal]& (P\oplus0,D_i)\arrow[r]& (0,D_i|_F)
+\end{tikzcd}
+\caption{Compression to the limiting kernel. After the shear, taking lower blocks preserves positivity of the product.}
+\label{fig:compress}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:flag}]
+\(1\Rightarrow2\). The equality \(A_i=B(B^{-1}A_i)\) gives
+\(QT_i=Q\). Choose \(t_\ell\downarrow0\) and set
+\((M_\ell,D_{i\ell})=(B(t_\ell),B(t_\ell)^{-1}A_i(t_\ell))\).
+For \(Q\ne0\), apply \cref{lem:compress} with \(H=Q\) to reach
+\(K\) as in \cref{fig:compress}. For \(Q=0\) start on \(K=V\).
+At any nonzero current space \(W\) perform
+\[
+ (M_\ell,D_{i\ell})\ \longmapsto\
+ \left(\frac{M_\ell}{\norm{M_\ell}_2},D_{i\ell}\right)
+ \ \xrightarrow[\text{subsequence}]{\text{compactness}}\
+ (H_W,T_i|_W),\qquad
+ H_W\ge0,\ \norm{H_W}_2=1 .
+\]
+The lemma gives a common metric on \(W/\ker H_W\) and definite
+products on \(\ker H_W\). Since \(\dim\ker H_W<\dim W\), iteration
+terminates at \(0\).
+
+\(2\Rightarrow3\). Use the orthogonal complements
+\(W_j=K_{j-1}\ominus K_j\), and, if \(Q\ne0\),
+\(W_0=K^\perp\), \(P_0=Q|_{W_0}\).
+The \(T_i\) are block lower triangular in this order, with
+\(T_{i,00}=I\) when present. Set \(B(t)=\bigoplus_j t^{3j}P_j\)
+and for \(j>k\) put
+\[
+ (U_i)_{jk}=T_{i,jk},\qquad
+ (U_i)_{jj}=T_{i,jj}+tI,\qquad
+ (U_i)_{kj}=t^{3(j-k)}P_k^{-1}T_{i,jk}^\top P_j .
+\]
+Use the diagonal rule on every block. Then \(U_i\to T_i\) and
+\[
+ (BU_i)_{jk}=t^{3j}P_jT_{i,jk}=(BU_i)_{kj}^{\top}
+ \quad(j>k),\qquad
+ (BU_i)_{jj}=(BU_i)_{jj}^{\top}.
+\]
+For \(H_i=B^{1/2}U_iB^{-1/2}\), the blocks satisfy
+\[
+ (H_i)_{jj}=P_j^{1/2}T_{i,jj}P_j^{-1/2}+tI\ge tI,\qquad
+ (H_i)_{jk}=t^{3(j-k)/2}P_j^{1/2}T_{i,jk}P_k^{-1/2}
+ \quad(j>k).
+\]
+See \cref{fig:weights}. The transposed blocks have equal norms.
+The norm of the off-diagonal part is at most \(Ct^{3/2}\),
+uniformly for the finite tuple. Therefore
+\[
+ H_i\ge(t-Ct^{3/2})I>0,\quad
+ A_i=BU_i=B^{1/2}H_iB^{1/2}>0,\quad
+ (B(0),A_i(0))=(Q,QT_i)=(Q,Q).
+\]
+All coefficients of \(B,U_i,A_i\) are polynomial. This proves 3,
+which implies 1.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.29cm,y=.64cm,font=\small]
+\fill[black!12] (0,2) rectangle (1,3);
+\fill[black!12] (1,1) rectangle (2,2);
+\fill[black!12] (2,0) rectangle (3,1);
+\draw (0,0) grid[xstep=1,ystep=1] (3,3);
+\foreach \x/\y/\v in {.5/2.5/tI,.5/1.5/t^{3/2},1.5/2.5/t^{3/2},.5/.5/t^3,2.5/2.5/t^3,1.5/.5/t^{3/2},2.5/1.5/t^{3/2},1.5/1.5/tI,2.5/.5/tI}
+  {\node at (\x,\y) {\(\v\)};}
+\node[align=left,anchor=west] at (3.35,1.5)
+ {\(B=\bigoplus_j t^{3j}P_j\)\\[3pt]\(H_i=B^{1/2}U_iB^{-1/2}\)};
+\end{tikzpicture}
+\caption{Three consecutive blocks of \(H_i\). Off-diagonal entries show orders, while shaded diagonal blocks have lower bound \(tI\).}
+\label{fig:weights}
+\end{figure}
+
+\begin{corollary}\label{cor:one}
+For one relative map, in \(K^\perp\oplus K\) the attainable
+matrices are exactly
+\[
+ T=\begin{pmatrix}I&0\\ C&D\end{pmatrix},\qquad
+ C\ \text{arbitrary},\quad \sigma(D)\subseteq[0,\infty).
+\]
+\end{corollary}
+\begin{proof}
+The flag expresses \(D\) as block triangular with nonnegative real
+spectra on the diagonal. Conversely a real \(D\) with that spectrum
+has a real eigenline; the characteristic polynomial of its quotient
+is obtained by removing the corresponding linear factor.
+Repeat on the quotient and pull the flag back. Each scalar
+action on a one-dimensional layer is nonnegative.
+\end{proof}
+
+\section{The minimum flag length}
+
+Assume \(QT_i=Q\) and \(K\ne0\). Let
+\(\mathcal B=\R\langle I,T_1|_K,\ldots,T_s|_K\rangle\) and
+\(R=\operatorname{Jac}(\mathcal B)\). A simple module has no
+nonzero proper submodule; a semisimple module is a sum of simple
+ones. Use the standard finite-dimensional module facts
+\cite{lam}
+\[
+ R=\bigcap_{L\ \mathrm{simple}}\operatorname{Ann}_{\mathcal B}(L),
+ \qquad R^q=0\ \text{for some }q,\qquad
+ \mathcal B/R\ \text{semisimple}.
+\]
+Write \(R^jK=\Span\{av:a\in R^j,\ v\in K\}\), with \(R^0K=K\).
+Composition factors are the simple quotients of a composition
+series, independent of the series up to order and isomorphism.
+
+\begin{theorem}\label{thm:radical}
+The common flag exists exactly when on each simple composition
+factor all induced \(T_i\) share a positive inner product making them
+self-adjoint and positive semidefinite. When it exists,
+\((R^jK)_{j\ge0}\) is admissible through its first zero, and
+\(R^jK\subseteq K_j\) for every admissible flag. Its length is minimum.
+\end{theorem}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ K & RK\arrow[l,hook]\arrow[d,hook]&R^2K\arrow[l,hook]\arrow[d,hook]&\cdots\arrow[l,hook]\\
+ K & K_1\arrow[l,hook]&K_2\arrow[l,hook]&\cdots\arrow[l,hook]
+\end{tikzcd}
+\caption{Termwise inclusions in every admissible flag. Extend each row by zeros.}
+\label{fig:radical}
+\end{figure}
+
+\begin{proof}
+On an admissible quotient, invariance of \(U\) gives
+\[
+ \inner{T_ix,y}=\inner{x,T_iy}=0\quad
+ (x\in U^\perp,\ y\in U)
+ \quad\Longrightarrow\quad T_iU^\perp\subseteq U^\perp .
+\]
+Split off a simple submodule and repeat on its orthogonal complement.
+The resulting simple summands inherit the metric and refine the flag
+to a composition series. Also,
+\[
+ R(K_j/K_{j+1})=0,\quad RK_j\subseteq K_{j+1},\quad
+ R^jK\subseteq K_j\Longrightarrow R^{j+1}K\subseteq K_{j+1}.
+\]
+This proves the inclusions in \cref{fig:radical} by induction.
+Conversely \(R^jK/R^{j+1}K\) is a semisimple \(\mathcal B/R\)-module.
+Its simple summands are composition factors of \(K\); transport their
+metrics and take the orthogonal sum. If \(R^jK=R^{j+1}K\), all further
+terms agree by multiplication by \(R\), and nilpotence makes them
+zero. The filtration therefore has strict inclusions up to zero,
+and the termwise bounds prove minimality.
+\end{proof}
+
+\section{Two-dimensional regimes}
+
+Set \(Q=0\) and \(D(s,u)=\left(\begin{smallmatrix}s&1\\u&s\end{smallmatrix}\right)\).
+The region in \cref{fig:phase} follows from
+\[
+\begin{aligned}
+ \det(xI-D)&=(x-s)^2-u,\\
+ \sigma(D)\subseteq[0,\infty)&\iff s\ge0,\ 0\le u\le s^2.
+\end{aligned}
+\]
+For every attainable pair, take
+\[
+ B_t=t\operatorname{diag}(u+t^2,1),\qquad
+ U_t=\begin{pmatrix}s+2t&1\\u+t^2&s+2t\end{pmatrix},
+ \qquad A_t=B_tU_t .
+\]
+The symmetric representative \(B_t^{1/2}U_tB_t^{-1/2}\) has minimum
+eigenvalue \(s+2t-\sqrt{u+t^2}\ge t\), since
+\(\sqrt{u+t^2}\le\sqrt u+t\). Thus \(A_t,B_t>0\), both vanish
+at zero, and \(U_t\to D(s,u)\).
+
+For \(D_1=I+aE_{12}\) and \(D_2=I+bE_{21}\), \cref{cor:one}
+gives individual attainability. If \(ab=0\), a common invariant line
+gives the flag. Otherwise both maps are defective, excluding a
+one-layer flag. Their only eigenlines are
+\(\ker(D_1-I)=\R e_1\) and \(\ker(D_2-I)=\R e_2\)
+(\cref{fig:directions}), excluding a two-layer flag.
+For \(a,b>0\), any product \(P\) of \(D_1,D_2\) satisfies
+\[
+ \det P=1,\quad P_{ij}\ge0,\quad P_{ii}\ge1
+ \quad\Longrightarrow\quad \tr P\ge2
+ \quad\Longrightarrow\quad \sigma(P)\subset(0,\infty).
+\]
+Indeed, for entrywise nonnegative \(X,Y\),
+\((XY)_{ii}\ge X_{ii}Y_{ii}\). Thus positivity of word spectra
+misses the common-reference obstruction.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.12cm,y=.68cm,font=\small]
+ \path[fill=black!15] (0,0)--(2,0)--plot[domain=2:0,samples=49](\x,{\x*\x})--cycle;
+ \draw[-Stealth,black!60] (-.33,0)--(2.67,0) node[right] {\(s\)};
+ \draw[-Stealth,black!60] (0,-.4)--(0,4.38) node[above] {\(u\)};
+ \draw[thick] (0,0)--(2.33,0);
+ \draw[thick] plot[domain=0:2.03,samples=40](\x,{\x*\x});
+ \node at (2.16,2.04) {\(u=s^2\)};
+ \node[below] at (1.5,0) {\(u=0\)};
+ \fill (0,0) circle (1.35pt);
+ \node[below] at (1.2,-.65) {(a) One map};
+ \begin{scope}[xshift=5.26cm,yshift=1.03cm]
+ \draw[thick,-Stealth] (-1.48,0)--(1.63,0) node[right] {\(a\)};
+ \draw[thick,-Stealth] (0,-1.3)--(0,1.49) node[above] {\(b\)};
+ \node at (.83,.54) {\(ab=0\)};
+ \node[below] at (0,-2.16) {(b) Two shears};
+ \end{scope}
+\end{tikzpicture}
+\caption{Attainable sets. In (a), the baseline is defective, the parabola has rank one, and the origin is square-zero. In (b), the axes give common references.}
+\label{fig:phase}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.72cm,y=.63cm,font=\small,>=Stealth]
+\foreach \off/\lab in {0/{\(D_1\) with \(a=1\)},6/{\(D_2\) with \(b=1\)}}{
+ \begin{scope}[xshift=\off cm]
+ \draw[black!46,-Stealth] (-.34,0)--(2.61,0) node[right] {\(x\)};
+ \draw[black!46,-Stealth] (0,-.3)--(0,2.42) node[above] {\(y\)};
+ \node at (1.25,-.54) {\lab};
+ \end{scope}
+}
+\draw[very thick,-Stealth] (0,0)--(2.25,0) node[below=2pt] {\(e_1\)};
+\draw[densely dashed,-Stealth] (0,0)--(0,1.48);
+\draw[-Stealth] (0,0)--(1.5,1.5) node[right] {\(e_1+e_2\)};
+\begin{scope}[xshift=6cm]
+\draw[very thick,-Stealth] (0,0)--(0,1.93) node[left=2pt] {\(e_2\)};
+\draw[densely dashed,-Stealth] (0,0)--(1.7,0);
+\draw[-Stealth] (0,0)--(1.5,1.5) node[right] {\(e_1+e_2\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Each shear fixes the bold direction and sends the dashed basis direction to the diagonal. The fixed lines differ.}
+\label{fig:directions}
+\end{figure}
+
+For a compatible pair, put \(N=E_{12}\) and take
+\[
+ \begin{gathered}
+ D_1=I+N,\quad D_2=2I-3N,\quad
+ \mathcal B=\R I+\R N,\quad R=\R N,\quad
+ K\supset\R e_1\supset0,\\
+ B=\operatorname{diag}(t^2,t),\qquad
+ U_1=I+N+tN^\top,\quad U_2=2I-3(N+tN^\top).
+ \end{gathered}
+\]
+The ideal \(\R N\) squares to zero and has field quotient.
+The symmetric representatives have eigenvalues
+\(1\pm\sqrt t\) and \(2\pm3\sqrt t\), so \(A_i=BU_i>0\)
+for \(0<t<4/9\). Both forms and the reference vanish at zero.
+
+\section{Sharp reference conditioning}
+
+Use \(\kappa_2(B)=\norm{B}_2\norm{B^{-1}}_2\).
+The usual norm bound for similarity \cite{trefethen} gives
+two rates here, according to whether the spectrum approaches the
+boundary of positivity.
+
+\begin{theorem}\label{thm:condition}
+Let \(N\) be the size \(m\) Jordan shift with ones on its
+superdiagonal. If \(A(t),B(t)>0\) are symmetric and
+\(B^{-1}A=\lambda I+N+O(t)\), \(\lambda\ge0\), then for
+some \(c>0\) and all sufficiently small \(t>0\),
+\[
+ \kappa_2(B(t))\ge
+ \begin{cases}
+  c\,t^{-(m-1)}&\lambda>0,\\
+  c\,t^{-2(m-1)}&\lambda=0.
+ \end{cases}
+\]
+For each case, polynomial \(A(t),B(t)\) vanishing at zero attain
+equality in order.
+\end{theorem}
+
+\begin{proof}
+Set \(T=B^{-1}A\), \(E=T-\lambda I-N\), and
+\(H=B^{1/2}TB^{-1/2}>0\). Write \(\lambda+\eta_\ell\) for its
+eigenvalues. Similarity, cyclicity of trace, \(\tr N=\tr N^2=0\),
+and \(\norm{E}_2=O(t)\) give
+\[
+ \begin{array}{ll}
+ \lambda>0:&
+ \displaystyle\sum_\ell\eta_\ell^2
+   =\tr((N+E)^2)=2\tr(NE)+\tr(E^2)=O(t),\\[2pt]
+ \lambda=0:&
+ \displaystyle\sum_\ell\eta_\ell=\tr T=\tr E=O(t),\qquad \eta_\ell>0 .
+ \end{array}
+\]
+Indeed \(|\tr X|\le m\norm{X}_2\). Thus
+\(\max_\ell|\eta_\ell|=O(t^\alpha)\), with \(\alpha=1/2\) or \(1\).
+For \(m\ge2\) the spectral theorem gives
+\[
+ 1/2\ \le\ \norm{(T-\lambda I)^{m-1}}_2\
+ \le\sqrt{\kappa_2(B)}\bigl(\max_\ell|\eta_\ell|\bigr)^{m-1},
+\]
+where the first inequality holds eventually since
+\(\norm{N^{m-1}}_2=1\). Squaring yields the lower bounds.
+For \(m=1\), the condition number is \(1\).
+
+For \(0<t<1\), choose \(B=t\operatorname{diag}(t^{a(m-1)},\ldots,t^a,1)\).
+The two symmetric representatives are
+\[
+ \begin{array}{c|c|c|c}
+ &a&T&H\\ \hline
+ \lambda>0&1&\lambda I+N+tN^\top&\lambda I+\sqrt t(N+N^\top)\\
+ \lambda=0&2&N+t^2N^\top+2tI&t(2I+N+N^\top).
+ \end{array}
+\]
+In the first row \(\norm{N+N^\top}_2\le2\) gives \(H>0\) for small \(t\).
+In the second,
+\[
+ x^\top(H/t)x=x_1^2+x_m^2+\sum_{j=1}^{m-1}(x_j+x_{j+1})^2 .
+\]
+Zero forces \(x_1=0\), then \(x_2=\cdots=x_m=0\). Hence
+\(A=BT=B^{1/2}HB^{1/2}>0\); its entries and those of \(B\) are
+polynomials with constant term zero. Directly,
+\(T-\lambda I-N=O(t)\) and \(\kappa_2(B)=t^{-a(m-1)}\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\small,x=2.7cm,y=.66cm,>=Stealth]
+\draw[->,black!50] (0,0)--(1.12,0) node[right] {\(100t\)};
+\draw[->] (0,-1.62)--(0,1.68) node[above] {\(10(\mu-1)\)};
+\draw[thick,domain=0:1,samples=65] plot (\x,{sqrt(2*\x)});
+\draw[thick,densely dashed] (0,0)--(1,0);
+\draw[thick,domain=0:1,samples=65] plot (\x,{-sqrt(2*\x)});
+\node at (.51,-1.86) {\(\lambda=1\)};
+\begin{scope}[xshift=5.15cm,yshift=-1.02cm]
+\draw[->] (0,0)--(1.12,0) node[right] {\(100t\)};
+\draw[->] (0,0)--(0,3.48) node[above] {\(100\mu\)};
+\draw[thick] (0,0)--(1,{2+sqrt(2)});
+\draw[thick,densely dashed] (0,0)--(1,2);
+\draw[thick] (0,0)--(1,{2-sqrt(2)});
+\node at (.51,-.31) {\(\lambda=0\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Spectra for \(m=3\), from \(\det(xI-N-N^\top)=x(x^2-2)\). The curves are \(1,1\pm\sqrt{2t}\) and \(2t,t(2\pm\sqrt2)\).}
+\label{fig:spectra}
+\end{figure}
+
+The polynomial paths give the spectra in \cref{fig:spectra}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{horn}
+R.~A. Horn and C.~R. Johnson,
+\emph{Matrix Analysis},
+second ed., Cambridge University Press, Cambridge, 2013.
+\href{https://doi.org/10.1017/CBO9781139020411}{\nolinkurl{doi:10.1017/CBO9781139020411}}.
+
+\bibitem{lam}
+T.~Y. Lam,
+\emph{A First Course in Noncommutative Rings},
+second ed., Graduate Texts in Mathematics, vol.~131,
+Springer, New York, 2001.
+\href{https://doi.org/10.1007/978-1-4419-8616-0}{\nolinkurl{doi:10.1007/978-1-4419-8616-0}}.
+
+\bibitem{taussky}
+O.~Taussky,
+Positive-definite matrices and their role in the study of the
+characteristic roots of general matrices,
+\emph{Adv. Math.} \textbf{2} (1968), no.~2, 175--186.
+\href{https://doi.org/10.1016/0001-8708(68)90020-0}{\nolinkurl{doi:10.1016/0001-8708(68)90020-0}}.
+
+\bibitem{trefethen}
+L.~N. Trefethen and M.~Embree,
+\emph{Spectra and Pseudospectra: The Behavior of Nonnormal
+Matrices and Operators},
+Princeton University Press, Princeton, NJ, 2005.
+\href{https://doi.org/10.1515/9780691213101}{\nolinkurl{doi:10.1515/9780691213101}}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,451 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Recovering Complexes from Jets of Associative Algebras}
+\newcommand{\PaperShortTitle}{Complexes from algebra jets}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(B\) be a locally free unital associative algebra of rank at least two. After adjoining an external unit and scaling the product on \(B\) by \(t^d\), the unmarked algebra modulo \(t^{d+1}\) determines \(B\). The proof removes a character shear using the unit. A rank-eleven construction on \(\mathbb P^1\) recovers a complex of vector bundles at order \(d\), although all lower global jets coincide and the full laws agree on every proper open set.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+Gerstenhaber's first deformation term is defined up to a
+Hochschild coboundary \cite{gerstenhaber}. For the special fiber
+\(\mathcal O1\oplus B\) with \(B^2=0\), a scalar-valued linear map
+\(\ell:B\to\mathcal O\) gives the coboundary
+\((x,y)\mapsto\ell(x)y+\ell(y)x\) on \(B\times B\).
+We remove this ambiguity when the first coefficient defines a unital
+product on \(B\), allowing an arbitrary isomorphism over the
+parameter ring. A quiver construction then recovers the vertices
+and differentials of a complex after their markings are discarded
+\cite{assem}. The pencil and sphere examples distinguish global
+jets whose restrictions agree on every proper open set.
+
+\section{The first transverse jet}\label{sec:firstjet}
+Take a nonempty locally ringed space $(X,\mathcal O)$ with commutative coefficients. An ordinary ring is treated on its affine spectrum. All sheaf isomorphisms are over $X$. For a locally free associative $\mathcal O$-algebra $B$ of finite rank, with or without unit, and $d\ge1$, put
+\[
+ \mathcal A_d(B)=\mathcal O[t]\,1\oplus B[t],
+ \qquad (a1+x)(b1+y)=ab1+ay+bx+t^d xy.
+\]
+This is associative by $t^{2d}(xy)z=t^{2d}x(yz)$ and scalar bilinearity. Put $R_j=\mathcal O[t]/(t^{j+1})$ and $\mathcal A_d(B)_{[j]}=\mathcal A_d(B)\otimes R_j$ over $\mathcal O[t]$. Jet isomorphisms are $R_j$-linear unital algebra isomorphisms. The complement $B[t]$ can move.
+
+\begin{lemma}[Scalar ambiguity]\label{lem:shear}
+For $B,C$ of locally free rank at least two, an isomorphism of the order-$d$ jets gives a module isomorphism $g:B\to C$ and an $\mathcal O$-linear $\ell:C\to\mathcal O$ such that
+\begin{equation}\label{eq:shear}
+ g(xy)=g(x)g(y)+\ell(g(x))g(y)+\ell(g(y))g(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $F(x)=g_t(x)+\ell_t(x)1$ for $x\in B$, with coefficients $g_s,\ell_s$. On the module quotients by the scalar line, $F\bmod t$ induces an isomorphism $g_0:B\to C$. Induct on $s<d$. If $\ell_i=0$ for $i<s$, comparing $C$-components of $F(t^dxy)=F(x)F(y)$ gives
+\[
+ 0=\ell_s(x)g_0(y)+\ell_s(y)g_0(x).
+\]
+Take distinct local basis vectors. Independence of their images forces both coefficients to vanish, and every basis vector has such a partner. Thus $\ell_s=0$ for $s<d$. At degree $d$ the comparison is
+\[
+ g_0(xy)=g_0(x)g_0(y)+\ell_d(x)g_0(y)+\ell_d(y)g_0(x).
+\]
+The global coefficient maps give $g=g_0$, $\ell=\ell_d g_0^{-1}$.
+\end{proof}
+
+\begin{theorem}[Unital recovery]\label{thm:unital}
+If $B,C$ are unital of locally free rank at least two, then $\mathcal A_d(B)_{[d]}\cong\mathcal A_d(C)_{[d]}$ exactly when $B\cong C$. On an identified module carrier the laws agree at all orders $j<d$.
+\end{theorem}
+\begin{proof}
+By \cref{lem:shear}, $g$ identifies $B$ with the associative law $x*y=xy+\ell(x)y+\ell(y)x$ on $C$. Write $u$ for its unit and $e$ for the original unit. In both bracketings the common terms are $xyz+\ell(x)yz+\ell(y)xz+\ell(z)xy+\ell(x)\ell(z)y$. The remaining coefficients of $z,x$ are
+\[
+\begin{array}{c|cc}
+ &z&x\\ \hline
+ (x*y)*z &\ell(xy)+2\ell(x)\ell(y)&\ell(y)\ell(z)\\
+ x*(y*z) &\ell(x)\ell(y)&\ell(yz)+2\ell(y)\ell(z).
+\end{array}
+\]
+Taking $x,z$ to be distinct local basis vectors, for fixed $y$, shows $\ell(xy)+\ell(x)\ell(y)=0$ on all basis vectors $x$. Hence $\chi=-\ell$ is multiplicative.
+
+At each stalk, $\delta=\chi(e)$ is idempotent and $\chi=\delta\chi$. If $\delta=0$ the law is unchanged. If $\delta=1$, then $u*e=-\chi(u)e=e$, so $\chi(u)=-1$. Put $J=\ker\chi$ and $p=u+e\in J$. For $j\in J$,
+\[
+ u*j=uj+j=j,\qquad j*u=ju+j=j
+ \quad\Longrightarrow\quad pj=jp=j.
+\]
+Since $C=\mathcal O e+J$, $p$ is central and idempotent. With $q=e-p$, get $C=\mathcal O q\oplus J$, $qJ=Jq=0$, and $u=-q$. In pairs $(a,j)$, the products and correction are
+\[
+ \begin{aligned}
+ (a,j)(b,k)&=(ab,jk),&
+ (a,j)*(b,k)&=(-ab,jk-ak-bj),\\
+ \Phi(a,j)&=(-a,j-ap),&
+ \Phi^{-1}(a',j')&=(-a',j'-a'p).
+ \end{aligned}
+\]
+Both $\Phi((a,j)*(b,k))$ and $\Phi(a,j)\Phi(b,k)$ equal $(ab,jk-ak-bj+abp)$. The global formula $\Phi(x)=x-\chi(x)(e-u)$ also gives the identity on $\delta=0$ stalks. Thus $\Phi g:B\to C$ is an isomorphism. Conversely extend any $B\cong C$ by fixing $t,1$. For $j<d$ we have $t^d=0$ in $R_j$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ (a,j),(b,k) \arrow[r,"\Phi\times\Phi"] \arrow[d,"*"'] &
+ (-a,j-ap),(-b,k-bp)\arrow[d,"\text{original product}"]\\
+ (-ab,jk-ak-bj)\arrow[r,"\Phi"']&
+ (ab,jk-ak-bj+abp)
+\end{tikzcd}
+\caption{Correction on the character-one stalks. The idempotent $p$ is the unit of $J=\ker\chi$.}\label{fig:correction}
+\end{figure}
+\Cref{fig:correction} is the multiplicativity check.
+
+\section{Recovering complexes}\label{sec:complex}
+For a complex $M=(M_i,\partial_i)_{i=1}^r$ of positive finite locally free ranks, put
+\[
+ B(M)=\bigoplus_{i=0}^{r}\mathcal Oe_i
+ \oplus\bigoplus_{i=1}^{r}M_i
+ \oplus\bigoplus_{i=1}^{r-1}\mathcal Oa_i .
+\]
+The $e_i$ are orthogonal idempotents summing to $1$. Put $M_i$ in $e_i B(M)e_0$ and $\mathcal Oa_i$ in $e_{i+1}B(M)e_i$. These rules define products involving idempotents. Among off-diagonal components $J_M$, the only products are $a_i x=\partial_i x$ for $x\in M_i$. In a triple, $(uv)w=0$ for $u,v,w\in J_M$, and the only potentially nonzero $u(vw)$ is $a_{i+1}(a_ix)=\partial_{i+1}\partial_i x$. Thus $B(M)$ is associative precisely for complexes, with $J_M^3=0$ and rank $2r+\sum_i\rank M_i$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ & e_i \arrow[r,"a_i"] & e_{i+1}\\
+ e_0 \arrow[ur,"M_i"] \arrow[urr,bend right=19,"M_{i+1}"']
+ & &
+\end{tikzcd}
+\qquad
+\(\begin{gathered}
+ M_i\xrightarrow{\,a_i\cdot\,} M_{i+1},\\
+ a_{i+1}a_i=0 .
+\end{gathered}\)
+\caption{The two-step path gives the differential. Its composite with the next differential vanishes.}\label{fig:block}
+\end{figure}
+
+\begin{theorem}[Unmarked complex recovery]\label{thm:complex}
+For complexes of positive finite locally free ranks,
+\[
+ M\cong N \quad\Longleftrightarrow\quad B(M)\cong B(N)
+ \quad\Longleftrightarrow\quad
+ \mathcal A_d(B(M))_{[d]}\cong\mathcal A_d(B(N))_{[d]} .
+\]
+The coefficient sheaf may have any characteristic and need not be reduced.
+\end{theorem}
+\begin{proof}
+$J_M$ is the commutator span: $B(M)/J_M=\mathcal O^{r+1}$ is commutative and $[e_j,x]=x$ for $x\in e_jJ_Me_i$, $j\ne i$. The quotient rank fixes $r$, and each stalk, being local in the coefficient, has the coordinate primitive idempotents. For two complete orthogonal systems of lifts $(e_i),(f_i)$ of the same ordered quotient idempotents,
+\[
+ v=\sum_i f_i e_i\equiv1\bmod J_M,\qquad v e_i=f_i v,\qquad
+ (1+z)^{-1}=1-z+z^2\quad(z\in J_M).
+\]
+A second conjugator differs by an element in $1+J_M$ commuting with all $e_i$. Its difference from $1$ is in $\sum_i e_iJ_Me_i=0$. The graph with edges $i\to j$ when $e_jJ_Me_i\ne0$ is therefore intrinsic on stalks. Its edges from $0$ to each $i>0$ and from $i$ to $i+1$ give the total reachability order $0<\cdots<r$ (\cref{fig:block}). The positive ranks ensure these edges at every stalk. Thus an isomorphism between the algebras fixes the ordered labels. Its lifts can be conjugated globally by the formula for $v$.
+
+An idempotent-preserving isomorphism has components $g_i:M_i\to N_i$ and $a_i\mapsto\alpha_i a_i'$ with units $\alpha_i$. It satisfies
+\[
+ g_{i+1}\partial_i=\alpha_i\partial_i' g_i,\qquad
+ c_1=1,\quad c_{i+1}=c_i\alpha_i^{-1}
+ \quad\Longrightarrow\quad
+ (c_{i+1}g_{i+1})\partial_i=\partial_i'(c_i g_i).
+\]
+Conversely a complex isomorphism extends by fixing $e_i,a_i$. Apply \cref{thm:unital} for the equivalence with jets.
+\end{proof}
+
+\subsection{A family on a fixed carrier}
+Over an algebraically closed $k$, a basepoint-free pencil on $X=\mathbb P^1_k$ is a span of degree-$m$ forms $p,q$ with no common zero. The degree-$m$ line bundle $\mathcal O(m)$ has these homogeneous forms as sections \cite[II, \S5]{hartshorne}. Consider
+\begin{equation}\label{eq:pencil}
+ \mathcal O(-m)\xrightarrow{u=(p,q)^{\mathsf T}}
+ \mathcal O^2\xrightarrow{\ell_u=(-q,p)}\mathcal O(m).
+\end{equation}
+In a local frame one of $p,q$ is a unit. Thus $\ell_u$ is onto and $-qx+py=0$ gives $(x,y)$ a unique multiple of $u$.
+
+An automorphism of either endpoint is scalar, and one of the middle term is a constant invertible matrix. Indeed their coefficients are regular functions on $\mathbb P^1$, given on the two charts by polynomials in $z$ and $1/z$ that agree. Hence an isomorphism forces equality of spans. Conversely $u'=Au$ gives the isomorphism $(1,A,\det A)$ since $\ell_{Au}A=(\det A)\ell_u$.
+
+On every proper open set choose a missing closed point. Its complement is an affine line with trivial endpoint bundles. The dehomogenized $p,q$ are coprime, so choose $a,b$ with $-qa+pb=1$. The map $S$ with columns $(p,q)^{\mathsf T},(a,b)^{\mathsf T}$ has determinant one and splits the sequence in \cref{fig:pencil}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \mathcal O\arrow[r,"{(1,0)^{\mathsf T}}"] \arrow[d,equal]&
+ \mathcal O^2\arrow[r,"{(0,1)}"]\arrow[d,"S"]&
+ \mathcal O \arrow[d,equal]\\
+ \mathcal O \arrow[r,"u"'] & \mathcal O^2\arrow[r,"\ell_u"']&\mathcal O
+\end{tikzcd}
+\caption{The local exact sequence in split coordinates on the complement of a missing point. The two columns map to $0,1$ under the quotient map.}\label{fig:pencil}
+\end{figure}
+
+\begin{corollary}\label{cor:pencil}
+For each $m\ge2,d\ge1$, rank-eleven laws on one carrier admit a family indexed by $k^{m-1}$. Their global jets agree below $d$, their full laws are isomorphic on each proper open set, and distinct members have distinct global order-$d$ jets.
+\end{corollary}
+\begin{proof}
+In coordinates $[X_0:X_1]$ take $p=X_0^m$ and
+\[
+ q_\lambda=X_1^m+\sum_{i=1}^{m-1}\lambda_iX_0^iX_1^{m-i}.
+\]
+There is no common zero since $q_\lambda(0,1)=1$. Equality of spans gives $q_\mu=c_0p+c_1q_\lambda$; comparing the $X_1^m$ and mixed coefficients yields $c_1=1$ and $\mu=\lambda$. The common carrier of $B(M)$ for \eqref{eq:pencil} is $\mathcal O^8\oplus\mathcal O(-m)\oplus\mathcal O(m)$, and the external unit adds one rank. Apply \cref{thm:unital,thm:complex}, using the parameter-independent splitting on each proper open.
+\end{proof}
+
+\section{Recovering projector summands}\label{sec:projector}
+Let $U=\mathcal O^n$ and $P^2=P$ on $U$. Put $E=\im P$, $F=\ker P$, $W=\mathcal O e\oplus U$, and
+\begin{equation}\label{eq:projector}
+ B_P(ae+u,be+v)=ab e+aPv+bPu,\qquad
+ \mathcal P_d(P)=\mathcal A_d(B_P).
+\end{equation}
+On $\mathcal O e\oplus E$ the product is the unital square-zero extension by $E$, and $F$ annihilates $W$. Hence $B_P$ is associative.
+
+\begin{theorem}[Projector recovery]\label{thm:projector}
+Let the coefficients be a characteristic-zero domain, or smooth real functions on a connected manifold. Suppose $P,Q$ have the same constant rank $0<r<n$, computed over the fraction field in the domain case. Then $\mathcal P_d(P)_{[d]}\cong\mathcal P_d(Q)_{[d]}$ exactly when the pairs of complementary summands are isomorphic, allowing exchange if $2r=n$. The jets agree at all orders below $d$.
+\end{theorem}
+\begin{proof}
+Work over the fraction field or in real fibers, denoted by $K$. For a bilinear law $B$ on $W$ let $L_x^B=B(x,-)$ and
+\[
+ \mathcal T_B(x,y)=B(x,y)
+  -\frac{\tr(L_x^B)y+\tr(L_y^B)x}{n+2}.
+\]
+Under the shear in \cref{lem:shear}, $L_x^B$ changes by $\ell(x)I+x\otimes\ell$, of trace $(n+2)\ell(x)$. Thus the correction is shear invariant and linear changes of coordinates preserve it by trace conjugacy. In \eqref{eq:projector}, put $c=(r+1)/(n+2)$ and $x=ae+u$. Directly,
+\[
+ \tr L_x=(r+1)a,\quad
+ \mathcal T(x,x)=(1-2c)a^2e+2a(P-cI)u,\quad
+ \mathcal T(x,v)=a(P-cI)v\ (v\in U).
+\]
+Here $P-cI$ acts by $1-c,-c$ on $E,F$ and is invertible. Hence the zero set of $\mathcal T(x,x)$ is $U$ for $2r\ne n$, and $U\cup Ke$ for $2r=n$. A subspace in a union of two subspaces lies in one of them, by summing vectors outside the other's subspace. Thus $U$ is the unique $n$-space in either zero set (\cref{fig:zeros}). For $x\notin U$, the two eigenspaces of $\mathcal T(x,-)|_U$ are $E,F$.
+
+Unequal ranks give the labels. For equal ranks, the real coefficient of $e$ in $g(e)$ is $1$ or $-1$ from matching the eigenvalues $\pm1/2$, and stays constant by connectedness. In the domain case the permutation over $K$ descends: for any direct summand $S$ of a free module $L$, $S=(S\otimes K)\cap L$, since projecting to a complement gives a torsion-free module. This applies to $U,E,F$.
+
+Conversely an isomorphism $h$ of the summands extends by fixing $1,e$ if $hP=Qh$. If $hP=(I-Q)h$, fix $1$ and take $e\mapsto t^d1-e$. Then $(t^d1-e)^2=t^d(t^d1-e)$ and $(t^d1-e)h(v)=t^d(I-Q)h(v)$. The diagonal blocks $(1,-1,h)$ are invertible. Below $d$ the product on $W$ is zero.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+ \foreach \offset/\heading in {0/{2r\ne n},5/{2r=n}}{
+ \begin{scope}[shift={(\offset,0)}]
+ \filldraw[fill=black!8] (-1,-.35)--(.55,-.35)--(1,.35)--(-.55,.35)--cycle;
+ \node at (.62,-.2) {$U$};
+ \node at (0,-.75) {$\heading$};
+ \end{scope}
+ }
+ \draw[thick] (5,-.62)--(5,1.02) node[above] {$Ke$};
+ \node at (0,.72) {$Z(\mathcal T(x,x))$};
+\end{tikzpicture}
+\caption{The two zero sets over $K$, drawn schematically for a plane $U$. The abstract $n$-space $U$ is unique in both cases.}\label{fig:zeros}
+\end{figure}
+
+\subsection{Clutching on the sphere}
+Identify $\mathbb{CP}^1$ with $S^2$ by stereographic projection $\nu$. For $j\ge1$ put
+\[
+ f_j([z_0:z_1])=[z_0^j:z_1^j],\qquad
+ v_j=\nu\circ f_j,\qquad P_j=I-v_jv_j^{\mathsf T}.
+\]
+Take $v_0$ constant of length one. The projector has image $E_j=v_j^*(TS^2)$ and trivial normal line. With $z=z_1/z_0$, inversion of the target coordinate gives the equatorial frame change $-z^{-2j}$ for $j>0$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+ \draw[fill=black!6] (0,0) circle (1.02);
+ \draw[fill=black!6] (7,0) circle (1.02);
+ \node at (0,0) {$|z|\le1$};
+ \node at (7,0) {$|z|\ge1$};
+ \draw[very thick,->,shorten >=2pt,shorten <=2pt] (1.02,0) -- (5.98,0)
+    node[midway,above] {$|z|=1$}
+    node[midway,below] {$-z^{-2j}$};
+ \draw[->] (0,0.99) arc[start angle=90,end angle=173,radius=0.99];
+ \draw[->] (7,0.99) arc[start angle=90,end angle=7,radius=0.99];
+\end{tikzpicture}
+\caption{Disk frames of the pulled-back complex tangent line. The equatorial transition has winding $-2j$.}\label{fig:clutch}
+\end{figure}
+
+The absolute winding is a real-bundle invariant \cite[\S1.2]{hatcher}: each change of oriented frame extends across a disk and gives a null-homotopic loop in $\mathrm{GL}_2^+(\R)$, which retracts to the rotations. Reversal of orientation conjugates by a reflection and negates winding. Thus $|\operatorname{wind}(E_j)|=2j$ separates all $j\ge0$ (\cref{fig:clutch}). A proper open lies in the stereographic complement of a point. Along radial paths there, trivialize the projector by
+\[
+ \begin{aligned}
+ Q'&=[P',P]Q,\quad Q(0)=I,\quad [P',P]^{\mathsf T}=-[P',P],\\
+ (Q^{-1}PQ)'&=Q^{-1}\!\left(P'-[[P',P],P]\right)Q=0.
+ \end{aligned}
+\]
+Skew-symmetry gives $(Q^{\mathsf T}Q)'=0$. The last identity follows from $P'P+PP'=P'$ and $PP'P=0$. Smooth dependence gives smooth frames of both summands. With $(r,n)=(2,3)$, \cref{thm:projector} therefore gives rank-five laws with pairwise distinct global order-$d$ jets and isomorphic full laws on every proper open.
+
+\subsection{A projective ideal invisible in finite quotients}
+Let $R=\Z[s]$, $s^2=-5$, and $I=(2,1+s)$. The map $s\mapsto1$ gives $R/I=\F_2$. A principal generator $a+bs$ would have index $a^2+5b^2=2$ by its multiplication determinant, impossible. The generators of $I^2$ are $4,2(1+s),(1+s)^2$, all in $(2)$, and
+\[
+ 2(1+s)-(1+s)^2-4=2,\qquad
+ I^2=(2),\qquad I^{-1}=I/2 .
+\]
+The last equality follows from $I(I/2)=R$ and the definition $I^{-1}=\{z\in\operatorname{Frac}(R):zI\subseteq R\}$.
+
+Define $p(x,y)=2x+(1+s)y$, $j(z)=(-z,(1-s)z/2)$ for $z\in I$ and $\kappa(z)=(-(1+s)z,2z)$ for $z\in I^{-1}$. Since $(1-s)/2\in I^{-1}$ and $pj=1_I$, the projector is
+\begin{equation}\label{eq:matrix}
+ P=jp=\begin{pmatrix}-2&-(1+s)\\1-s&3\end{pmatrix},
+ \qquad \im P=j(I),\quad\ker P=\kappa(I^{-1}).
+\end{equation}
+The kernel follows by solving $p(x,y)=0$ with $z=y/2$, for which integrality is exactly $zI\subseteq R$. The pair $(I,I^{-1})$ differs from $(R,R)$ even up to exchange. With $Q=\operatorname{diag}(1,0)$, \cref{thm:projector} gives equal lower jets and distinct order-$d$ jets of rank four.
+
+On $D(2)$ and $D(3)$ take respective generators $a=2$, $b=1+s$ of $I$, since their inverses $1/2$, $(1-s)/6$ belong to $I^{-1}$ there. Put $H_z=(j(z)\ \kappa(z^{-1}))$ for $z=a,b$. Then $\det H_z=-2+(1-s)(1+s)/2=1$ and $PH_z=H_z Q$. The overlap comparison is \cref{fig:ideal}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ R[1/6]^2 \arrow[r,"H_b"] \arrow[d,"{\mathrm{diag}(b/a,a/b)}"']
+    & R[1/6]^2 \arrow[d,equal] \\
+ R[1/6]^2 \arrow[r,"H_a"']
+    & R[1/6]^2
+\end{tikzcd}
+\caption{The local splittings on $D(6)$ satisfy $H_b=H_a\operatorname{diag}(b/a,a/b)$.}\label{fig:ideal}
+\end{figure}
+
+For each maximal $\mathfrak m$, fix $H_{\mathfrak m}=H_a$ if
+$2\notin\mathfrak m$, and $H_b$ otherwise. A nonzero proper ideal
+$\mathfrak a$ contains a nonzero norm integer, so $R/\mathfrak a$ is
+finite. Its Artinian decomposition \cite[Ch.~8]{atiyah} gives
+\[
+ R/\mathfrak a=\prod_{\mathfrak m\supseteq\mathfrak a}
+ (R/\mathfrak a)_{\mathfrak m},\qquad
+ H_{\mathfrak a}=\prod_{\mathfrak m\supseteq\mathfrak a}
+ \bigl(H_{\mathfrak m}\bmod\mathfrak a R_{\mathfrak m}\bigr).
+\]
+For $\mathfrak a\subseteq\mathfrak b$, the map deletes the factors
+with $\mathfrak m\not\supseteq\mathfrak b$ and reduces each surviving
+factor. It takes $H_{\mathfrak a}$ and $H_{\mathfrak a}^{-1}$ to
+$H_{\mathfrak b}$ and $H_{\mathfrak b}^{-1}$. Thus the full laws
+are isomorphic over the inverse limit of the finite coefficient rings.
+The global order-$d$ jets over $R$ remain distinct by \eqref{eq:matrix}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{assem}
+I.~Assem, D.~Simson, and A.~Skowro\'nski, \emph{Elements of the Representation Theory of Associative Algebras, Vol. 1: Techniques of Representation Theory}, London Mathematical Society Student Texts, vol.~65, Cambridge University Press, Cambridge, 2006. \href{https://doi.org/10.1017/CBO9780511614309}{doi:10.1017/CBO9780511614309}.
+
+\bibitem{atiyah}
+M.~F.~Atiyah and I.~G.~Macdonald, \emph{Introduction to Commutative Algebra}, Addison-Wesley, Reading, MA, 1969.
+
+\bibitem{gerstenhaber}
+M.~Gerstenhaber, On the deformation of rings and algebras, Ann.\ of Math.\ (2) \textbf{79} (1964), no.~1, 59--103. \href{https://doi.org/10.2307/1970484}{doi:10.2307/1970484}.
+
+\bibitem{hartshorne}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics, vol.~52, Springer, New York, 1977. \href{https://doi.org/10.1007/978-1-4757-3849-0}{doi:10.1007/978-1-4757-3849-0}.
+
+\bibitem{hatcher}
+A.~Hatcher, \emph{Vector Bundles and K-Theory}, version~2.2, 2017. \url{https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf}.
+\end{thebibliography}
+\end{document}

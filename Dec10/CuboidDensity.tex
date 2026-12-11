@@ -1,0 +1,628 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Dense Families of Quadratic Perfect Cuboids}
+\newcommand{\PaperShortTitle}{Quadratic Perfect Cuboids}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Every open set of positive box shapes contains perfect cuboids over
+infinitely many real quadratic fields, with six integral lengths and
+the body diagonal generating the field. A fixed rational face admits
+an Euler completion exactly when its doubling curve has positive rank.
+Positive rank gives simultaneous real and \(p\)-adic approximation.
+For each fixed rational face and number field, a genus-five curve gives only finitely many perfect completions.
+\end{abstract}
+\maketitle
+
+\section{Faces and shapes}
+
+For edges \(a,b,c>0\) set
+\begin{equation}\label{eq:box}
+ d^2=a^2+b^2,\quad u^2=a^2+c^2,\quad
+ v^2=b^2+c^2,\quad w^2=d^2+c^2,\qquad d,u,v,w>0.
+\end{equation}
+A \emph{perfect cuboid} over \(L\subseteq\R\) has all seven lengths in
+\(L\). An \emph{Euler brick} requires only \(a,b,c,d,u,v\in\Q\).
+The positive shape space is \((a/b,c/b)\in(0,\infty)^2\).
+In \cref{fig:box}, the three face diagonals meet the body diagonal
+at their common vertex.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=.89,
+                    x={(1cm,0cm)},y={(0.36cm,0.40cm)},z={(0cm,1cm)},
+                    line cap=round, line join=round]
+  \coordinate (O) at (0,0,0);
+  \coordinate (A) at (3.80,0,0);
+  \coordinate (B) at (0,2.65,0);
+  \coordinate (C) at (0,0,2.65);
+  \coordinate (AB) at (3.80,2.65,0);
+  \coordinate (AC) at (3.80,0,2.65);
+  \coordinate (BC) at (0,2.65,2.65);
+  \coordinate (ABC) at (3.80,2.65,2.65);
+  \draw[black!40] (A)--(AB)--(B)--(BC) (AB)--(ABC);
+  \draw[black!40] (AC)--(ABC)--(BC);
+  \draw (A)--(AC)--(C)--(BC);
+  \draw (O)--node[below] {\(a\)} (A);
+  \draw (O)--node[left=2pt] {\(b\)} (B);
+  \draw (O)--node[left=3pt,pos=.73] {\(c\)} (C);
+  \draw[black!65] (O)--node[below,pos=.66] {\(d\)} (AB);
+  \draw[black!65] (O)--node[below right,pos=.67,inner sep=0pt] {\(u\)} (AC);
+  \draw[black!65] (O)--node[above left,pos=.62,inner sep=1pt] {\(v\)} (BC);
+  \draw[densely dashed,semithick] (O)--node[above,pos=.71] {\(w\)} (ABC);
+  \fill (O) circle[radius=1.2pt];
+\end{tikzpicture}
+\caption{Edges and face diagonals are rational in an Euler brick.
+The dashed body diagonal supplies the extra field.}\label{fig:box}
+\end{figure}
+
+Stoll and Testa describe genus-five fibrations of the cuboid
+surface and elliptic fibrations of its Euler-brick quotient
+\cite[Sections~5--6]{StollTesta}. We use a fixed-face fiber
+of each. The curve \(E_{a,b}\) controls rational Euler
+completions before the body diagonal is adjoined. Rank
+obstructions for rational perfect cuboids on congruent-number
+curves concern a different construction \cite[Theorem~1]{Asiryan}.
+
+\begin{theorem}\label{thm:shapes}
+Every nonempty open subset of the positive shape space contains
+perfect cuboids over infinitely many distinct real quadratic fields.
+The edges and face diagonals can be taken integral, with \(\Q(w)\)
+equal to the given field.
+\end{theorem}
+
+Fix a positive rational right triangle \((a,b,d)\).
+A positive rational triple \((c,u,v)\) in \cref{eq:box} is an
+\emph{Euler completion}; including \(w\in L\) gives a
+\emph{perfect completion} over \(L\).
+
+\begin{theorem}\label{thm:fixed}
+Let \(E=E_{a,b}\colon Y^2=X(X+a^2)(X+b^2)\). Then
+\[
+ \text{Euler completion exists}\quad\Longleftrightarrow\quad
+ \rank E(\Q)>0 .
+\]
+Under these conditions, every open interval \(I\subset(0,\infty)\)
+contains third edges \(c\) with infinitely many distinct real
+quadratic fields \(\Q(\sqrt{d^2+c^2})\).
+One may impose neighborhoods of any one Euler completion in
+\(\Q_p^3\) at any finite set of primes. For fixed \(L\subseteq\R\)
+a number field, only finitely many perfect completions exist.
+\end{theorem}
+
+\section{Doubling on the fixed face}
+
+\begin{lemma}[Signed halves]\label{lem:halves}
+Let \(E\colon Y^2=F(X)=\prod_{i=0}^2(X-e_i)\) with distinct \(e_i\)
+over a characteristic-zero field \(K\), and \(O\) at infinity.
+For \(P=(X,Y)\),
+\[
+ P\in2E(K)\quad\Longleftrightarrow\quad
+ r_i^2=X-e_i\quad(0\le i\le2)\text{ for some }r_i\in K.
+\]
+The inverse formulas, with \(r_0r_1r_2=-Y\) and
+\(\sigma_1=\sum_i r_i,\ \sigma_2=\sum_{i<j}r_i r_j\), are
+\begin{equation}\label{eq:half}
+ Q=(q,y)=(X+\sigma_2,-Y-\sigma_1\sigma_2),
+ \qquad r_i=\frac{L_Q(e_i)}{q-e_i},
+\end{equation}
+where \(L_Q\) is the tangent at \(Q\).
+\end{lemma}
+
+\begin{proof}
+If \(2Q=P\) is finite, then \(Q\ne O,\ y\ne0\), and
+\[
+ F(T)-L_Q(T)^2=(T-q)^2(T-X)
+ \quad\Longrightarrow\quad
+ L_Q(e_i)^2=(q-e_i)^2(X-e_i).
+\]
+Conversely change one sign if needed to get
+\(\sigma_3=r_0r_1r_2=-Y\). Put \(L(X+z)=\sigma_3-\sigma_1 z\).
+Then
+\begin{align*}
+ F(X+z)&=z^3+(\sigma_1^2-2\sigma_2)z^2+
+              (\sigma_2^2-2\sigma_1\sigma_3)z+\sigma_3^2,\\
+ F(X+z)-L(X+z)^2&=z(z-\sigma_2)^2 .
+\end{align*}
+Thus \(L\) meets \(-P\) and is tangent at \(Q\) of \cref{eq:half}.
+If \(y=0\), the derivative at \(q=e_i\) is \(F'(e_i)\ne0\),
+contradicting multiplicity two. The chord and tangent law gives
+\(2Q=P\), including the triple intersection. Recovery follows from
+\[
+ L(e_i)=\sigma_3+\sigma_1r_i^2
+       =r_i(r_i^2+\sigma_2)=r_i(q-e_i).
+\]
+At most one \(r_i\) is zero. The four admissible triples give four
+distinct halves by recovery, all in the four-element coset
+\(Q+E[2](K)\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{.46\textwidth}\centering
+\begin{tikzpicture}[x=.13cm,y=.39cm]
+ \draw[->,black!50] (-1,0)--(20,0) node[right]{$X$};
+ \draw[->] (0,-.55)--(0,6.8) node[above left]{$Y-7X$};
+ \draw[smooth,thick,domain=0:17,samples=75,variable=\x]
+   plot ({\x},{sqrt(\x*(\x+9)*(\x+16))-7*\x});
+ \fill (12,0) circle[radius=2pt] node[below]{$T$};
+ \fill (0,0) circle[radius=2pt] node[below left]{$2T$};
+\end{tikzpicture}
+
+\small (a) Horizontal tangent after shear
+\end{minipage}\quad
+\begin{minipage}[t]{.46\textwidth}\centering
+\begin{tikzpicture}[x=.083cm,y=.025cm]
+ \draw[->] (-19,0)--(15,0) node[right]{$X$};
+ \draw[->] (0,-52)--(0,52) node[above]{$Y$};
+ \foreach \sgn in {-1,1} {
+   \draw[smooth,domain=-16:-9,samples=75,variable=\x]
+     plot ({\x},{\sgn*sqrt(max(0,\x*(\x+9)*(\x+16)))});
+   \draw[smooth,thick,domain=0:5,samples=75,variable=\x]
+     plot ({\x},{\sgn*sqrt(\x*(\x+9)*(\x+16))}); }
+ \foreach \a in {-16,-9,0}{\fill (\a,0) circle[radius=1.5pt];}
+ \node[above left] at (-11.5,18) {\(\text{bounded}\)};
+ \node[right] at (5,15) {\(E(\R)^0\)};
+\end{tikzpicture}
+
+\small (b) The two real components
+\end{minipage}
+\caption{\(E_{3,4}\). Subtracting the tangent \(7X\) at \(T=(12,84)\)
+isolates the double contact and residual point. At right the
+heavy branches join at \(O\).}\label{fig:tangent}
+\end{figure}
+
+\begin{lemma}\label{lem:nonsquare}
+The product of the legs \(a,b\) of a positive rational right triangle
+is not a rational square.
+\end{lemma}
+\begin{proof}
+Primitive integral scaling would make both coprime legs squares.
+Choose a solution \(x^4+y^4=z^2\) of least \(z>0\), if one exists.
+Dividing common primes gives \(\gcd(x,y)=1\), and reduction modulo
+\(4\) lets us take \(x\) odd and \(y\) even. Primitive Pythagorean
+parametrization gives
+\[
+ x^2=m^2-n^2,\quad y^2=2mn,\quad z=m^2+n^2,\quad
+ \gcd(m,n)=1 .
+\]
+Since \(m^2-n^2\equiv1\bmod4\), \(m\) is odd and \(n\) even.
+Thus \((y/2)^2=m(n/2)\) gives \(m=r^2,\ n=2s^2\).
+The primitive triangle \((x,n,m)\) has
+\[
+ n=2h\ell,\quad m=h^2+\ell^2,\quad \gcd(h,\ell)=1
+ \quad\Longrightarrow\quad h=H^2,\ \ell=J^2,\quad H^4+J^4=r^2.
+\]
+Here \(s^2=h\ell\) and \(r<z\), contradicting minimality.
+\end{proof}
+
+\begin{proposition}\label{prop:rank}
+Euler completions exist exactly when \(\rank E(\Q)>0\). Each gives a
+nontorsion double \(P=(c^2,cuv)\).
+\end{proposition}
+\begin{proof}
+Since \(a=b\) would give \(d/a=\sqrt2\), the cubic has distinct roots.
+The triple \((c,u,-v)\) is admissible for \(P\) in \cref{lem:halves}.
+Write \(s=a^2+b^2,\ j=a^2b^2\). For \(R=(x,y)\) with \(y\ne0\),
+\begin{align}
+ \lambda&=\frac{3x^2+2sx+j}{2y},&
+ x(2R)&=\lambda^2-s-2x
+       =\frac{(x^2-j)^2}{4y^2}.\label{eq:dup}
+\end{align}
+The middle expression compares the \(X^2\)-coefficient of the
+tangent intersection; the square numerator follows from
+\((3x^2+2sx+j)^2-4x(x^2+sx+j)(s+2x)=(x^2-j)^2\).
+Also
+\[
+ F(ab)=(ab)^2(a+b)^2,\qquad
+ T=(ab,ab(a+b)),\qquad 2T=(0,0).
+\]
+Full rational \(2\)-torsion and \(T\) restrict Mazur's list
+\cite{Mazur} to \(\Z/2\Z\times\Z/4\Z\) and
+\(\Z/2\Z\times\Z/8\Z\). If \(P=2Q\) is torsion then \(Q\) is
+torsion. Its cyclic double subgroup has unique nonzero \(2\)-torsion
+\((0,0)\), so a torsion double of positive abscissa has order four,
+with double \((0,0)\). This would
+force \(x(P)=ab\) by \cref{eq:dup}, contrary to \cref{lem:nonsquare}.
+
+Conversely the real cubic has two components as in
+\cref{fig:tangent}. The two branches on \(X\ge0\) meet at \(0\)
+and \(O\); the bounded component lies between the negative roots.
+For nontorsion \(Q\in E(\Q)\),
+\[
+ 2Q\in E(\R)^0,\quad X(2Q)>0 .
+\]
+By \cref{lem:halves}, \(X(2Q),X(2Q)+a^2,X(2Q)+b^2\)
+are rational squares. Their positive roots give \((c,u,v)\).
+\end{proof}
+
+\section{Local approximation and arithmetic finiteness}
+
+On finite \(Q\) with \(y\ne0\), put
+\(\psi(Q)=(r_0,r_1,-r_2)\) using \cref{eq:half} and
+\((e_0,e_1,e_2)=(0,-a^2,-b^2)\).
+The denominators are nonzero, so \(\psi\) is continuous at every
+completion in the charts of \cref{fig:signed}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ E^\circ(\Q) \arrow[r,"\psi"] \arrow[d,hook]
+    & \mathcal E(\Q) \arrow[d,hook] \\
+ E^\circ(K) \arrow[r,"\psi"] & \mathcal E(K)
+\end{tikzcd}
+\caption{Signed roots commute with base change to \(K=\R,\Q_p\).
+Here \(E^\circ\) is the finite non-\(2\)-torsion chart and
+\(\mathcal E=\{u^2-c^2=a^2,\ v^2-c^2=b^2\}\).}\label{fig:signed}
+\end{figure}
+
+\begin{proposition}\label{prop:approx}
+For an Euler completion \(\gamma_0=(c_0,u_0,v_0)\), a nonempty open
+\(I\subset(0,\infty)\), and neighborhoods \(W_p\ni\gamma_0\)
+at finitely many primes, there are infinitely many distinct \(c\in I\)
+from positive Euler triples in every \(W_p\).
+\end{proposition}
+\begin{proof}
+Choose \(Q_0\) via \cref{eq:half} with roots \((c_0,u_0,-v_0)\).
+It is nontorsion. Open subgroups at the identity of the compact group
+\(E(\Q_p)\) are given by the formal parameter neighborhoods
+\cite[Chapters~IV, VII]{Silverman}. Choose \(U_p\) with
+\(Q_0+U_p\subset\psi^{-1}(W_p)\). Its index is finite by compactness.
+Take \(M\ge1\) a common multiple of the indices. Then
+\begin{equation}\label{eq:progression}
+ Q_n=Q_0+[2Mn]Q_0\in\bigcap_p(Q_0+U_p),\qquad n\in\Z .
+\end{equation}
+The nontorsion step \([2M]Q_0\in E(\R)^0\simeq\R/\Z\) generates a
+dense subgroup, since every proper closed subgroup is finite.
+
+For real \(c>0\), \cref{eq:half} with
+\((r_0,r_1,r_2)=(c,\sqrt{c^2+a^2},-\sqrt{c^2+b^2})\) defines a
+continuous path \(Q(c)\). It passes through \(Q_0\), with
+\[
+ \psi(Q(c))=(c,\sqrt{c^2+a^2},\sqrt{c^2+b^2}).
+\]
+Thus \(\psi^{-1}(I\times(0,\infty)^2)\) meets the real component of
+\(Q_0\) in a nonempty open set. It contains infinitely many \(Q_n\)
+by density, as depicted in \cref{fig:dense}. Distinct \(Q_n\) give
+distinct \(c\), since \(c>0\) fixes all three roots and their half.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \draw[black!50] (0,0) circle[radius=.83];
+ \draw[very thick] (17:.83) arc[start angle=17,end angle=77,radius=.83];
+ \foreach \a in {6,37,58,89,109,141,174,198,230,260,282,315,347}
+   \fill (\a:.83) circle[radius=1.45pt];
+ \node[anchor=west] at (1.00,.64) {\(\subset\psi^{-1}(I\times(0,\infty)^2)\)};
+ \node[anchor=west] at (1.00,-.15)
+   {\(Q_n\in Q_0+U_p\quad\text{for every prescribed }p\)};
+ \node[anchor=west] at (1.00,-.60)
+   {\(Q_n\text{ dense in }Q_0+E(\R)^0\)};
+\end{tikzpicture}
+\caption{Schematic of the same progression at all places.
+The bold arc represents a real interval of admissible points.}
+\label{fig:dense}
+\end{figure}
+
+\begin{proposition}\label{prop:finite}
+The perfect-completion curve of a fixed face has genus five.
+Its positive completions over any fixed number field \(L\subseteq\R\)
+form a finite set.
+\end{proposition}
+\begin{proof}
+Let \(t=c^2\), \(A=\{0,a^2,b^2,d^2\}\), and \(C\) the smooth
+projective model of
+\[
+ L(t)\bigl(\sqrt{t+\alpha}:\alpha\in A\bigr).
+\]
+The valuations at the distinct \(-\alpha\) have independent parity
+vectors, so the degree is \(2^4\) even over \(\bar L\). Indeed, if an
+additional root lay in the preceding field, it would be an eigenvector
+of all sign changes, hence a base multiple of a monomial in preceding
+roots. Squaring would give a dependence. Over \(\bar L\), completed
+local units admit square roots by power-series recursion. Therefore
+the only inertia comes from odd valuations as in \cref{fig:branch}.
+Each branch point has eight lifts of index two. Riemann--Hurwitz gives
+\[
+ 2g(C)-2=-2\cdot16+5\cdot8=8 .
+\]
+Over \(t>0\), the root coordinates \(c,u,v,w\) are nonzero, so their
+equations give a smooth chart by the diagonal Jacobian
+\(\operatorname{diag}(2c,2u,2v,2w)\). The completion set embeds in
+\(C(L)\), finite by Faltings~\cite{Faltings}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.87cm,y=.72cm,>=Stealth,font=\small]
+ \foreach \s in {0,1} {
+   \foreach \i in {0,1} {\foreach \j in {0,1} {\foreach \k in {0,1} {
+     \coordinate (v\s\i\j\k) at ({4.8*\s+1.55*\i+.59*\k},{1.65*\j+.48*\k});
+   }}}
+   \fill[black!6] (v\s000)--(v\s100)--(v\s110)--(v\s010)--cycle;
+   \foreach \i in {0,1} {\foreach \j in {0,1} {
+     \draw[black!40] (v\s0\i\j)--(v\s1\i\j) (v\s\i0\j)--(v\s\i1\j)
+       (v\s\i\j0)--(v\s\i\j1);
+   }}
+   \foreach \i in {0,1} {\foreach \j in {0,1} {\foreach \k in {0,1} {
+     \fill (v\s\i\j\k) circle[radius=1.35pt];
+   }}}
+ }
+ \draw[very thick] (v0000)--(v0100) node[midway,below] {\(0\)};
+ \draw[very thick] (v0000)--(v0010) node[midway,left] {\(-a^2\)};
+ \draw[very thick] (v0010)--(v0011) node[midway,above left] {\(-b^2\)};
+ \draw[thick,-Stealth] (v0100)--(v1100) node[midway,below] {\(-d^2\)};
+ \draw[semithick,densely dashed,-Stealth] (v0000) to[bend left=28]
+     node[midway,above] {\(\infty\)} (v1111);
+ \node[above] at (1.07,2.39) {\(w>0\)};
+ \node[above] at (5.87,2.39) {\(w<0\)};
+\end{tikzpicture}
+\caption{The sixteen sign choices over \(t>0\). The three directions
+in each cube flip \(c,u,v\), respectively. The solid arrow flips
+\(w\). The dashed arrow flips all four signs. Each labeled involution
+pairs the sixteen sheets at its branch place.}\label{fig:branch}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:fixed}]
+Use \cref{prop:rank,prop:approx}. For each resulting \(c\),
+\(L_c=\Q(\sqrt{d^2+c^2})\) is rational or real quadratic.
+By \cref{prop:finite} each \(L_c\) occurs finitely often, so
+infinitely many real quadratic fields occur.
+\end{proof}
+
+\section{Density of eligible faces}
+
+For a positive rational right triangle \((A,B,D)\), Saunderson
+\cite[pp.~429--431]{Saunderson} sets
+\begin{equation}\label{eq:saunderson}
+ x=A(4B^2-D^2),\quad y=B(4A^2-D^2),\quad z=4ABD .
+\end{equation}
+Using \(A^2+B^2=D^2\),
+\begin{align*}
+ x^2+y^2&=16A^2B^2(A^2+B^2-D^2)+D^4(A^2+B^2)=D^6,\\
+ x^2+z^2&=A^2\big((4B^2-D^2)^2+16B^2D^2\big)=A^2(4B^2+D^2)^2,\\
+ y^2+z^2&=B^2\big((4A^2-D^2)^2+16A^2D^2\big)=B^2(4A^2+D^2)^2.
+\end{align*}
+For \(xy\ne0\), \((|x|,|y|,D^3)\) therefore admits \(c=z\).
+Put \(\theta=\arctan(A/B)\) and \(\tau=A/B\). Then
+\begin{equation}\label{eq:angle}
+ \frac xy=\frac{\tau(3-\tau^2)}{3\tau^2-1}=-\tan(3\theta).
+\end{equation}
+Rational parameters \(s\in(0,1)\) in
+\((A,B,D)=(2s/(1+s^2),(1-s^2)/(1+s^2),1)\) give dense
+\(\theta=2\arctan s\). On \((0,\pi/6)\) the absolute ratio ranges
+homeomorphically over \((0,\infty)\), as in \cref{fig:angle}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.22cm,y=1.22cm,>=Stealth,font=\small]
+  \draw[->,black!55] (-1.36,0)--(1.43,0) node[right] {\(x/D^3\)};
+  \draw[->,black!55] (0,-1.28)--(0,1.42) node[above] {\(y/D^3\)};
+  \draw[very thick] (270:1) arc (270:360:1);
+  \draw[semithick,black!55] (0:1) arc (0:180:1);
+  \draw[-Stealth,very thick] (304:1) arc (304:324:1);
+  \draw[-Stealth,semithick,black!55] (33:1) arc (33:53:1);
+  \draw[-Stealth,semithick,black!55] (123:1) arc (123:143:1);
+  \foreach \i/\p in {0/270,1/0,2/90,3/180}
+     \draw[fill=white] (\p:1) circle[radius=1.8pt];
+  \node[below left] at (270:1) {\(0\)};
+  \node[below right] at (0:1) {\(\pi/6\)};
+  \node[above left] at (90:1) {\(\pi/3\)};
+  \node[below left] at (180:1) {\(\pi/2\)};
+  \draw[->] (2.18,0)--(3.88,0) node[midway,above] {\((|x|,|y|)\)};
+  \begin{scope}[shift={(4.75,-.62)}]
+    \draw[->,black!55] (0,0)--(1.43,0) node[right] {\(a/D^3\)};
+    \draw[->,black!55] (0,0)--(0,1.43) node[above] {\(b/D^3\)};
+    \fill[black!9] (0,0)--(1,0) arc (0:90:1)--cycle;
+    \draw[very thick] (1,0) arc (0:90:1);
+    \draw[densely dashed] (0,0)--(45:1);
+    \fill (45:1) circle[radius=1.5pt] node[above right] {\(a/b=1\)};
+    \draw[fill=white] (1,0) circle[radius=1.8pt] (0,1) circle[radius=1.8pt];
+  \end{scope}
+\end{tikzpicture}
+\caption{The normalized Saunderson face is
+\((x,y)/D^3=(\sin(3\theta),-\cos(3\theta))\). Taking absolute
+values folds each arc onto the same quarter circle. The heavy arc
+already supplies all positive aspect ratios as radial slopes.}
+\label{fig:angle}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:shapes}]
+In an open rectangle \(I_1\times I_2\) of shape coordinates, choose a
+Saunderson face with \(a/b\in I_1\). Apply \cref{thm:fixed} to \(c\in bI_2\).
+Clear the six rational denominators by a common scaling, which preserves
+the shape and \(\Q(w)\).
+\end{proof}
+
+\begin{example}
+For \((A,B,D)=(3,4,5)\), \cref{eq:saunderson} gives
+\[
+ (a,b,c)=(117,44,240),\qquad(d,u,v)=(125,267,244),\qquad
+ w^2=125^2+240^2=25\cdot29\cdot101 .
+\]
+Here \(29,101\) are distinct primes, so \(\Q(w)=\Q(\sqrt{2929})\).
+\Cref{fig:example} unfolds the two right triangles used to obtain \(w\).
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.014cm,y=.014cm,line cap=round]
+ \coordinate (O) at (0,0);
+ \coordinate (D) at (125,0);
+ \coordinate (B) at (109.512,-41.184);
+ \coordinate (C) at (125,240);
+ \draw (O)--node[below left,pos=.48]{\(117\)}(B)--
+   node[below right]{\(44\)}(D)--
+   node[right,pos=.52]{\(240\)}(C);
+ \draw[semithick] (O)--node[above,pos=.75]{\(125\)}(D);
+ \draw[densely dashed,thick] (O)--
+   node[above left,pos=.55]{\(5\sqrt{2929}\)}(C);
+ \draw (D) ++(-9,0)--++(0,10)--++(9,0);
+ \coordinate (R) at ($(B)!0.07!(O)$);
+ \coordinate (S) at ($(B)!0.17!(D)$);
+ \draw (R)--($(R)+(S)-(B)$)--(S);
+\end{tikzpicture}
+\caption{Unfolded face triangle and body triangle of the integral
+Euler brick. The dashed length generates the quadratic field.}
+\label{fig:example}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{Asiryan}
+V.~Asiryan, \emph{On the rank condition for perfect cuboids},
+arXiv:2610.10643v1, 2026.
+\href{https://arxiv.org/abs/2610.10643v1}{Preprint}.
+
+\bibitem{Faltings}
+G.~Faltings, Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern,
+\emph{Invent. Math.} \textbf{73} (1983), no.~3, 349--366.
+\href{https://doi.org/10.1007/BF01388432}{DOI}.
+\bibitem{Mazur}
+B.~Mazur, Modular curves and the Eisenstein ideal,
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{47}
+(1977), 33--186. \href{https://doi.org/10.1007/BF02684339}{DOI}.
+\bibitem{Saunderson}
+N.~Saunderson, \emph{The Elements of Algebra, in Ten Books},
+vol.~2, Cambridge, 1740.
+\bibitem{Silverman}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics, vol.~106, Springer, Dordrecht,
+2009. \href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+\bibitem{StollTesta}
+M.~Stoll and D.~Testa, Curves on the surface of cuboids,
+\emph{Math. Comp.} (2026), published online.
+\href{https://doi.org/10.1090/mcom/4238}{DOI}.
+\end{thebibliography}
+\end{document}

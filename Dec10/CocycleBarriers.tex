@@ -1,0 +1,1042 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Barriers Between Marked Group Extensions}
+\newcommand{\PaperShortTitle}{Barriers Between Group Extensions}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We vary probability-valued corrections in marked central extensions and
+measure paths by their maximum inverse-pair error. Distinct endpoints
+have barrier \(1/2\) for an elementary abelian \(2\)-group kernel.
+For kernel \(C_3\) the barrier is \(2/3\) across circle cohomology classes
+and lies in \([1/2,7/12]\) within a class. Equal inverse corrections or
+a specified carry difference give \(1/2\). Below \(2/3\) the ternary
+sublevel retracts from its convex logarithmic-modulus fibers onto
+its Fourier phase space. For every finite abelian kernel, we classify
+the Fourier support strata, their closure relations, and the radicals
+of the associated complex algebras.
+\end{abstract}
+
+\maketitle
+
+\section{Marked extensions and their cost}\label{sec:extensions}
+
+Let \(Q\) be a finite group with identity \(e\), \(H\) a finite abelian
+group written additively, and \(C_n=\Z/n\Z\). Fix the section in the
+central extension law \((h,q)(k,r)=(h+k+c(q,r),qr)\)
+\cite[Chap.~IV, \S3]{brown}. Replace \(c(q,r)\) by a probability on \(H\).
+Probability convolution is standard \cite{bloomheyer}.
+Heyer and Kawakami classify commutative extensions of countable discrete
+commutative hypergroups by locally compact abelian groups using second
+cohomology \cite{heyer-kawakami}. Here \(Q\) may be nonabelian,
+the section stays fixed, and distinct corrections may give the identity
+positive mass. The results concern minimax costs and sublevel topology
+for these probability-valued products.
+
+\begin{definition}\label{def:probability}
+For \(h\in H\), write \(\delta_h\) for unit mass at \(h\) and \(U_H\)
+for the uniform probability on \(H\). For probabilities \(\alpha,\beta\),
+their convolution is
+\((\alpha*\beta)(h)=\sum_{a\in H}\alpha(a)\beta(h-a)\).
+Write \(\mathcal P(Q,H)\) for the space of arrays
+\(\mu=(\mu_{q,r})_{(q,r)\in Q^2}\) of probabilities on \(H\) satisfying
+\begin{equation}\label{eq:cocycle}
+ \mu_{e,q}=\mu_{q,e}=\delta_0,\qquad
+ \mu_{q,r}*\mu_{qr,s}=\mu_{r,s}*\mu_{q,rs}
+ \quad(q,r,s\in Q).
+\end{equation}
+The space has the Euclidean topology of its array entries.
+\end{definition}
+
+\begin{proposition}\label{prop:coordinates}
+An array in \(\mathcal P(Q,H)\) defines a unital associative product
+of probabilities on \(H\times Q\). On point masses the product is
+\begin{equation}\label{eq:multiplication}
+ \delta_{(h,q)}\delta_{(k,r)}
+   =\sum_{a\in H}\mu_{q,r}(a)\delta_{(h+k+a,qr)}.
+\end{equation}
+These arrays parametrize all such products with deterministic quotient
+and with every \((a,e)\) acting on both sides by addition of \(a\).
+\end{proposition}
+
+\begin{proof}
+Let \((j_q)_*\) denote pushforward along \(j_q(h)=(h,q)\), and put
+\(v_{h,q}=\delta_{(h,q)}\). Formula \eqref{eq:multiplication} is a
+convex combination. Bilinearity gives
+\begin{align*}
+ (v_{h,q}v_{k,r})v_{\ell,s}
+   &=(j_{qrs})_*(\delta_{h+k+\ell}*\mu_{q,r}*\mu_{qr,s}),\\
+ v_{h,q}(v_{k,r}v_{\ell,s})
+   &=(j_{qrs})_*(\delta_{h+k+\ell}*\mu_{r,s}*\mu_{q,rs}).
+\end{align*}
+Thus \eqref{eq:cocycle} gives associativity and
+\(v_{0,e}v_{h,q}=v_{h,q}v_{0,e}=v_{h,q}\).
+Conversely, the deterministic quotient determines \(\mu_{q,r}\) from
+\(v_{0,q}v_{0,r}=(j_{qr})_*\mu_{q,r}\). Central translations give
+\[
+ v_{h,q}v_{k,r}
+   =v_{h+k,e}(v_{0,q}v_{0,r})
+   =(j_{qr})_*(\delta_{h+k}*\mu_{q,r}).
+\]
+The unit gives the identity axes. Equality of the two triple products
+at \(h=k=\ell=0\) gives the cocycle equation.
+\end{proof}
+
+Let \(Z^2(Q,H)=\{c:Q^2\to H:\delta_c\in\mathcal P(Q,H)\}\), with
+\((\delta_c)_{q,r}=\delta_{c(q,r)}\). The equation on \((q,q^{-1},q)\)
+gives \(c(q,q^{-1})=c(q^{-1},q)\). The group inverse is
+\((h,q)^{-1}=(-h-c(q,q^{-1}),q^{-1})\).
+A section shift by \(a\colon Q\to H\), \(a(e)=0\), adds
+\(da(q,r)=a(q)+a(r)-a(qr)\).
+
+\begin{definition}\label{def:energy}
+Let \(\|\nu\|_\infty=\max_{h\in H}\nu(h)\) for a probability \(\nu\).
+Define the inverse energy, its sublevels, and the marked barrier by
+\begin{equation}\label{eq:energy}
+ \begin{gathered}
+ E(\mu)=\max_{q\in Q}\bigl(1-\|\mu_{q,q^{-1}}\|_\infty\bigr),\qquad
+ \mathcal P_\varepsilon(Q,H)=\{\mu:E(\mu)\leq\varepsilon\},\\
+ b_H(c,d)=
+  \inf_{\substack{\gamma:[0,1]\to\mathcal P(Q,H)\ \mathrm{continuous}\\
+                 \gamma(0)=\delta_c,\ \gamma(1)=\delta_d}}
+            \max_{t\in[0,1]} E(\gamma(t)).
+ \end{gathered}
+\end{equation}
+\end{definition}
+
+The best deterministic correction at \((h,q)\) succeeds with
+probability \(\max_k\mu_{q,q^{-1}}(-h-k)=\|\mu_{q,q^{-1}}\|_\infty\).
+Figure \ref{fig:factorization} shows the associated inverse-pair identity.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ (q,r,r^{-1})
+   \arrow[r,"\text{first two}"]
+   \arrow[d,"\text{last two}"']
+ & (qr,r^{-1}) \arrow[d,"\text{multiply}"]\\
+ (q,e)\arrow[r,"\text{multiply}"']
+ & q
+\end{tikzcd}
+\caption{Each vertex lists the quotient coordinates. The two paths
+have \(H\)-displacements \(\mu_{q,r}*\mu_{qr,r^{-1}}\) and
+\(\mu_{r,r^{-1}}*\delta_0\), respectively.}
+\label{fig:factorization}
+\end{figure}
+
+\section{Concentration and binary kernels}\label{sec:binary}
+
+\begin{lemma}\label{lem:attenuation}
+The space \(\mathcal P(Q,H)\) is contractible, and for all
+\(\mu\in\mathcal P(Q,H)\) and \(q,r\in Q\),
+\begin{equation}\label{eq:factorization}
+ \mu_{q,r}*\mu_{qr,r^{-1}}=\mu_{r,r^{-1}},
+ \qquad \|\mu_{q,r}\|_\infty\geq 1-E(\mu).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let \(\ell_0(q)=1_{\{q\ne e\}}\), \(D=d\ell_0\), and \(s\in[0,1]\).
+Thus \(D=0\) on the axes, \(D=2\) at nonidentity inverse pairs,
+and \(D=1\) on the remaining entries.
+Put \(\beta_j=s^j\delta_0+(1-s^j)U_H\), with \(s^0=1\).
+Since \(\nu*U_H=U_H\) for probabilities \(\nu\),
+\[
+ \beta_i*\beta_j=\beta_{i+j},\qquad
+ D(q,r)+D(qr,u)=D(r,u)+D(q,ru).
+\]
+Hence
+\begin{equation}\label{eq:attenuation}
+ (A_s\mu)_{q,r}=\mu_{q,r}*\beta_{D(q,r)}
+             =s^{D(q,r)}\mu_{q,r}+(1-s^{D(q,r)})U_H
+\end{equation}
+lies in \(\mathcal P(Q,H)\).
+Here \(A_1=\mathrm{id}\), \(A_0\mu=U\) (uniform off-axis, Dirac on-axis),
+and \(A_sU=U\). The map \((s,\mu)\mapsto A_s\mu\) is continuous.
+Substitute \((q,r,r^{-1})\) into \eqref{eq:cocycle}. For probabilities,
+\[
+ (\alpha*\beta)(h)\leq\|\alpha\|_\infty\sum_b\beta(b)
+   =\|\alpha\|_\infty
+ \quad\Longrightarrow\quad
+ 1-E(\mu)\leq\|\mu_{q,r}*\mu_{qr,r^{-1}}\|_\infty
+ \leq\|\mu_{q,r}\|_\infty .
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:barrier}
+The minimum in \eqref{eq:energy} is attained. For distinct
+\(c,d\in Z^2(Q,H)\),
+\begin{equation}\label{eq:general}
+ \frac12\leq b_H(c,d)\leq 1-\frac1{|H|}.
+\end{equation}
+The barrier is invariant under translation by a deterministic
+cocycle and satisfies the strong triangle inequality. If
+\(H=\bigoplus_{i=1}^m H_i\), with \(c_i,d_i\) the projected endpoints, then
+\begin{equation}\label{eq:product}
+ b_H(c,d)=\max_{1\leq i\leq m}b_{H_i}(c_i,d_i).
+\end{equation}
+In particular, if \(H=(\Z/2\Z)^m\), then \(b_H(c,d)=1/2\) for
+all distinct marked endpoints.
+\end{theorem}
+
+\begin{proof}
+The path \(\delta_c\xrightarrow{A_s}U\xleftarrow{A_s}\delta_d\)
+has height at most \(1-1/|H|\).
+At height \(<1/2\), \eqref{eq:factorization} gives
+\(\max_h\mu_{q,r}(h)>1/2\) at every pair. The maximizing atom is unique
+and locally constant in \(t\), hence agrees at both ends. Thus \(c=d\).
+
+For attainment put \(b=b_H(c,d)\) and let \(C_j\) be the connected
+component of \(\delta_c\) in \(\mathcal P_{b+1/j}\). Then
+\[
+ \delta_c,\delta_d\in C_{j+1}\subseteq C_j,\qquad
+ C_j\text{ compact},\qquad \bigcap_j C_j\subseteq\mathcal P_b .
+\]
+A separation of \(\bigcap_j C_j\) by disjoint open neighborhoods
+would contain some \(C_j\) in their union by compactness and nesting,
+contrary to connectedness. Thus the endpoints lie in one connected
+component of the semialgebraic set
+\[
+ \mathcal P_b=\mathcal P(Q,H)\cap
+ \bigcap_{q\in Q}\bigcup_{h\in H}
+    \{\mu:\mu_{q,q^{-1}}(h)\geq1-b\}.
+\]
+Its connected components are path connected \cite[\S2.4]{bcr}.
+
+Path reversal gives symmetry and concatenation gives
+\(b_H(c,f)\leq\max\{b_H(c,d),b_H(d,f)\}\).
+For \(u\in Z^2(Q,H)\), convolution by \(\delta_u\) preserves the
+cocycle identity and atom masses, with inverse convolution by
+\(\delta_{-u}\). Thus \(b_H(c,d)=b_H(0,d-c)\).
+For a factor projection \(\pi_i\),
+\(\|\pi_{i*}\nu\|_\infty\geq\|\nu\|_\infty\).
+This proves the lower bound in \eqref{eq:product}. For the reverse
+bound move one factor at a time. The product law satisfies
+\eqref{eq:cocycle} coordinatewise, and
+\[
+ \Big\|\bigotimes_i\nu_i\Big\|_\infty=\prod_i\|\nu_i\|_\infty
+   =\|\nu_j\|_\infty
+ \quad\text{if all factors except \(j\) are Dirac}.
+\]
+Thus the concatenation has height \(\max_i b_{H_i}(c_i,d_i)\).
+For \(|H_i|=2\), the two bounds in
+\eqref{eq:general} agree.
+\end{proof}
+
+Write \(\mathcal F_\varepsilon=\{c:b_H(0,c)\leq\varepsilon\}\).
+Translation, symmetry, and the strong triangle inequality give
+\(\mathcal F_\varepsilon\leq Z^2(Q,H)\). Attainment gives its cosets
+as the equivalence classes of marked endpoints at height \(\varepsilon\).
+
+\begin{example}\label{ex:binary}
+Let \(Q=C_2\). The entry \(\mu_{1,1}\) is unrestricted by the
+cocycle equation. For \(H=C_2\) put
+\(\nu_t=(1-t)\delta_0+t\delta_1\). The endpoints give \(C_2^2\)
+and \(C_4\), since at \(t=1\) the element \((0,1)\) squares to
+\((1,0)\). For \(H=C_2^2\) take \(\mu_{1,1}=\nu_{t_1}\otimes\nu_{t_2}\).
+Then
+\[
+ E(t_1,t_2)
+ =1-\max(1-t_1,t_1)\max(1-t_2,t_2).
+\]
+From \((0,0)\) to \((1,1)\) the diagonal has height \(3/4\).
+Changing the two coordinates in succession has height \(1/2\)
+(\cref{fig:binary}).
+\end{example}
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=.79\linewidth]{Figures/CocycleProduct.pdf}
+ \caption{Inverse energy for two independent binary corrections.
+ Darker bands have larger energy. The open circle is the maximum
+ on the diagonal. The open squares mark the maxima on the two
+ successive coordinate changes.}
+ \label{fig:binary}
+\end{figure}
+
+\section{Fourier support and its boundary}\label{sec:support}
+
+Let \(\mathbb T=\{z\in\C:\abs z=1\}\). For
+\(\chi\in\widehat H=\Hom(H,\mathbb T)\), put
+\(f_\chi(q,r)=\sum_h\mu_{q,r}(h)\chi(h)\). The inverse transform and
+the scalar cocycle equations are
+\[
+ |H|\mu_{q,r}(h)=\sum_\chi f_\chi(q,r)\overline{\chi(h)},\qquad
+ f_\chi(q,r)f_\chi(qr,s)=f_\chi(r,s)f_\chi(q,rs).
+\]
+The transform also gives \(f_1=1\), \(f_{\bar\chi}=\overline{f_\chi}\),
+and \(f_\chi=1\) on the axes. A family \(\mathcal S=(S_\chi)_\chi\)
+of subsets of \(Q^2\) is an \emph{admissible support} if its indicator
+arrays satisfy the scalar cocycle equations, with \(S_1=Q^2\),
+\(S_{\bar\chi}=S_\chi\), and every axis present. Each \(S_\chi\)
+is a group modification in the sense of \cite{novikov,kirichenko-novikov}.
+Adjoin an absorbing element \(0_*\) to \(Q\) and replace \(qr\)
+by \(0_*\) exactly off \(S_\chi\). The indicator cocycle equation
+then gives associativity. Finite group modifications have a nilpotent
+ideal of nonunits \cite[\S2]{kirichenko-novikov}. Here Fourier
+inversion imposes joint positivity across the character supports.
+Let \(A_\chi\) be the integer matrix
+whose columns index the off-axis entries of \(S_\chi\) and whose
+rows are \((q,r)+(qr,s)-(r,s)-(q,rs)\) for triples whose four entries
+lie in \(S_\chi\), omitting terms on the axes. Write
+\[
+ U_\chi=\ker_{\R} A_\chi,\qquad
+ Z_\chi=\{z\in\mathbb T^{S_\chi\ {\rm off\ axes}}:z^{A_\chi}=1\},
+\]
+where \(z^{A_\chi}=1\) denotes one multiplicative equation per row.
+For \(\chi=\bar\chi\), restrict \(Z_\chi\) to sign vectors.
+
+\begin{theorem}\label{thm:support}
+Every admissible support occurs. The stratum with that support
+strongly deformation retracts onto a copy of
+\(\prod_\chi Z_\chi\), with one factor per conjugation orbit of
+nontrivial characters. If \(A_\chi\) has \(m_\chi\) columns
+and positive Smith factors \(d_1,\ldots,d_s\), the complex factor is
+\(\prod_{j=1}^s C_{d_j}\times\mathbb T^{m_\chi-s}\); the real
+factor is \((C_2)^{m_\chi-\rank_{\F_2}A_\chi}\).
+\end{theorem}
+
+\begin{proof}
+On support write \(f_\chi=e^{-u_\chi}z_\chi\), with
+\(u_\chi\in U_\chi\) and \(z_\chi\in Z_\chi\). Since
+\(\abs{f_\chi}\le1\), \(u_\chi\ge0\). Conversely these equations
+give all the scalar cocycle constraints, since outside the listed
+rows both products vanish by admissibility. Fix \(0<a<1/|H|\),
+use the coboundary \(D\) of \cref{lem:attenuation}, and set
+\(u'_\chi=D\log(1/a)\) on support. For every phase in the kernel,
+the logarithms \(u'_\chi\) give normalized off-axis probabilities
+at least \((1-(|H|-1)a)/|H|>0\) by Fourier inversion.
+This defines a section, and taking all phases equal to \(1\)
+realizes \(\mathcal S\). Increase \(u_\chi\) along \(D\) by the common
+amount
+\[
+ d(u)=\max\left(0,\max_{\chi,\,q,r}
+       \frac{u'_\chi(q,r)-u_\chi(q,r)}{D(q,r)}\right)
+\]
+over supported nontrivial off-axis coordinates, with the maximum
+over an empty set contributing zero. This is attenuation and
+preserves positivity by \cref{eq:attenuation}. The new logarithms
+are at least \(u'_\chi\) coordinatewise. Interpolate from them to
+\(u'_\chi\) within \(U_\chi\). All moduli stay at most \(a^D\),
+so inversion gives the same positive lower bound throughout.
+Both stages fix the section pointwise. Finally the unimodular
+changes of basis in Smith normal form induce automorphisms of the
+phase torus. In the real case identify signs with \(\F_2\) and
+use the kernel of \(A_\chi\) modulo \(2\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ (u,z)\arrow[r,"\mathrm{attenuate}"]\arrow[d,"\mathrm{phase}"']
+   &(u+d(u)D,z)\arrow[r,"\mathrm{interpolate}"]\arrow[d,"\mathrm{phase}"]
+   &(u',z)\arrow[d,"\mathrm{phase}"]\\
+ z\arrow[r,equal]&z\arrow[r,equal]&z
+\end{tikzcd}
+\caption{The first step preserves nonnegative probabilities by
+convolution. The second stays in \(u_\chi\ge u'_\chi\), where the
+Fourier inversion bound ensures positivity off the axes.}
+\label{fig:support-retraction}
+\end{figure}
+
+\Cref{fig:support-retraction} shows the two steps in \cref{thm:support}.
+
+\begin{proposition}\label{prop:support-boundary}
+Fix an admissible \(\mathcal S\) and a point of smaller support
+\(\mathcal S'\subseteq\mathcal S\). The point belongs to the closure
+of the stratum of \(\mathcal S\) if and only if, in every nontrivial
+character orbit, its phases and logarithmic moduli have lifts to
+\(Z_\chi\) and \(U_\chi\), respectively, and some \(v_\chi\in U_\chi\)
+is zero on the retained entries and strictly positive on the
+disappearing entries.
+\end{proposition}
+
+\begin{proof}
+For a convergent sequence in the larger stratum, take phase
+limits by compactness. The retained logarithms converge in the image
+of \(U_\chi\), a closed linear space. Subtract from each original
+logarithm a lift of its retained coordinates using a fixed linear
+right inverse on that image. The lifts stay bounded, while the
+original logarithms on disappearing entries go to \(+\infty\).
+The resulting kernel vectors vanish on retained coordinates and are
+eventually strictly positive on the rest.
+Conversely, add \(t v_\chi\) to a lifted logarithm and use a lifted phase.
+The coefficients tend to those of the smaller-support point.
+For fixed \(a\in(0,1)\) multiply off-axis modes by \(a^D\).
+The limit becomes the attenuated probability array, which is strictly
+positive off the axes by \cref{eq:attenuation}. Hence for sufficiently
+large \(t\) the arrays are probabilities in the larger stratum.
+Let \(a\uparrow1\), choosing \(t\) to make the coefficients approach
+their attenuated limits, to obtain the original point in the closure.
+\end{proof}
+
+\begin{proposition}\label{prop:support-radical}
+For a scalar solution \(f\) with axes \(1\), let \(B_f\) have
+basis \(u_q\), \(q\in Q\), and product \(u_qu_r=f(q,r)u_{qr}\).
+Set \(G_f=\{q:f(q,q^{-1})\ne0\}\). Then \(G_f\) is a subgroup and
+\[
+ J_f=\operatorname{Jac}(B_f)=\Span\{u_q:q\notin G_f\},\qquad
+ J_f^{[Q:G_f]}=0 .
+\]
+Here \(\operatorname{Jac}\) denotes the Jacobson radical.
+The bound on the nilpotency index is sharp. For the complex
+algebra of \cref{eq:multiplication}, the radical dimension equals
+\(\sum_{\chi\in\widehat H} (|Q|-|G_{f_\chi}|)\).
+\end{proposition}
+
+\begin{proof}
+If \(f(q,q^{-1})\ne0\), then \(u_q\) has a right inverse and
+is a unit in the finite-dimensional algebra. If \(u_q\) is a unit,
+its right inverse has a nonzero \(u_{q^{-1}}\) coefficient to
+produce the unit coefficient of the product. Thus homogeneous
+units give \(G_f\), with closure under multiplication and inversion.
+In a finite-dimensional algebra, a product that is a unit has
+unit factors. Hence the span \(I\) of the nonunit basis vectors
+is an ideal. Suppose a product of \(k=[Q:G_f]\) vectors from
+that basis is nonzero. Its \(k+1\) prefix degrees, including
+\(e\), repeat a left coset of \(G_f\). The intervening subproduct
+is nonzero and its degree belongs to \(G_f\), so it is a unit.
+This contradicts the choice of its factors. Therefore \(I^k=0\).
+The quotient has basis the homogeneous units indexed by \(G_f\).
+On any module over the quotient, average a linear projection onto a
+submodule by conjugating with these units. Their scalar factors cancel
+under conjugation, so the average is a module projection. All
+submodules split, and the quotient is semisimple. It follows
+that \(I=J_f\).
+
+For \(Q=C_k\), let \(f(a,b)=\mathbf1_{\{a+b<k\}}\) in least
+nonnegative residues. Both sides of the scalar equation equal
+\(\mathbf1_{\{a+b+c<k\}}\). For \(a+b<k\) use \(\mu_{a,b}=\delta_0\),
+and otherwise use Haar measure on \(C_2\); its nontrivial mode is \(f\).
+The resulting \(B_f=\C[u_1]/(u_1^k)\) has radical index \(k\) for \(k\ge2\).
+In general put \(p_\chi=|H|^{-1}\sum_h\overline{\chi(h)}\delta_{(h,e)}\).
+Character orthogonality makes the \(p_\chi\) central orthogonal
+idempotents summing to the unit. Multiplication in the basis
+\(p_\chi\delta_{(0,q)}\) of \(p_\chi A\) has constants \(f_\chi\)
+by \cref{eq:multiplication}. Thus \(A=\prod_\chi B_{f_\chi}\),
+and the radical dimensions add.
+\end{proof}
+
+\section{Ternary sublevels in Fourier coordinates}\label{sec:sublevels}
+
+Set \(H=C_3\), \(\zeta=\exp(2\pi i/3)\), and
+\(f_{q,r}=\sum_h\mu_{q,r}(h)\zeta^h\).
+The sum \(1+\zeta^{k-h}+\zeta^{h-k}=3\cdot1_{\{k=h\}}\) gives
+\begin{equation}\label{eq:inversefourier}
+ \mu_{q,r}(h)=\frac{1+2\Re(f_{q,r}\zeta^{-h})}{3}.
+\end{equation}
+Since \(\widehat{\nu*\eta}=\widehat\nu\,\widehat\eta\), normalization and
+\eqref{eq:cocycle} become \(f_{e,q}=f_{q,e}=1\) and
+\(f_{q,r}f_{qr,s}=f_{r,s}f_{q,rs}\), with \eqref{eq:inversefourier}
+nonnegative. By \eqref{eq:factorization},
+\[
+ f_{q,r}=0\ \Longrightarrow\ f_{r,r^{-1}}=0
+ \ \Longrightarrow\ \mu_{r,r^{-1}}=U_H
+ \ \Longrightarrow\ E(\mu)=2/3 .
+\]
+For \(z\in\mathbb T\) and \(f=\rho z\) with \(\rho>0\),
+set \(M(z)=\max_h\Re(z\zeta^{-h})\), \(m(z)=M(-z)\).
+The nearest root is within angle \(\pi/3\), so \(M,m\in[1/2,1]\).
+Equation \eqref{eq:inversefourier} gives
+\[
+ \mu\geq0\ \Longleftrightarrow\ \rho\leq[2m(z)]^{-1},
+ \qquad \|\mu\|_\infty=(1+2\rho M(z))/3 .
+\]
+See \cref{fig:fourier,fig:caps}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=2.32]
+ \draw[->,gray] (-.68,0)--(1.17,0) node[right] {\(\Re f\)};
+ \draw[->,gray] (0,-.91)--(0,1.01) node[above] {\(\Im f\)};
+ \draw[thick] (1,0) -- (-.5,.8660254) -- (-.5,-.8660254) -- cycle;
+ \draw[dashed] (0,0) circle (.5);
+ \draw[dotted,thick] (0,0) circle (.25);
+ \fill (0,0) circle (1pt) node[below right] {\(0\)};
+ \fill (1,0) circle (1pt) node[above right] {\(1\)};
+ \fill (-.5,.8660254) circle (1pt) node[above left] {\(\zeta\)};
+ \fill (-.5,-.8660254) circle (1pt) node[below left] {\(\zeta^2\)};
+ \draw[<-] (.43,.256)--(.79,.60) node[right] {\(\rho=\tfrac12\)};
+ \draw[<-] (.13,-.213)--(.61,-.63) node[right] {\(\rho=\tfrac14\)};
+\end{tikzpicture}
+\caption{Allowed ternary Fourier coefficients fill the triangle
+with vertices \(1,\zeta,\zeta^2\). The dashed circle is the largest
+centered circle of coefficients feasible for every angle. The dotted
+circle is used at inverse pairs when the off-axis scale is \(1/2\).}
+\label{fig:fourier}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=3.2cm,y=3.2cm]
+ \coordinate (A) at (0,0); \coordinate (B) at (1,0);
+ \coordinate (C) at (.5,.866);
+ \foreach \p/\q/\r in {A/B/C,B/C/A,C/A/B}
+  \filldraw[fill=gray!22,draw=black] (\p)--($(\p)!.4!(\q)$)
+       --($(\p)!.4!(\r)$)--cycle;
+ \draw (A)--(B)--(C)--cycle;
+ \node[below left] at (A) {\(\delta_0\)};
+ \node[below right] at (B) {\(\delta_1\)};
+ \node[above] at (C) {\(\delta_2\)};
+ \node[below] at (.5,-.14) {\(\alpha=3/5\)};
+\end{tikzpicture}
+\hspace{1.2cm}
+\begin{tikzpicture}[x=3.2cm,y=3.2cm]
+ \coordinate (A) at (0,0); \coordinate (B) at (1,0);
+ \coordinate (C) at (.5,.866);
+ \foreach \p/\q/\r in {A/B/C,B/C/A,C/A/B}
+  \filldraw[fill=gray!22,draw=black] (\p)--($(\p)!.5!(\q)$)
+       --($(\p)!.5!(\r)$)--cycle;
+ \draw (A)--(B)--(C)--cycle;
+ \foreach \p/\q in {A/B,B/C,C/A} \fill ($(\p)!.5!(\q)$) circle (1.4pt);
+ \node[below left] at (A) {\(\delta_0\)};
+ \node[below right] at (B) {\(\delta_1\)};
+ \node[above] at (C) {\(\delta_2\)};
+ \node[below] at (.5,-.14) {\(\alpha=1/2\)};
+\end{tikzpicture}
+\caption{For \(Q=C_2,H=C_3\), the sole free entry is \(\mu_{1,1}\).
+Shading gives \(\max_h\mu_{1,1}(h)\geq\alpha\).
+The three caps meet at edge midpoints when \(\alpha=1/2\).}
+\label{fig:caps}
+\end{figure}
+
+Write \(Z^2(Q,\mathbb T)\) for the normalized arrays in \(\mathbb T\)
+satisfying the scalar cocycle identity. For a normalized cochain
+\(a\colon Q\to\mathbb T\), set
+\(da(q,r)=a(q)a(r)/a(qr)\), and write \(H^2(Q,\mathbb T)\) for
+the quotient of \(Z^2(Q,\mathbb T)\) by these coboundaries.
+
+\begin{theorem}\label{thm:polytope}
+Let \(0\leq\varepsilon<2/3\), and put \(\alpha=1-\varepsilon\).
+For \(z\in Z^2(Q,\mathbb T)\), let \(B_\alpha(z)\) be the polytope of
+real functions \(\ell\) on \(Q\) with \(\ell(e)=0\) and
+\begin{align}
+ d\ell(q,r)&\geq \log\bigl(2m(z_{q,r})\bigr)
+       &&(q,r\in Q),\label{eq:posbound}\\
+ \ell(q)+\ell(q^{-1})&\leq
+  \log\left(\frac{2M(z_{q,q^{-1}})}{3\alpha-1}\right)
+       &&(q\in Q).\label{eq:massbound}
+\end{align}
+Let \(Z_\alpha=\{z\in Z^2(Q,\mathbb T):B_\alpha(z)\ne\varnothing\}\).
+The correspondence
+\begin{equation}\label{eq:polar}
+ (z,\ell)\longmapsto
+    f_{q,r}=z_{q,r}\exp\bigl(-d\ell(q,r)\bigr)
+\end{equation}
+identifies \(\mathcal P_\varepsilon(Q,C_3)\) with the space of pairs
+\((z,\ell)\) with \(z\in Z_\alpha\) and \(\ell\in B_\alpha(z)\).
+There is a strong deformation retraction onto a copy of \(Z_\alpha\)
+that fixes the deterministic arrays.
+\end{theorem}
+
+\begin{proof}
+Below \(2/3\), write \(f=ze^{-u}\). Its scalar identity splits into
+the phase identity and \(u(q,r)+u(qr,s)=u(r,s)+u(q,rs)\).
+Average over \(s\), using \(rQ=Q\):
+\begin{equation}\label{eq:average}
+ u(q,r)=d\ell(q,r),\qquad
+ \ell(q)=|Q|^{-1}\sum_s u(q,s).
+\end{equation}
+Real primitives are unique since \(d(\ell-\ell')=0\) makes
+\(\ell-\ell'\) a real character of \(Q\), hence zero.
+The two constraints from \eqref{eq:inversefourier} are
+\[
+ \rho\leq(2m)^{-1},\quad
+ \rho_{q,q^{-1}}\geq(3\alpha-1)/(2M).
+\]
+Taking logarithms gives \cref{eq:posbound,eq:massbound}. Conversely
+these inequalities give nonnegative normalized coefficients through
+\cref{eq:polar,eq:inversefourier}. The forward and inverse maps
+are continuous. By \cref{eq:posbound,eq:average,eq:massbound},
+\[
+ d\ell\geq0,\qquad 0\leq\ell(q)\leq\log\bigl(2/(3\alpha-1)\bigr).
+\]
+Thus each feasible fiber is compact and convex.
+See \cref{fig:trianglefiber} for an explicit fiber.
+
+Write \(B_\alpha(z)=\{x:Ax\leq b(z)\}\) with \(A\) fixed and \(b\)
+continuous. For any feasible right side \(b'\), let \(y\) be the
+nearest point to \(x\) in \(P'=\{y:Ay\leq b'\}\). If \(x\ne y\),
+the active row normals generate a closed cone: reduce any conic sum
+to independent normals by subtracting a dependence up to its first
+zero coefficient. The independent cones are closed and finite in number.
+Separation, if \(x-y\) were outside the active cone, would give
+\[
+ A_iv\leq0\ (A_i y=b'_i),\qquad \langle x-y,v\rangle>0.
+\]
+For small \(t>0\), the slack inequalities remain valid at \(y+tv\),
+and the distance decreases. Hence \(x-y=A_J^{\mathsf T}\lambda\)
+for independent active rows \(J\) and \(\lambda\geq0\).
+With \(\sigma_J\) the least singular value of \(A_J^{\mathsf T}\),
+\[
+ \|x-y\|^2=\lambda^{\mathsf T}(A_Jx-b'_J)
+ \leq \frac{\sqrt{|J|}}{\sigma_J}\|x-y\|\max_i(A_i x-b'_i)_+ .
+\]
+Maximizing the constant over the finitely many \(J\) gives Hoffman's
+bound \cite{hoffman}. The case \(x=y\) is immediate.
+Applied in both directions, the bound gives
+\[
+ d_{\mathrm H}\bigl(B_\alpha(z),B_\alpha(z')\bigr)
+ \leq C_A\|b(z)-b(z')\|_\infty
+\]
+for the Hausdorff distance \(d_{\mathrm H}\). For \(z_n\to z\), any
+limit \(y\) of minimum-norm points lies in \(B_\alpha(z)\).
+Approximating \(\ell_*(z)\) by points in \(B_\alpha(z_n)\) gives
+\(\|y\|\leq\|\ell_*(z)\|\). Strict convexity and uniform boundedness give
+\(\ell_*(z_n)\to\ell_*(z)\). The retraction is
+\((z,\ell)\mapsto(z,(1-t)\ell+t\ell_*(z))\) (\cref{fig:fibers}).
+At a Dirac array \(\ell_*(z)=\ell=0\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large, row sep=large]
+ \mathcal P_\varepsilon(Q,C_3)
+    \arrow[r,"\Phi","\cong"']
+ & \{(z,\ell):\ell\in B_\alpha(z)\}
+    \arrow[d,shift left=.65ex,"\operatorname{pr}_1"]\\
+ & Z_\alpha \arrow[u,shift left=.65ex,"{z\mapsto(z,\ell_*(z))}"]
+\end{tikzcd}
+\caption{The map \(\Phi\) takes Fourier and polar coordinates.
+At height below \(2/3\), each fiber \(B_\alpha(z)\) contracts
+along straight segments to \(\ell_*(z)\).}
+\label{fig:fibers}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm,y=4.2cm]
+ \draw[->,gray] (-.035,0)--(.9,0) node[right] {\(\ell(1)/L\)};
+ \draw[->,gray] (0,-.035)--(0,.9) node[above] {\(\ell(2)/L\)};
+ \filldraw[fill=gray!20,draw=black,thick]
+  (0,0)--({1/3},{2/3})--({2/3},{1/3})--cycle;
+ \node[below left] at (0,0) {\(0\)};
+ \node[above right] at ({1/3},{2/3}) {\((1/3,2/3)\)};
+ \node[right] at ({2/3},{1/3}) {\((2/3,1/3)\)};
+ \draw[-{Latex},thick] (.31,.29)--(.028,.026);
+ \node[below] at (.43,-.02) {\(\ell_*=0\)};
+\end{tikzpicture}
+\caption{For \(Q=C_3,z=1\), the fiber satisfies
+\(\ell(2)\leq2\ell(1)\), \(\ell(1)\leq2\ell(2)\),
+\(\ell(1)+\ell(2)\leq L=\log(2/(3\alpha-1))\).
+The axes are scaled by \(L>0\).}
+\label{fig:trianglefiber}
+\end{figure}
+
+\begin{lemma}\label{lem:phasecomponents}
+The components of \(Z^2(Q,\mathbb T)\) are the \(H^2(Q,\mathbb T)\)
+classes, each a torus of dimension \(|Q|-1\).
+\end{lemma}
+
+\begin{proof}
+Put \(N=|Q|\). The coboundary image of \(\mathbb T^{N-1}\) has finite
+kernel \(\Hom(Q,\mathbb T)\), whose values are \(N\)-th roots.
+In angle coordinates the quotient replaces \(\Z^{N-1}\) by a
+finite-index superlattice, so the image is an \((N-1)\)-torus.
+For \(B(q)=\prod_{s\in Q}z_{q,s}\), the product of the cocycle
+identities over \(s\) gives
+\[
+ z_{q,r}^{N}B(qr)=B(q)B(r).
+\]
+Choose \(a(e)=1\) and \(a(q)^N=B(q)\). Then \((z/da)^N=1\).
+Thus there are finitely many classes. Each class is a connected
+closed translate of the coboundary torus, and its complement is
+a finite union of closed translates.
+\end{proof}
+
+\begin{corollary}\label{cor:topology}
+For \(H=C_3\), the energy sublevels have the following homotopy types.
+\begin{enumerate}
+\item For \(0\leq\varepsilon<1/3\), every component contracts to one
+of the deterministic arrays, with one component for each such array.
+\item For \(7/12\leq\varepsilon<2/3\), the sublevel is homotopy
+equivalent to \(Z^2(Q,\mathbb T)\).
+\item For \(\varepsilon\geq2/3\), the sublevel is contractible.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (1), each entry has a unique atom of mass \(a>2/3\)
+by \eqref{eq:factorization}. Let \(c\) be its index array, and write
+\(f=\zeta^c e^{-u+i\theta}\). At a translated entry,
+\[
+ \Re(f\zeta^{-c})=(3a-1)/2,\qquad
+ |\Im(f\zeta^{-c})|\leq \sqrt3(1-a)/2
+ \quad\Longrightarrow\quad |\theta|<\pi/6 .
+\]
+Write \(\partial\theta(q,r,s)=\theta_{q,r}+\theta_{qr,s}
+-\theta_{r,s}-\theta_{q,rs}\), and likewise for \(c\).
+The scalar identity gives \(e^{i\partial\theta}=\zeta^{-\partial c}\).
+Since \(|\partial\theta|<2\pi/3\), both \(\partial\theta=0\)
+and \(\partial c=0\) in \(C_3\).
+For \(|\theta|\leq\pi/6\), the minimum of the three phase projections is
+\(-\cos(\pi/3-|\theta|)\). Hence positivity requires exactly
+\(u\geq U(\theta)=\log(2\cos(\pi/3-|\theta|))\).
+Define \(h_t=\max_{q,r} U(t\theta_{q,r})/U(\theta_{q,r})\),
+with ratio \(t\) at zero. Since \(U(x)=\sqrt3|x|+O(x^2)\), it is
+continuous. Monotonicity of \(U\) in \(|x|\) gives \(h_0=0\),
+\(h_1=1\), \(0\leq h_t\leq1\). The family
+\[
+ f_t=\zeta^c\exp(-h_tu+it\theta),\qquad h_tu\geq U(t\theta),
+ \qquad e^{-h_tu}\cos(t\theta)\geq e^{-u}\cos\theta
+\]
+preserves the cocycle equation, positivity, and inverse-pair
+mass at \(c(q,q^{-1})\). It contracts the fiber of \(c\) onto
+\(\delta_c\). The index array is locally constant.
+
+For (2), use \(\ell=(\log 2)\ell_0\) for every phase. Off the axes,
+\(2^{-D}\leq1/2\) ensures positivity. At a nonidentity inverse pair,
+\[
+ \|\mu_{q,q^{-1}}\|_\infty
+  =\frac{1+2(1/4)M(z_{q,q^{-1}})}{3}\geq5/12 .
+\]
+Thus \(Z_\alpha=Z^2(Q,\mathbb T)\) for \(\alpha\leq5/12\).
+Apply \cref{thm:polytope}. For (3) use
+\(E\leq1-1/|H|=2/3\) and \cref{lem:attenuation}.
+\end{proof}
+
+\section{Ternary barriers and carry cocycles}\label{sec:ternary}
+
+For \(c\in Z^2(Q,C_3)\), write \([\zeta^c]\) for the
+class in \(H^2(Q,\mathbb T)\) obtained from the entrywise
+roots \(\zeta^{c(q,r)}\). Write \(I(c)(q)=c(q,q^{-1})\).
+
+\begin{theorem}\label{thm:ternarybarrier}
+For distinct \(c,d\in Z^2(Q,C_3)\),
+\begin{equation}\label{eq:ternarybounds}
+ \begin{array}{ll}
+ b_{C_3}(c,d)=2/3,
+   & [\zeta^c]\ne[\zeta^d],\\[2pt]
+ 1/2\leq b_{C_3}(c,d)\leq7/12,
+   & [\zeta^c]=[\zeta^d].
+ \end{array}
+\end{equation}
+If the classes agree and \(I(c)=I(d)\), then \(b_{C_3}(c,d)=1/2\).
+\end{theorem}
+
+\begin{proof}
+A path below \(2/3\) projects to a phase path and hence stays in
+one circle class by \cref{lem:phasecomponents}. The universal upper
+bound is \(2/3\). Within one class, \cref{thm:polytope} and
+\cref{cor:topology}(2) connect the endpoints at height \(7/12\).
+
+If also \(I(c)=I(d)\), choose a normalized \(a\) with \(da=\zeta^{d-c}\).
+Then \(a(q)a(q^{-1})=1\) and \(d(a^3)=1\).
+Replace \(a\) by \(a(a^3)^{-1}\), preserving its coboundary and
+inverse products. At involutions this sends \(a(q)=\pm1\) to \(1\).
+Thus there are angles \(\theta(q)\) with
+\(\theta(q^{-1})=-\theta(q)\) and \(a(q)=e^{i\theta(q)}\).
+Set \(a_t(q)=e^{it\theta(q)}\), \(z_t=\zeta^c da_t\).
+The inverse phases are constant:
+\[
+ z_t(q,q^{-1})=\zeta^{I(c)(q)},\qquad
+ \min_{s\in[1/2,1]}\frac{1+2s^2}{3}
+ = \frac{1+2(1/4)}{3}=\frac12 .
+\]
+First attenuate by \(s:1\to1/2\), then use \(2^{-D}z_t\), then
+restore the radii by \(s:1/2\to1\) (\cref{fig:phasepath}).
+The middle segment is positive by \(2^{-D}\leq1/2\) off the axes.
+The displayed mass bound controls all three segments.
+The lower bound in \eqref{eq:general} gives equality.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge]
+ \zeta^c \arrow[r,"A_s"]
+ & 2^{-D}\zeta^c \arrow[r,"2^{-D}z_t"]
+ & 2^{-D}\zeta^d \arrow[r,"A_s"]
+ & \zeta^d
+\end{tikzcd}
+\caption{At equal inverse corrections, the middle path changes
+only the phases away from inverse pairs. The other parts adjust
+the common inverse-pair radius between \(1\) and \(1/4\).}
+\label{fig:phasepath}
+\end{figure}
+
+\begin{proposition}\label{prop:carry}
+Let \(J_Q\) be the subspace of \(\F_3^Q\) spanned by the functions
+\(1_{Q\setminus\ker\lambda}\) for homomorphisms
+\(\lambda\colon Q\to\R/\Z\). If \(c\ne d\),
+\([\zeta^c]=[\zeta^d]\), and \(I(d)-I(c)\in J_Q\), then
+\(b_{C_3}(c,d)=1/2\).
+\end{proposition}
+
+\begin{proof}
+Let \(l(q)\in[0,1)\) represent \(\lambda(q)\).
+The integer carry satisfies
+\[
+ C_\lambda(q,r)=dl(q,r)=\lfloor l(q)+l(r)\rfloor\in\{0,1\},\quad
+ I(\overline C_\lambda)=1_{Q\setminus\ker\lambda},\quad
+ \zeta^{\overline C_\lambda}=d(e^{2\pi i l/3}),
+\]
+where the bar denotes reduction modulo \(3\) (see \cref{fig:carry}).
+Take \(\nu_t=(1-t)\delta_0+t\delta_1\) and
+\(\mu_{q,r}(t)=\nu_t^{*C_\lambda(q,r)}\), with \(\nu_t^{*0}=\delta_0\).
+The additive cocycle identity matches the convolution exponents.
+Thus the path from \(0\) to \(\overline C_\lambda\) has height
+at most \(1/2\), giving \(\overline C_\lambda\in\mathcal F_{1/2}\).
+Choose a sum of carry multiples \(v\in\mathcal F_{1/2}\) with
+\(I(v)=I(d-c)\). Then \(d-c-v\) has zero inverse vector and
+trivial circle class. By \cref{thm:ternarybarrier} it is in
+\(\mathcal F_{1/2}\), so \(d-c\) is too. Use \eqref{eq:general}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=2.9cm,y=2.9cm]
+ \fill[gray!24] (0,1)--(1,0)--(1,1)--cycle;
+ \draw[->] (-.03,0)--(1.14,0) node[right] {\(l(q)\)};
+ \draw[->] (0,-.03)--(0,1.15) node[above] {\(l(r)\)};
+ \draw[dashed] (0,1)--(1,1)--(1,0);
+ \draw[thick] (0,1)--(1,0);
+ \node[below left] at (0,0) {\(0\)};
+ \node[left] at (0,1) {\(1\)};
+ \node[below] at (1,0) {\(1\)};
+ \node at (.28,.32) {\(C_\lambda=0\)};
+ \node at (.72,.76) {\(C_\lambda=1\)};
+\end{tikzpicture}
+\caption{The carry is \(1\) on \(l(q)+l(r)\geq1\), with
+both representatives in \([0,1)\).}
+\label{fig:carry}
+\end{figure}
+
+\section{Two ternary examples}\label{sec:examples}
+
+\begin{example}\label{ex:ternary}
+Let \(Q=C_3^2\), and define \(d(q,r)=q_1r_2\) in \(C_3\).
+Bilinearity gives the additive cocycle identity. Every circle
+coboundary on abelian \(Q\) is symmetric in \(q,r\), whereas
+\(\zeta^{d((1,0),(0,1))}=\zeta\) and
+\(\zeta^{d((0,1),(1,0))}=1\). Thus \(b_{C_3}(0,d)=2/3\).
+In this same quotient, the carry of the homomorphism
+\((q_1,q_2)\mapsto q_1/3\bmod1\) is nonzero, so its barrier
+from \(0\) is \(1/2\).
+\end{example}
+
+\begin{samepage}
+\begin{example}\label{ex:cyclic}
+Let \(Q=C_3\) and \(H=C_3\). Set
+\(a=\mu_{1,1}\) and \(b=\mu_{2,2}\). The triples \((1,1,2)\)
+and \((2,2,1)\) give \(\mu_{1,2}=\mu_{2,1}=a*b\).
+Conversely, any \(a,b\) define a normalized cocycle by this rule:
+at the alternating triples \((1,2,1)\) and \((2,1,2)\), both
+sides equal \(a*b\). At the constant triples, the two sides
+exchange the same two factors. For the four remaining
+nonidentity triples, both sides again equal \(a*b\).
+Hence the inverse energy is \(1-\|a*b\|_\infty\).
+To join deterministic endpoints, move \(a\) and \(b\) in
+succession along line segments between Dirac masses. In each
+segment one factor of \(a*b\) is a Dirac mass, so \(a*b\)
+has at most two atoms and energy at most \(1/2\).
+Distinct deterministic endpoints therefore have barrier \(1/2\).
+\end{example}
+\end{samepage}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}p{.66\linewidth}@{\quad}l@{}}
+\toprule
+Hypothesis on distinct marked endpoints & Barrier\\
+\midrule
+\(H=(C_2)^m\) & \(1/2\)\\
+\(H=C_3\), different circle classes & \(2/3\)\\
+\(H=C_3\), equal circle classes & \([1/2,7/12]\)\\
+\(H=C_3\), equal circle classes and inverse difference in \(J_Q\)
+   & \(1/2\)\\
+\bottomrule
+\end{tabular}
+\caption{Scalar bounds and exact values. The interval in the third
+row bounds the barrier for each pair in that row.}
+\label{tab:barriers}
+\end{table}
+
+Table \ref{tab:barriers} lists the general tests for the two small kernels.
+For \(H=(C_3)^m\) they apply coordinatewise by
+\eqref{eq:product}. One change of a circle class forces
+height \(2/3\). If every coordinate difference is in the
+carry case of \cref{prop:carry} or is zero, the height for distinct
+endpoints is \(1/2\).
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{bcr}
+J. Bochnak, M. Coste, and M.-F. Roy,
+\emph{Real Algebraic Geometry}, Ergebnisse der Mathematik und
+ihrer Grenzgebiete (3), vol.~36, Springer, Berlin, 1998.
+\href{https://doi.org/10.1007/978-3-662-03718-8}{DOI}.
+
+\bibitem{bloomheyer}
+W. R. Bloom and H. Heyer,
+\emph{Harmonic Analysis of Probability Measures on Hypergroups},
+De Gruyter Studies in Mathematics, vol.~20, Walter de Gruyter,
+Berlin, 1995.
+\href{https://doi.org/10.1515/9783110877595}{DOI}.
+
+\bibitem{brown}
+K. S. Brown,
+\emph{Cohomology of Groups}, Graduate Texts in Mathematics,
+vol.~87, Springer, New York, 1982.
+\href{https://doi.org/10.1007/978-1-4684-9327-6}{DOI}.
+
+\bibitem{heyer-kawakami}
+H. Heyer and S. Kawakami,
+A cohomology approach to the extension problem for commutative
+hypergroups, \emph{Semigroup Forum} \textbf{83} (2011), 371--394.
+\href{https://doi.org/10.1007/s00233-011-9322-x}{DOI}.
+
+\bibitem{hoffman}
+A. J. Hoffman,
+On approximate solutions of systems of linear inequalities,
+\emph{J. Res. Nat. Bur. Standards} \textbf{49} (1952), 263--265.
+\href{https://doi.org/10.6028/jres.049.027}{DOI}.
+
+\bibitem{kirichenko-novikov}
+V. V. Kirichenko and B. V. Novikov,
+On the Brauer monoid for finite fields,
+in \emph{Finite Fields and Applications}, Springer, Berlin, 2001,
+313--318.
+\href{https://doi.org/10.1007/978-3-642-56755-1_24}{DOI}.
+
+\bibitem{novikov}
+B. V. Novikov,
+The Brauer monoid,
+\emph{Math. Notes} \textbf{57} (1995), 440--442.
+\href{https://doi.org/10.1007/BF02304173}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,610 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Eventual Orders of Symmetric Weighing Matrices}
+\newcommand{\PaperShortTitle}{Symmetric Weighing Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+At weight \(k\), symmetric weighing matrices exist at every sufficiently
+large multiple of \(1\), \(2\), or \(4\), according as \(k\) is a square,
+a nonsquare sum of two squares, or neither. No other orders occur.
+The sufficient threshold is at most \(k^{13/2}\). Nested Sylvester
+factors give a power-of-two order. Odd square-weight factors and a
+symmetric design of type \((1,1,2)\) give the required \(2\)-adic class.
+\end{abstract}
+
+\maketitle
+
+\section{The eventual order theorem}
+
+For integers \(k,n>0\), a symmetric weighing matrix of weight \(k\)
+and order \(n\) satisfies
+\[
+ W\in\{0,1,-1\}^{n\times n},\qquad W=W^{\mathsf T},
+ \qquad W^2=kI_n.
+\]
+Write \(\mathcal S(k)\) for the set of such orders. Block diagonal sum
+gives \(\mathcal S(k)+\mathcal S(k)\subseteq\mathcal S(k)\).
+
+Ghaderpour's symmetric tail theorem treats square weights, using
+the odd circulant square-weight matrices of Seberry Wallis and
+Whiteman~\cite{Ghaderpour,SeWh}. Ghaderpour also gives ordinary and
+skew-symmetric existence theorems. Related work concerns ordinary
+orthogonal design tails~\cite{Eades}, symmetric matrices at squared
+weights~\cite{Kharaghani}, and parametric symmetric families~\cite{GSA}.
+We obtain the sharp eventual modulus also for nonsquare weights,
+with a polynomial threshold for all weights.
+
+\begin{theorem}\label{thm:main}
+Let \(k\ge1\). Define
+\[
+ d=
+ \begin{cases}
+ 1&\text{if \(k\) is a square},\\
+ 2&\text{if \(k\) is a nonsquare sum of two integer squares},\\
+ 4&\text{otherwise},
+ \end{cases}
+ \qquad
+ A=2^{\,\lfloor\log_2 k\rfloor+\omega_2(k)-1},
+\]
+where \(\omega_2(k)\) counts the ones in the binary expansion of \(k\).
+There is a computable odd integer \(D\) such that
+\[
+ \{A,dD\}\subseteq\mathcal S(k)\subseteq d\N,\qquad
+ A\le k^2,\qquad D\le k^{9/2}.
+\]
+With \(C=(A-d)(D-1)\) one has
+\begin{equation}\label{eq:tail}
+ \mathcal S(k)\cap\{n\ge\max(1,C)\}
+ =d\N\cap\{n\ge\max(1,C)\},\qquad C\le k^{13/2}.
+\end{equation}
+\end{theorem}
+
+\section{The order obstruction}
+
+\begin{lemma}\label{lem:divisibility}
+If \(W\in\Z^{n\times n}\) satisfies \(WW^{\mathsf T}=kI_n\), then
+\(d\mid n\).
+\end{lemma}
+
+\begin{proof}
+Write \(v_p\) for the exponent of \(p\). The determinant gives
+\[
+ (\det W)^2=k^n,\quad n\text{ odd}
+ \quad\Longrightarrow\quad 2\mid v_p(k)\quad\text{for every prime }p.
+\]
+Thus odd \(n\) forces square \(k\). Suppose \(n=2r\) with \(r\) odd.
+Take a Smith factorization
+\[
+ W=P\operatorname{diag}(s_1,\ldots,s_n)Q,\qquad
+ P,Q\in\operatorname{GL}_n(\Z),\qquad 0<s_1\mid\cdots\mid s_n .
+\]
+Since \(W^{\mathsf T}=kW^{-1}\), we have
+\(QW^{\mathsf T}P=\operatorname{diag}(k/s_1,\ldots,k/s_n)\).
+These entries are integers in reverse divisibility order.
+Transposition preserves Smith invariants, so
+\begin{equation}\label{eq:smith-pair}
+ s_i s_{n+1-i}=k\qquad(1\le i\le n).
+\end{equation}
+Suppose \(p\equiv3\pmod4\) and \(e=v_p(k)\) is odd. Set
+\[
+ \lambda_i=v_p(s_i),\qquad I=\{i:2\lambda_i<e\},\qquad
+ \lambda_i+\lambda_{n+1-i}=e\ \Longrightarrow\ |I|=r .
+\]
+For a standard basis vector \(b_i\), let \(u_i=p^{-\lambda_i}WQ^{-1}b_i\)
+for \(i\in I\). The identities
+\[
+ \begin{aligned}
+ u_i&=(s_i p^{-\lambda_i})Pb_i,\qquad
+        s_i p^{-\lambda_i}\in\Z\setminus p\Z,\\
+ W^{\mathsf T}W&=kI_n,\qquad
+ u_i^{\mathsf T}u_j=\frac{k}{p^{\lambda_i+\lambda_j}}
+      (Q^{-1}b_i)^{\mathsf T}(Q^{-1}b_j)\in p\Z\quad(i,j\in I)
+ \end{aligned}
+\]
+give \(r\) independent, pairwise orthogonal isotropic vectors modulo
+\(p\). Extend them to a basis of \(\F_p^{2r}\), with change of basis
+matrix \(R\). Its Gram matrix satisfies
+\[
+ G=R^{\mathsf T}R=\begin{pmatrix}0&B\\ B^{\mathsf T}&E\end{pmatrix},
+ \quad
+ B^{\mathsf T}x=0\ \Longrightarrow\
+ G\binom{x}{0}=0\ \Longrightarrow\ x=0 .
+\]
+Swapping the two blocks of rows gives
+\((\det R)^2=\det G=(-1)^r(\det B)^2\).
+Since \(r\) is odd and \(-1\) is a nonsquare modulo \(p\), this is
+impossible. Hence \(v_p(k)\) is even for every \(p\equiv3\pmod4\),
+and the two-square theorem gives \(k=a^2+b^2\)~\cite{HW}.
+\end{proof}
+
+\section{Symmetric designs and substitution}
+
+A symmetric orthogonal design of type \(\gamma=(\gamma_1,\ldots,\gamma_s)\)
+is a symmetric matrix \(M(x)\) of order \(t\) with entries
+\(0,\pm x_i\) and
+\begin{equation}\label{eq:orthdesign}
+ M(x)^2=\Bigl(\sum_i\gamma_ix_i^2\Bigr)I_t .
+\end{equation}
+For symmetric ternary matrices \(T_i\) of order \(N\), assume
+\([T_i,T_j]=0\) and \(T_i^2=h_iI_N\), where \([T_i,T_j]=T_iT_j-T_jT_i\).
+Substitution replaces each entry by its indicated block.
+Commutativity makes substitution multiplicative, so \cref{fig:evaluation}
+gives a symmetric ternary matrix of weight \(\sum_i\gamma_ih_i\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large, row sep=2.2em]
+ M(x)\in\operatorname{Mat}_t(\R[x_1,\ldots,x_s])
+  \arrow[r,"\mathrm{ev}_T"] \arrow[d,"\text{squaring}"']
+ & M(T)\in\operatorname{Mat}_{tN}(\R) \arrow[d,"\text{squaring}"]\\
+ \bigl(\sum_i\gamma_i x_i^2\bigr)I_t
+  \arrow[r,"\mathrm{ev}_T"']
+ & \bigl(\sum_i\gamma_i h_i\bigr)I_{tN}
+\end{tikzcd}
+\caption{The design identity under commuting block substitution.}
+\label{fig:evaluation}
+\end{figure}
+
+\begin{lemma}\label{lem:binary}
+There is a symmetric design of order \(2^{s-1}\) and type
+\((1,\ldots,1)\) for every \(s\ge1\).
+\end{lemma}
+
+\begin{proof}
+Set \(m=s-1\) and use \(I=I_2\) in the tensor factors.
+\[
+ \begin{aligned}
+ Z&=\begin{pmatrix}1&0\\0&-1\end{pmatrix},&
+ X&=\begin{pmatrix}0&1\\1&0\end{pmatrix},&
+ C_0&=Z^{\otimes m},\\
+ C_j&=Z^{\otimes(j-1)}\otimes X\otimes I^{\otimes(m-j)}
+ &&(1\le j\le m).
+ \end{aligned}
+\]
+The empty product is \((1)\). We have \(C_j=C_j^{\mathsf T}\) and
+\(C_j^2=I_{2^m}\). For \(1\le i<j\), only slot \(i\) contributes
+\(XZ=-ZX\), giving \(C_iC_j=-C_jC_i\). For \(i=0\) use slot \(j\).
+On the basis \((e_b)_{b\in\F_2^m}\),
+\(C_j e_b\) is supported at \(b+\varepsilon_j\), where
+\(\varepsilon_0=0\) and the other \(\varepsilon_j\) are coordinate vectors.
+These supports are disjoint (\cref{fig:bit-supports}). Hence
+\[
+ M(x)=\sum_{j=0}^m x_{j+1}C_j,\qquad
+ M(x)^2=\sum_{j=0}^m x_{j+1}^2I_{2^m}.
+\]
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node (a) at (0,0) {\(00\)};
+  \node (b) at (2,0) {\(10\)};
+  \node (c) at (0,1.3) {\(01\)};
+  \node (d) at (2,1.3) {\(11\)};
+  \draw (a)--node[below]{\(+\)}(b);
+  \draw (c)--node[above]{\(+\)}(d);
+  \draw[densely dashed] (a)--node[left]{\(+\)}(c);
+  \draw[densely dashed] (b)--node[right]{\(-\)}(d);
+  \draw[loop left,looseness=7,min distance=5mm]
+    (a) edge[loop below] node[left]{\(+\)} (a)
+    (b) edge[loop below] node[right]{\(-\)} (b)
+    (c) edge[loop above] node[left]{\(-\)} (c)
+    (d) edge[loop above] node[right]{\(+\)} (d);
+\end{tikzpicture}
+\caption{For \(s=3\), loops, solid edges, and dashed edges give the
+signed supports of \(C_0,C_1,C_2\), respectively.}
+\label{fig:bit-supports}
+\end{figure}
+
+\begin{lemma}\label{lem:weighted}
+There is a symmetric design of order \(4\) and type \((1,1,2)\).
+\end{lemma}
+
+\begin{proof}
+Take the rows \(m_i\) of the symmetric matrix
+\[
+ M(a,b,c)=
+ \begin{pmatrix}
+ -a& c&-c&-b\\
+ c&-b&-a&-c\\
+ -c&-a&b&-c\\
+ -b&-c&-c&a
+ \end{pmatrix}.
+\]
+Each \(m_i m_i^{\mathsf T}=a^2+b^2+2c^2\). The six off-diagonal
+products, in order \(12,13,14,23,24,34\), are
+\[
+ \begin{aligned}
+ &-ac-bc+ac+bc,\quad ac-ac-bc+bc,\quad ab-c^2+c^2-ab,\\
+ &-c^2+ab-ab+c^2,\quad -bc+bc+ac-ac,\quad bc+ac-bc-ac .
+ \end{aligned}
+\]
+All are zero. Thus \(M^2=MM^{\mathsf T}=(a^2+b^2+2c^2)I_4\).
+\end{proof}
+
+\section{Constructing the two orders}
+
+\subsection{The power-of-two witness}
+
+Put \(L=\lfloor\log_2 k\rfloor\), and write
+\(k=\sum_{j\in J}2^j\), with \(J\subseteq\{0,\ldots,L\}\).
+Use
+\[
+ H=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+ T_j=H^{\otimes j}\otimes I_2^{\otimes(L-j)}\quad(j\in J).
+\]
+At each slot the factors are \(H\) or \(I_2\); hence
+\([T_i,T_j]=0\) and \(T_j^2=2^jI_{2^L}\). Substitution in
+\cref{lem:binary} yields
+\[
+ A=2^{L+|J|-1}\in\mathcal S(k),\qquad
+ |J|\le L+1\ \Longrightarrow\ A\le 2^{2L}\le k^2.
+\]
+
+\subsection{Odd square-weight factors}\label{sec:odd}
+
+For each prime \(q\) we construct a symmetric matrix \(U_q\) of
+order \(q^2+q+1\) and weight \(q^2\)~\cite{SeWh}. For \(q\) odd set
+\[
+ E=\F_{q^3},\quad F=\F_q,\quad G=E^\times/F^\times,\quad
+ \tau=\tr_{E/F},\quad N=N_{E/F}.
+\]
+Extend the quadratic character \(\eta\) of \(F^\times\) by \(\eta(0)=0\).
+The rule \(f(aF^\times)=\eta(N(a))\eta(\tau(a))\) is well-defined
+because for \(c\in F^\times\),
+\(\eta(c^3)\eta(c)=1\).
+For \(h\notin F\) the trace pair has rank two:
+\[
+ \begin{aligned}
+ (u,v)\in F^2\setminus\{(0,0)\}
+ &\ \Longrightarrow\ u+vh\ne0,\\
+ u\tau(x)+v\tau(hx)&=\tau((u+vh)x)\not\equiv0 .
+ \end{aligned}
+\]
+Here \(\tau\ne0\) since \(X+X^q+X^{q^2}\) is a nonzero polynomial of
+degree \(q^2<\abs E\). Each pair in \(F^2\) has \(q\) preimages.
+If \(C_f(g)=\sum_{a\in G} f(a)f(ga)\), then
+\[
+ \begin{aligned}
+ C_f(hF^\times)
+   &=\frac{\eta(N(h))}{q-1}\sum_{x\in E}\eta(\tau(x))\eta(\tau(hx))\\
+   &=\frac{q\,\eta(N(h))}{q-1}\Bigl(\sum_{z\in F}\eta(z)\Bigr)^2=0,\\
+ C_f(1)&=\frac{\#\{x\in E:\tau(x)\ne0\}}{q-1}
+        =\frac{q^3-q^2}{q-1}=q^2.
+ \end{aligned}
+\]
+For \(q=2\) use \(G=\Z/7\Z\), \(P=\{1,2,4\}\), and
+\(f=\mathbf1_P-\mathbf1_{\{0\}}\). In \(G\), both oriented
+difference lists
+\[
+ \{u-v:u,v\in P,\ u\ne v\}_{\rm mult},
+ \qquad
+ \{u,-u:u\in P\}_{\rm mult}
+\]
+contain every nonzero residue once. Their contributions cancel at
+every nonzero lag (\cref{fig:correlation}), while \(C_f(0)=4\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.48cm,every node/.style={font=\small}]
+ \foreach \i in {0,...,6}{\node at (\i,2) {\(\i\)};}
+ \foreach \i/\s/\t in {0/-/+,1/+/+,2/+/0,3/0/+,4/+/0,5/0/0,6/0/-}{
+   \ifnum\i<2 \fill[black!13] (\i-.42,-.36) rectangle (\i+.42,1.36); \fi
+   \node at (\i,1) {\(\s\)};
+   \node at (\i,0) {\(\t\)};
+ }
+ \node[anchor=east] at (-.45,2) {\(x\)};
+ \node[anchor=east] at (-.45,1) {\(f(x)\)};
+ \node[anchor=east] at (-.45,0) {\(f(x+1)\)};
+\end{tikzpicture}
+\caption{Lag one in \(\Z/7\Z\). The two shared nonzero positions
+contribute \(-1\) and \(+1\).}
+\label{fig:correlation}
+\end{figure}
+
+The matrix \(U_q=(f(uv))_{u,v\in G}\) is symmetric by commutativity.
+In multiplicative notation its Gram entry is
+\(\sum_{v}f(uv)f(wv)=C_f(wu^{-1})\), by replacing \(v\) by \(uv\).
+Thus \(U_q^2=q^2 I_{q^2+q+1}\).
+
+\subsection{The least \texorpdfstring{\(2\)}{2}-adic order class}
+
+Choose nonnegative integral arguments in the first applicable row:
+\[
+ \begin{array}{c|c|c}
+ k&d&\text{design order and type}\\ \hline
+ a_1^2&1&1;\ (1)\\
+ a_1^2+a_2^2&2&2;\ (1,1)\\
+ a_1^2+a_2^2+a_3^2&4&4;\ (1,1,1)\\
+ a_1^2+a_2^2+2a_3^2&4&4;\ (1,1,2)
+ \end{array}
+\]
+For the last row, Legendre's theorem gives
+\(k=4^e u\), \(u\equiv7\pmod8\)~\cite{HW}. Since \(v_2(2u)=1\),
+the same theorem gives
+\(2u=r^2+s^2+t^2\). The only three square residues summing to
+\(6\bmod8\) are \(1,1,4\); take \(r,s\) odd and \(t\) even.
+Then
+\[
+ k=\left(2^e\frac{r+s}{2}\right)^2+
+    \left(2^e\frac{r-s}{2}\right)^2+
+     2\left(2^e\frac{t}{2}\right)^2.
+\]
+Take absolute values for the arguments.
+
+Put \(a_*=\operatorname{lcm}\{a_i:a_i>0\}\), \(e_q=v_q(a_*)\), and
+\begin{equation}\label{eq:D}
+ D=\prod_{q\mid a_*}n_q^{\,e_q},\qquad n_q=q^2+q+1.
+\end{equation}
+On the common tensor space of dimension \(D\), use
+\begin{equation}\label{eq:odd-eval}
+ T_i=\bigotimes_{q\mid a_*}
+       \left(U_q^{\otimes v_q(a_i)}
+       \otimes I_{n_q}^{\otimes(e_q-v_q(a_i))}\right)\quad(a_i>0),
+ \qquad T_i=0\quad(a_i=0).
+\end{equation}
+Each slot uses the same \(U_q\) or \(I_{n_q}\), so
+\([T_i,T_j]=0\) and \(T_i^2=a_i^2I_D\).
+\Cref{tab:slots} gives an example of the shared factors.
+
+\begin{table}[!htbp]
+\centering
+\caption{Commuting tensor rows for the arguments \(4,6,1\).
+All three rows use the same space of dimension \(7^2\cdot13\).}
+\label{tab:slots}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+Argument & \(q=2\), first factor & \(q=2\), second factor
+    & \(q=3\), first factor \\
+\midrule
+\(4\) & \(U_2\) & \(U_2\) & \(I_{13}\) \\
+\(6\) & \(U_2\) & \(I_7\) & \(U_3\) \\
+\(1\) & \(I_7\) & \(I_7\) & \(I_{13}\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Use \cref{lem:binary,lem:weighted} for the listed designs.
+The substitutions give \(dD\in\mathcal S(k)\). Since \(n_q\le q^3\)
+for \(q\ge2\) and \(a_i\le\sqrt{k}\),
+\[
+ D\le a_*^3\le\Bigl(\prod_{a_i>0}a_i\Bigr)^3\le k^{9/2}.
+\]
+The arguments are computable by finite search in \([0,\sqrt{k}]\);
+factorization then gives \(D\).
+
+\section{The threshold}
+
+By \cref{lem:divisibility}, \(\alpha=A/d\) is a power of two.
+Since \(D\) is odd, \(\gcd(\alpha,D)=1\).
+For \(d\mid n\), \(n>0\), set \(\ell=n/d\), and choose \(0\le v<\alpha\) with
+\(\ell\equiv vD\pmod\alpha\). Then
+\[
+ \begin{aligned}
+ n\ge (A-d)(D-1)
+ &\ \Longrightarrow\ \ell-vD\ge
+   (\alpha-1)(D-1)-(\alpha-1)D=-(\alpha-1),\\
+ \alpha\mid(\ell-vD)
+ &\ \Longrightarrow\ \ell-vD=u\alpha \quad(u\in\Z_{\ge0}).
+ \end{aligned}
+\]
+Thus \(n=uA+vdD\in\mathcal S(k)\) by block diagonal sum. Together
+with \(C\le AD\le k^{13/2}\) this proves \cref{thm:main}.
+\Cref{fig:residues,tab:examples} give thresholds from these witnesses.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.206cm,y=.49cm,every node/.style={font=\small}]
+  \draw[densely dashed,gray] (18,-.3) -- (18,3.55);
+  \node[above] at (18,3.55) {\(\ell=18\)};
+  \foreach \v in {0,...,3}{
+    \node[anchor=east] at (-.52,3-\v) {\(v=\v\)};
+    \draw[black!28,-{Stealth[length=2mm]}] (0,3-\v) -- (27.1,3-\v);
+    \foreach \j in {0,...,6}{
+      \pgfmathtruncatemacro{\k}{7*\v+4*\j}
+      \ifnum\k<27 \fill (\k,3-\v) circle[radius=1.45pt]; \fi
+    }
+    \pgfmathtruncatemacro{\k}{7*\v}
+    \node[above] at (\k,3-\v) {\(\k\)};
+  }
+  \draw (16.84,-.13) -- (17.16,.13) (16.84,.13) -- (17.16,-.13);
+  \node[below] at (17,-.15) {\(17\)};
+\end{tikzpicture}
+\caption{For \(k=7\), the rows are \(\ell=7v+4u\), \(u\ge0\).
+The cross marks the last gap for these two witnesses.}
+\label{fig:residues}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}r l r r r r@{}}
+\toprule
+ \(k\) & Representation & \(d\) & \(A\) & \(dD\) & \(C\)\\
+\midrule
+ \(3\) & \(1^2+1^2+1^2\)          & 4 & 4   & 4   & 0\\
+ \(5\) & \(2^2+1^2\)              & 2 & 8   & 14  & 36\\
+ \(7\) & \(2^2+1^2+2\cdot1^2\)    & 4 & 16  & 28  & 72\\
+ \(9\) & \(3^2\)                  & 1 & 16  & 13  & 180\\
+ \(23\)& \(1^2+2^2+2\cdot3^2\)    & 4 & 128 & 364 & 11160\\
+\bottomrule
+\end{tabular}
+\caption{Two constructed orders and their sufficient threshold.}
+\label{tab:examples}
+\end{table}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{Eades}
+P.~Eades,
+Some asymptotic existence results for orthogonal designs,
+\emph{Ars Combin.} \textbf{1} (1976), 109--118.
+
+\bibitem{GSA}
+S.~D.~Georgiou, S.~Stylianou, and H.~Alrweili,
+On symmetric weighing matrices,
+\emph{Mathematics} \textbf{11} (2023), no.~9, Article 2076.
+\href{https://doi.org/10.3390/math11092076}{DOI}.
+
+\bibitem{Ghaderpour}
+E.~Ghaderpour,
+Some nonexistence and asymptotic existence results for weighing matrices,
+\emph{Int. J. Comb.} \textbf{2016} (2016), Article ID 2162849.
+\href{https://doi.org/10.1155/2016/2162849}{DOI}.
+
+\bibitem{HW}
+G.~H.~Hardy and E.~M.~Wright,
+\emph{An Introduction to the Theory of Numbers},
+6th ed., revised by D.~R.~Heath-Brown and J.~H.~Silverman,
+Oxford University Press, Oxford, 2008.
+
+\bibitem{Kharaghani}
+H.~Kharaghani,
+A new class of symmetric weighing matrices,
+\emph{J. Austral. Math. Soc. Ser. A} \textbf{41} (1986), no.~1,
+44--46.
+\href{https://doi.org/10.1017/S1446788700028044}{DOI}.
+
+\bibitem{SeWh}
+J.~Seberry Wallis and A.~L.~Whiteman,
+Some results on weighing matrices,
+\emph{Bull. Austral. Math. Soc.} \textbf{12} (1975), no.~3,
+433--447.
+\href{https://doi.org/10.1017/S0004972700024096}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

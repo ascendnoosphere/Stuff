@@ -1,0 +1,574 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Symplectic Geometry over Finite Abelian Groups: Orbits and Reconstruction}
+\newcommand{\PaperShortTitle}{Symplectic Orbits and Reconstruction}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition}
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark}
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Mixed Gram data classify and count finite symplectic frame orbits.
+Residue rank and exterior order determine marked torsion degrees under
+full symplectic image. For paired groups of odd order, Weyl coordinates
+and subgroup M\"obius inversion give all dependencies among self-dual
+incidence tensors. A unit minor certifies the sharp faithful depth,
+equal to the generator rank.
+\end{abstract}
+\maketitle
+
+\section{Mixed frames}
+On \(V_e=(\Z/p^e)^N\), let \(b\) be perfect alternating
+(\(\epsilon=-1\)), or perfect symmetric at odd \(p\)
+(\(\epsilon=1\)). A mixed frame \(v_i\bmod p^{a_i}\),
+\(1\le a_i\le e\), has independent residues. Define
+\[
+ B_{ik}=b(v_i,v_k)\bmod p^{\min(a_i,a_k)},\qquad
+ I_j=\{i:a_i\ge j\},\qquad r_j=|I_j|.
+\]
+An alternating packet has zero diagonal.
+
+\begin{theorem}\label{thm:lift}
+Packets classify isometry orbits. Feasibility is equivalent to residue
+feasibility. At \(j\ge2\), each partial frame with the packet has
+\begin{equation}\label{eq:digit}
+ p^{Nr_j-r_j(r_j+\epsilon)/2}
+\end{equation}
+extensions. Stabilizer reduction is onto with elementary abelian
+kernel of dimension \((N-r_j)(N-r_j-\epsilon)/2\).
+\end{theorem}
+\begin{proof}
+Use Witt extension at digit one \cite{taylor}. For \(i\in I_j\)
+put \(v_i'=v_i+p^{j-1}x_i\). Since \(2(j-1)\ge j\),
+\begin{align*}
+ p^{1-j}\bigl(b(v_i',v_k')-b(v_i,v_k)\bigr)&=Q_{ik}+\epsilon Q_{ki}\pmod p,\\
+ Q_{ik}=b(x_i,\bar v_k), \qquad (x_i)&\twoheadrightarrow Q
+      \quad\text{by independence and perfection.}
+\end{align*}
+For increment \(E\), use \(Q_{ik}=E_{ik}\) above the diagonal
+and zero below. Use \(Q_{ii}=E_{ii}/2\) for \(\epsilon=1\),
+and \(0\) otherwise. Rank--nullity subtracts \(r_j(r_j+\epsilon)/2\)
+from \(Nr_j\) (\cref{fig:grid}).
+
+For an invertible lift \(\widetilde G\) of an isometry modulo
+\(p^{j-1}\), let
+\(E=p^{1-j}(\widetilde G^tJ\widetilde G-J)\bmod p\),
+with \(J\) the Gram matrix. The corrected lift satisfies
+\[
+ (\widetilde G(I+p^{j-1}X))^tJ\widetilde G(I+p^{j-1}X)
+ \equiv J+p^{j-1}(E+X^tJ+JX)\pmod{p^j}.
+\]
+The full-basis increment map supplies \(X\) with
+\(X^tJ+JX\equiv-E\bmod p\). Now lift a partial matching.
+Its remaining row differences are \(p^{j-1}x_i\) on \(I_j\);
+equal packets give \(Q+\epsilon Q^t=0\).
+For the active span \(S\) and a complement \(C\), set
+\[
+ A(\bar v_i,-)=b(x_i,-),\qquad
+ A(u,v)=-\epsilon A(v,u),\qquad A|_{C\times C}=0.
+\]
+These rules agree on \(S^2\). Perfection gives \(A=b(X-,-)\);
+\(I+p^{j-1}X\) matches the rows and preserves \(b\).
+This also lifts stabilizers. The kernel has \(X|_S=0\), hence
+its forms descend to \((V_1/S)^2\) with symmetry \(-\epsilon\).
+They add under multiplication modulo \(p^j\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.46cm,y=.46cm,>=Stealth]
+\node at (0,1) {\((e,f)\bmod3\)};
+\draw[->] (2.55,1)--(4.15,1) node[midway,above] {\scriptsize digit \(2\)};
+\foreach \x in {5,6,7}{\foreach \y in {0,1,2}{\fill (\x,\y) circle (1.7pt);}}
+\node[anchor=west] at (7.5,1) {\(\{f+3x:x\in\F_3^2\}\)};
+\end{tikzpicture}
+\caption{Only \(f\) lifts at depths \((1,2)\), giving \(3^2\) choices.}
+\label{fig:grid}
+\end{figure}
+
+\section{Exterior orbits}
+Let \(H=\bigoplus_{i=1}^r C_{p^{a_i}}\), \(a_1\le\cdots\le a_r\le e\),
+with cyclic \(C_m\) of order \(m\).
+Surjectivity \((\Z/p^e)^{2g}\twoheadrightarrow H\) is equivalent to
+row independence modulo \(p\). In the invariant-factor basis \((h_i)\),
+\[
+ \omega=\sum_l x_l\wedge y_l,\qquad
+ [h_i\wedge h_k]\omega
+ =\sum_l(x_{l,i}y_{l,k}-x_{l,k}y_{l,i})
+ =B_{ik}\bmod p^{\min(a_i,a_k)} .
+\]
+The symplectic basis has images \((x_l,y_l)\).
+Brackets extract coefficients. The exterior invariant for
+abelian surface covers goes back to Edmonds
+\cite{edmonds,jassim1}. Jassim \cite[Proposition~1.6]{jassim2}
+and Michael \cite[Theorem~2.14]{michael} give the injectivity
+of the mixed-order invariant. Garton \cite[Lemma~3.2.3]{garton}
+uses it to count orbit classes. The formula below counts the
+elements in an individual orbit.
+
+\begin{theorem}\label{thm:count}
+Write \(2s=\rank(\omega\bmod p)\) and \(t=r-2s\).
+Feasibility is equivalent to \(r-s\le g\). The orbit size is
+\begin{align}
+ L_p(g;H,s)&=F_p(g;r,s)p^{\sum_{j\ge2}(2gr_j-\binom{r_j}{2})},\label{eq:count}\\
+ F_p(g;r,s)&=\prod_{i=0}^{s-1}(p^{2(g-i)}-1)p^{2(g-i)-1}
+ \prod_{j=0}^{t-1}(p^{2(g-s)-j}-p^j).\notag
+\end{align}
+\end{theorem}
+\begin{proof}
+Split the residue Gram form into \(s\) hyperbolic pairs and
+\(t\) radical vectors. In the remaining complement,
+\begin{align*}
+ \#\{x_i\ne0\}&=p^{2(g-i)}-1,& \#\{y_i:b(x_i,y_i)=1\}&=p^{2(g-i)-1},\\
+ \#(S_j^\perp\setminus S_j)&=p^{2(g-s)-j}-p^j,& \dim S_j&=j .
+\end{align*}
+Here \(S_j\) is the preceding radical span. Isotropy gives
+\(t\le g-s\); the counts suffice. Multiply by \eqref{eq:digit}
+(\cref{fig:digits}).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ \underbrace{B\bmod p}_{F_p(g;r,s)}\arrow[r,"p^{\,2gr_2-\binom{r_2}{2}}"]&
+ B\bmod p^2\arrow[r]&\cdots\arrow[r,"p^{\,2gr_e-\binom{r_e}{2}}"]&
+ B\bmod p^e
+\end{tikzcd}
+\caption{The residue orbit and the higher-digit lift counts.}
+\label{fig:digits}
+\end{figure}
+
+\begin{corollary}\label{cor:globalorbits}
+For a finite abelian target \(W\) of exponent \(d\), the
+\(\operatorname{Sp}_{2g}(\Z/d)\)-orbits of maps
+\((\Z/d)^{2g}\to W\) are classified by the actual image
+\(H\le W\) and \(\omega\in\bigwedge^2H\). Apply
+\cref{thm:count} at each prime for feasibility; the sizes multiply.
+\end{corollary}
+\begin{proof}
+Fix \(H\). Chinese remainders split maps and isometries.
+Coprime orders give \(H_p\otimes H_q=0\) for \(p\ne q\).
+Thus \(\bigwedge^2 H=\bigoplus_p\bigwedge^2 H_p\) and
+\(\omega_p\) is the primary class. Apply \cref{thm:lift,thm:count}.
+\end{proof}
+
+\begin{proposition}\label{prop:orders}
+For \(r\ge2\), the possible values of \(c=v_p(\operatorname{ord}\omega)\) are
+\[
+ \begin{cases}
+  0\le c\le a_{r-1}-1,&s=0,\\
+  a_s\le c\le a_{r-1},&s>0 .
+ \end{cases}
+\]
+For \(r\le1\), \(c=s=0\). At feasible ranks \(L_p\) increases
+strictly with \(s\).
+\end{proposition}
+\begin{proof}
+For \(i<k\), coefficient orders divide \(p^{a_i}\).
+At \(s=0\), coefficients are multiples of \(p\); the last pair
+realizes every allowed order.
+For \(s>0\), in the split \(k=\#\{i:a_i\le c\}\) block,
+\[
+ \omega\bmod p=\begin{pmatrix}A&B\\-B^t&0\end{pmatrix},
+ \qquad 2s\le k+\rank B\le2k .
+\]
+Thus \(a_s\le c\).
+If some \(a_i=c\), pair this index with one of exponent \(>c\)
+when available. At least \(s-1\) qualifying indices remain
+among the remaining \(r-2\ge2s-2\) indices. If no exponent
+is \(>c\), all remaining indices qualify. In either case
+choose \(s-1\) additional disjoint pairs, each with at least
+one qualifying index. Put unit coefficients on the \(s\) pairs
+and zero elsewhere. Their residue rank is \(2s\), and the
+reserved pair has order \(p^c\).
+If no \(a_i=c\), first choose \(s\) disjoint unit pairs
+meeting \(\{a_i<c\}\). The last pair has both exponents \(>c\)
+and is unused. Put \(p^{a_{r-1}-c}\) on that pair. Its residue
+vanishes and its order is \(p^c\).
+
+For \(G=g-s\), cancel factors after \((G,t)\mapsto(G-1,t-2)\),
+using \(p^{2G-j}-p^j=p^j(p^{2(G-j)}-1)\):
+\[
+ \frac{L_p(g;H,s+1)}{L_p(g;H,s)}
+  =\frac{p^{2(G-t+1)}}{p^{2(G-t+1)}-1}>1.
+\]
+\end{proof}
+
+\section{Exact torsion}
+Let \(A/k\) be principally polarized over a number field and
+let \(D\ge1\). At two good places with distinct residue
+characteristics and residue fields \(\F_{q_i}\), set
+\[
+ M=\operatorname{lcm}_{i=1,2,\ 1\le j\le D}
+             |\widetilde A_i(\F_{q_i^j})|.
+\]
+Over any extension of degree at most \(D\), each primary torsion
+group injects at a place of different characteristic
+\cite{milne,silverman}; the residue degree is at most \(D\).
+Thus \(M\) kills all such torsion.
+Assume the image on \(A[M]\) contains \(\operatorname{Sp}_{2g}(\Z/M)\).
+
+Let \(k(T)\) be the field of all points of \(T\le A[M]\).
+At \(p^e\parallel M\) write generators of orders \(p^{a_i}\)
+as \(p^{e-a_i}z_i\), with \(z_i\bmod p^{a_i}\).
+The order-\(p\) subgroup maps to the span of \(p^{e-1}z_i\).
+Every nonzero kernel meets that subgroup, so injectivity is
+equivalent to independence of \(\bar z_i\).
+A similitude of multiplier \(\nu\) sends \(\omega\mapsto\nu\omega\).
+Each packet fiber is one symplectic orbit. Galois equivariance
+of the Weil pairing makes the multiplier cyclotomic, with stabilizer
+of \(\omega\) given by
+\(\nu\equiv1\bmod\operatorname{ord}\omega\). Thus
+\begin{equation}\label{eq:degree}
+ d(T)=[k(T):k]=[k(\zeta_{\operatorname{ord}\omega}):k]\prod_p L_p .
+\end{equation}
+
+If \(x\notin T\), use \(T^{\perp\perp}=T\) to find
+\(v=p^jw\in T^\perp\) with \(b(x,v)\ne0\) in a primary factor,
+with \(w\) primitive. Then
+\[
+ \tau(z)=z+p^jb(z,w)w,\qquad
+ \tau|_T=I,\qquad
+ \tau(x)-x\ne0 .
+\]
+Alternation cancels the Gram cross terms. Negate \(p^j\) for the
+inverse; extend by identity elsewhere. Hence
+\(A(k(T))[M]=T\).
+
+Necessity in degree \(D\) is \(d(T)\mid D\).
+Put \(F=k(T)\), \(J=F(A[M])\), \(m=D/[F:k]\).
+For \(m>1\), choose a uniformizer \(\pi\in F\) at a place unramified
+in \(J\) and set \(F'=F(\pi^{1/m})\).
+Eisenstein over \(F\) and \(J\) gives
+\[
+ [F':F]=[JF':J]=m
+ \ \Longrightarrow\ F'\text{ linearly disjoint from }J
+ \ \Longrightarrow\ A(F')[M]=T .
+\]
+For \(m=1\) take \(F'=F\). Since \([F':k]=D\), the bound \(M\)
+kills the whole torsion in either case.
+
+\begin{corollary}\label{cor:mindegree}
+For an abstract group \(U\) of exponent dividing \(M\), assume
+\(r_p\le2g\) for all primary ranks \(r_p\). Write the primary
+exponents as \(a_{p,1}\le\cdots\le a_{p,r_p}\). Set
+\[
+ s_p^0=\max(0,r_p-g),\qquad
+ c_p^0=\begin{cases}a_{p,s_p^0}&s_p^0>0,\\0&s_p^0=0.\end{cases}
+\]
+The minimum marked degree is
+\([k(\zeta_{\prod_p p^{c_p^0}}):k]\prod_p L_p(g;U_p,s_p^0)\).
+For exact degree \(D\), test \(d(T)\mid D\) over all feasible
+pairs \((s_p,c_p)\).
+\end{corollary}
+\begin{proof}
+\Cref{thm:count,prop:orders} give simultaneous minima \(s_p^0,c_p^0\).
+The orbit factors increase with \(s_p\); the minimizing
+cyclotomic field lies in every alternative. The primary choices
+lift independently by Chinese remainders. Apply \eqref{eq:degree}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=small]
+&\omega=0\arrow[r,mapsto]& (3^4-1)(3^3-3)=1920\\
+ C_3^2\arrow[ur]\arrow[dr]&&\\
+&\omega\ne0\arrow[r,mapsto]& 2(3^4-1)3^3=4320
+\end{tikzcd}
+\caption{At full level \(3\) over \(\Q\) in dimension two,
+the two marked degrees are incomparable under divisibility.}
+\label{fig:torsion}
+\end{figure}
+The \(\omega\ne0\) branch of \cref{fig:torsion} contributes
+\([\Q(\zeta_3):\Q]=2\).
+
+\section{Incidence tensors}
+Now let \(V\) be finite abelian with perfect symmetric pairing
+\(b:V^2\to\Q/\Z\). Write \(V^-\) for its negative pairing.
+For \(R=R^\perp\subset V^-\oplus V\) set
+\(H=\{y-x:(x,y)\in R\}\). Since
+\(\langle(x,x),(y,z)\rangle=b(x,z-y)\), the diagonal fiber is
+\(H^\perp\). The fibers over \(a\in H\) are cosets of \(H^\perp\).
+Their pairing with \(k\in H\) defines a bilinear \(\gamma(a,k)\);
+isotropy gives \(\gamma(a,k)+\gamma(k,a)=-b(a,k)\).
+
+Let \(M_R(y,x)=1_{(x,y)\in R}\) and let \(C_h\) have columns
+\(\operatorname{vec}(M_R^{\otimes h})\), \(h\ge0\).
+The depth is faithful over a ring if the column map is injective.
+Gross--Nezami--Walter give the stochastic-Lagrangian basis
+of the Clifford commutant at prime local dimension in the
+range \(n\ge t-1\) \cite[Theorem~4.3]{gross}; see \cite{nebe}.
+Here the labels are self-dual subgroups of \(V^-\oplus V\),
+and the Weyl index action is defined directly on the finite
+abelian group. The dependence basis below applies at every
+depth, including \(h<r(V)\), and the unit minor is integral.
+
+\begin{theorem}\label{thm:inc}
+For \(h\ge r(V)\), the minimum generator number, \(C_h\) has
+a minor of determinant one.
+For odd \(|V|\), over an algebraically closed field of characteristic
+zero or prime to \(|V|\), the columns span the symplectic invariant
+operator space in Weyl coordinates. A dependency basis is indexed
+by infeasible \((H,\omega)\) at \(g=h\) in \cref{cor:globalorbits}.
+The least faithful depth over every nonzero commutative ring is then
+\(r(V)\), and every prime dividing a nonzero Smith factor of \(C_h\)
+divides \(|V|\).
+\end{theorem}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.87cm,y=.5cm]
+\foreach \x/\lab in {0/0,1/\ell_0,2/\ell_1,3/\ell_2,4/\ell_\infty,5/0,6/{+},7/{-}}{
+ \node at (\x,2.15) {\(\lab\)};
+ \fill (\x,0) circle (1.7pt);
+ \ifnum\x=5\draw (\x,1) circle (2.5pt);\else\fill (\x,1) circle (1.7pt);\fi
+}
+\draw (4.55,2.52)--(7.45,2.52) node[midway,above] {\(H=V\)};
+\node[anchor=east] at (-.38,1) {\(h=1\)};
+\node[anchor=east] at (-.38,0) {\(h=2\)};
+\end{tikzpicture}
+\caption{For \(V=C_3^2\), the full-group classes are
+\(0,\pm(e\wedge f)\). The open dot is infeasible.}
+\label{fig:inc-example}
+\end{figure}
+\Cref{fig:inc-example} gives rank seven at depth one away from
+characteristic \(3\). The unit minor gives rank eight at depth two.
+
+\begin{proof}
+Choose \(h\) pairs \(P_R\) whose displacements generate \(H\), with
+zero padding, using \(r(H)=\max_p\dim H[p]\le r(V)\).
+Then
+\[
+ C_h(P_R,R')=1 \Longrightarrow H\le H',
+ \qquad
+ |H|=|H'| \Longrightarrow \gamma'=\gamma,\ R'=R
+\]
+in the nonzero-entry case, since the generators determine \(\gamma\).
+Thus the rows are distinct and order by \(|H|\) gives a unit
+upper triangle.
+
+For odd order use \(t=(x+y)/2,\ a=y-x,\ \beta=\gamma+b/2\);
+the relation is
+\[
+ a\in H,\qquad b(t,k)=\beta(a,k)\ (k\in H),\qquad
+ \beta\in\Hom(\bigwedge^2H,\Q/\Z).
+\]
+Conversely \(V^*\twoheadrightarrow H^*\), where \(^*=\Hom(-,\Q/\Z)\),
+by adjoining generators and taking roots in \(\Q/\Z\).
+Perfection gives \(V\simeq V^*\); each of the \(|H|\) fibers has
+size \(|H^\perp|=|V|/|H|\). Their midpoint pairing is
+\(b(t,a')+b(t',a)=\beta(a,a')+\beta(a',a)=0\).
+Thus the relation is self-dual by order and isotropy.
+
+Write \(d=\exp V\), let \(\mathrm e\) identify the order-\(d\)
+subgroup of \(\Q/\Z\) with the \(d\)-th roots of unity, and
+use the sum pairing \(b_h\) on \(V^h\). The Weyl basis is
+\[
+ W(u,v)f(t)=\mathrm e(b_h(v,t-u/2))f(t-u),\qquad u,v\in V^h.
+\]
+For fixed displacement \(u\), the phases form the Fourier
+basis of the midpoint functions. On multiplication
+\[
+ W(u,v)W(u',v')
+ =\mathrm e\big((b_h(v,u')-b_h(v',u))/2\big)W(u+u',v+v').
+\]
+The index action of \(\operatorname{Sp}_{2h}(\Z/d)\) preserves
+the alternating cocycle, so invariants have coefficients
+constant on its orbits. In this basis the coefficient of
+\(M_{H,\beta}^{\otimes h}\) at \(W(u,v)\) is
+\begin{equation}\label{eq:coef}
+ |H|^{-h}\,1_{\langle u_i,v_i\rangle\le H}
+ \mathrm e\Big(-\beta\Big(\sum_i u_i\wedge v_i\Big)\Big).
+\end{equation}
+At \(u_i\in H\), sum the inverse phase of \(v_i\) over the
+midpoint coset of \(H^\perp\), divided by \(|V|\).
+Orthogonality gives zero for \(v_i\notin H\), and
+\(|H|^{-1}\mathrm e(-\beta(u_i,v_i))\) otherwise. Multiply over \(i\).
+
+For the formal column basis \([H,\beta]\) use the two changes
+of basis
+\begin{align*}
+ E_{H,w}
+ &=\frac{|H|^h}{|\bigwedge^2 H|}
+       \sum_\beta\mathrm e(\beta(w))[H,\beta],\\
+ B_{H,w}
+ &=\sum_{J\le H}\mu(J,H)
+       \sum_{\substack{z\in\bigwedge^2J\\ z\mapsto w}} E_{J,z},
+\end{align*}
+where \(\mu\) is subgroup M\"obius inversion and \(z\mapsto w\)
+is induced by \(J\hookrightarrow H\).
+Fourier orthogonality makes the first change invertible.
+The second is triangular with unit diagonal by subgroup order.
+For a tuple with span \(L\) and exterior class \(\omega\),
+\eqref{eq:coef} gives
+\begin{align*}
+ [W(u,v)]E_{J,z}&=1_{L\le J,\ \omega\mapsto z},\\
+ [W(u,v)]B_{H,w}
+ &=1_{L\le H,\ \omega\mapsto w}\sum_{L\le J\le H}\mu(J,H)
+ =1_{L=H,\ \omega=w}.
+\end{align*}
+The last equality is the defining M\"obius identity.
+Thus feasible pairs give orbit indicators; infeasible ones
+give a basis of the kernel (\cref{fig:fourier-rank}).
+
+At \(h<r(V)\), \((V,0)\) is infeasible.
+The rational kernel contains a primitive integral vector, which
+survives over every nonzero ring since its coefficients generate
+the unit ideal. At primes not dividing \(|V|\), the orbit count
+gives the rational rank. Reduction of Smith form excludes such
+primes from the nonzero factors.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=large]
+ \{[H,\beta]\}\arrow[r,"\text{Fourier}"]&
+ \{E_{H,w}\}\arrow[r,"\text{M\"obius}"]&
+ \{B_{H,w}\}\arrow[r,"C_h"]&
+ \{\text{orbit indicators},0\}
+\end{tikzcd}
+\caption{The triangular change isolates the exact image
+subgroup after Fourier inversion fixes its exterior class.}
+\label{fig:fourier-rank}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{edmonds} A.~L.~Edmonds, \emph{Surface symmetry I}, Michigan Math. J. \textbf{29} (1982), 171--183. \href{https://doi.org/10.1307/mmj/1029002670}{DOI}.
+\bibitem{jassim1} S.~A.~Jassim, \emph{Finite abelian surface coverings}, Glasgow Math. J. \textbf{25} (1984), 207--218. \href{https://doi.org/10.1017/S0017089500005632}{DOI}.
+\bibitem{jassim2} S.~A.~Jassim, \emph{Finite abelian actions on surfaces}, Glasgow Math. J. \textbf{35} (1993), 225--234. \href{https://doi.org/10.1017/S0017089500009782}{DOI}.
+\bibitem{michael} A.~A.~G.~Michael, \emph{Finite Abelian actions on surfaces}, Topology Appl. \textbf{153} (2006), 2591--2612. \href{https://doi.org/10.1016/j.topol.2005.05.010}{DOI}.
+\bibitem{garton} D.~Garton, \emph{Random matrices, the Cohen--Lenstra heuristics, and roots of unity}, Algebra Number Theory \textbf{9} (2015), 149--171. \href{https://doi.org/10.2140/ant.2015.9.149}{DOI}.
+\bibitem{taylor} D.~E.~Taylor, \emph{The Geometry of the Classical Groups}, Heldermann Verlag, 1992.
+\bibitem{milne} J.~S.~Milne, \emph{Abelian varieties}, in Arithmetic Geometry, Springer, 1986, 103--150.
+\bibitem{nebe} G.~Nebe, E.~M.~Rains and N.~J.~A.~Sloane, \emph{Self-Dual Codes and Invariant Theory}, Springer, 2006. \href{https://doi.org/10.1007/3-540-30731-1}{DOI}.
+\bibitem{gross} D.~Gross, S.~Nezami and M.~Walter, \emph{Schur--Weyl duality for the Clifford group with applications: Property testing, a robust Hudson theorem, and de Finetti representations}, Comm. Math. Phys. \textbf{385} (2021), 1325--1393. \href{https://doi.org/10.1007/s00220-021-04118-7}{DOI}.
+\bibitem{silverman} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Springer, 2009.
+\end{thebibliography}
+\end{document}

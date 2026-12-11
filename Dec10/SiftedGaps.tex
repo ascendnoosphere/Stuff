@@ -1,0 +1,664 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Equidistribution in Progressions and Gaps in a Sifted Set}
+\newcommand{\PaperShortTitle}{Equidistribution and Gaps in a Sifted Set}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We construct a sifted set whose logarithmic weight satisfies the
+Elliott--Halberstam estimate for every fixed level \(0<\theta<1\).
+The gaps tend to infinity and the maximal gap up to \(X\) is
+\(X^{1+o(1)}\). The normalized gap laws converge weakly to
+\(\delta_0\), with means tending to one and every higher moment
+diverging. Independent marks on groups of rough integers and a
+local minimum rule give clustering and separation in the same set.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Elliott--Halberstam conjecture \cite{EH} predicts progression
+equidistribution for primes. Gallagher's Poisson law uses uniform
+prime-tuple asymptotics \cite{Gallagher}. Goldston--Pintz--Y{\i}ld{\i}r{\i}m
+use progression estimates with prime-detecting weights \cite{GPY}.
+Banks--Ford--Tao prove polylogarithmic bounds on the maximal gap
+and Hardy--Littlewood tuple asymptotics in a random residue-class sieve
+\cite[Theorems~1.1 and~1.3]{BFT}. We prescribe progression counts and use
+group marks on rough integers. The marks put most gaps below the
+logarithmic scale, and deleting one interval in each block produces
+maximal gaps of size \(X^{1+o(1)}\).
+
+For \(B=\{b_1<b_2<\cdots\}\) put \(W(n)=\mathbf 1_B(n)\log n\),
+\(d_i=b_{i+1}-b_i\), and \(\pi_B(X)=\#\{b_i\le X\}\). With
+\(\delta_y\) the unit mass at \(y\), define
+\[
+ \mu_X=\frac{1}{\pi_B(X)}\sum_{b_i\le X}\delta_{d_i/\log b_i},
+ \qquad
+ D_B(X)=\max_{b_i\le X}d_i .
+\]
+Write \(\varphi\) for Euler's totient.
+
+\begin{theorem}\label{thm:main}
+There exists a set \(B\subseteq\{2,3,\ldots\}\) with the following
+properties.
+\begin{enumerate}
+\item For every sufficiently large dyadic integer \(N=2^j\),
+each \(n\in B\cap[N,2N)\) avoids every prime divisor
+\[
+ p\le z_N=\exp\!\left(
+ \frac{\log N}{(\log\log N)(\log\log\log N)}\right).
+\]
+\item For each \(A>0\) and \(0<\theta<1\),
+\begin{equation}\label{eq:level}
+ \sum_{q\le X^\theta}\max_{(a,q)=1}
+ \left|
+   \sum_{\substack{n\le X\\ n\equiv a\bmod q}}W(n)
+          -\frac{X}{\varphi(q)}
+ \right|\ll_{A,\theta}\frac{X}{(\log X)^A}.
+\end{equation}
+\item As \(X\to\infty\), \(\pi_B(X)\sim X/\log X\),
+\(\mu_X\Rightarrow\delta_0\), \(\int u\,d\mu_X(u)\to1\),
+and \(\int u^r\,d\mu_X(u)\to+\infty\) for each \(r>1\).
+\item We have \(d_i\to\infty\) and \(D_B(X)=X^{1+o(1)}\).
+Every sufficiently large dyadic block \([N,2N)\) contains
+both endpoints of a gap of length at least
+\(\lfloor N\exp(-\sqrt{\log N})\rfloor\).
+\end{enumerate}
+\end{theorem}
+
+\Cref{fig:construction} shows the deletions and the group selection.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.67cm,
+    every node/.style={font=\small},
+    candidate/.style={circle,draw,inner sep=1.65pt},
+    kept/.style={circle,fill=black,inner sep=1.75pt}]
+ \fill[black!10] (6.85,-.42) rectangle (10.1,2.46);
+ \draw[thin] (0,2)--(16,2) (0,.48)--(16,.48);
+ \draw (0,1.75)--(0,2.2) (16,1.75)--(16,2.2);
+ \node[above] at (0,2.2) {\(N\)};
+ \node[above] at (16,2.2) {\(2N\)};
+ \foreach \x in {1.05,1.7,2.5,3.25,4.35,5.1,5.55,6.3,10.8,11.6,12.38,13.04,13.9,14.55,15.24}
+    {\node[candidate] at (\x,2) {};}
+ \foreach \x in {1.05,2.5,5.1,11.6,13.9,15.24}
+    {\node[kept] at (\x,.48) {};}
+ \draw[decorate,decoration={brace,amplitude=3pt}]
+      (1.03,2.27)--(3.33,2.27) node[midway,above=4pt] {\(C\)};
+ \draw[densely dotted] (1.05,1.84)--(1.05,.65) (2.5,1.84)--(2.5,.65);
+ \draw[decorate,decoration={brace,mirror,amplitude=4pt}]
+      (5.1,.21)--(11.6,.21) node[midway,below=5pt,fill=white] {one gap};
+ \node[fill=white,inner sep=2pt] at (8.47,1.25) {deleted interval};
+ \node[anchor=west] at (16.4,2) {candidates};
+ \node[anchor=west] at (16.4,.48) {retained};
+\end{tikzpicture}
+\caption{One dyadic block. Open circles mark eligible rough sites.
+Filled circles mark a schematic realization of the selection.}
+\label{fig:construction}
+\end{figure}
+
+\section{Expected progression counts}\label{sec:marginal}
+
+Fix a large dyadic \(N\) and put
+\(\ell=\log N\), \(s=\log\ell\), and \(z=z_N\). Define
+\[
+ \rho=\prod_{p\le z}(1-1/p),\qquad
+ R_N=\{n\in[N,2N)\cap\Z:p\nmid n\ (p\le z)\}.
+\]
+Mertens' estimates \cite[Chapter~2]{MV} give
+\begin{equation}\label{eq:mertens}
+ \rho\asymp\frac{s\log s}{\ell},\qquad
+ \sum_{p\le z}\frac1p\ll s .
+\end{equation}
+For an integer interval \(I\subseteq[N,2N)\), let \(M=\#I\) and
+\[
+ R(I;q,a)=\#\{n\in I\cap R_N:n\equiv a\bmod q\},
+ \qquad
+ \rho(q)=\prod_{\substack{p\le z\\p\nmid q}}(1-1/p).
+\]
+
+\begin{lemma}\label{lem:sieve}
+For each fixed \(\eta>0\) there is a \(c_\eta>0\) such that,
+uniformly in \(I,q,a\) with \((a,q)=1\),
+\begin{equation}\label{eq:sieve}
+ R(I;q,a)=\frac Mq\rho(q)
+   +O_\eta\!\left(N^\eta+\frac Mq e^{-c_\eta s\log s}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(r=2\lfloor\eta s\log s/2\rfloor\),
+\(P_q=\prod_{p\le z,\ p\nmid q}p\), and \(\omega(d)=\#\{p:p\mid d\}\).
+For \(d\mid P_q\) set \(A_d=\#\{n\in I:n\equiv a\bmod q,\ d\mid n\}\).
+The Chinese remainder theorem and \(z^r\le N^\eta\) give
+\begin{align*}
+ A_d&=\frac{M}{qd}+O(1),\\
+ T_j:=\sum_{\substack{d\mid P_q\\\omega(d)\le j}}
+           (-1)^{\omega(d)}A_d
+    &=\frac Mq H_j+O(N^\eta),\qquad
+ H_j:=\sum_{\substack{d\mid P_q\\\omega(d)\le j}}
+               \frac{(-1)^{\omega(d)}}{d},\quad j\in\{r-1,r\}.
+\end{align*}
+Bonferroni gives \(T_{r-1}\le R(I;q,a)\le T_r\).
+Applying it to independent events of probabilities \(1/p\)
+gives \(H_{r-1}\le\rho(q)\le H_r\).
+Since \(r\sim\eta s\log s\) and \(\sum_{p\le z}p^{-1}=O(s)\),
+\begin{align*}
+ H_r-H_{r-1}
+ &\le\frac{(\sum_{p\le z}p^{-1})^r}{r!}
+ \le\left(\frac{e\sum_{p\le z}p^{-1}}r\right)^r
+ \le e^{-c_\eta s\log s},\\
+ \left|R(I;q,a)-\tfrac Mq\rho(q)\right|
+ &\le C N^\eta+\tfrac Mq(H_r-H_{r-1})
+\end{align*}
+for an absolute \(C\).
+\end{proof}
+
+Put \(m=\lfloor s^{1/16}\rfloor\) and \(k=\lfloor s^{1/4}\rfloor\).
+The deleted set \(J_N\) is the union of the first and last \(m\) sites and
+\[
+ [\,\lfloor3N/2\rfloor,\,
+     \lfloor3N/2\rfloor+\lfloor N e^{-\sqrt{\ell}}\rfloor\,).
+\]
+Partition \(R_N\setminus J_N\) in order into groups \(C\) of size \(k\)
+except possibly the last. Take all site scores \(V_n\) and group marks
+\(U_C\) independent and uniform on \([0,1]\).
+In sufficiently large blocks, retain \(n\in C\) exactly if
+\begin{equation}\label{eq:retain}
+ V_n<\min_{0<|j-n|\le m}V_j
+ \qquad\text{and}\qquad
+ U_C\le \frac{2m+1}{\rho\log n}.
+\end{equation}
+Earlier blocks are empty. The margins keep all \(2m+1\) scores
+inside the block, and \((2m+1)/(\rho\ell)=o(1)\).
+The minimum is uniform among the \(2m+1\) sites and independent of the mark.
+\begin{align}
+ \mathbb E W(n)&=\log n\cdot \frac{1}{2m+1}\cdot
+          \frac{2m+1}{\rho\log n}\,
+              \mathbf 1_{R_N\setminus J_N}(n)
+       =\rho^{-1}\mathbf 1_{R_N\setminus J_N}(n).   \label{eq:mean}
+\end{align}
+For retained \(n,n'\) in the same block, \(0<|n-n'|\le m\)
+would give \(V_n<V_{n'}<V_n\). For \(n'>2N-1\) in a later
+block, \(n'-n\ge m+1\). Thus \(B\cap[N,2N)\subset R_N\)
+and \(d_i\to\infty\) for any infinite realization.
+
+Write \(h_N=\#J_N\), \(a_q=a+q\Z\), and
+\(G(q)=\prod_{p\mid q,\ p>z}(1-1/p)\). Then
+\begin{align*}
+ S(I;q,a)&=\sum_{n\in I\cap a_q}W(n),\\
+ \rho\,\mathbb E S(I;q,a)
+      &=R(I;q,a)-\#(I\cap R_N\cap J_N\cap a_q),\\
+ \#(I\cap J_N\cap a_q)&\le h_N/q+3,\qquad
+ \frac{\rho(q)}{\rho q}=\frac{G(q)}{\varphi(q)},\\
+ 1-G(q)&\le\sum_{p\mid q,\ p>z}p^{-1}\le
+      \frac{\log q}{z\log z}.
+\end{align*}
+Here \(J_N\) has three intervals and \(q\) has at most
+\(\log q/\log z\) prime divisors above \(z\). By \cref{eq:sieve},
+\begin{equation}\label{eq:meanerror}
+ \left|\mathbb E S(I;q,a)-\frac M{\varphi(q)}\right|
+ \ll_\eta
+ \rho^{-1}\!\left(N^\eta+\frac Mq e^{-c_\eta s\log s}
+                        +\frac{h_N}{q}+3\right)
+ +\frac{M}{\varphi(q)}\frac{\log q}{z\log z}.
+\end{equation}
+
+\section{A single realization for all progression tests}
+
+Index the groups in order and color the indices modulo \(2m+1\).
+For same-color groups \(C<C'\) at least \(2m\) intervening sites give
+\[
+ \min C'-\max C\ge2m+1
+    \ \Longrightarrow\ [\min C-m,\max C+m]\cap
+         [\min C'-m,\max C'+m]=\varnothing .
+\]
+The scores and marks are thus independent within a color
+(\cref{fig:independence}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.7cm,y=.9cm,every node/.style={font=\small}]
+ \draw[thin] (-.55,0)--(10.7,0);
+ \fill[black!16] (0,-.15) rectangle (3,0.15);
+ \fill[black!16] (7.1,-.15) rectangle (10.1,.15);
+ \draw[very thick] (0.8,0)--(2.2,0) (7.9,0)--(9.3,0);
+ \foreach \x in {0,.8,2.2,3,7.1,7.9,9.3,10.1}
+  {\draw[thin] (\x,-.2)--(\x,.2);}
+ \node[above] at (1.5,.26) {\(C\)};
+ \node[above] at (8.6,.26) {\(C'\)};
+ \draw[<->] (2.2,.9)--(7.9,.9) node[midway,above] {\(\ge 2m+1\)};
+ \draw[<->] (2.2,-.35)--(3,-.35) node[midway,below] {\(m\)};
+ \draw[<->] (7.1,-.35)--(7.9,-.35) node[midway,below] {\(m\)};
+\end{tikzpicture}
+\caption{Black segments are spans of same-color groups.
+Gray enlargements contain the independent score sets.}
+\label{fig:independence}
+\end{figure}
+
+Fix a prefix \(I\), \(q\le N\), \((a,q)=1\), and a color.
+Its sum \(Y\) has at most \(\#(I\cap a_q)\le N/q+1\) nonzero
+group contributions, each in \([0,k\log(2N)]\).
+Set \(V=(N/q+1)(k\log(2N))^2\). Hoeffding \cite[Theorem~2]{Hoeffding}
+and a union bound give
+\begin{align*}
+ \mathbb P(|Y-\mathbb EY|>4\sqrt{V\log N})&\le 2N^{-32},\\
+ \mathbb P(\text{some test fails in }[N,2N))
+   &\le 2N^{-32}(2m+1)(N+1)\sum_{q\le N}q .
+\end{align*}
+The dyadic sum is finite. Borel--Cantelli and summation over
+the \(2m+1\) colors yield, almost surely for all large \(N\),
+\begin{equation}\label{eq:fluctuation}
+ \max_{(a,q)=1}\left|S(I;q,a)-\mathbb E S(I;q,a)\right|
+   \le 4(2m+1)\sqrt{V\log N}
+   \ll (\log N)^2\sqrt{N/q+1}
+\end{equation}
+for every prefix and \(q\le N\), since \(mk\ll s^{5/16}\).
+
+On the probability-one event in \cref{eq:fluctuation}, take
+\(\theta<\alpha<1\), \(0<\eta<1-\theta\), and \(Q=\lfloor X^\theta\rfloor\).
+Let \(\mathcal D_X=\{N=2^j:X^\alpha\le N\le X\}\) and
+\(I_N=[N,2N)\cap[1,X]\cap\Z\), with \(M_N=\#I_N\).
+Since \(q\le Q\le N\) on these blocks, \cref{eq:fluctuation} gives
+\begin{align}
+ &\sum_{N\in\mathcal D_X}\sum_{q\le Q}\max_{(a,q)=1}
+       |S(I_N;q,a)-\mathbb E S(I_N;q,a)| \notag\\
+ &\qquad\ll (\log X)^3\sum_{q\le Q}(\sqrt{X/q}+1)
+      \ll (\log X)^3(\sqrt{XQ}+Q).                 \label{eq:aggregate1}
+\end{align}
+For the expectations, with \(\mu\) the M\"obius function, use
+\begin{align*}
+ \frac q{\varphi(q)}
+ &=\prod_{p\mid q}(1+(p-1)^{-1})
+   =\sum_{d\mid q}\frac{\mu(d)^2}{\varphi(d)},\\
+ \sum_{q\le Q}\frac1{\varphi(q)}
+ &=\sum_{d\le Q}\frac{\mu(d)^2}{d\varphi(d)}
+          \sum_{v\le Q/d}\frac1v
+ \le (1+\log Q)\prod_p\left(1+\frac1{p(p-1)}\right).
+\end{align*}
+Write \(S_X=\log\log X\). On \(\mathcal D_X\),
+\(s=S_X+O_\alpha(1)\), \(\rho^{-1}\ll\log X\),
+\(\log z\gg_\alpha\log X/(S_X\log S_X)\), and
+\(h_N\le Ne^{-\sqrt{\log N}}+2m\). Thus for \(c=c(\alpha,\eta)>0\),
+\[
+ e^{-c_\eta s\log s}
+   +e^{-\sqrt{\log N}}
+   +\frac{\log X}{z\log z}
+   +\frac mN
+       \ll_{\alpha,\eta} e^{-c S_X\log S_X}.
+\]
+Summing \cref{eq:meanerror}, using \(M_N\le X\), gives
+\begin{align}
+ &\sum_{N\in\mathcal D_X}\sum_{q\le Q}\max_{(a,q)=1}
+       \left|\mathbb E S(I_N;q,a)-\frac{M_N}{\varphi(q)}\right|
+       \notag\\
+ &\qquad\ll_{\alpha,\eta}(\log X)^2 Q X^\eta+
+          X(\log X)^4 e^{-cS_X\log S_X}.                \label{eq:aggregate2}
+\end{align}
+The initial interval \(I_0\) has \(M_0\le2X^\alpha\) sites.
+Its discrepancy summed over \(q\le Q\) is at most
+\[
+ \sum_{q\le Q}\left(\log X\,(M_0/q+1)+M_0/\varphi(q)\right)
+   \ll (X^\alpha+Q)(\log X)^2.
+\]
+The lengths sum to \(\lfloor X\rfloor\); replacing it by \(X\)
+costs \(O(1+\log Q)\). By the triangle inequality
+\cref{eq:aggregate1,eq:aggregate2} imply \cref{eq:level}, since
+\[
+ \max\{(1+\theta)/2,\theta+\eta,\alpha\}<1,\qquad
+ (\log X)^4 e^{-cS_X\log S_X}=O_A((\log X)^{-A}).
+\]
+In particular \(A_B(X):=\sum_{n\le X}W(n)\sim X\) (take \(q=1\)).
+Partial summation gives
+\begin{equation}\label{eq:count}
+ \pi_B(X)
+ =\frac{A_B(X)}{\log X}
+    +\int_2^X\frac{A_B(t)}{t(\log t)^2}\,dt
+ \sim\frac{X}{\log X}.
+\end{equation}
+The integral is \(O(\sqrt X+X/(\log X)^2)\) by splitting at \(\sqrt X\).
+
+\section{The gap laws}
+
+Set \(w_C=\max C-\min C\) and \(u=(2m+1)/(\rho\ell)\).
+For each \(t>0\), the number of gaps \(>t\ell\) starting
+in \([N,2N)\) is bounded by
+\begin{equation}\label{eq:gapcount}
+ Z_N(t)=\sum_C \mathbf1_{\{U_C\le u\}}
+              \left(1+\min\left(k,\frac{w_C}{t\ell}\right)\right).
+\end{equation}
+\(U_C>u\) leaves \(C\) empty. Otherwise at most one gap exits
+\(C\), and the at most \(k\) internal gaps have total length
+\(\le w_C\). The spans are disjoint, so \(\sum_C w_C\le N\).
+By \cref{eq:sieve} at \(q=1,\eta=1/2\),
+\[
+ \#R_N=\rho N+O(N^{1/2}+Ne^{-c s\log s})=O(\rho N),
+ \qquad \#\{C\}\ll{\rho N}/{k}+1 .
+\]
+With \(t=t_N=s^{-1/16}\), \(u\ll s^{-15/16}\), and \(u\rho\ll m/\ell\),
+\begin{align*}
+ \mathbb E Z_N(t_N)
+ &\ll \frac{mN}{k\ell}+u+\frac{uN}{t_N\ell}
+ \ll\frac{N}{\ell s^{3/16}} .
+\end{align*}
+The independent mark summands have squared ranges totaling
+\(\le N(1+k)^2\ll Ns^{1/2}\). For large \(N\), Hoeffding yields
+\[
+ \mathbb P\left(Z_N(t_N)>\frac{2N}{\ell s^{1/8}}\right)
+ \le \exp\!\left(-\frac{2(N/(\ell s^{1/8}))^2}{N(1+k)^2}\right)
+ \le \exp\!\left(-\frac{cN}{\ell^2s^{3/4}}\right)
+\]
+using \(\mathbb E Z_N(t_N)\le N/(\ell s^{1/8})\).
+This is summable over dyadic \(N\). Intersect the probability-one
+events for this estimate, \cref{eq:fluctuation}, and the absence
+of tied site scores. Fix one realization in that intersection.
+For \(T>0\), \(t_N\ell<T\log b_i\) on all large blocks.
+Summing geometrically over dyadic \(N\) gives
+\begin{align*}
+ \mu_X((T,\infty))
+ &\le\frac{2\sqrt X+
+       \sum_{\sqrt X\le N\le X}2N/(\ell s^{1/8})}{\pi_B(X)}
+   \ll(\log\log X)^{-1/8},\\
+ &\hspace{40mm}\mu_X\Rightarrow\delta_0.
+\end{align*}
+
+For fixed \(0<a<b\), \cref{eq:count} gives
+\(\pi_B(bN)-\pi_B(aN)\sim(b-a)N/\log N\).
+The ranges \([N,5N/4]\) and \([7N/4,2N)\) therefore contain retained
+sites on both sides of the deletion. A gap brackets that interval.
+For dyadic \(N\in(X/4,X/2]\),
+\[
+ D_B(X)\ge \lfloor N e^{-\sqrt{\log N}}\rfloor.
+\]
+Taking \(a=1\), \(b=1+\varepsilon\) in the same asymptotic gives
+\(d_i\le\varepsilon b_i\) for all large \(i\). Hence \(d_i=o(b_i)\),
+\(D_B(X)=O(X)\), and \(D_B(X)=X^{1+o(1)}\).
+
+For \(b_M\le X<b_{M+1}\) we have \(X<b_{M+1}\le X+d_M=X+o(X)\).
+Since \(\log b_{i+1}/\log b_i\to1\),
+\begin{align*}
+ \frac{d_i}{\log b_{i+1}}&\le
+       \int_{b_i}^{b_{i+1}}\frac{dt}{\log t}
+       \le\frac{d_i}{\log b_i},\\
+ \sum_{b_i\le X}\frac{d_i}{\log b_i}
+ &\sim\int_{b_1}^{b_{M+1}}\frac{dt}{\log t}
+       \sim\frac{X}{\log X}.
+\end{align*}
+The first equivalence follows by summing the tail comparison
+and discarding finitely many terms. Dividing by \cref{eq:count}
+gives \(\int u\,d\mu_X(u)\to1\). For \(r>1\), Hölder gives
+\[
+ \tfrac12+o(1)\le\int_{u>1/2}u\,d\mu_X(u)
+ \le\left(\int u^r\,d\mu_X(u)\right)^{1/r}
+          \mu_X((1/2,\infty))^{1-1/r}.
+\]
+Since \(\mu_X((1/2,\infty))\to0\), the \(r\)-th moment diverges.
+This proves \cref{thm:main}.
+For \(m_X=\int u\,d\mu_X(u)\), the length-weighted law is
+\(\nu_X(du)=u\,\mu_X(du)/m_X\). For \(0<\eta<T\),
+\[
+ m_X\nu_X([0,T])\le \eta+T\mu_X((\eta,\infty)).
+\]
+Thus \(\nu_X([0,T])\to0\) for every fixed \(T\). \Cref{fig:tails}
+shows how the gap count can concentrate at zero while the
+length-weighted law escapes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.76\linewidth]{Figures/GapTails.pdf}
+\caption{The comparison law \(\Pr(Y_\lambda=\lambda)=1/\lambda\)
+has tail \(\lambda^{-1}\mathbf 1_{[0,\lambda)}(v)\) for \(v\ge0\).
+Each vertical slice has area one. As \(\lambda\to\infty\),
+the height vanishes at each fixed \(v\) and the whole unit of tail
+area leaves every bounded interval.}
+\label{fig:tails}
+\end{figure}
+
+\section{A boundary for von Mangoldt weights}
+
+Friedlander--Granville \cite{FG} give obstructions to uniform
+prime distribution at large moduli. Here we bound the sum of
+two endpoint errors averaged over classes. For
+\(\Lambda(p^j)=\log p\) on prime powers and \(\Lambda(n)=0\) otherwise, set
+\[
+ \Psi(X;q,a)=\sum_{\substack{n\le X\\n\equiv a\bmod q}}\Lambda(n),
+ \qquad
+ E(X,Q)=\sum_{q\le Q}\frac1{\varphi(q)}
+        \sum_{\substack{a\bmod q\\(a,q)=1}}
+        \left|\Psi(X;q,a)-\frac X{\varphi(q)}\right|,
+\]
+
+\begin{proposition}\label{prop:endpoint}
+For all sufficiently large \(X\), suppose
+\(256\sqrt X\le Q\le X/\log X\), and put \(L=Q\log X/128\).
+Then
+\[
+ E(X,Q)+E(X+L,Q)\gg Q\log X.
+\]
+In particular, for each fixed \(B\ge1\), at arbitrarily large \(x\)
+we have
+\[
+ E\left(x,\left\lfloor\frac{x}{(\log x)^B}\right\rfloor\right)
+       \gg_B \frac{x}{(\log x)^{B-1}}.
+\]
+\end{proposition}
+\begin{proof}
+Define \(\mathcal Q=\{q\in[Q/2,Q]\cap\Z:q/\varphi(q)\le16\}\).
+The divisor expansion and \(\sum_{n\ge2}1/(n(n-1))=1\) give
+\begin{align*}
+ \sum_{q\le Q}\frac q{\varphi(q)}
+ &\le Q\prod_p\left(1+\frac1{p(p-1)}\right)
+ \le Q\exp\!\left(\sum_{n\ge2}\frac1{n(n-1)}\right)=eQ,\\
+ \#\mathcal Q&\ge Q/2-1-eQ/16\gg Q,\\
+ q\in\mathcal Q&\ \Longrightarrow\
+ Q/32\le\varphi(q)\le Q,\qquad
+ \tfrac1{128}\le \frac L{\varphi(q)\log X}\le\tfrac14 .
+\end{align*}
+Since \(X+L\le2X\), the count \(P_X\) of \(p^j\le X+L\) with \(j\ge2\) satisfies
+\[
+ P_X\le\sum_{2\le j\le\log_2(2X)}(2X)^{1/j}
+ \le\sqrt{2X}+O(X^{1/3}\log X)<Q/64\le\varphi(q)/2 .
+\]
+For at least half the reduced classes \(a\bmod q\), the
+increment \(\Delta=\Psi(X+L;q,a)-\Psi(X;q,a)\) comes from primes alone.
+Each such prime contributes at least \(\log X\), so
+\[
+ \frac{\Delta}{\log X}\in\{0\}\cup[1,\infty)
+    \ \Longrightarrow\
+       \left|\Delta-\frac{L}{\varphi(q)}\right|\ge \frac{\log X}{128}.
+\]
+This absolute value is bounded by the sum of the two endpoint
+errors. Averaging over \(a\) and summing over \(\mathcal Q\)
+gives \(E(X,Q)+E(X+L,Q)\gg Q\log X\).
+
+For fixed \(B\ge1\) take \(Q=\lfloor X/(\log X)^B\rfloor\).
+It lies in the required range for large \(X\).
+Some \(x\in\{X,X+L\}\) then has \(E(x,Q)\gg Q\log X\).
+As \(x/(\log x)^B\) is eventually increasing and \(x\le2X\),
+\[
+ E\!\left(x,\left\lfloor x/(\log x)^B\right\rfloor\right)
+       \ge E(x,Q)\gg_B x/(\log x)^{B-1}.
+\]
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{BFT}
+W.~Banks, K.~Ford, and T.~Tao,
+Large prime gaps and probabilistic models,
+\emph{Invent. Math.} \textbf{233} (2023), 1471--1518.
+\url{https://arxiv.org/abs/1908.08613v3}.
+
+
+\bibitem{EH}
+P.~D.~T.~A.~Elliott and H.~Halberstam,
+A conjecture in prime number theory,
+\emph{Symposia Mathematica}, Vol.~IV,
+Academic Press, London, 1970, 59--72.
+
+\bibitem{FG}
+J.~B.~Friedlander and A.~Granville,
+Limitations to the equi-distribution of primes I,
+\emph{Ann. of Math. (2)} \textbf{129} (1989), no.~2, 363--382.
+\href{https://doi.org/10.2307/1971450}{DOI}.
+
+\bibitem{Gallagher}
+P.~X.~Gallagher,
+On the distribution of primes in short intervals,
+\emph{Mathematika} \textbf{23} (1976), no.~1, 4--9.
+\href{https://doi.org/10.1112/S0025579300016442}{DOI}.
+
+\bibitem{GPY}
+D.~A.~Goldston, J.~Pintz, and C.~Y.~Y{\i}ld{\i}r{\i}m,
+Primes in tuples I,
+\emph{Ann. of Math. (2)} \textbf{170} (2009), no.~2, 819--862.
+\href{https://doi.org/10.4007/annals.2009.170.819}{DOI}.
+
+\bibitem{Hoeffding}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), no.~301, 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+
+\bibitem{MV}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{Multiplicative Number Theory I. Classical Theory},
+Cambridge Studies in Advanced Mathematics, vol.~97,
+Cambridge University Press, Cambridge, 2007.
+\href{https://doi.org/10.1017/CBO9780511618314}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

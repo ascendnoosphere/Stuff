@@ -1,0 +1,366 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Minimal Projective Coordinates for Towers of Power Maps}
+\newcommand{\PaperShortTitle}{Coordinates for repeated squaring}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(F_d[s:t]=[s^d:t^d]\) for \(d\ge2\). We minimize the number of projective coordinates in a tower of embeddings that makes each \(F_d\) the restriction of a linear map. In every characteristic the minimum at level \(n\ge1\) is \(2n+1\) for squaring and \(2n+2\) for \(d\ge3\). For squaring, the minimizing monomial systems admit exactly \(4n-3\) compatible defining quadrics. In characteristic different from two this gives local algebras of dimension \(6n-1\).
+\end{abstract}
+\maketitle
+
+\section{Minimal compatible coordinates}
+
+Let \(i_n:\mathbb P^1_k\hookrightarrow\mathbb P(V_n)\) be a closed
+immersion, with \(i_0^*\mathcal O(1)=\mathcal O(1)\). Require a
+linear map \(V_n\to V_{n-1}\) whose induced projective map is defined
+along the embedded curve and restricts to \(F_d\). The restriction
+identifies each tautological line with the pullback of the next
+one. On dualizing, \(L_n=i_n^*\mathcal O(1)=F_d^*L_{n-1}\).
+Thus \(L_n\simeq\mathcal O(D_n)\), where \(D_n=d^n\). Write
+\(U_n\subset H^0(\mathcal O(D_n))\) for the image of \(V_n^*\).
+In the linear-system description \cite{stacks}, the transition
+condition is
+\[
+ F_d^*U_{n-1}\subset U_n.
+\]
+The identifications of the line bundles differ only by a common
+scalar. Replacing each ambient projective space by the span of the
+curve makes its coordinate count \(\dim U_n\).
+
+The resulting monomial parametrizations have binomial ideals
+\cite{eisenbud-sturmfels}. We count coordinates and equations under
+the pullback condition \(F_d^*U_{n-1}\subset U_n\).
+
+\begin{theorem}\label{th:power}
+For \(n\ge1\), the minimum of \(\dim U_n\) is \(2n+1\) for \(d=2\)
+and \(2n+2\) for \(d\ge3\). Monomial systems attain the minima
+simultaneously over every field.
+\end{theorem}
+\begin{proof}
+\emph{The first derivatives at the endpoints.}
+Work over an algebraic closure for the lower bound.
+The inherited sections contain \(s^{D_n},t^{D_n}\).
+In the two affine endpoint charts, the inherited coordinate ratios
+are polynomials in \(z^d\), for \(z=t/s\) or \(s/t\).
+Consequently the inherited sections alone have zero endpoint
+differentials. Suppose exactly one section \(P\) is added, and put
+\(D=D_n\). Immersion at both endpoints requires the coefficients of
+\(s^{D-1}t\) and \(st^{D-1}\) in \(P\) to be nonzero.
+
+\emph{Point separation or tangent separation.}
+Suppose \(D>2\). If the field has a nontrivial \(d\)-th root of
+unity \(\zeta\), then the polynomial
+\[
+ \frac{P(1,z)-P(1,\zeta z)}{z}
+\]
+has nonzero constant and degree-\((D-2)\) coefficients, because
+\(\zeta\ne1\) and \(\zeta^{D-1}=\zeta^{-1}\ne1\).
+It has a nonzero root \(z_0\). The two points with coordinates
+\(z_0,\zeta z_0\) have identical ratios for the inherited
+sections and for \(P\). If there is no such \(\zeta\), then \(d\)
+is a power of the characteristic. Every inherited ratio in \(s=1\)
+has identically zero derivative. The derivative of \(P(1,z)\) has
+degree \(D-2>0\) since \(D-1\) is nonzero in \(k\).
+At a root of this derivative all coordinate derivatives vanish.
+Both cases contradict a closed immersion. Thus at least two
+coordinates are added whenever \(D>2\) and at least one when \(D=2\).
+
+\emph{Attainment.}
+For \(D=d^n\), take \(S_0=\{0,1\}\) and
+\[
+ S_n=\{0,D\}\cup\{d^j,D-d^j:0\le j<n\},\qquad X_e=s^{D-e}t^e .
+\]
+We have \(dS_{n-1}\subseteq S_n\), and \(1,D-1\in S_n\).
+The two target charts \(X_0\ne0\) and \(X_D\ne0\) pull back to
+the endpoint charts. Their coordinate-ring maps are surjective,
+since \(X_1/X_0=t/s\) and \(X_{D-1}/X_D=s/t\).
+The map is a closed immersion into the union of the charts and
+has closed image in the ambient space by properness.
+A common exponent requires \(d^i+d^j=d^n\) with \(0\le i\le j<n\).
+If \(i<j\), division by \(d^i\) gives \(1\equiv0\bmod d\).
+If \(i=j\), it gives \(2=d^{n-i}\). Hence the lists meet precisely
+when \(d=2\), at the midpoint, and the displayed counts follow.
+\end{proof}
+
+\Cref{fig:power-support} shows the coordinate recurrence for squaring
+and cubing. We now fix \(d=2^n\) as notation for the degree at the
+\(n\)-th level of the squaring tower.
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{Figures/PowerSupports.pdf}
+ \caption{Coordinate exponents at successive levels for squaring
+ (left) and cubing (right). Normalization by the degree sends each
+ pullback to the same horizontal position. At level one the two
+ new endpoint exponents coincide for squaring only.}
+ \label{fig:power-support}
+\end{figure}
+
+\section{Equations for the squaring tower}
+\begin{proposition}\label{prop:sparse}
+In the coordinates \(S_n\), take the quadratic relations
+\begin{align*}
+ X_b^2&=X_0X_{2b},& X_{d-b}^2&=X_dX_{d-2b}
+ &&(b=1,2,\ldots,d/2\text{ in powers of two}),\\
+ X_0X_{d-b}&=X_{d-2b}X_b,& X_dX_b&=X_{2b}X_{d-b}
+ &&(b=1,2,\ldots,d/4\text{ in powers of two}).
+\end{align*}
+After discarding the repeated midpoint equation, these \(4n-3\)
+quadrics are independent. Their projective zero scheme is the
+embedded line. All relations pull back to relations at the next level.
+\end{proposition}
+\begin{proof}
+Assign weight \(e\) to \(X_e\). The total weights of the four lists
+are \(2b,2d-2b,d-b,d+b\), distinct apart from the two occurrences
+of \(d\). Each binomial vanishes under the parametrization. If both
+endpoint coordinates vanish, the square equations force all the
+coordinates to vanish at every geometric point. The two endpoint
+charts therefore cover the projective scheme. On \(X_0=1\), repeated
+squaring gives \(X_b=X_1^b\) up to \(b=d\). Descending from the
+midpoint in the third list gives \(X_{d-b}=X_1^{d-b}\).
+Every remaining equation holds identically in \(k[X_1]\), proving
+that this is the chart ring, including its scheme structure.
+The other chart is obtained by reversing exponents. On the overlap
+its coordinate is \(X_{d-1}/X_d=X_1^{-1}\). Finally doubling the
+indices sends each displayed equation to one in the next list.
+\end{proof}
+
+\section{The cost in local algebra dimension}
+Assume \(2\ne0\) in \(k\). For a space \(Q\subset\operatorname{Sym}^2 V^*\)
+of quadrics let \(A=k\oplus V\oplus Q^*\), with scalar unit and
+\(Q^*(V+Q^*)=0\). Define
+\(uv(q)=(q(u+v)-q(u)-q(v))/2\).
+Then \(J=V+Q^*\) has \(J^2=Q^*\) by duality and \(J^3=0\).
+The projective square-zero scheme in \(\mathbb P(J/J^2)\) has
+equations \(Q\). A coordinate map \(V\to V'\) with pullback
+\(Q'\to Q\) extends to an algebra map by its dual on \(Q^*\).
+Thus \cref{prop:sparse} gives a tower with
+\(\dim A_n=1+(2n+1)+(4n-3)=6n-1\).
+
+In arbitrary coordinates of dimension \(v\), a curve in
+\(\mathbb P^{v-1}\) has codimension \(v-2\). At least \(v-2\)
+quadrics are needed by height. Equality makes the generators a
+regular sequence in the polynomial ring \cite{eisenbud}. Its graded
+Hilbert series is \((1-z^2)^{v-2}/(1-z)^v=(1+z)^{v-2}/(1-z)^2\),
+so the degree of the projective scheme is \(2^{v-2}\). For \(n\ge2\),
+\(v\ge2n+1\) makes this degree greater than \(2^n\).
+Thus the unrestricted total dimension is at least \(4n+2\)
+for \(n\ge2\), and at least five for \(n=1\).
+
+\begin{theorem}\label{th:quadrics}
+Among coherent choices of quadratic equation spaces in the fixed
+coordinates \(S_j\) through level \(n\), the minimum dimension of
+the level-\(n\) equation space is \(4n-3\).
+\end{theorem}
+\begin{proof}
+\emph{New equations on the inherited cone.} The conic at level one requires one equation. For \(n\ge2\) put
+\(m=d/2\), \(A=X_1,\ B=X_{d-1}\) in this proof only.
+Let \(C\) be the integral projective cone over the preceding line,
+with vertex the line of coordinates \(A,B\). Inherited equations
+vanish on \(C\). Its homogeneous coordinate ring is the polynomial
+extension \(R[A,B]\), where \(R\) is the preceding line's coordinate
+ring in the even variables. In \(R\), even-even products agree
+exactly by weight since they are monomials in the line parametrization.
+Among products involving one odd coordinate, a weight can
+repeat only if the even exponents differ by \(d-2\). This gives
+the two pairs \((d-2,0),(d,2)\). The three products \(A^2,B^2,AB\)
+have distinct even weights and each matches an even-even product.
+Thus modulo the ideal of \(C\) there are exactly five independent
+quadratic relations on the new curve. On \(X_0=1\) the inherited
+curve parameter is \(u=X_2\); the relations are
+\[
+ a=A^2-u,\quad b=B^2-u^{2m-1},\quad c=B-u^{m-1}A,\quad
+ e=-uc,\quad w=AB-u^m .
+\]
+Their common zero scheme on \(C\) is the new curve, since four
+are the new equations of \cref{prop:sparse} and the inherited ones
+vanish on \(C\).
+
+\begin{figure}[!ht]
+ \centering
+ \includegraphics[width=.70\linewidth]{Figures/SquaringNormals.pdf}
+ \caption{Level two in the affine chart of the inherited cone.
+ The curve \((A,u,B)=(t,t^2,t^3)\) has tangent the \(A\)-axis at
+ \(t=0\). The gray plane \(A=0\) represents the normal directions
+ there. An equation space cutting out the curve must detect each
+ line in that plane through its linear terms.}
+ \label{fig:normal-plane}
+\end{figure}
+
+\emph{The image of the linear system.} The rational map of these five equations \(C\dashrightarrow\mathbb P^4\) has image closure
+of dimension three. On \(ac\ne0\) its ratios give successively
+\(u=-e/c,\ A=(w-u^{m-1}a)/c,\ c=(A^2-u)/(a/c)\), and \(B=c+u^{m-1}A\).
+This open set is nonempty since \(u,A,B\) are independent coordinates.
+
+\emph{The base locus and its normal directions.} Over the algebraic closure the common kernel of at most three
+linear combinations is a projective linear space of dimension at
+least one. It meets the three-dimensional image closure. The graph
+closure is projective, so has a point above the intersection. If
+its source point is outside the curve, all the chosen equations
+vanish at an extra point. At a curve point, \(C\) is smooth:
+the curve avoids the vertex and the endpoint charts there are
+affine three-spaces. The graph closure is the blowup in the ideal
+of the five relations, since the Rees algebra is generated in degree
+one by these relations times the Rees parameter \cite[II, \S7]{hartshorne}.
+The smooth
+curve has codimension two in these charts. Its exceptional fiber
+parametrizes normal lines, with image in \(\mathbb P^4\) given by
+the five first derivatives in the normal direction. This follows
+locally by writing each generator as a combination of two regular
+parameters defining the curve and evaluating their coefficients
+on the exceptional \(\mathbb P^1\). At level two, for instance, the classes of \(a,c\) at the origin
+give \(-du,dB\) in the conormal space of \cref{fig:normal-plane}.
+In every characteristic the intersection would give a normal line killed by all chosen equations; their classes then
+fail to generate the conormal space. Thus they cannot define
+the curve as a scheme. At least four new equations are needed.
+The pullback on the monomial coordinate spaces is unique up to
+scalar and injective, so all preceding independent equations
+contribute to the dimension at the new level. Induction
+and the explicit construction give the minimum.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{eisenbud} D. Eisenbud, \emph{Commutative Algebra with a View
+Toward Algebraic Geometry}, Graduate Texts in Mathematics
+\textbf{150}, Springer, 1995.
+\bibitem{eisenbud-sturmfels} D. Eisenbud and B. Sturmfels,
+Binomial ideals, \emph{Duke Math. J.} \textbf{84} (1996), 1--45.
+\bibitem{hartshorne} R. Hartshorne, \emph{Algebraic Geometry},
+Graduate Texts in Mathematics \textbf{52}, Springer, 1977.
+\bibitem{stacks} The Stacks Project Authors, \emph{The Stacks Project},
+\href{https://stacks.math.columbia.edu/tag/01OA}{Tag 01OA}.
+\end{thebibliography}
+\end{document}

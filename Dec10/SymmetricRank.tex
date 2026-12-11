@@ -1,0 +1,646 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Simultaneous Rank Growth in Symmetric Extensions}
+\newcommand{\PaperShortTitle}{Rank Growth in Symmetric Extensions}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+Let \(C/K\) be a smooth projective geometrically connected curve of
+genus \(g\) over a number field, with Jacobian \(J\). A \(K\)-rational
+divisor of degree \(d\ge2g+3\) gives a degree-\(d\) pencil of geometric
+monodromy \(S_d\). Outside a finite set, every full-\(S_d\) rational
+fiber with splitting field \(L\) gives an injection
+\(\Hom_K(J,A)\otimes_{\Z}U\hookrightarrow A(L)\otimes_{\Z}\Q\)
+for every abelian variety \(A/K\), where \(U\) is the rational
+augmentation representation. One height matrix on \(J\) controls
+all targets. The fields \(L\) can be chosen successively linearly
+disjoint, with any fixed finite extension also avoided.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Lemke Oliver and Thorne give quantitative rank growth over
+nonabelian fields~\cite{lot}. Im and K\"onig treat prescribed
+permutation groups~\cite{ik}. Choi and Im use N\'eron specialization
+to embed morphism modules for a fixed target outside a thin
+set~\cite[Theorem~1.1 and Corollary~1.3]{ci} and apply this to
+symmetric extensions~\cite[Theorem~6.3]{ci}. Their construction
+gives \(S_d\)-pencils for \(d\ge2g+1\) on a curve with a
+rational point \cite[Lemma~6.1]{ci}. Here the degree-zero
+classes on one fixed pencil admit a finite exceptional set within
+the full-\(S_d\) locus, common to every target. We give a
+simply branched pencil for \(d\ge2g+3\) using a rational
+divisor of degree \(d\).
+
+Let \(C/K\) be a smooth projective geometrically connected curve
+of genus \(g\) over a number field, and let \(J=\operatorname{Jac}(C)\).
+For an abelian group \(V\), put \(V_{\Q}=V\otimes_{\Z}\Q\).
+Write \(r_F(A)=\dim_\Q A(F)_{\Q}\). For a finite set \(X\), put
+\[
+  U_X=\ker(\epsilon:\Q[X]\to\Q),\quad
+  \epsilon\Bigl(\sum_{P\in X}a_Pe_P\Bigr)=\sum_{P\in X}a_P .
+\]
+For the geometric fiber \(X_t\) at an unramified rational parameter
+\(t\), let \(L_t\) be its splitting field and define
+\(\gamma_t:U_{X_t}\to J(L_t)_{\Q}\) by
+\(\sum a_Pe_P\mapsto[\sum a_PP]\), taking the class after clearing
+denominators and dividing in \(J(L_t)_{\Q}\).
+Write \(\mathcal H_A=\Hom_K(J,A)_{\Q}\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=3.4em,row sep=small]
+ \mathcal H_A\otimes_\Q U_{X_t}
+   \arrow[r, "1\otimes\gamma_t"] \arrow[dr, "\Phi_{A,t}"']
+ & \mathcal H_A\otimes_\Q J(L_t)_{\Q}
+   \arrow[d, "\mathrm{ev}"]\\
+ & A(L_t)_{\Q}
+\end{tikzcd}
+\caption{All targets use the same divisor-class map \(\gamma_t\).
+Evaluation is \(\mathrm{ev}(h\otimes z)=h(z)\).}
+\label{fig:factor}
+\end{figure}
+
+\begin{theorem}\label{thm:main}
+A \(K\)-rational divisor of degree \(d\ge2g+3\) gives a finite morphism
+\(\pi:C\to\mathbf P^1_K\) of degree \(d\) with geometric
+monodromy \(S_d\). There is a finite set
+\(B_{\pi}\subset\mathbf P^1(K)\) such that for every unramified
+\(t\in\mathbf P^1(K)\setminus B_\pi\) with \(\Gal(L_t/K)=S_d\) on \(X_t\),
+\begin{equation}\label{eq:main}
+  \Phi_{A,t}=\mathrm{ev}\circ(1\otimes\gamma_t):
+    \mathcal H_A\otimes_\Q U_{X_t}\hookrightarrow A(L_t)_{\Q}
+    \qquad\text{for every abelian variety }A/K .
+\end{equation}
+If \(H\leq\Gal(L_t/K)\), with \(o_H(X_t)\) orbits, then
+\begin{equation}\label{eq:rank}
+  r_{L_t^H}(A)-r_K(A)\ \ge\
+  (o_H(X_t)-1)\dim_\Q\mathcal H_A .
+\end{equation}
+For every finite \(M/K\) there are infinitely many such \(t_i\)
+with
+\[
+ [ML_{t_1}\cdots L_{t_i}:K]
+    =[M:K]\prod_{j=1}^{i}[L_{t_j}:K] .
+\]
+\end{theorem}
+
+\Cref{fig:factor} gives the map. The specialization assertion
+applies to any given degree-\(d\) pencil of geometric monodromy
+\(S_d\) with \(d\ge2\).
+
+\section{A simply branched pencil}
+
+Let \(\mathcal L\) have degree \(d\ge2g+3\) and put
+\(V=H^0(C,\mathcal L)\), \(N=\dim_K V\). For a geometric effective
+divisor \(Z\) of length at most four, Serre duality and restriction
+give
+\begin{equation}\label{eq:jets}
+ \begin{aligned}
+ \deg(\omega_C\otimes\mathcal L^{-1}(Z))&\le -1
+  \ \Longrightarrow\ H^1(C_{\overline K},\mathcal L(-Z))=0\\
+  &\Longrightarrow\
+   V\otimes_K\overline K\twoheadrightarrow H^0(Z,\mathcal L|_Z).
+ \end{aligned}
+\end{equation}
+For each \(P\), the condition \(s_0|_{2P}=0\) has codimension two
+in \(V_{\overline K}\). Its incidence with \(P\) has dimension
+\(N-2+1=N-1\). The closure of its image is proper and defined over
+\(K\). Since \(K\) is infinite, choose \(s_0\in V\) outside it.
+Its divisor has \(d\) simple zeros.
+
+Put \(f=s_1/s_0\). At a nonpole \(P\), write
+\(f=f(P)+a_1(P)z+a_2(P)z^2+\cdots\) in a parameter \(z\).
+The codimensions of the conditions on \(s_1\in V\) are computed
+at fixed points.
+\[
+\begin{array}{@{}lcc@{}}
+\text{condition}&\text{codimension}
+     &\text{incidence dimension}\\[1pt]
+ s_1(P)=0,\quad s_0(P)=0 &1&N-1\\
+ a_1(P)=a_2(P)=0 &2&N-2+1\\
+ a_1(P)=a_1(Q)=0,\quad f(P)=f(Q),\quad P\ne Q &3&N-3+2 .
+\end{array}
+\]
+Division by \(s_0\) identifies the nonpole jets of \(s_1\) and \(f\).
+The last two codimensions follow from \cref{eq:jets} with
+\(Z=3P\) and \(2P+2Q\). The closures of all three images are proper
+and defined over \(K\). Choose \(s_1\in V\) outside them. Then
+\[
+ \begin{gathered}
+ \deg(f)=d,\qquad e_P(f)=1\text{ at poles},\\
+ e_P(f)=2\text{ at ramification points},\qquad
+ \abs{f^{-1}(b)\cap\operatorname{Ram}(f)}=1
+ \end{gathered}
+\]
+for each branch value \(b\). Take \(\pi=f\).
+
+Over \(\C\), deleting the branch fibers leaves a connected cover,
+so its monodromy is transitive. Meridians of the punctured sphere
+generate the monodromy and act by transpositions, as in
+\cref{fig:meridian}. The graph on the sheets with these
+transpositions as edges is connected by transitivity.
+Conjugating edge transpositions along paths gives every
+transposition. Thus the geometric group is \(S_d\), and the
+arithmetic group lies between it and \(S_d\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.85,>=Stealth]
+  \coordinate (s) at (0,0);
+  \coordinate (t) at (5.25,0);
+  \fill (s) circle (1.5pt) node[below=1pt] {\scriptsize\(0\)};
+  \fill (t) circle (1.5pt) node[below=1pt] {\scriptsize\(0\)};
+  \draw[thick,->] (1,0) arc (0:100:1);
+  \draw[thick] (100:1) arc (100:180:1);
+  \draw[thick,dashed,->] (-1,0) arc (180:280:1);
+  \draw[thick,dashed] (280:1) arc (280:360:1);
+  \fill (1,0) circle (1.8pt) node[right] {\(\sqrt{\rho}\)};
+  \fill (-1,0) circle (1.8pt) node[left] {\(-\sqrt{\rho}\)};
+  \draw[->] (2,-0.05) -- node[above] {\(z\mapsto z^2\)} (3.85,-0.05);
+  \draw[thick] (6.05,0) arc (0:360:0.8);
+  \draw[thick,->] ($(t)+(45:0.8)$) arc (45:105:0.8);
+  \fill (6.05,0) circle (1.8pt) node[right] {\(\rho\)};
+  \node at (0,-1.5) {\(z=\pm\sqrt{\rho}\,e^{i\theta/2}\)};
+  \node at (5.25,-1.5) {\(t=\rho e^{i\theta}\)};
+\end{tikzpicture}
+\caption{The lifts of one meridian, \(0\le\theta\le2\pi\), exchange
+the two local sheets of \(t=z^2\). All other sheets are unramified
+over the branch value.}
+\label{fig:meridian}
+\end{figure}
+
+\section{The height bound}
+
+Put \(D=\pi^*(\infty)\) and \(j_D(P)=[dP-D]\). Each unramified fiber
+satisfies \(\sum_{P\in X_t}P\sim D\), hence
+\begin{equation}\label{eq:divisor}
+ v_P=e_P-d^{-1}\sum_{Q\in X_t}e_Q,\qquad
+ \gamma_t(v_P)=d^{-1}j_D(P),\qquad \sum_{P\in X_t}j_D(P)=0 .
+\end{equation}
+For \(h\in\End_K(J)\) and \(P_0\in C(\overline K)\),
+\[
+ h\circ j_D\ \text{constant}
+ \ \Longrightarrow\ h[d]([P-P_0])=0\quad\text{for all }P
+ \ \Longrightarrow\ h[d]=0\ \Longrightarrow\ h=0 .
+\]
+Here the point differences generate \(J(\overline K)\), and
+\([d]\) is surjective.
+
+\begin{lemma}\label{lem:height}
+Let \(h_1,\dots,h_m\in\End_K(J)\) form a \(\Q\)-basis of
+\(\End_K(J)_{\Q}\). For \(h_D(P)\) sufficiently large, the
+points \(f_i(P)\), where \(f_i=h_i\circ j_D\), are independent
+in \(J(\overline K)_{\Q}\).
+\end{lemma}
+
+\begin{proof}
+Assume \(m>0\). Choose \(h_D\ge1\), and let \(q\) be the canonical
+height of a symmetric ample line bundle \(\mathcal M\) on \(J\).
+For a line bundle \(\mathcal B\) on \(C\) set
+\(B=[\mathcal B]-(\deg\mathcal B/d)[D]\). The height machine
+and the bounded difference \(q-h_{\mathcal M}\) give~\cite{hs}
+\begin{align}
+ \deg(\eta[D]\pm B)>0\quad(\eta\in\Q_{>0})
+ &\Longrightarrow \eta h_D(P)\pm h_B(P)\ge -O_\eta(1)
+ \Longrightarrow h_B(P)=o(h_D(P)),\label{eq:heightdegree}\\
+ q(f(P))=h_{f^*\mathcal M}(P)+O(1)
+ &\Longrightarrow
+ \lim_{h_D(P)\to\infty}\frac{q(f(P))}{h_D(P)}
+ =\frac{\deg(f^*\mathcal M)}{d}.\label{eq:pullback}
+\end{align}
+The first inequality uses ampleness after clearing denominators.
+The constants are uniform for \(P\in C(\overline K)\).
+
+For \(a\in\Z^m\setminus\{0\}\), put \(f_a=\sum_i a_i f_i\). Polarization
+defines
+\[
+  G_{ij}(P)=\tfrac12\left(q((f_i+f_j)(P))-q(f_i(P))-q(f_j(P))\right).
+\]
+By \cref{eq:pullback}, \(G(P)/h_D(P)\) converges entrywise to a rational
+matrix \(Q\). Thus
+\begin{equation}\label{eq:positivity}
+ \sum_i a_i h_i\ne0\ \Longrightarrow\ f_a\ \text{nonconstant}
+ \ \Longrightarrow\ a^{\mathsf T}Qa
+ =\lim_{h_D(P)\to\infty}\frac{q(f_a(P))}{h_D(P)}
+ =\frac{\deg(f_a^*\mathcal M)}{d}>0 .
+\end{equation}
+The degree is positive because the map onto its image curve is
+finite and the restriction of \(\mathcal M\) is ample.
+By scaling and density \(Q\) is positive semidefinite on \(\R^m\).
+Singularity would give a nonzero rational kernel vector, contrary
+to \cref{eq:positivity}. Thus
+\[
+ Q>0\ \Longrightarrow\ G(P)>0\quad(h_D(P)\gg1)
+ \ \Longrightarrow\ q(f_a(P))=a^{\mathsf T}G(P)a>0\quad(a\ne0).
+\]
+Since torsion has height zero, clearing denominators proves
+independence.
+\end{proof}
+
+By functoriality \(h_D(P)=h_{\mathbf P^1}(\pi(P))+O(1)\), uniformly.
+Northcott therefore makes the exceptional set in
+\cref{lem:height} finite on the base \(\mathbf P^1(K)\).
+
+\section{Specialization for every target}
+
+Fix an unramified full-\(S_d\) fiber above the height bound and write
+\(L=L_t\), \(U=U_{X_t}\), \(G=\Gal(L/K)\).
+For \(0\ne u=\sum_P b_Pe_P\in U\), some \(b_P\ne b_Q\), and
+\[
+ u-(P\,Q)u=(b_P-b_Q)(e_P-e_Q),\qquad
+ \Span_\Q\{g(e_P-e_Q):g\in G\}=U .
+\]
+Hence \(U\) is irreducible. Extending a commuting endomorphism
+by zero on the invariant line of \(\Q[X_t]\) gives a matrix
+with constant diagonal and constant off-diagonal, since \(S_d\)
+is transitive on ordered pairs of distinct letters. Its restriction
+to \(U\) is scalar, so \(\End_G(U)=\Q\).
+
+For \(A=J\), use \(h_1,\ldots,h_m\) to identify the source with
+\(U^{\oplus m}\). Divisor classes commute with Galois action and
+the \(h_i\) are defined over \(K\), so \(\Phi_{J,t}\) is
+\(G\)-equivariant. By complete reducibility, a nonzero kernel
+contains a simple submodule. Its nonzero projection onto some
+coordinate \(U\) is an isomorphism. Since \(\End_G(U)=\Q\), the
+inclusion of this copy has coordinates \(a_i\operatorname{id}_U\)
+with some \(a_i\ne0\). By \cref{eq:divisor} it gives
+\[
+        0=d\,\Phi_{J,t}((a_i v_P)_i)=\sum_i a_i f_i(P),
+\]
+contrary to \cref{lem:height}.
+
+For general \(A\), write \(0\ne u=\sum_j h_j'\otimes e_j'\) in a basis
+\((e_j')\) of \(U\), and choose a nonzero coefficient \(h\).
+For an integral multiple \(h_0=nh\), \(n\ge1\), factor
+\(h_0=i p\), where \(p:J\twoheadrightarrow B=\im(h_0)\) and
+\(i:B\hookrightarrow A\). Poincar\'e reducibility over \(K\)
+gives \(\rho:A\to B\), \(s:B\to J\) in the isogeny category
+with
+\[
+ \rho i=1_B,\quad ps=1_B,\qquad
+ \alpha=s\rho,\qquad  p\alpha h_0=p\ne0 .
+\]
+For \(s\), use the complement of \((\ker p)^0\) in \(J\)
+\cite{milne}. On pure tensors,
+\[
+ \Phi_{J,t}((\alpha h)\otimes v)=\alpha h(\gamma_t(v))
+    =\alpha\!\left(\Phi_{A,t}(h\otimes v)\right).
+\]
+The selected coefficient of \((\alpha_*\otimes1)u\) is
+\(\alpha h\ne0\). Thus \cref{fig:target} and injectivity for \(J\)
+give \(\Phi_{A,t}(u)\ne0\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[row sep=small,column sep=4em]
+ \mathcal H_A\otimes_\Q U
+  \arrow[r, "\Phi_{A,t}"] \arrow[d, "\alpha_*\otimes1"']
+ & A(L)_{\Q}\arrow[d, "\alpha"]\\
+ \mathcal H_J\otimes_\Q U
+  \arrow[r, hook, "\Phi_{J,t}"'] & J(L)_{\Q}
+\end{tikzcd}
+\caption{Postcomposition \(\alpha_*(h)=\alpha h\) preserves the
+chosen nonzero coefficient. The lower map detects the tensor.}
+\label{fig:target}
+\end{figure}
+
+The group \(\Hom_K(J,A)\) embeds into the integral maps of period
+lattices, so \(m_A=\dim_\Q\mathcal H_A\) is finite.
+The trace \(\abs H^{-1}\sum_{\sigma\in H}\sigma\) gives
+\(A(L)_{\Q}^{H}=A(L^H)_{\Q}\). Vectors of \(\Q[X_t]^H\) are
+constant on the \(o_H(X_t)\) orbits, and augmentation cuts out
+one linear equation. Consequently
+\[
+ U^G=0,\qquad \dim_\Q U^H=o_H(X_t)-1,\qquad
+ A(K)_{\Q}\oplus\Phi_{A,t}\bigl(\mathcal H_A\otimes U^H\bigr)
+       \ \subseteq\ A(L^H)_{\Q}.
+\]
+Taking dimensions gives \cref{eq:rank}.
+
+\section{Disjoint splitting fields}
+
+Over the unramified open \(T\subseteq\mathbf P^1_K\), let \(Y\to T\)
+be the finite \'etale cover of all orderings of the \(d\) sheets.
+The geometric group \(S_d\) acts transitively on these orderings,
+so \(Y\) is geometrically integral and \(\deg(Y/T)=d!\).
+Write \(T_M=T\times_K\operatorname{Spec}M\) and
+\(Y_M=Y\times_K\operatorname{Spec}M\).
+For a finite \(M/K\), \(Y_M\) is integral and
+\(\deg(Y_M/T)=d![M:K]\). Shrink \(T\) so a primitive-element
+polynomial for \(K(Y_M)/K(T)\) presents the cover.
+Hilbert irreducibility gives infinitely many integral fibers
+outside \(B_\pi\)~\cite{serre}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[row sep=small,column sep=3.2em]
+ \operatorname{Spec}(R_t\otimes_K M) \arrow[r]\arrow[d]
+   &Y_M\arrow[r]\arrow[d]&Y\arrow[d]\\
+ \operatorname{Spec}M\arrow[r,"t_M"']
+   &T_M\arrow[r]&T
+\end{tikzcd}
+\caption{Both squares are Cartesian. The fiber algebra of \(Y\)
+at \(t\) is \(R_t\). Irreducibility on the left forces full
+monodromy and disjointness in the same specialization.}
+\label{fig:disjoint}
+\end{figure}
+
+In \cref{fig:disjoint}, \(R_t\otimes_K M\) being a field makes
+\(R_t\) a field. The specialized Galois action is then transitive
+on all \(d!\) orderings, hence it is \(S_d\) on \(X_t\).
+An ordering has trivial stabilizer, so \(R_t\cong L_t\).
+Thus \(L_t\otimes_K M\) is a field, giving disjointness.
+Replace \(M\) by \(ML_{t_1}\cdots L_{t_{i-1}}\) at step \(i\).
+
+\section{An explicit source for two targets}
+
+Over \(\Q\), take
+\[
+ f_1=x(x-1),\qquad f_2=(x-2)(x-4),\qquad f_3=(x-3)(x-5).
+\]
+Let \(C\) be the smooth projective curve with function field
+\begin{equation}\label{eq:example}
+ \Q(x)(a,b),\qquad a^2=f_1f_2,\qquad b^2=f_1f_3.
+\end{equation}
+Valuations at \(2\) and \(3\) show independence of the square classes
+over \(\overline{\Q}(x)\). Thus \(C\to\mathbf P^1_x\) is a
+geometrically connected \(C_2\times C_2\) cover.
+The parity vector is \((1,1)\) at \(0,1\), \((1,0)\) at \(2,4\) and
+\((0,1)\) at \(3,5\). Units in \(\overline\Q[[z]]\) are squares, so every
+nonzero vector gives \(e_P=2\), with two points upstairs.
+At infinity both \(x^{-4}f_1f_2\) and \(x^{-4}f_1f_3\) are units
+with constant term \(1\), hence squares in \(\Q((1/x))\).
+Infinity splits over \(\Q\). Riemann--Hurwitz gives
+\[
+       2g(C)-2=-2\cdot4+6\cdot2(2-1)=4,\qquad g(C)=3.
+\]
+
+
+The three quadratic subfields give the maps \(q_{ij}\) in
+\cref{fig:quotient}, with \(E_{ij}:y^2=f_i f_j\).
+Each quartic has four simple branch points, hence genus one by
+Riemann--Hurwitz. Its infinity chart gives rational points.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[row sep=large,column sep=2.3em]
+ & C \arrow[dl, "a"'] \arrow[d, "b"] \arrow[dr, "ab/f_1"] &\\
+ E_{12} \arrow[dr, "x"'] & E_{13} \arrow[d, "x"] &
+ E_{23} \arrow[dl, "x"]\\
+ &\mathbf P^1_x&
+\end{tikzcd}
+\caption{The quotient maps \(q_{ij}\) retain \(x\) and send the
+second coordinate to the indicated function. Every arrow has
+degree two.}
+\label{fig:quotient}
+\end{figure}
+
+At \(11\), the quartics have distinct roots and the infinity chart
+\(u=1/x,\ v=y/x^2\) has derivative \(2v=\pm 2\) at \(u=0\).
+Thus all \(E_{ij}\) have good reduction there. For the quadratic
+character \(\chi\) with \(\chi(0)=0\),
+\[
+ \#E_{ij}(\F_{11})=13+\sum_{x\in\F_{11}}\chi(f_i(x)f_j(x)),
+ \qquad (\F_{11}^\times)^2=\{1,3,4,5,9\}.
+\]
+The distinct counts in \cref{tab:counts} imply pairwise
+nonisogeny over \(\Q\), since an isogeny preserves Frobenius trace
+on rational Tate modules~\cite{silverman}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}c@{\quad}*{11}{r}@{\quad}rr@{}}
+\toprule
+ \(ij\) & \(0\)&\(1\)&\(2\)&\(3\)&\(4\)&\(5\)&\(6\)&\(7\)&\(8\)&\(9\)&\(10\)& Sum & Points\\
+\midrule
+ \(12\)& \(0\)&\(0\)&\(0\)&\(1\)&\(0\)&\(1\)&\(1\)&\(1\)&\(-1\)&\(1\)&\(-1\)&\(3\)&\(16\)\\
+ \(13\)& \(0\)&\(0\)&\(-1\)&\(0\)&\(-1\)&\(0\)&\(-1\)&\(-1\)&\(1\)&\(1\)&\(1\)&\(-1\)&\(12\)\\
+ \(23\)& \(-1\)&\(-1\)&\(0\)&\(0\)&\(0\)&\(0\)&\(-1\)&\(-1\)&\(-1\)&\(1\)&\(-1\)&\(-5\)&\(8\)\\
+\bottomrule
+\end{tabular}
+\caption{Quadratic characters and point counts at the good prime \(11\).}
+\label{tab:counts}
+\end{table}
+
+On Jacobians, the degree formula gives \(q_{ij,*}q_{ij}^*=[2]\),
+and \(q_{ij,*}q_{kl}^*=0\) for distinct pairs by nonisogeny.
+Therefore
+\[
+ J(C)\xrightarrow{\ (q_{ij,*})\ }\prod_{i<j}E_{ij}
+       \xrightarrow{\ \sum q_{ij}^*\ }J(C),
+ \qquad
+ (q_{ij,*})\circ(\textstyle\sum q_{ij}^*)=[2]_{\prod E_{ij}}.
+\]
+The pushforward is surjective between abelian varieties of
+dimension three, hence an isogeny~\cite{kanirosen}.
+For every elliptic curve over \(\Q\), differentiation embeds
+rationally defined endomorphisms into \(\Q\) because a nonzero
+isogeny is separable. The scalar is integral because it acts on
+the complex period lattice. Hence \(\End_{\Q}(E_{ij})=\Z\).
+With \(E=E_{12}\) and \(A=E_{13}\times E_{23}\),
+\[
+ \Hom_{\Q}(E,A)=0,\qquad (m_E,m_A)=(1,2).
+\]
+A rational point of \(C\) supplies divisors in every degree.
+The point stabilizer \(S_{d-1}\) has two orbits, and the trivial
+subgroup has \(d\). Thus for \(d\ge9\), \cref{thm:main} gives
+common degree-\(d\) fields with gains at least \(1,2\), respectively,
+and splitting fields with gains at least \(d-1,2(d-1)\).
+The multiplicities \(1,2\) are exact in the images of \cref{eq:main}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+
+\bibitem{ci}
+S.~Choi and B.-H.~Im,
+Rank growth of abelian varieties over certain finite Galois
+extensions, preprint, 2026.
+\href{https://arxiv.org/abs/2410.16867v3}{arXiv:2410.16867v3}.
+
+\bibitem{hs}
+M.~Hindry and J.~H.~Silverman,
+\emph{Diophantine Geometry: An Introduction},
+Graduate Texts in Mathematics, vol.~201,
+Springer-Verlag, New York, 2000.
+\href{https://doi.org/10.1007/978-1-4612-1210-2}{DOI}.
+
+\bibitem{ik}
+B.-H.~Im and J.~K\"onig,
+Rank gain of Jacobians over number field extensions with
+prescribed Galois groups,
+\emph{Math. Nachr.} \textbf{296} (2023), no.~4, 1469--1482.
+\href{https://doi.org/10.1002/mana.202100125}{DOI}.
+
+\bibitem{kanirosen}
+E.~Kani and M.~Rosen,
+Idempotent relations and factors of Jacobians,
+\emph{Math. Ann.} \textbf{284} (1989), no.~2, 307--327.
+\href{https://doi.org/10.1007/BF01442878}{DOI}.
+
+\bibitem{lot}
+R.~J.~Lemke Oliver and F.~Thorne,
+Rank growth of elliptic curves in non-abelian extensions,
+\emph{Int. Math. Res. Not. IMRN} (2021), no.~24, 18411--18441.
+\href{https://doi.org/10.1093/imrn/rnz307}{DOI}.
+
+\bibitem{milne}
+J.~S.~Milne,
+Abelian varieties, in \emph{Arithmetic Geometry},
+G.~Cornell and J.~H.~Silverman (eds.),
+Springer-Verlag, New York, 1986, 103--150.
+\href{https://www.jmilne.org/math/articles/1986b.pdf}{Article}.
+
+\bibitem{serre}
+J.-P.~Serre,
+\emph{Lectures on the Mordell--Weil Theorem},
+3rd ed., Aspects of Mathematics, vol.~E15,
+Vieweg, Braunschweig, 1997.
+\href{https://doi.org/10.1007/978-3-663-10632-6}{DOI}.
+
+\bibitem{silverman}
+J.~H.~Silverman,
+\emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, Dordrecht, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+
+\end{thebibliography}
+
+\end{document}

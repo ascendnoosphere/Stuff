@@ -1,0 +1,472 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Ramification and Rigidity in Families of Divisors}
+\newcommand{\PaperShortTitle}{Ramification in Divisor Families}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+A degree-\(e\) \'etale intermediate forces an Abel factor of degree
+\(e^{2a-1}\) over an \(a\)-dimensional abelian variety. The factor
+persists under Galois pullback, enabling simultaneous integral
+specialization. For marked division covers, cusp and collision inertia
+determine the Jacobian kernel and the maximal \'etale intermediate
+of unordered configurations.
+\end{abstract}
+\maketitle
+
+\section{Abel homomorphisms and norms}
+
+Over an algebraically closed field take a smooth projective integral
+curve \(C\), \(J=\operatorname{Jac}(C)\), and an abelian variety
+\(B\) with \(\dim B=a>0\). The integral incidence \(D\to U\), with
+\(U\subset B\) open, of reduced degree-\(r\) divisors has Abel map
+\(i+c\), \(i\in\Hom(B,J)\). Intermediates are in function fields.
+Over number fields, the simultaneous specialization theorem of
+Corvaja et al.\ applies to covers with no nontrivial \'etale
+intermediate \cite[Theorem~1.4]{cdjlz}. The norm identities below
+give an obstruction to such intermediates in an incidence cover
+and in its pullback from the curve.
+
+\begin{theorem}\label{thm:norm}
+Let \(\phi:Y\to B\) be a connected finite \'etale intermediate
+of degree \(e\). Then
+\[
+ e\mid r,\qquad \psi\phi=[e]_Y,\qquad
+ i=j\psi,\qquad\deg\psi=e^{2a-1}.
+\]
+If \(\ker i\) is finite, \(e^{2a-1}\mid\deg\ker i\), where the
+degree of a finite kernel is its scheme length. For \(s\) the
+exponent of \(\ker\phi\), one also has
+\[
+ \psi_s\phi=[s]_Y,\qquad i=[e/s]_Jj\psi_s,\qquad
+ \deg\psi_s=s^{2a}/e.
+\]
+\end{theorem}
+\begin{proof}
+Choose an origin over \(0\), so \(\phi\) is an isogeny
+\cite{mumford}. Since \(k(B)\subseteq k(Y)\subseteq k(D)\),
+the degree formula gives \([k(D):k(Y)]=r/e\).
+Over the generic point of \(Y\), the incidence yields a reduced
+effective divisor \(D'_y\) of that degree. Its class defines a
+rational map from \(Y\) to \(\operatorname{Pic}^{r/e}(C)\).
+After translation to \(J\), extension to \(Y\) and rigidity
+give \(j+c'\) with \(j\in\Hom(Y,J)\)~\cite{milne,mumford}.
+For \(K=\ker\phi\), the \(e\) lifts of a general \(\phi(y)\)
+partition its incidence fiber.
+\begin{align*}
+ D_{\phi(y)}&=\sum_{k\in K}D'_{y+k},&
+ i\phi(y)+c&=\sum_{k\in K}\bigl(j(y+k)+c'\bigr),\\
+ i\phi&=[e]j .
+\end{align*}
+Compare homomorphism parts. For \(t=e,s\),
+\[
+ K\subset Y[t]\ \Longrightarrow\
+ \psi_t\phi=[t]_Y,\quad\deg\psi_t=t^{2a}/e,\qquad
+ i=j\psi_e=[e/s]_Jj\psi_s .
+\]
+Here \(\psi=\psi_e\). The finite kernel of \(i=j\psi\) is the
+pullback of \(\ker j\) under \(\psi\), so its length is
+\(\deg\psi\cdot\deg\ker j\) (\cref{fig:norm}).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{minipage}{.48\textwidth}\centering
+\begin{tikzcd}[column sep=1.3em,row sep=2em]
+Y\arrow[r,"{[e]}_Y"]\arrow[d,"\phi"'] &Y\arrow[dr,"j"]&{}\\
+B\arrow[ur,"\psi"']\arrow[rr,"i"']&&J
+\end{tikzcd}
+\end{minipage}\qquad
+\begin{minipage}{.44\textwidth}\centering
+\begin{tikzcd}[column sep=.65em]
+ 0\arrow[r]&\ker\psi\arrow[r,hook]&\ker i\arrow[r,"\psi"]&
+ \ker j\arrow[r]&0
+\end{tikzcd}
+\end{minipage}
+\caption{The norm factor and its kernel sequence.}\label{fig:norm}
+\end{figure}
+
+If \(i\) is no proper integer multiple in \(\Hom(B,J)\), then
+\(e/s=1\) and \(\ker\phi\) is cyclic.
+
+\begin{theorem}\label{thm:pull}
+Suppose \(\ker i\) is finite and \(f:C'\to C\) is Galois and
+connected. A degree-\(e\) connected finite \'etale intermediate
+of any component of \(D\times_C C'\) over \(B\) implies
+\(e^{2a-1}\mid\deg\ker(f^*i)\). Hence an embedding \(f^*i\)
+excludes nontrivial intermediates.
+\end{theorem}
+\begin{proof}
+If a branch point of \(f\) lies in the generic support, it gives
+a degree-one component of \(D\) over \(B\). Integrality would
+force \(r=1\) and \(i=0\), contrary to finiteness of \(\ker i\).
+Thus after shrinking \(U\) the generic fibers avoid branch support.
+The Galois group of \(f\) acts transitively on the components of
+the pullback. In fact, its action is transitive on the sheets
+over a fixed geometric point of \(D\), and each dominant
+component contains a sheet. Transporting the map to \(Y\) by
+these deck transformations gives the same intermediate
+\(\phi:Y\to B\) for each component. Their generic support
+divisors sum to \(f^*D_b\) with multiplicity one. Applying
+\cref{thm:norm,fig:pull} and taking homomorphism parts gives
+\[
+ f^*i=\sum_k j_k\psi=\Bigl(\sum_k j_k\Bigr)\psi,
+ \qquad f_*f^*=[\deg f]_J.
+\]
+Thus \(f^*i\) has finite kernel containing \(\ker\psi\), and
+\(\deg\ker\psi\mid\deg\ker(f^*i)\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.1em,row sep=1.6em]
+ \coprod_k D'_k=D\times_C C'\arrow[r]\arrow[d]&C'\arrow[d,"f"]\\
+ D\arrow[r]\arrow[d]&C\\
+ U
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=1.4em,row sep=1.5em]
+ B\arrow[r,"\psi"]\arrow[rr,bend left=35,"i_k"]&
+ Y\arrow[r,"j_k"]&J'\\
+ B\arrow[r,"\psi"]\arrow[rr,bend right=30,"f^*i"']&
+ Y\arrow[r,"\sum_kj_k"]&J'
+\end{tikzcd}
+\caption{Deck translates share \(\psi\). The \(i_k\) sum in
+\(J'=\operatorname{Jac}(C')\).}\label{fig:pull}
+\end{figure}
+
+\begin{proposition}\label{prop:jac}
+In characteristic zero, let \(f:C'\to C\) be connected Galois
+with group \(\Gamma\) and inertia normal closure \(N_f\). Then
+\[
+ \ker\bigl(f^*:J\to\operatorname{Jac}(C')\bigr)
+ \simeq\Hom(\Gamma/N_f,\mu_\infty)
+\]
+via eigensheaves, where \(\mu_\infty\) is the group of roots of unity.
+\end{proposition}
+\begin{proof}
+The largest unramified quotient kills exactly \(N_f\).
+On an \'etale trivialization of \(\pi:C'/N_f\to C\), the regular
+permutation representation has a line for each character. These
+eigensheaves of \(\pi_*\mathcal O\) multiply by tensor product
+and trivialize after pullback. Triviality on \(C\) would give
+a nonzero global eigenfunction upstairs, hence a constant and
+the trivial character. Conversely, if \(f^*L=\mathcal O\),
+the norm gives finite order \(s\). A trivialization of \(L^s\)
+defines the cyclic algebra in \cref{fig:eigen}. It is connected
+since nontrivial degree-zero powers have no sections. Its
+pullback splits because \(f^*L\) is trivial
+and constants have \(s\)th roots. It factors through \(\pi\)
+as an intermediate, realizing \(L\) up to character inversion.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=1.45em]
+ C'\arrow[r]\arrow[rrr,bend right=16,"f"']&
+ C'/N_f\arrow[r]&
+ \operatorname{Spec}_C\!\bigl(\textstyle\bigoplus_{j=0}^{s-1}L^{-j}\bigr)
+ \arrow[r]&C
+\end{tikzcd}
+\caption{An order-\(s\) line bundle gives a cyclic intermediate.}
+\label{fig:eigen}
+\end{figure}
+
+\section{Integral specializations}
+
+\begin{corollary}\label{cor:integral}
+Over a number field \(F\), suppose \(B(F)\) is Zariski dense, \(D\) is
+geometrically integral, and \(i_{\bar F}\) is an embedding. Take finitely
+many geometrically connected Galois covers \(C_j\to C\) with
+injective geometric Jacobian pullback. Choose a geometrically
+integral \(F\)-component above \(D\) for each. Simultaneously, over
+a dense set of \(b\in U(F)\), all fibers are integral. The fiber
+of \(D\) has degree \(r\), and each lifted residue extension has
+the generic relative Galois group.
+\end{corollary}
+\begin{proof}
+Normalize \(B\) in the incidence and component fields.
+By \cref{thm:norm,thm:pull} these covers have trivial geometric
+\'etale intermediates; geometric integrality excludes constant
+intermediates. Apply the simultaneous integral-fiber theorem of
+Corvaja et al.~\cite[Theorem~1.4]{cdjlz}. Its finite-index coset
+is dense. Restrict to the open where the maps are finite \'etale.
+A component is generically a torsor over \(D\) under its stabilizer.
+Its connected fiber above \(D_b\) gives the same residue group.
+\end{proof}
+
+\section{Marked division covers}
+
+Fix \(m\mid n\mid M\), \(n\ge5\), \(F=\Q(\zeta_m)\).
+On \(X=X_1(m,n)\) with fixed level-\(m\) pairing, the division cover
+retains a level-\(M\) basis extending \((M/m,0),(0,M/n)\).
+Its geometric group is~\cite{diamond}
+\[
+ H=\left\{\begin{pmatrix}u&b\\c&v\end{pmatrix}
+ \in\operatorname{SL}_2(\Z/M\Z):
+ (u,c)\equiv(1,0)\pmod m,\ (b,v)\equiv(0,1)\pmod n\right\}.
+\]
+Set \(U(t)=I+tE_{12},\ V(t)=I+tE_{21}\), \(W(t)=V(1)U(t)V(-1)\).
+The arithmetic stabilizer \(G\) allows determinant in
+\(C_M=\operatorname{Gal}(F(\zeta_M)/F)\).
+The Weil pairing realizes this action on constants. For
+\(d\in C_M\), the matrix \(\operatorname{diag}(d,1)\) gives
+the determinant \(d\), so \(G/H=C_M\).
+
+\begin{proposition}\label{prop:gen}
+\(H=\langle U(n),V(m),W(n)\rangle\). Hence the geometric division
+cover has injective Jacobian pullback.
+\end{proposition}
+\begin{proof}
+Use the Chinese remainder theorem and additive powers in each
+\(R=\Z/p^e\Z\) with \(p^e\parallel M\).
+For \(\alpha=v_p(m)\le\beta=v_p(n)\), these give
+\(U(b),W(b)\) for \(b\in p^\beta R\), and \(V(c)\) for
+\(c\in p^\alpha R\).
+For \(u\in R^\times\), put \(D_u=\operatorname{diag}(u,u^{-1})\).
+Then
+\[
+ \begin{pmatrix}u&b\\c&v\end{pmatrix}=V(c/u)D_uU(b/u).
+\]
+If \(\beta>0\), the determinant gives \(u\equiv1\bmod p^\beta\).
+Applying this identity to \(W(1-u)\) produces \(D_u\) from the
+permitted generators. If \(\beta=0\), a row exchange makes \(u\)
+a unit if necessary, and
+\[
+ S_u=U(u)V(-u^{-1})U(u)=
+ \begin{pmatrix}0&u\\-u^{-1}&0\end{pmatrix},\qquad
+ D_u=S_uS_1^{-1}.
+\]
+The marked columns give
+\[
+ U(t),W(t)\in H\iff n\mid t,\qquad V(t)\in H\iff m\mid t .
+\]
+A negative lift has trace \(-2\), while the second mark and
+determinant force trace \(2\bmod n\), impossible for \(n\ge5\).
+Thus the cusp inertia in \cref{fig:cusps} generates \(H\).
+Apply \cref{prop:jac}.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[node distance=.72em, every node/.style={inner sep=1.3pt}]
+ \node (a) at (0,0) {\(\infty\)};
+ \node (b) at (2.6,0) {\(0\)};
+ \node (c) at (5.2,0) {\(1\)};
+ \node[below=1.4em of a] (u) {\(U(n)\)};
+ \node[below=1.4em of b] (v) {\(V(m)\)};
+ \node[below=1.4em of c] (w) {\(W(n)\)};
+ \draw[->] (a)--node[left] {\scriptsize \(n\)} (u);
+ \draw[->] (b)--node[left] {\scriptsize \(m\)} (v);
+ \draw[->] (c)--node[left] {\scriptsize \(n\)} (w);
+ \draw[->] (a) to[bend left=22] node[above] {\scriptsize \(S_1\)} (b);
+ \draw[->] (a) to[bend left=31] node[above] {\scriptsize \(V(1)\)} (c);
+\end{tikzpicture}
+\caption{Cusp conjugations, widths, and inertia generators up to
+inversion.}\label{fig:cusps}
+\end{figure}
+
+\section{Configuration inertia}
+
+For \(r\ge1\), over \(F(\zeta_M)\) the ordered configuration cover
+is an open product of geometrically integral factors. Thus its
+geometric group is \(H^r\). Arithmetic automorphisms agree on the
+common constants, giving
+\[
+ G^{[r]}=\{(g_i)\in G^r:\det g_i=\det g_j\ \text{for all }i,j\}.
+\]
+Permuting factors gives \(G^{[r]}\rtimes S_r\) over
+\(\operatorname{Sym}^r(X)\).
+\begin{theorem}\label{thm:config}
+The maximal finite \'etale intermediate is
+\(\operatorname{Sym}^r(X)\times_F F(\zeta_M)\).
+\end{theorem}
+\begin{proof}
+Cusp inertia in each coordinate generates \(H^r\).
+At a generic collision for \(r\ge2\), parameters
+\(s=(z_1+z_2)/2,\ v=(z_1-z_2)/2\) give quotient parameters
+\(s,\Delta=v^2\). The division cover is \'etale there, so
+inertia projects to a transposition (\cref{fig:collision}).
+Its conjugates generate \(S_r\). Constants are unramified.
+Thus the normal closure of inertia is exactly
+\[
+ H^r\rtimes S_r=\ker(G^{[r]}\rtimes S_r\longrightarrow C_M).
+\]
+A finite \'etale intermediate kills inertia on all its sheets,
+hence kills this normal closure. The constant cover attains the
+quotient in \cref{fig:config}.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=1.7em]
+ H^r\arrow[r,hook]\arrow[d,hook]&G^{[r]}\arrow[r,"\det"]\arrow[d,hook]
+      &C_M\arrow[d,equal]\\
+ H^r\rtimes S_r\arrow[r,hook]&G^{[r]}\rtimes S_r\arrow[r,"\det"]&C_M
+\end{tikzcd}
+\caption{Ordered and unordered groups have the same determinant
+quotient.}\label{fig:config}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth]
+ \draw[black!48] (180:1) arc (180:360:1);
+ \draw[thick,->] (0:1) arc (0:101:1);
+ \draw[thick] (101:1) arc (101:180:1);
+ \fill (1,0) circle (1.55pt) node[right] {\(+1\)};
+ \fill (-1,0) circle (1.55pt) node[left] {\(-1\)};
+ \fill (0,0) circle (1.2pt) node[below] {\(0\)};
+ \node at (0,-1.27) {\(v\)};
+ \draw[->] (1.65,.14) -- node[above] {\(v\mapsto v^2\)} (3.3,.14);
+ \begin{scope}[xshift=4.95cm]
+ \draw[thick,->] (0:1) arc (0:101:1);
+ \draw[thick] (101:1) arc (101:360:1);
+ \fill (1,0) circle (1.55pt) node[right] {\(1\)};
+ \fill (0,0) circle (1.2pt) node[below] {\(0\)};
+ \node at (0,-1.27) {\(\Delta\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{One loop around \(\Delta=0\) exchanges the local lifts
+\(v=1,-1\).}\label{fig:collision}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{cdjlz} P.~Corvaja, J.~L.~Demeio, A.~Javanpeykar,
+D.~Lombardo and U.~Zannier, On the distribution of rational points
+on ramified covers of abelian varieties, \emph{Compos. Math.}
+\textbf{158} (2022), 2109--2155.
+\href{https://doi.org/10.1112/S0010437X22007746}{DOI}.
+\bibitem{diamond} F.~Diamond and J.~Shurman,
+\emph{A First Course in Modular Forms}, Springer, 2005.
+\bibitem{milne} J.~S.~Milne, Jacobian varieties, in
+\emph{Arithmetic Geometry}, Springer, 1986, 167--212.
+\bibitem{mumford} D.~Mumford, \emph{Abelian Varieties},
+Oxford University Press, 1970.
+\end{thebibliography}
+\end{document}
