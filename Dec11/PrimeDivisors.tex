@@ -1,0 +1,549 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Counting Closed Points in a Linear System}
+\newcommand{\PaperShortTitle}{Counting Closed Points in a Linear System}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\kk}{\kappa}
+\newcommand{\NL}{N_G(H)}
+\newcommand{\de}{\deg_F}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(X\) be a smooth projective geometrically integral curve over a
+number field. Fix a finite Galois extension of its function field.
+In each line bundle class count the closed points in a fixed unramified
+open with a prescribed decomposition group up to conjugacy. These
+counts take only finitely many values, allowing infinity. Every level
+set is a Boolean combination of subgroup cosets in the Picard group
+and degree intervals. In high degree the count is infinite precisely
+on the norm subgroup from the corresponding intermediate curve.
+In lower degrees a finite list of tests on ordinary theta divisors
+suffices. The proof separates unique effective divisors from moving
+systems and detects loss of residue degree under projection.
+\end{abstract}
+\maketitle
+
+\section{The counting function}
+Let \(F\) be a number field, \(X/F\) a smooth projective geometrically
+integral curve, \(E/F(X)\) a finite Galois extension with group \(G\),
+and \(U\subset X\) a nonempty open over which the normalization \(W\)
+in \(E\) is étale. We allow larger constant fields in \(E\).
+For a closed point \(x\in U\) let \(G_x\) be the stabilizer of a
+point of \(W\) over \(x\), defined up to conjugacy. For a subgroup
+\(H\le G\) put \(Y=W/H\) with maps \(\pi:W\to Y\) and \(f:Y\to X\).
+For a curve \(Z\), \(\Pic Z\) denotes actual line bundles, written
+additively. A divisor \(D\) determines \([D]\in\Pic Z\).
+For a finite map \(p\) the norm \(p_*\) is induced by
+\(p_*[z]=[\kk(z):\kk(p(z))][p(z)]\), with \(\kk\) the residue field.
+In particular \(p_*\) preserves degree over \(F\).
+
+\begin{theorem}\label{thm:count}
+The function
+\[
+ c_H(L)=\#\{x\in U\text{ closed}:[x]=L,\ G_x\sim_G H\},
+ \qquad L\in\Pic X,
+\]
+where \(\sim_G\) means conjugacy, has finite range in
+\(\Z_{\ge0}\cup\{\infty\}\). Each level set is a finite Boolean
+combination of cosets of subgroups of \(\Pic X\) and conditions
+\(\de L\in I\) for integer intervals \(I\).
+Let \(K\) be the algebraic closure of \(F\) in \(F(Y)\) and \(h\) the
+genus of \(Y/K\). If \(\de L\ge[K:F](2h+1)\), then
+\begin{equation}\label{eq:tail}
+ c_H(L)=
+ \begin{cases}
+ \infty & L\in f_*\Pic Y,\\
+ 0 & L\notin f_*\Pic Y .
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+A moving system on the intermediate curve can supply infinitely many
+prime divisors. Some project with residue degree greater than one.
+We need the divisors that project with degree one and still have the
+full decomposition group upstairs. For related work on degree and
+parametrization of closed points see \cite{KV,VV}. We first express
+the two conditions on \(Y\).
+
+Write \(V=f^{-1}U\). For \(M\in\Pic Y\) let \(b(M)\) count the closed
+\(y\in V\) with \([y]=M\) and
+\begin{equation}\label{eq:local}
+ \kk(y)=\kk(f(y)),\qquad
+ \text{the decomposition group at \(y\) in \(W/Y\) equals \(H\)} .
+\end{equation}
+The first equality uses the natural inclusion of residue fields.
+\begin{lemma}\label{lem:cosets}
+With \(N_G(H)\) the normalizer of \(H\),
+\[
+ [\NL:H]\,c_H(L)=\sum_{\substack{M\in\Pic Y\\ f_*M=L}}b(M).
+\]
+\end{lemma}
+\begin{proof}
+Choose a geometric lift above \(x\) to identify the geometric fibre
+of \(Y\) with \(G/H\). The image of the absolute Galois group of
+\(\kk(x)\) on the \(G\)-torsor is a representative \(D\) of \(G_x\).
+Its orbits on \(G/H\) correspond to residue fields, with orbit sizes
+their relative degrees. A fixed coset \(gH\) has \(g^{-1}Dg\le H\),
+and this is the group upstairs by transport of the chosen lift.
+Equality holds precisely for \(g^{-1}Dg=H\). If \(g_0\) is one
+solution then all solutions are \(g_0\NL\). Dividing by \(|H|\)
+gives the factor. In this case \(f_*[y]=[x]\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ W\arrow[r,"\pi"] \arrow[dr,"G"'] &Y\arrow[d,"f"]&
+ \{w\}\arrow[r,mapsto]\arrow[dr,mapsto]&\{y\}\arrow[d,mapsto]\\
+ &X&&\{x\}
+\end{tikzcd}
+\caption{On the unramified open, a counted lift has
+\([\kk(w):\kk(y)]=|H|\) and \([\kk(y):\kk(x)]=1\).
+These degrees measure different conditions.}\label{fig:lifts}
+\end{figure}
+
+\section{Sections and cosets}
+For any smooth projective integral curve \(Z\) used below let \(k\)
+be its constant field, \(g\) its genus over \(k\), and write
+\[
+ \ell(M)=\dim_k H^0(Z,M),\quad \ell_F(M)=[k:F]\ell(M),\quad
+ \de M=[k:F]\deg_k M .
+\]
+The group \(\Pic Z\) is finitely generated. Its degree-zero subgroup
+embeds in the Mordell--Weil group of the Jacobian over \(k\), and
+the image of the degree map is a subgroup of \(\Z\).
+Every line bundle is represented by a divisor, by choosing a nonzero
+meromorphic section. Throughout, a coset description means a finite
+Boolean combination of subgroup cosets.
+
+\begin{lemma}\label{lem:projection}
+For a homomorphism \(u:A\to B\) of finitely generated abelian groups
+and a set \(S\subset A\) with a coset description, the cardinalities
+\(\#(S\cap u^{-1}(b))\) have finite range, allowing infinity, and
+their level sets have coset descriptions.
+\end{lemma}
+\begin{proof}
+Intersections of cosets are empty or cosets. Partition \(S\) by the
+truth values of the finitely many membership conditions. In each
+nonempty part we have one coset \(a+D\), possibly all of \(A\),
+minus finitely many subcosets. Record the images under \(u\) of
+the ambient coset and every nonempty intersection of the deleted
+cosets. These images are cosets. Partition \(B\) by membership in
+them. On each part every fibre intersection is either always empty
+or a coset of a fixed subgroup of \(D_0=D\cap\ker u\).
+When \(D_0\) is finite, inclusion--exclusion computes the result.
+
+Suppose the ambient fibre is nonempty and \(D_0\) infinite.
+Among the deletions first retain those of finite index in \(D_0\).
+Their relative coverage in the fibre is computed by
+inclusion--exclusion with the reciprocal indices of the nonempty
+intersections. Indeed modulo the intersection of their subgroups
+this is an ordinary finite count. If coverage is one nothing remains.
+Otherwise a coset of a finite-index subgroup survives. In a box of
+radius \(R\) in free coordinates of \(D_0\) this coset contains
+\(\gg R^{\rank D_0}\) points, by containing a translate of a full
+multiple of the free lattice. Each remaining deletion has lower
+rank and contains \(O(R^{\rank D_0-1})\) points by projection onto
+independent coordinates, with bounded torsion fibres. Thus infinitely
+many survive. Summing over the disjoint parts proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:theta}
+In bounded degrees the level sets of \(\ell\) have coset descriptions.
+For \(g\ge1\) it suffices to know the restriction on Picard groups
+to a finite extension \(k'/k\) splitting a set \(S\) of \(2g-1\)
+distinct geometric points, their classes, the canonical class and
+the coset description of
+\[
+ \Theta=\{L\in\Pic Z_{k'}:\deg_{k'} L=g-1,\ \ell(L)>0\}.
+\]
+\end{proposition}
+\begin{proof}
+Use the usual base change for sections. Over \(k'\) a point of \(S\)
+identifies the degree \(g-1\) Picard variety with the Jacobian.
+The image of the \((g-1)\)-st symmetric power is a translate of
+the theta divisor. Effectivity of a rational line bundle agrees
+with geometric effectivity by base change. Faltings's Mordell--Lang
+theorem \cite{Fal} makes its intersection with the finitely generated
+group of rational points a finite union of cosets.
+
+For \(e=\deg_k M<0\) the answer is zero. For \(e>2g-2\) it is
+\(e+1-g\) by Riemann--Roch. This exhausts genus zero.
+For \(0\le e\le g-1\) write \(M'\) for the restriction, and identify
+subsets of \(S\) with their sums as divisors. Then
+\begin{equation}\label{eq:theta}
+ \ell(M)>0 \quad\Longleftrightarrow\quad
+ M'+T\in\Theta\quad\text{for every }T\subseteq S,\quad |T|=g-1-e .
+\end{equation}
+The forward direction follows by addition of effective divisors.
+Otherwise \(\ell(\omega-M')=g-1-e\) for the canonical class \(\omega\).
+A nonzero section of degree at most \(2g-2\) cannot vanish at every
+point of \(S\). Choose a point where a surviving section is nonzero.
+Evaluation there cuts dimension by exactly one. Repeat, using new
+points since surviving sections already vanish at the previous ones.
+After \(g-1-e\) choices, \(\ell(\omega-M'-T)=0\), and Riemann--Roch
+in degree \(g-1\) gives \(\ell(M'+T)=0\).
+The same evaluation argument gives
+\[
+ \ell(M)=\min\{|A|:A\subseteq S,\ \ell(M'-A)=0\}
+ \qquad(0\le e\le g-1),
+\]
+since each point costs at most one dimension. Apply \cref{eq:theta}
+over \(k'\) for nonnegative remaining degrees. For \(g\le e\le2g-2\)
+use \(\ell(M)=e+1-g+\ell(\omega-M)\). All operations are finite
+Boolean tests and inverse images under translations and homomorphisms.
+\end{proof}
+
+For \(e>0\) and \(\ell(M)>0\), the system has a geometric base point
+exactly when some \(B\) with \(1\le\deg_k B\le e\) satisfies
+\(\ell(B)>0\) and \(\ell(M-B)=\ell(M)\). A fixed geometric point
+gives its reduced Galois orbit as fixed divisor. Conversely,
+multiplication by a section of \(B\) is then onto, so its zeros are
+fixed. When \(\ell(M)=1\) there is a unique effective divisor in the
+class. It is prime, meaning one closed point with multiplicity one,
+exactly when there is no \(B\) with \(0<\deg_k B<e\) and
+\(\ell(B)\ell(M-B)>0\). Indeed such a \(B\) gives a sum decomposition,
+and any nonprime effective divisor has such a decomposition.
+Both tests are projections covered by \cref{lem:projection}.
+
+\section{The unique effective divisor}
+On \(Y\), \(b(M)=0\) if \(\deg_K M\le0\). Now take \(\deg_K M>0\) and \(\ell(M)=1\). Use the preceding prime test and
+exclude classes of points in \(Y\setminus V\). Unless both tests pass
+we have \(b(M)=0\). Call the remaining divisor \(y\). To test the
+upper degree in \cref{fig:lifts}, for each proper subgroup \(J<H\)
+write \(p_J:W/J\to Y\). Discard \(M\) if
+\begin{equation}\label{eq:upper}
+ M=(p_J)_*B\qquad\text{for some }B\in\Pic(W/J),\quad\ell(B)>0 .
+\end{equation}
+A representative pushes forward to \(y\) by uniqueness. Positivity
+of residue multiplicities forces a single point with the same residue
+field. Conversely such a point gives \cref{eq:upper}. The fixed
+coset argument on \(H/J\) shows that some such lift exists exactly
+when the decomposition group in \(W/Y\) is proper.
+
+To test the lower degree, for \(2\le s\le\deg f\) take the finite
+étale space over \(U\) of unordered \(s\)-element subsets of fibres
+of \(V/U\). It is the quotient of the distinct ordered tuples in
+the fibre product by the free symmetric group action. For each
+connected component let \(Z\) be its smooth projective completion.
+Close the incidence of subsets with their members in \(Z\times_X Y\)
+and normalize each component. With \(C\) their disjoint union write
+\[
+ q:\Pic Z\longrightarrow\Pic Y,\qquad q(B)=\beta_*\alpha^*B,
+ \qquad Z\xleftarrow{\ \alpha\ } C\xrightarrow{\ \beta\ }Y.
+\]
+Each component dominates both curves since it dominates the base,
+so these maps are finite. The pullback and norm respect principal
+divisors. The total degree of \(\alpha\) is \(s\), hence
+\(\de q(B)=s\de B\). Discard \(M\) if \(M=q(B)\) for an effective
+class \(B\) on any of these curves.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ C\arrow[d,"\alpha"']\arrow[r,"\beta"]&Y\arrow[d,"f"]\\
+ Z\arrow[r]&X
+\end{tikzcd}
+\qquad
+\begin{tikzpicture}[baseline=(current bounding box.center),font=\small]
+\foreach \i in {1,2,3,4,5}\fill (.48*\i,0) circle(2pt);
+\draw[rounded corners] (.72,-.21) rectangle (2.16,.21);
+\node at (1.44,.55) {\(s=3\)};
+\node at (1.44,-.6) {geometric fibre};
+\end{tikzpicture}
+\caption{A residue extension of degree \(s\) determines a stable subset
+of \(s\) geometric points. Incidence sends the class of this subset
+to the class of its members.}\label{fig:subset}
+\end{figure}
+
+Indeed if \(s=[\kk(y):\kk(x)]>1\) for \(x=f(y)\), the conjugates
+over \(\kk(x)\) give a \(\kk(x)\)-rational subset as in \cref{fig:subset},
+hence a point \(z\) above \(x\) with \(q([z])=[y]\). Conversely the
+image of an effective divisor representing \(B\) must be the divisor
+\(y\) itself by uniqueness. No point on the boundary can contribute
+since both incidence maps lie over \(X\). Over \(U\) each geometric
+subset contributes \(s\) distinct points over one geometric base point.
+This is impossible for a prime whose residue degree over its image
+is one. The two deletions therefore leave exactly the classes with
+\(b(M)=1\). The degree formulas bound all auxiliary degrees in
+bounded degree, so \cref{lem:projection,prop:theta} apply throughout.
+
+\section{Moving systems}
+Assume \(\ell(M)\ge2\). If the system has a base point, every
+divisor contains a nonzero fixed divisor. A prime divisor could
+then only equal that fixed divisor. The remaining class would be
+trivial with section dimension one, a contradiction.
+Assume from now on that the system is base point free. Its degree
+is positive since a degree-zero bundle with a section is trivial.
+
+\begin{proposition}\label{prop:move}
+In this case \(b(M)=0\) if there exist
+\begin{equation}\label{eq:descent}
+ F(X)\subseteq F(Z)\subsetneq F(Y),\quad p:Y\to Z,\quad
+ B\in\Pic Z,\quad M=p^*B,\quad\ell_F(M)=\ell_F(B),
+\end{equation}
+where \(Z\) is the smooth projective model of the indicated field.
+Otherwise \(b(M)=\infty\).
+\end{proposition}
+\begin{proof}
+Pullback of sections is injective and \(F\)-linear. Equality of the
+dimensions over \(F\) makes it surjective, even with different
+constant fields. Thus every divisor in the system is a pullback.
+If such a divisor is a prime in \(V\), it lies over a single point
+of \(Z\). The map \(p\) is étale there and the whole fibre consists
+of that prime, so its residue degree over the point of \(Z\) is
+\(\deg p>1\). This contradicts \cref{eq:local}.
+
+Conversely, generating pairs of sections form a nonempty open
+\(\mathcal P\) of the affine \(F\)-space \(H^0(Y,M)^2\).
+Indeed a nonzero section has finitely many geometric zeros, and the
+second section can avoid them by excluding finitely many proper
+linear subspaces over the infinite field \(K\). Openness follows
+from properness of \(Y/F\) applied to the common zero locus of the
+universal pair. In positive degree neither member of a generating
+pair can vanish identically.
+
+For each such proper intermediate field the condition
+\(s/t\in F(Z)\) on \((s,t)\in\mathcal P(F)\) is given by a closed
+subset. In a meromorphic trivialization of \(M\), view \(s,t\)
+as functions in \(E\). The equations are
+\[
+ \sigma(s)t-s\sigma(t)=0,\qquad \sigma\in\Gal(E/F(Z)).
+\]
+Their coefficients span a finite-dimensional \(F\)-subspace of
+\(E\). Expanding in a basis gives polynomial equations over \(F\).
+
+If the closed condition holds identically, a generating pair
+defines a morphism \(Y\to\PP_F^1\) factoring through \(p\).
+Indeed its ratio lies in \(F(Z)\), and the rational map from the
+smooth projective curve \(Z\) to the line extends over every point.
+Write \(B\) for the pullback of \(\OO(1)\) to \(Z\).
+Then \(M=p^*B\), with the chosen second section \(t=p^*t_0\).
+The cross-product identities hold on the full affine space by
+density of the open set. For each section \(u\) we obtain
+\(u/t\in F(Z)\). The section \((u/t)t_0\) is regular on \(Z\)
+because any pole would pull back to a pole of \(u\). Every section
+therefore descends, giving \cref{eq:descent}.
+
+Suppose \cref{eq:descent} fails for all intermediates. There are only
+finitely many of them since they correspond to subgroups of \(G\).
+Avoid the finitely many proper closed subsets in \(\mathcal P\)
+using Zariski density of affine \(F\)-points. The resulting pair
+gives \(z=s/t\) with \(F(X)(z)=F(Y)\). The morphism
+\[
+ (f,z):Y\longrightarrow X\times_F\PP^1
+\]
+is birational onto its image, hence an isomorphism over a nonempty
+open in that image. Excluding finitely many values of \(z\) removes
+all exceptional points. Above any remaining \(a\in\PP^1(F)\), the
+point \((f(y),a)\) has residue field \(\kk(f(y))\), so
+\(\kk(y)=\kk(f(y))\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ W\arrow[r,"{\pi}"]\arrow[dr,"{z\circ\pi}"']&
+ Y\arrow[d,"z"']\arrow[r,"{(f,z)}"]&
+ X\times_F\PP^1\arrow[d,"\mathrm{pr}_1"]\arrow[dl,"\mathrm{pr}_2"]\\
+ &\PP_F^1&X
+\end{tikzcd}
+\caption{The pencil \(z\) separates points in a general fibre of
+\(f\). Irreducibility of the two fibres over a rational parameter
+then gives a prime below and the full group above.}
+\label{fig:pencil}
+\end{figure}
+
+Apply Hilbert irreducibility \cite{Serre} to \(z\) and
+\(z\circ\pi\) in \cref{fig:pencil}, excluding also branch values
+and images of boundary points. Both function fields give finite
+separable field extensions of \(F(z)\). The irreducible-polynomial
+form of the theorem applies simultaneously by taking a common
+Galois closure, also when the constants enlarge. Infinitely many
+rational parameters give one reduced closed point on each source.
+On \(Y\) the point has class \(M\), since the pencil generates \(M\).
+Above it the residue degree is \(\deg\pi=|H|\) by multiplication
+of degrees and étaleness. Hence its decomposition group is \(H\).
+Different parameters give distinct points, proving the assertion.
+\end{proof}
+
+\section{All degrees}
+\begin{proof}[Proof of \cref{thm:count}]
+For \(\deg_K M\ge2h+1\), Riemann--Roch after subtraction of each
+geometric divisor of length one or two gives the corresponding
+drop of one or two in section dimension, since the remaining degree
+is greater than \(2h-2\). Thus the system is base point free and
+separates distinct geometric points on each component. After
+extension from \(F\) to \(\overline F\), the full space of sections
+is the direct sum of those on the conjugate components. It separates
+points on different components as well. If \cref{eq:descent} held,
+all sections after base change would be pulled back, so they could
+not separate two distinct points of a general fibre of \(p\).
+This contradicts separability and \(\deg p>1\).
+Thus every such \(M\) contributes infinitely by \cref{prop:move}.
+Since \(\de f_*M=\de M\), \cref{lem:cosets} gives \cref{eq:tail}.
+
+Only finitely many smaller positive degrees remain. For each, the
+unique-divisor tests and \cref{prop:move} describe the three values
+\(0,1,\infty\) of \(b\) by coset conditions. In \cref{eq:descent}
+the degree of \(B\) over \(F\) is forced by
+\(\de M=(\deg p)\de B\), so only bounded degrees occur there.
+Apply \cref{lem:projection} to \(f_*\) on the set with \(b=1\)
+and to the image of the set with \(b=\infty\). The latter image
+gives infinite count. Elsewhere divide the finite fibre count by
+\([\NL:H]\) according to \cref{lem:cosets}, allowing an infinite
+fibre to retain value \(\infty\). Nonpositive degrees give zero.
+Together with the norm subgroup in \cref{eq:tail} these statements
+prove both conclusions.
+\end{proof}
+
+The description is relative to presentations of the Picard groups,
+the indicated homomorphisms, degree maps, canonical and boundary
+classes, and the theta data of \cref{prop:theta}. Mordell--Lang
+supplies finiteness of the coset descriptions. Given these data,
+all remaining subgroup operations use integer linear algebra.
+
+\begin{thebibliography}{9}
+\bibitem{Fal} G.~Faltings, The general case of S.~Lang's conjecture,
+in \emph{Barsotti Symposium in Algebraic Geometry}, Perspectives in
+Mathematics 15, Academic Press, 1994, 175--182.
+\bibitem{KV} B.~Kadets and I.~Vogt, Subspace configurations and low
+degree points on curves, \emph{Adv. Math.} \textbf{460} (2025), 110021.
+\bibitem{Serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+second ed., Research Notes in Mathematics 1, A K Peters, 2008.
+\bibitem{VV} B.~Viray and I.~Vogt, Isolated and parameterized points
+on curves, \emph{Essential Number Theory} \textbf{5} (2026), 1--47.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,727 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Three Independent Points from One Quadratic Extension}
+\newcommand{\PaperShortTitle}{Three Independent Points from One Quadratic Extension}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\newcommand{\Sat}{\operatorname{Sat}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\begin{abstract}
+Let \(E:y^2=x^3+Ax+B\) have nonzero integral coefficients and
+irreducible cubic. Fix \(d=-r^2-s^2<0\) with \(r,s\in\Z\).
+We construct independent rational square classes \(D\) for which
+the twists by \(D\) and \(dD\) have ranks at least two and one,
+respectively. At least \(cY^{1/12}/(\log Y)^2\) such independent
+classes have squarefree representatives of absolute value at most
+\(Y\), for sufficiently large \(Y\) and some \(c>0\).
+One ramified prime certifies each triple. For a specific elliptic
+curve with \(32\) independent rational points, we obtain a subgroup
+of rank \(51\) over a multiquadratic field of degree \(128\).
+Its quotient in its \(2\)-saturation is \((\Z/2\Z)^5\).
+\end{abstract}
+\maketitle
+
+\section{Simultaneous twists}
+
+Put \(f(X)=X^3+AX+B\), where \(A,B\in\Z\setminus\{0\}\) and
+\(f\) is irreducible over \(\Q\). Write \(E:y^2=f(x)\) and
+\(R(c)=\rank E^{(c)}(\Q)\) for the twist \(E^{(c)}:cy^2=f(x)\).
+It depends only on the class of \(c\) in the \(\F_2\)-space
+\(\Q^\times/\Q^{\times2}\). Rubin and Silverberg \cite{rs} study
+families of twists of rank at least two and three. Huang \cite{huang}
+relates simultaneous positive rank to K3 surfaces. We fix the ratio
+\(d\) of two twists and separate parameters by ramification.
+
+\begin{theorem}\label{th:main}
+Fix \(d=-r^2-s^2<0\) with \(r,s\in\Z\), and a finite-dimensional
+subspace \(V\) of rational square classes containing \(d\).
+For all sufficiently large \(Y\) there are at least
+\(c_{E,d}Y^{1/12}/(\log Y)^2\) classes \(D\) independent modulo
+\(V\), with absolute squarefree representatives at most \(Y\),
+such that
+\[
+ R(D)\ge2,\qquad R(dD)\ge1 .
+\]
+Here \(c_{E,d}>0\). For each \(k\ge1\) there are infinitely many
+jointly linearly disjoint extensions of \(F=\Q(\sqrt d)\) of the form
+\[
+ K=F(\sqrt{D_1},\ldots,\sqrt{D_k}),\quad
+ [K:\Q]=2^{k+1},\qquad
+ \rank E(K)\ge R(1)+R(d)+3k .
+\]
+\end{theorem}
+
+In the example of Section~\ref{sec:example}, each successive
+quadratic extension of \(F\) supplies three independent points.
+We determine which sums of these points have halves in \(E(K)\).
+For a subgroup \(H\subset E(K)\) put
+\[
+ \Sat_2(H)=\{Q\in E(K):2^a Q\in H\text{ for some integer }a\ge0\}.
+\]
+
+\section{The three points}
+
+Take integers \(z,w\) and define
+\[
+ u=r(w^2-z^2)+2szw,\qquad v=s(w^2-z^2)-2rzw .
+\]
+For \(uv\ne0\), put \(t=u/v\), \(h=(w^2+z^2)/v\), \(T=t^2\).
+Since \(u^2+v^2=-d(w^2+z^2)^2\), we have \(-(1+T)=dh^2\).
+Set
+\begin{equation}\label{eq:absc}
+ x=-\frac{B(T^2+T+1)}{AT(T+1)},\quad D=f(x),\quad
+ (x_1,x_2,x_3)=(x,Tx,-(1+T)x).
+\end{equation}
+Here \(D\ne0\) by irreducibility. We have \(x^3-D=-Ax-B=B/(T(T+1))\).
+The sum of the \(x_i\) is zero, the pairwise product sum is
+\(-(T^2+T+1)x^2\), and their product is \(-T(T+1)x^3\).
+Thus
+\begin{equation}\label{eq:poly}
+ f(U)-\frac D{x^3}U^3
+   =\frac{x^3-D}{x^3}\prod_{i=1}^3(U-x_i).
+\end{equation}
+Evaluation at the three roots gives points of \(E\)
+\[
+ P_1=(x_1,\sqrt D),\quad P_2=(x_2,t^3\sqrt D),\quad
+ P_3=(x_3,dh^3\sqrt d\sqrt D).
+\]
+The first two are the images of rational points on \(E^{(D)}\),
+and the last comes from \(E^{(dD)}\), by multiplying ordinates
+by the corresponding square root.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=9mm,row sep=8mm]
+ &F(\sqrt D)&\\
+ \Q(\sqrt D)\arrow[ur,hook,"{P_1,P_2}"]&
+ F\arrow[u,hook]&\Q(\sqrt{dD})\arrow[ul,hook,"{P_3}"']\\
+ &\Q\arrow[ul,hook]\arrow[u,hook]\arrow[ur,hook]&
+\end{tikzcd}
+\caption{When \(D,d\) are independent, two characters of the
+biquadratic field supply the new points over \(F\). The involution
+over \(F\) negates all three points.}\label{fig:field}
+\end{figure}
+
+\begin{lemma}\label{lem:witness}
+Suppose a prime \(p\nmid 6dAB(4A^3+27B^2)\) satisfies
+\(v_p(D)=1\), the numbers \(t,h\) are \(p\)-adic units, and
+\(x_1,x_2,x_3\) are integral and distinct modulo \(p\).
+Then the two and the one rational points above are independent
+modulo torsion in their respective twist groups.
+\end{lemma}
+\begin{proof}
+For \(c=D,dD\), the local extension \(\Q_p(\sqrt c)/\Q_p\)
+is ramified quadratic. Its involution negates the image of every
+rational point of the twist and fixes its reduction. Thus the
+image reduces into \(\widetilde E[2]\). The rational twist has
+no point of order two since \(f\) has no rational root.
+Consequently every rational torsion point has odd order and
+reduces to zero after the indicated identification.
+All three marked ordinates reduce to zero, so the reductions are
+the three distinct nonzero elements of \(\widetilde E[2]\).
+The first two are independent over \(\F_2\), and the last is
+nonzero. An integral relation modulo torsion can be divided by
+the common power of two in its coefficients, since a point whose
+multiple is torsion is torsion. Reduction then contradicts these
+binary independence statements.
+\end{proof}
+
+\section{Independent square classes}
+
+Direct substitution in \eqref{eq:absc} yields
+\begin{align}
+ G(z,w)&=B^2(u^4+u^2v^2+v^4)^3+A^3u^4v^4(u^2+v^2)^2,\label{eq:G}\\
+ D&=-\frac{B G(z,w)}{A^3 u^6(u^2+v^2)^3}.\label{eq:D}
+\end{align}
+The class of \(D\) is that of \(ABdG(z,w)\), since
+\(u^2+v^2=-d(w^2+z^2)^2\).
+
+\begin{lemma}\label{lem:sep}
+The degree-\(24\) binary form \(G\) has \(24\) distinct projective
+zeros over \(\overline\Q\) and none over \(\Q\). At each zero
+\(uv(u^2+v^2)\ne0\) and the three abscissae are distinct.
+\end{lemma}
+\begin{proof}
+The degree-four map \(t\mapsto x\) factors as \(t\mapsto T=t^2\)
+followed by \(T\mapsto-(B/A)(1+1/(T(T+1)))\).
+The first map branches at zero and infinity. The second has
+critical points \(-1/2,\infty\) by differentiation and the
+expansion at infinity. The corresponding possible values of \(x\)
+are \(\infty,3B/A,-B/A\). None is a root of \(f\), since
+\[
+ f(3B/A)=B(27B^2+4A^3)/A^3,\qquad f(-B/A)=-B^3/A^3 .
+\]
+Thus the three roots of \(f\) have twelve distinct preimages.
+The map \((z:w)\mapsto(u:v)\) is a degree-two map, since the
+pair \((w^2-z^2,2zw)\) has no common zero and the linear change
+has determinant \(-r^2-s^2\ne0\). The two zeros of \(w^2+z^2\)
+are ramification points above \(t=\pm\sqrt{-1}\) by the identity
+for \(u^2+v^2\). They exhaust ramification by Riemann--Hurwitz.
+Both values are poles of \(x\). We thus obtain \(24\) distinct
+preimages avoiding \(uv(u^2+v^2)=0\). By \eqref{eq:D} these
+are zeros of \(G\), which is nonzero since the composition is
+nonconstant. They account for its full degree. At such a zero,
+\eqref{eq:poly} specializes to the separable cubic \(f\).
+A rational zero would give a rational root of \(f\).
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:main}]
+Exclude the finitely many primes dividing \(6dAB(4A^3+27B^2)\)
+or occurring in representatives of a basis of \(V\). By
+\cref{lem:sep} also exclude primes dividing the discriminant of
+\(G\) or the resultants with the forms to be nonzero at each root,
+clearing denominators of the abscissa differences first.
+Chebotarev's density theorem in the splitting field of \(G\)
+gives \(\gg_{E,d}X/\log X\) remaining primes in \([X,2X]\)
+with a simple projective root for large \(X\).
+For each prime choose a root and let \(\Lambda_p\subset\Z^2\)
+be the inverse image of its line modulo \(p\), of index \(p\).
+
+Let \(\delta>0\) be a small fixed constant. A nonzero integer pair
+of length below \(\delta\sqrt{X/\log X}\) gives a nonzero value
+of \(G\) of absolute value \(O_{E,d}(X^{12})\). At most \(13\)
+primes \(\ge X\) divide it for large \(X\), by taking their product.
+There are \(O(\delta^2 X/\log X)\) such pairs. Taking \(\delta\)
+small enough discards at most half the primes when we exclude
+lattices containing these short vectors.
+
+A shortest nonzero vector \(a\) of a remaining lattice is primitive
+in it, so extends to a basis \(a,b\). It has length \(O(\sqrt p)\)
+by taking the difference of two points in the same coset in an
+integer square of side \(\lceil\sqrt p\rceil\). Adjust \(b\) by
+multiples of \(a\) so that its parallel component has length
+at most \(|a|/2\). The perpendicular length is \(p/|a|\) by the
+determinant. Hence both vectors have length \(O_{E,d}(\sqrt{X\log X})\),
+strictly less than \(p\) for large \(X\). Neither vanishes modulo \(p\).
+If both values of \(G\) vanished modulo \(p^2\), the two vectors
+would lift the same simple projective root modulo \(p^2\) by
+Hensel's lemma in a common affine chart. Their determinant would
+be divisible by \(p^2\), contrary to \(|\det(a,b)|=p\).
+Take a vector with valuation exactly one.
+
+For each \(p\), join it by a directed edge to every other retained
+prime dividing its chosen value of \(Guv(u^2+v^2)\).
+This integer is nonzero and at most \(O_{E,d}((X\log X)^{16})\)
+in absolute value by homogeneity. Thus the outdegree is bounded
+by an absolute constant \(b_0\) for sufficiently large \(X\).
+Every induced undirected subgraph has average degree at most
+\(2b_0\). Removing a vertex of degree at most \(2b_0\) successively
+and coloring in reverse order uses at most \(2b_0+1\) colors.
+A largest color class still has size \(\gg_{E,d}X/\log X\).
+
+For this class, \eqref{eq:D} gives \(v_{p_i}(D_j)=\delta_{ij}\),
+where \(\delta_{ij}\) is the Kronecker delta. All hypotheses of
+\cref{lem:witness} hold by the exclusions, including the unit
+condition for \(h\) by \(u^2+v^2=-d(w^2+z^2)^2\).
+The valuations give independence modulo \(V\). The absolute
+squarefree representatives are at most
+\(O_{E,d}((X\log X)^{12})\) by \eqref{eq:G}. Choose
+\(X=cY^{1/12}/\log Y\) with sufficiently small \(c>0\).
+Then the size bound is \(Y\) and \(X/\log X\gg Y^{1/12}/(\log Y)^2\).
+
+Independent square classes give independent quadratic extensions
+by elementary Kummer theory. Enlarge \(V\) at each step to include
+the preceding classes, which gives joint disjointness over \(F\).
+For \(\chi\) a character of \(\Gal(K/\Q)\), the operator
+\[
+ \frac1{[K:\Q]}\sum_{\sigma\in\Gal(K/\Q)}\chi(\sigma)\sigma
+\]
+on \(E(K)\otimes\Q\) is identity on its eigenspace and zero
+on other character spaces by cancellation. The rational and
+\(d\)-twist groups and the groups in \cref{lem:witness} lie in
+the distinct character spaces of \(1,d,D_i,dD_i\), respectively.
+The dimensions add, giving the asserted rank bound.
+\end{proof}
+
+\section{An explicit subgroup of rank 51}\label{sec:example}
+
+We use the curve and the \(32\) rational abscissae of ICARM
+entry 6782 \cite{ic}. Put \(E_0:y^2=x^3+x^2+ax+b\), where
+\[
+\begin{aligned}
+a&=-36300261496678491655403474595672911062118111090068419850096188425,\\
+b&=2681570521104550428683375705711866392405455703802\cdot10^{48}\\
+ &\quad+435221668128544559353811070192017100657661506875 .
+\end{aligned}
+\]
+The change \((X,Y)=(36x+12,216y)\) gives \(E:Y^2=f(X)\) with
+\[
+ A=1296a-432,\qquad B=46656b-15552a+3456 .
+\]
+The values of \(f\) at \(0,\ldots,6\) modulo seven are
+\(3,4,4,2,4,2,2\). Thus \(f\) is irreducible over \(\Q\)
+and remains irreducible over every extension of degree a power
+of two, since a root generates a cubic field.
+
+Let \(R_j\in E(\Q)\) correspond to the point of \(E_0\)
+with abscissa \(n_j/l_j^2\) in \cref{tab:rational} and positive
+ordinate. To recover it, put
+\[
+ M_j=n_j^3+n_j^2l_j^2+an_jl_j^4+bl_j^6 .
+\]
+Each \(M_j\) is a positive square. Explicitly start at
+\(u=2^{\lceil(\lfloor\log_2 M_j\rfloor+1)/2\rceil}\) and replace
+\(u\) by \(\lfloor(u+\lfloor M_j/u\rfloor)/2\rfloor\) while it
+decreases. This gives \(\lfloor\sqrt{M_j}\rfloor\), since each
+step stays at least that integer and decreases above it.
+The remainders \(M_j-u^2\) are zero in all rows. The ordinate
+on \(E_0\) is \(u/l_j^3\).
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{The \(32\) rational points on \(E_0\) specified by their
+abscissae \(n_j/l_j^2\).}\label{tab:rational}
+\begin{tabular}{rrr}
+\toprule
+\(j\)&\(n_j\)&\(l_j\)\\\midrule
+1&$-217737259215735501722954156451125$&1\\
+2&$668150890406211088561600057320925$&1\\
+3&$116813430887944439128034400634075$&1\\
+4&$449728649852048501487403879042150$&1\\
+5&$-219608228113661995238520957706475$&1\\
+6&$183244352172882810036784534109110$&1\\
+7&$2604161316096319780774317664240045$&3\\
+8&$4966814256926269628804693798423725$&7\\
+9&$85467144329502865658986087998175$&1\\
+10&$165705717076075735841335348563775$&1\\
+11&$125536790188551730892118296468575$&1\\
+12&$120259694994630458102974593983965$&1\\
+13&$1844376851987684027832307919265025$&4\\
+14&$148504878861319645582809498076975$&1\\
+15&$106971285278198652343631130734275$&1\\
+16&$16558236667467718297326306836725$&1\\
+17&$113957635835277631684913190346075$&1\\
+18&$4554452880990451484155920745685950$&7\\
+19&$111004337703058574485441983912643$&1\\
+20&$-10364712789501990496668445583037503945$&217\\
+21&$102984275693856412610299976707525$&1\\
+22&$-57547260517332652632009383818391891$&29\\
+23&$1739664614918281071037537172714596375$&127\\
+24&$318431034812169127154213807419724541813$&1454\\
+25&$-2087501578700468206743854441900061962$&149\\
+26&$59122280139467037951903339518866935$&29\\
+27&$-10876163542763051503053293843645385485$&271\\
+28&$112802282734952061977301288658975178797525$&28283\\
+29&$9397155528237503833607187345975937150$&289\\
+30&$4575135750415992557625547258399124182975$&7073\\
+31&$38782612995915587861002824789433322350$&263\\
+32&$39735786218786611005216242414579187503005$&27029\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now put
+\[
+\begin{aligned}
+ x_0&=-13717891805914686566729885386665617,\\
+ r&=1315029174461667180550007764644805158190133738896892,\\
+ s&=285774898027728323429751129483070309503977519958193,\\
+ d&=-r^2-s^2=f(x_0),\qquad P_0=(x_0,\sqrt d).
+\end{aligned}
+\]
+In row \(i\) of \cref{tab:primes} take \(w=1\) and the given
+\(z\) in \eqref{eq:absc}. Write \(D_i\) for \(D\) and
+\(P_{ij}\) for \(P_j\), \(1\le j\le3\), in that row.
+The middle three columns are the reductions of the abscissae.
+For the valuation column evaluate \(f(x_1)\) modulo \(p^2\)
+by inverting the denominator modulo \(p^2\) and divide its
+representative by \(p\). For all six rows
+\(p\nmid6dAB(4A^3+27B^2)uv(1+z^2)\).
+The last six columns certify independence by their zero pattern.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Residues modulo the prime \(p=p_i\) in row \(i\).}
+\label{tab:primes}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{*{12}{r}}
+\toprule
+\(z\)&\(p\)&\(x_1\)&\(x_2\)&\(x_3\)&\(D_i/p\)&
+\(D_1\)&\(D_2\)&\(D_3\)&\(D_4\)&\(D_5\)&\(D_6\)\\\midrule
+3&10529&62&9395&1072&3809&0&1523&4906&2661&3566&8888\\
+4&6791&2016&1837&2938&4614&2317&0&6598&4916&4094&2317\\
+5&8543&5780&1787&976&2380&6170&3149&0&8013&2575&1379\\
+7&449&149&411&338&121&102&377&386&0&300&216\\
+8&1559&1487&279&1352&1268&21&59&156&440&0&880\\
+9&4457&1799&4001&3114&2725&3703&3330&1839&3310&2385&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{th:51}
+Let \(F=\Q(\sqrt d)\) and \(K=F(\sqrt{D_1},\ldots,\sqrt{D_6})\)
+for these data. Let \(H\subset E(K)\) be generated by the \(32\)
+points \(R_j\), the point \(P_0\), and the \(18\) points \(P_{ij}\).
+Then
+\[
+ [K:\Q]=128,\qquad \rank H=51,\qquad
+ \Sat_2(H)/H\simeq(\Z/2\Z)^5.
+\]
+For \(N_i=\sum_{j=1}^3P_{ij}\), the five extra generators modulo
+\(H\) are the unique halves of \(N_1+N_i\), \(2\le i\le6\).
+\end{theorem}
+
+\section{Descent and the exact index}
+
+For a field \(L\) of characteristic zero over which \(f\) remains
+irreducible and a root \(\alpha\) of \(f\), use the descent map
+\[
+ \delta_L:E(L)\longrightarrow L(\alpha)^\times/L(\alpha)^{\times2},
+ \qquad O\longmapsto1,\quad (X,Y)\longmapsto X-\alpha .
+\]
+It is a homomorphism. For a nonvertical line \(Y=a'X+b'\),
+evaluation of \(f(X)-(a'X+b')^2\) at \(\alpha\) gives
+\(\prod(X_i-\alpha)=(a'\alpha+b')^2\) over its three intersections,
+with multiplicities. Vertical pairs give a square as well.
+
+The kernel is \(2E(L)\). One inclusion follows from the exponent
+of the target. For the other, suppose \(X-\alpha\) is a square.
+Let \(u_i\) be the three conjugates of a square root, with common
+sign chosen so that \(\prod u_i=-Y\), possible since the square of
+this product is \(f(X)\). Set \(S=\sum u_i,\ V=\sum_{i<j}u_iu_j\)
+in \(L\). Then \(S^2=3X+2V\) and
+\(V^2=3X^2+A-2SY\) by expansion. For an indeterminate \(Z\),
+\[
+ f(X+Z)-(-Y-SZ)^2=Z(Z-V)^2 .
+\]
+Thus the line through \(- (X,Y)\) of slope \(-S\) is tangent
+at \((X+V,-Y-SV)\), giving the required half by the group law \cite[Chapter III]{sil}.
+
+\begin{lemma}\label{lem:base}
+The subgroup \(H_0=\langle R_1,\ldots,R_{32},P_0\rangle\)
+is free of rank \(33\) and \(2\)-saturated in \(E(F)\).
+\end{lemma}
+\begin{proof}
+We give the binary descent calculation for the rational subgroup.
+Each row of \cref{tab:binary} gives an odd prime \(p\) and a simple
+root \(\alpha_0\) of \(f\bmod p\), hence an embedding
+\(\Q(\alpha)\to\Q_p\) by Hensel's lemma. For every column \(j\)
+the denominator and the difference below are units. Define
+\[
+ b_j=\frac{1-\left(\frac{36 n_j/l_j^2+12-\alpha_0}{p}\right)}2,
+ \qquad M=\sum_{j=1}^{32}2^{j-1} b_j .
+\]
+Here the symbol is the quadratic character of the indicated residue,
+computed by raising it to \((p-1)/2\) in \(\F_p\).
+If a sum \(\sum m_j R_j\) has a rational half, its descent class is
+trivial. The product of the corresponding units to the powers
+\(m_j\) is a square, whence \(\sum m_j b_j=0\bmod2\)
+in every row.
+
+\begin{table}[!htbp]\centering\small
+\caption{Binary descent rows. Read down the left block and then
+the right. \(M\) is in hexadecimal and \(i\) is the pivot column
+after elimination.}\label{tab:binary}
+\begin{tabular}{rrrr@{\hspace{8mm}}rrrr}
+\toprule
+\(p\)&\(\alpha_0\)&\(M\)&\(i\)&\(p\)&\(\alpha_0\)&\(M\)&\(i\)\\\midrule
+37&10&\texttt{0C86565D}&1&223&0&\texttt{FEC0DA2B}&16\\
+43&27&\texttt{8E19EBA0}&6&227&212&\texttt{DD002A7B}&17\\
+61&60&\texttt{2D55815A}&2&229&142&\texttt{B91C905E}&20\\
+73&35&\texttt{D0FD128F}&4&233&160&\texttt{EF309BEC}&18\\
+79&46&\texttt{B516811B}&3&233&165&\texttt{1D793386}&21\\
+79&55&\texttt{5BBE0632}&7&239&13&\texttt{F996C18C}&27\\
+83&11&\texttt{8A1CF89D}&8&239&69&\texttt{FC750653}&22\\
+103&41&\texttt{25C5BC05}&5&241&193&\texttt{298EB01F}&23\\
+107&7&\texttt{1658F712}&9&269&24&\texttt{504D2CDF}&25\\
+107&45&\texttt{7BFE81B6}&12&281&21&\texttt{59909968}&24\\
+131&83&\texttt{BA441495}&10&283&110&\texttt{DC6D3C10}&26\\
+139&75&\texttt{FCED7996}&11&293&215&\texttt{B5FF01DA}&28\\
+199&44&\texttt{25B33D28}&14&307&187&\texttt{DBBB2D09}&30\\
+199&158&\texttt{9685726E}&13&311&186&\texttt{2571089E}&29\\
+211&65&\texttt{1D19CF78}&15&311&267&\texttt{1AAD02A0}&31\\
+211&175&\texttt{4D32B221}&19&349&90&\texttt{7B7BED2A}&32\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the pivot calculation start each row at its first nonzero
+column, in increasing order of \(j\). If that column already has
+a stored row, add the stored row modulo two and repeat. Otherwise
+store the current row at that column. The \(32\) displayed pivots
+are distinct, so all \(m_j\) are even. This proves independence
+by division of any relation by its common power of two, since
+\(E(\Q)[2]=0\). It proves \(2\)-saturation as well, by uniqueness
+of each half.
+
+For the remaining point, substitution and the Euclidean algorithm
+give \(\gcd(d,6(4A^3+27B^2))=1\), and
+\[
+ \lfloor\sqrt{-d}\rfloor=
+ 1345722490719424819711232144733044834377219875150828
+\]
+has square strictly below \(-d\). Hence some odd prime of good
+reduction divides \(d\) to odd order. Its inertia in \(F/\Q\)
+is generated by the nonidentity element \(\tau\), and \(P_0\)
+reduces to a nonzero point of order two there. The point \(P_0\)
+cannot be torsion since \(E(F)[2]=0\) and an odd-order point
+cannot have even-order reduction. It is independent of the
+rational subgroup by applying \(1-\tau\) to a relation.
+If \(2Q=R+mP_0\) for \(Q\in E(F)\) and \(R\) in the rational
+subgroup, then \(Q-\tau Q=mP_0\) by absence of two-torsion.
+The left side reduces to zero, so \(m\) is even. Subtracting
+\((m/2)P_0\) from \(Q\) gives a half of \(R\), rational by
+uniqueness, hence already in the rational subgroup. This proves
+the lemma.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:51}]
+The valuations in \cref{tab:primes} and the sign of \(d\) give
+seven independent square classes, so \([K:\Q]=128\).
+By \cref{lem:base,lem:witness} and the character decomposition
+of \cref{th:main}, the \(51\) points are independent.
+In particular \(H\) is free. Since \(f\) remains irreducible,
+\(E(K)[2]=0\).
+
+The descent classes of the six sums \(N_i\) agree. Indeed,
+evaluating \eqref{eq:poly} at \(\alpha\) in each row gives
+\[
+ \prod_{j=1}^3(x_j-\alpha)
+ =\frac{D\alpha^3}{x^3-D}
+ =\frac{-\alpha}{B}\,(\sqrt D\sqrt d\,\alpha th)^2 .
+\]
+The last equality uses \(T(T+1)=-dt^2h^2\).
+Write \(C=-\alpha/B\). Its norm from \(F(\alpha)\) to \(F\)
+is \(1/B^2\). All classes \(\delta_F(R)\) also have square norm
+by the curve equation.
+
+Restriction of square classes from \(F(\alpha)\) to \(K(\alpha)\)
+is injective on classes of square norm. Indeed the extension is
+multiquadratic with generators \(\sqrt{D_i}\) since the cubic
+extension is disjoint from the extension of degree \(64\) over
+\(F\). Each quadratic subfield therefore corresponds to a product
+of the \(D_i\). Thus every class killed by restriction is such
+a product. Its norm is its cube, which is square in \(F\) only for
+the empty product by independence over \(F\).
+
+The class \(C\) is absent from \(\delta_F(E(F))\).
+Indeed \(A\equiv9\bmod13,\ B\equiv143\bmod169,\ d\equiv3\bmod13\).
+Since \(4^2\equiv3\bmod13\), choose \(F\hookrightarrow\Q_{13}\).
+The three simple roots of \(f\bmod13\) are \(0,2,11\).
+Extend the embedding by taking \(\alpha\equiv2\bmod13\).
+Then \(v_{13}(C)=-1\). For a point with integral abscissa \(X\),
+if \(v_{13}(X-\alpha)>0\), the two other factors of \(f(X)\)
+are units, so this valuation is even. For \(v_{13}(X)<0\),
+the valuation of \(f(X)\) is \(3v_{13}(X)\), hence
+\(v_{13}(X-\alpha)=v_{13}(X)\) is again even. The identity
+has trivial class. By injectivity on classes of square norm,
+\(C\) is still absent from the image of \(E(F)\) after restriction.
+
+Suppose \(2Q=R+\sum_i M_i\), with \(Q\in E(K)\), \(R\in H_0\)
+and \(M_i=\sum_{j=1}^3m_{ij}P_{ij}\).
+At \(p_i\) only \(D_i\) has odd valuation among the generators.
+All other square roots are unramified there since the prime is odd
+and their radicands are units. Thus inertia contains the involution
+\(\tau_i\) changing only the sign of \(\sqrt{D_i}\).
+Applying \(1-\tau_i\) and cancelling two gives
+\(Q-\tau_i Q=M_i\). Its reduction is zero. The three reduced
+points are all the nonzero elements of \(\widetilde E[2]\),
+whose only nontrivial binary relation is their sum. Hence
+\(m_{i1},m_{i2},m_{i3}\) have a common parity \(\epsilon_i\).
+Descent now gives
+\[
+ 1=\delta_K(R)\, C^{\sum_i\epsilon_i}
+       \quad\text{in }K(\alpha)^\times/K(\alpha)^{\times2}.
+\]
+The preceding obstruction forces \(\sum_i\epsilon_i=0\bmod2\).
+Then \(\delta_F(R)=1\) by injectivity and \(R\in2H_0\) by
+\cref{lem:base}. Conversely these parity and divisibility
+conditions make the descent class trivial and hence give a half.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=13mm,row sep=9mm]
+ (E(K)/H)[2]\arrow[r,hook,"{Q\mapsto 2Q}"]\arrow[d,"\sim"']&
+ H/2H\arrow[r,"\delta_K"]&
+ K(\alpha)^\times/K(\alpha)^{\times2}\\
+ \ker(\F_2^6\xrightarrow{\sum}\F_2)
+ \arrow[r,hook]&\F_2^6\arrow[u,hook,"{e_i\mapsto N_i}"']&
+\end{tikzcd}
+\caption{The classes of the six sums \(N_i\) have the same
+nontrivial image under descent. The even subsets give exactly
+the halves modulo \(H\).}\label{fig:halves}
+\end{figure}
+
+Thus \((E(K)/H)[2]\) is the even-weight subspace of \(\F_2^6\):
+the map in \cref{fig:halves} is injective by absence of two-torsion,
+and the parities describe its image. A basis consists of the
+vectors \(e_1+e_i\), \(2\le i\le6\), for standard coordinate vectors
+\(e_i\). In particular if a single \(M_i\) has a half in \(E(K)\),
+all its coefficients must be even.
+
+Finally, if \(4Q=R+\sum_i M_i\), inertia gives
+\(2(Q-\tau_i Q)=M_i\). The single-triple conclusion gives
+\(M_i=2M_i'\) in its own subgroup. Then
+\(W=2Q-\sum M_i'\) has \(2W=R\), so \(W\in E(F)\) by uniqueness
+and \(W\in H_0\) by saturation. Hence \(2Q\in H\).
+The quotient has no element of order four and therefore no
+element of higher two-power order. This proves
+\(\Sat_2(H)/H=(E(K)/H)[2]\) and the assertion about the five halves.
+\end{proof}
+
+For \(K_i=F(\sqrt{D_1},\ldots,\sqrt{D_i})\), let \(H_i\)
+be generated by \(H_0\) and the first \(i\) triples.
+The preceding argument uses only the rows included, so for \(i\ge1\)
+the halves are parametrized by the even-weight vectors in \(\F_2^i\).
+This gives the degrees, rank bounds and indices in \cref{tab:tower}.
+
+\begin{table}[!htbp]\centering
+\caption{Growth in the tower. The last row gives the exact index
+of \(H_i\) in its \(2\)-saturation over \(K_i\).}\label{tab:tower}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\(i\)&0&1&2&3&4&5&6\\
+\midrule
+\([K_i:\Q]\)&2&4&8&16&32&64&128\\
+\(\rank E(K_i)\ge\rank H_i=\)&33&36&39&42&45&48&51\\
+\([\Sat_2(H_i):H_i]\)&1&1&2&4&8&16&32\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{ic} ICARM, \emph{Elliptic Curve Rank Leaderboard},
+curve \href{https://elliptic-rank.icarm.cloud/curve/6782}{6782},
+submitted by Z.~Klagsbrun, November 12, 2026.
+\bibitem{rs} K.~Rubin and A.~Silverberg, Rank frequencies for
+quadratic twists of elliptic curves, \emph{Experiment. Math.}
+\textbf{10} (2001), 559--569.
+\href{https://doi.org/10.1080/10586458.2001.10504676}{DOI}.
+\bibitem{huang} Z.~Huang, Rational points on elliptic K3 surfaces of
+quadratic twist type, \emph{Quart. J. Math.} \textbf{72} (2021),
+755--772.
+\bibitem{sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves},
+2nd ed., Graduate Texts in Mathematics 106, Springer, 2009.
+\end{thebibliography}
+\end{document}

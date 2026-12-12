@@ -1,0 +1,405 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{A Sharp Three-Quarter Test for Associativity}
+\newcommand{\PaperShortTitle}{A Sharp Three-Quarter Test for Associativity}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\bad}{\mathcal B}
+\newcommand{\rot}{\rho}
+\newcommand{\fail}{\operatorname{fail}}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+In a finite quasigroup, fix two inputs of the associative law
+and vary the remaining one. If more than three quarters of the
+choices succeed for each fixed pair when the first input varies,
+the quasigroup is a group. The same assertion holds for the last
+input. Both thresholds are sharp even when all three positions are
+tested. We give a loop of order \(36\) whose largest failure fractions
+are \(1/4,1/6,1/4\), in order. For the middle input alone, the largest failure fraction can be arbitrarily small in a nonassociative loop. The proof uses the five bracketings
+of four letters and a central extension of the tetrahedral group.
+\end{abstract}
+\maketitle
+
+\section{Associativity with two inputs fixed}
+A \emph{quasigroup} is a nonempty set \(Q\) with a binary operation
+such that left and right multiplication by each element are bijective.
+A \emph{loop} is a quasigroup with a two-sided identity. Write products
+by juxtaposition. For finite \(Q\) put \(n=|Q|\) and
+\[
+ \bad=\{(x,y,z)\in Q^3:(xy)z\ne x(yz)\}.
+\]
+Let \(b_i\) denote the maximum of \(|\bad\cap L|/n\) over all lines
+\(L\) obtained by fixing the two coordinates other than \(i\).
+For example,
+\[
+ B(y,z)=\{x:(x,y,z)\in\bad\},\qquad b_1=\max_{y,z}|B(y,z)|/n.
+\]
+Work on partial associativity includes estimates in terms of the
+total number of associative triples \cite{Dra,GL}. Our test uses
+the largest failure fraction on a line in a specified direction.
+
+\begin{theorem}\label{thm:main}
+Every nonassociative finite quasigroup satisfies
+\(b_1\ge1/4\) and \(b_3\ge1/4\). There is a loop of order \(36\)
+with
+\begin{equation}\label{eq:fractions}
+ (b_1,b_2,b_3)=(1/4,1/6,1/4),\qquad |\bad|/n^3=3/32.
+\end{equation}
+Consequently the least possible value of \(\max_i b_i\) among
+nonassociative finite loops is \(1/4\).
+\end{theorem}
+
+\section{The four failure sets}
+For a related reassociation argument see \cite[Lemma~5.1]{Dra}. Fix \((x,y,z)\in\bad\). For each \(w\in Q\) the two expressions
+\(w((xy)z)\) and \(w(x(yz))\) differ by left cancellation.
+The other route around the pentagon in \cref{fig:pentagon} must
+therefore have at least one failed equality.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+\node (a) at (0,0) {\(w((xy)z)\)};
+\node (b) at (-.35,1.55) {\((w(xy))z\)};
+\node (c) at (3,2.75) {\(((wx)y)z\)};
+\node (d) at (6.35,1.55) {\((wx)(yz)\)};
+\node (e) at (6,0) {\(w(x(yz))\)};
+\draw[->] (a)--node[left]{\(1\)}(b);
+\draw[->] (b)--node[above]{\(2\)}(c);
+\draw[->] (c)--node[above]{\(3\)}(d);
+\draw[->] (d)--node[right]{\(4\)}(e);
+\draw[thick,dashed] (a)--node[above]{\(\ne\)}(e);
+\end{tikzpicture}
+\caption{Each solid arrow tests one reassociation. The dashed edge
+fails for every \(w\) because the chosen triple fails.}
+\label{fig:pentagon}
+\end{figure}
+
+\begin{proof}[Proof of the bounds in \cref{thm:main}]
+For the four arrows, the sets of \(w\) giving failure are respectively
+\[
+ S_1=B(xy,z),\quad S_2=B(x,y),\quad
+ S_3=R_x^{-1}B(y,z),\quad S_4=B(x,yz),\qquad R_x(w)=wx.
+\]
+For the second arrow cancel the final \(z\) on the right. For the
+third use the bijection \(R_x\). Thus each set has size at most
+\(nb_1\). Since their union is \(Q\),
+\[
+ n=\left|\bigcup_{i=1}^4 S_i\right|
+ \le \sum_{i=1}^4 |S_i|\le4nb_1 .
+\]
+At equality the four sets partition \(Q\) into equal parts. For the
+opposite product \(u*v=vu\), the first and last failure fractions
+interchange, and a failed triple remains a failure in reverse order.
+This gives \(b_3\ge1/4\).
+\end{proof}
+
+For completeness an associative quasigroup is a group. Fix \(a\)
+and solve \(ae=a,\ fa=a\). Then \(a(ex)=(ae)x=ax\) gives \(ex=x\),
+and \((xf)a=x(fa)=xa\) gives \(xf=x\). Hence \(e=ef=f\).
+Left and right inverses of \(x\) exist by division, and if
+\(yx=xz=e\) then \(y=y(xz)=(yx)z=z\).
+
+\section{A loop attaining the threshold}
+Label the vectors of \(V=\F_2^2\) by \(0,1,2,3\). The labels \(1,2,3\)
+represent the vectors \((1,0),(0,1),(1,1)\), in that order. Write
+\(\oplus\) for addition in \(V\). Let \(\rot\) fix zero and cycle
+\(1,2,3\) in that order. It is linear since the sum of two distinct
+nonzero elements is the third. Define \(F:V^2\to\F_3\) by
+\[
+ F(i,j)=
+ \begin{cases}
+ j-i\pmod3 & i,j\ne0,\\
+ 0 & i=0\text{ or }j=0 .
+ \end{cases}
+\]
+Here subtraction uses the labels as integers. Since \(\rot\)
+increments all nonzero labels modulo three,
+\(F(\rot i,\rot j)=F(i,j)\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,baseline=(current bounding box.center)]
+\node (a) at (0,1.45) {\(1\)};
+\node (b) at (1.25,-.65) {\(2\)};
+\node (c) at (-1.25,-.65) {\(3\)};
+\node at (0,.06) {\(0\)};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(a);
+\end{tikzpicture}
+\qquad\qquad
+\(\displaystyle
+\begin{array}{c|rrrr}
+ F&0&1&2&3\\\hline
+ 0&0&0&0&0\\
+ 1&0&0&1&-1\\
+ 2&0&-1&0&1\\
+ 3&0&1&-1&0
+\end{array}\)
+\caption{An arrow from \(i\) to \(j\) contributes \(+1\).
+Reversing the arrow gives \(-1\). Repeated vertices and pairs
+containing zero give zero.}\label{fig:cycle}
+\end{figure}
+
+On \(Q=V\times\F_3\times\F_3\) define
+\begin{equation}\label{eq:prod}
+ (i,a,u)(j,b,v)=
+ \bigl(i\oplus\rot^a j,\ a+b,\ u+v+F(i,\rot^a j)\bigr).
+\end{equation}
+The first two coordinates give the group \(V\rtimes\langle\rot\rangle\),
+isomorphic to \(A_4\). Indeed its faithful affine action on \(V\)
+uses double transpositions for the nonzero translations and a
+three-cycle for \(\rot\), giving twelve even permutations.
+The last coordinate is a central extension in the sense of
+\cite{DV}. Explicitly, for either division solve first the equation
+in the quotient group, then the additive equation for the last
+coordinate. Both solutions are unique. The element \((0,0,0)\)
+is an identity. Adding \((0,0,u)\) by either multiplication translates
+the last coordinate by \(u\), independently of bracketing.
+
+\begin{lemma}\label{lem:pattern}
+For \(x=(i,a,u),\,y=(j,b,v),\,z=(k,c,w)\), put
+\(I=i,\ J=\rot^a j,\ K=\rot^{a+b}k\). Then
+\[
+ (x,y,z)\in\bad\quad\Longleftrightarrow\quad
+ I=K\ne0,\qquad J\notin\{0,I\}.
+\]
+\end{lemma}
+\begin{proof}
+The first two coordinates agree in both bracketings. Subtraction
+of the last coordinates in \cref{eq:prod}, using the invariance
+in \cref{fig:cycle}, gives
+\[
+ D=F(I,J)+F(I\oplus J,K)-F(J,K)-F(I,J\oplus K).
+\]
+If one input is zero the terms cancel. Otherwise put
+\(r=F(I,J),\ s=F(J,K)\). For distinct nonzero \(A,B\),
+\(F(A,A\oplus B)=-F(A,B)\), since the third label lies on
+the opposite side of \(A\) in the cycle. Also \(F(B,A)=-F(A,B)\).
+These identities give the following exhaustive calculation.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Relation & \(F(I,J)\)&\(F(I\oplus J,K)\)&\(-F(J,K)\)&
+\(-F(I,J\oplus K)\)&\(D\)\\
+\midrule
+\(I=J=K\)&0&0&0&0&0\\
+\(I=J\ne K\)&0&0&\(-s\)&\(s\)&0\\
+\(J=K\ne I\)&\(r\)&\(-r\)&0&0&0\\
+\(I=K\ne J\)&\(r\)&\(r\)&\(r\)&\(r\)&\(r\)\\
+All distinct&\(r\)&0&\(-r\)&0&0\\
+\bottomrule
+\end{tabular}
+\caption{The central difference for nonzero inputs. In the fourth
+row \(4r=r\ne0\) in \(\F_3\).}\label{tab:central}
+\end{table}
+
+In particular for \(I=K\ne J\) both \(I\oplus J\) and \(J\oplus K\)
+are the third nonzero vector. In the last row \(I\oplus J=K\),
+\(J\oplus K=I\), and \(s=r\). Thus \cref{tab:central} gives the
+criterion.
+\end{proof}
+
+\begin{proof}[Proof of attainment in \cref{thm:main}]
+Fix \(y,z\). The conditions \(k\ne0\) and \(j\notin\{0,\rot^b k\}\)
+are independent of \(a\). If they hold then each of the three
+values of \(a\) forces one \(i=\rot^{a+b}k\), while \(u\) is free.
+This gives nine failures. Otherwise there are none.
+Fixing \(x,y\), the conditions \(i\ne0,\ \rot^a j\notin\{0,i\}\)
+similarly force one \(k\) and leave \(c,w\) free.
+
+Fix \(x,z\). If \(i,k\ne0\) exactly one \(b\) gives
+\(\rot^{a+b}k=i\), since the rotation is regular on nonzero
+vectors. Exactly two \(j\) are allowed and \(v\) is free, giving
+six failures. If \(i=0\) or \(k=0\) there are none. Each positive
+count occurs, for example at \(i=k=1,\ j=2,\ a=b=0\).
+Thus the maxima are \(9/36,6/36,9/36\).
+
+For independent uniform inputs, conditional on \(a,b\), the vectors
+\(I,J,K\) are independent uniform on \(V\). There are three choices
+of nonzero \(I=K\) and two choices of \(J\) for each, out of \(4^3\)
+triples. This gives \(6/64=3/32\), or exactly \(4374\) failures.
+\end{proof}
+\section{Varying the middle input}
+A switch in an addition table gives small failure fractions when the
+middle input varies. Compare the coset modifications in
+\cite[\S8]{Dra} and the equal-coset example in
+\cite[Example~2.1]{JK}.
+
+\begin{proposition}
+For every \(d\ge3\) there is a nonassociative loop of order \(2^d\)
+with \(b_2=4/2^d\).
+\end{proposition}
+\begin{proof}
+Take independent \(a,b,v\in\F_2^d\), and let
+\(A=a+\langle v\rangle,\ B=b+\langle v\rangle\).
+Modify addition on one two-by-two subsquare by
+\[
+ x*y=x+y+\mathbf1_A(x)\mathbf1_B(y)v .
+\]
+In each affected row the outputs at \(b,b+v\) are interchanged.
+In each affected column the same holds at \(a,a+v\). Thus every
+translation is bijective. The zero row and column are unchanged.
+Independence gives \(a+b+v\notin A,\ a+b\notin B,\ b\notin A\)
+and \(a\notin B\). Hence
+\[
+ (a*b)*a=b+v,\qquad a*(b*a)=b.
+\]
+
+For fixed \(x,z\), expand \((x*y)*z\) and \(x*(y*z)\).
+The correction by \(v\) leaves membership in \(A\) and \(B\)
+unchanged. The two outputs differ precisely when
+\[
+ \mathbf1_A(x)\bigl(\mathbf1_B(y)+\mathbf1_B(y+z)\bigr)
+ +\mathbf1_B(z)\bigl(\mathbf1_A(y)+\mathbf1_A(x+y)\bigr)=1
+ \quad\text{in }\F_2.
+\]
+If both outside indicators vanish, there is no failure. If just one
+is one, the failure set is a symmetric difference of two cosets of
+\(\langle v\rangle\), hence has size zero or four. If both are one,
+\(B+z=A+x=\langle v\rangle\), so the translated terms cancel.
+The remaining set is \(A\mathbin{\triangle} B\), of size four
+since \(A,B\) are disjoint. Thus the maximum equals four.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{DV} D.~Daly and P.~Vojt\v echovsk\'y, Enumeration of nilpotent
+loops via cohomology, \emph{J. Algebra} \textbf{322} (2009), 4080--4098.
+\bibitem{Dra} A.~Dr\'apal, On quasigroups rich in associative triples,
+\emph{Discrete Math.} \textbf{44} (1983), 251--265.
+\bibitem{GL} W.~T.~Gowers and J.~Long, Partial associativity and rough
+approximate groups, \emph{Geom. Funct. Anal.} \textbf{30} (2020), 1583--1647.
+\bibitem{JK} J.~Je\v zek and T.~Kepka, Notes on the number of
+associative triples, \emph{Acta Univ. Carolinae Math. Phys.}
+\textbf{31} (1990), no.~1, 15--19.
+\end{thebibliography}
+\end{document}

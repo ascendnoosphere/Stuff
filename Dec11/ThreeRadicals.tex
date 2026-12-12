@@ -1,0 +1,883 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Eleven Independent Sections from Three Square Roots}
+\newcommand{\PaperShortTitle}{Eleven Independent Sections from Three Square Roots}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\newcommand{\Qb}{\overline{\Q}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\MW}{\operatorname{MW}}
+\newcommand{\et}{\mathrm{\acute et}}
+\newcommand{\Pa}{P_{\!*}}
+\begin{abstract}
+We construct a family of elliptic curves with Mordell--Weil rank
+exactly eleven over the function field of a genus-one curve over
+\(\Q\). The rank remains eleven after extending the constants to
+\(\overline{\Q}\). Each of three square roots gives three sections.
+Their product gives a tenth, and a section defined before base change
+completes the basis over \(\Q\) after tensoring. We determine the
+geometric rank of each character space by comparing the intersection
+forms at pairs of good reductions. Infinitely many rational
+specializations with distinct \(j\)-invariants retain all eleven
+independent points, and their span modulo torsion is saturated at
+\(3,5,7\).
+\end{abstract}
+\maketitle
+
+\section{The family and its sections}
+
+Several independent quadratic extensions of \(\Q(t)\) give a
+natural way to construct points on elliptic curves. A point defined
+using the product of the square roots can increase the rank without
+increasing the degree of the extension. We exhibit a case where
+the three individual roots and their product account for the entire
+rank increase, even over algebraically closed constants.
+
+For comparison, Elkies \cite{elk} gives a different elliptic base
+curve supporting a family of rank nineteen. Our objective is to
+compute the contribution of every character in an explicit
+degree-eight extension. We use elliptic surfaces as in
+Sch\"utt and Shioda \cite{ss}. The comparison of two reductions
+follows the strategy of van Luijk \cite{vl}, applied here to the
+quadratic form on a four-dimensional subspace.
+
+Put
+\begin{align*}
+ (a,b,c,d)&=(165447,105915,41477,102960),\qquad D=\{a,b,c\},\\
+ S&=a^2+b^2+c^2+d^2=50911800163,\\
+ U&=a^2b^2+b^2c^2+c^2a^2=373455887691641515011,\\
+ W&=abc=726814702370385,\qquad H=U-d^2t .
+\end{align*}
+Let \(T\) be the smooth projective curve with function field
+\(\Q(T)=\Q(t)(r_a,r_b,r_c)\), where \(r_v^2=t+v^2\) for \(v\in D\).
+Consider
+\begin{equation}\label{eq:curve}
+ E:\quad y^2=x^3+Sx^2+Hx+W^2 .
+\end{equation}
+
+\begin{theorem}\label{thm:rank}
+The curve \(T\) has genus one and infinitely many rational points.
+The ranks satisfy
+\[
+ \rank E(\Q(T))=\rank E(\Qb(T))=11 .
+\]
+A basis after tensoring either group with \(\Q\) is given by
+\begin{equation}\label{eq:points}
+ P_0=(0,W),\qquad P_{v,s}=(-s^2,dsr_v)
+ \quad(v\in D,\ s\in A_v),\qquad
+ \Pa=(t,r_ar_br_c),
+\end{equation}
+where \(A_v\) is given in \cref{tab:triples}. Infinitely many
+smooth specializations at rational points of \(T\), with distinct
+\(j\)-invariants, retain all eleven independent points. In each such
+fiber their span in the group of rational points modulo torsion
+is saturated at \(3,5,7\).
+\end{theorem}
+
+Here a subgroup \(L\) of a free abelian group \(M\) is saturated
+at a prime \(\ell\) if \(\ell x\in L\), \(x\in M\), implies \(x\in L\).
+
+\begin{table}[!htbp]\centering
+\caption{The two square roots for each cyclic ordering \((v,u,w)\)
+of \((a,b,c)\). The entries of \(A_v\) specify the section order
+within each row.}\label{tab:triples}
+\begin{tabular}{rrrr}
+\toprule
+\(v\)& \(p_v=\sqrt{d^2+(u+w)^2}\)& \(q_v=\sqrt{d^2+(u-w)^2}\)&\(A_v\)\\
+\midrule
+165447&179792&121462&\((165447,150627,29165)\)\\
+105915&231124&161150&\((105915,196137,34987)\)\\
+41477&290238&118932&\((41477,204585,85653)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To derive the sections, write \(e=(p_v+q_v)/2\) and
+\(f=(p_v-q_v)/2\). Squaring gives \(ef=uw\) and
+\(e^2+f^2=d^2+u^2+w^2\). Hence
+\[
+ vef=W,\qquad v^2+e^2+f^2=S,\qquad
+ v^2(e^2+f^2)+e^2f^2=U+d^2v^2 .
+\]
+The cubic in \eqref{eq:curve} is therefore
+\(\prod_{s\in A_v}(x+s^2)-d^2(t+v^2)x\).
+Substituting \(x=-s^2\) gives \(d^2s^2r_v^2\).
+At \(x=t\) the term \(-d^2t^2\) cancels the contribution
+of \(d^2\) in \(S\), leaving \(\prod_{v\in D}(t+v^2)\).
+This proves all the point identities.
+
+\section{A rational specialization and its local conditions}
+
+The three square classes are independent in \(\Qb(t)^\times\)
+modulo squares. Each nonempty product has a simple zero.
+Thus the cover \(T\to\mathbb P^1\) is geometrically connected
+of degree eight. Over \(\Qb\), each of the three finite branch
+points has ramification index two. At infinity the three ratios
+of the radicands in pairs are units with residue one, hence squares
+in the completed field. The individual radicands have odd valuation,
+so the index there is also two. There is no other ramification.
+Riemann--Hurwitz gives \(2g(T)-2=-16+4\cdot4=0\).
+
+Let \(A=a^2+b^2+c^2\) and
+\[
+ B:\quad Y^2=F(X)=\prod_{v\in D}(X+v^2),\qquad Q=(0,W).
+\]
+This is nonsingular since the three roots are distinct.
+For \(R=(X,Y)\) with \(Y\ne0\), put
+\[
+ m=F'(X)/(2Y),\qquad t=m^2-A-2X,\qquad
+ r_v=m-Y/(X+v^2).
+\]
+The monic cubic \(F(z)-(Y+m(z-X))^2\) has double root \(X\)
+and remaining root \(t=x(2R)\) by the tangent rule \cite{sil}.
+At \(z=-v^2\), division by \(-(X+v^2)^2\) gives \(r_v^2=t+v^2\).
+Thus the formulas define the map in \cref{fig:cover}. It extends
+from the indicated open set to \(B\) by properness of \(T\) and
+smoothness of \(B\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=huge]
+ B\arrow[r,"{R\mapsto(t,(r_v)_v)}"]\arrow[d,"{[2]}"']&
+ T\arrow[d,"t"]\arrow[r,"{(t,r_ar_br_c)}"]&
+ B\arrow[dl,"X"]\\
+ B\arrow[r,"X"']&\mathbb P^1&
+\end{tikzcd}
+\caption{The tangent construction lifts the coordinate of \(2R\)
+to three square roots at once. Multiplying them gives a point of
+\(B\) over that same coordinate.}
+\label{fig:cover}
+\end{figure}
+
+At \(Q\), \(m=U/(2W)\). In lowest terms,
+\[
+ t_0=x(2Q)=
+ \frac{670253404402005470533985028626608636141}
+      {26086894399098831157418520900}.
+\]
+The substitution \(X'=9X+3A,\ Y'=27Y\) yields a short integral
+equation with coefficients \(81U-27A^2\) and
+\(54A^3-243AU+729W^2\). Since \(9t_0+3A\) is nonintegral,
+Nagell--Lutz \cite{sil} excludes torsion for \(2Q\), hence for
+\(Q\). The map \(B\to T\) is nonconstant because its projection is
+\(x(2R)\). Its fibers are finite, so \(T(\Q)\) is infinite.
+
+\subsection{Independence over the rational numbers}
+
+Evaluate \eqref{eq:points} at the image of \(Q\), in the order
+\(P_0\), then the nine entries of \cref{tab:triples} in row order,
+then \(\Pa\). Write \(E_0\) for this fiber at \(t_0\).
+For a prime \(p\) of good reduction put \(N_p=|E_0(\F_p)|\).
+When \(\ell\parallel N_p\) (that is, \(\ell\mid N_p\) but
+\(\ell^2\nmid N_p\)), multiplication by \(N_p/\ell\) maps the finite
+group onto a cyclic group of order \(\ell\). Reduce the eleven points
+and apply this multiplication. Express the images as multiples of
+their first nonzero member, using digits \(0,\ldots,\ell-1\).
+This gives a row \(L_{\ell,p}\in\F_\ell^{11}\).
+
+\begin{table}[!htbp]\centering\small
+\caption{Reduction of the eleven sections. Read consecutive digits
+as separate entries. Each group of three columns specifies one
+matrix of eleven rows.}\label{tab:local}
+\begin{tabular}{rrc@{\quad}rrc@{\quad}rrc}
+\toprule
+\multicolumn{3}{c}{\(\ell=3\)}&
+\multicolumn{3}{c}{\(\ell=5\)}&
+\multicolumn{3}{c}{\(\ell=7\)}\\
+\cmidrule(lr){1-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+\(p\)&\(N_p\)&\(L_{3,p}\)&\(p\)&\(N_p\)&\(L_{5,p}\)&\(p\)&\(N_p\)&\(L_{7,p}\)\\
+\midrule
+7&12&01112211112&127&140&12033433404&53&63&11122520330\\
+41&48&12122120121&179&160&00130110342&79&91&11244345416\\
+47&57&12001222120&199&215&13413011031&97&112&16501102464\\
+89&93&12110102102&263&280&11232114434&107&126&13143610535\\
+137&156&00122022102&281&285&10420444122&113&126&16436142043\\
+139&156&12122112020&313&320&12302042131&127&140&11160523416\\
+167&186&12101112220&353&370&10230104042&263&280&14162300602\\
+173&192&10202111020&383&420&12220221221&311&336&11146243322\\
+233&228&11202201201&431&435&11433423011&331&357&12212642452\\
+239&249&11022021202&443&420&14322424134&337&329&01051244443\\
+281&285&12120021021&691&720&01011032212&383&420&16403616043\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For clarity we specify the arithmetic of \cref{tab:local}.
+Reduce \(m=U/(2W)\), \(r_v=m-W/v^2\) and \(t_0=m^2-A\)
+as rational numbers in lowest terms. All are integral at the listed
+primes, including the auxiliary prime \(17\).
+With \(H_0=U-d^2t_0\), the discriminant
+\begin{equation}\label{eq:disc}
+ \Delta(H)=S^2H^2-4H^3-4S^3W^2-27W^4+18SHW^2
+\end{equation}
+of the cubic is nonzero modulo each \(p\) at \(H_0\).
+For the quadratic character \(\chi_p\) extended by zero at zero,
+the order is
+\[
+ N_p=p+1+\sum_{x=0}^{p-1}\chi_p(x^3+Sx^2+H_0x+W^2).
+\]
+In particular \(N_7=12,\ N_{17}=25\).
+For addition of \((x,y),(u,v)\) use infinity for inverse pairs
+and as the identity. Otherwise the new coordinates are
+\[
+ x'=s^2-S-x-u,\quad y'=s(x-x')-y,\qquad
+ s=\begin{cases}(y-v)/(x-u)&x\ne u,\\
+ (3x^2+2Sx+H_0)/(2y)&x=u.\end{cases}
+\]
+These formulas give the table by repeated addition. Reduction of
+its three matrices by elimination over their respective fields gives
+determinants \(2,4,5\), respectively.
+
+For \(\ell=3,7\) use \(p=17\), and for \(\ell=5\) use \(p=7\).
+In each case \(p\ne\ell\) and \(\ell\nmid N_p\).
+Injectivity of reduction on prime-to-\(p\) torsion \cite{sil}
+excludes rational \(\ell\)-torsion. Thus each map defining a row
+kills all rational torsion and all \(\ell\)-multiples.
+If an integral combination of the sections is torsion,
+invertibility forces all coefficients to be divisible by \(\ell\).
+The divided combination is again torsion. Iteration forces all
+coefficients to vanish. Likewise if a combination equals \(\ell x\)
+modulo torsion, divide its coefficients by \(\ell\) and cancel
+\(\ell\) in the torsion-free quotient to express \(x\) in the span.
+This proves independence and the three saturation assertions.
+
+A generic integral relation specializing at this point would give
+the same relation on the fiber, since the group law extends over the
+smooth locus of the base. Clearing denominators and multiplying by
+any torsion order reduces every rational dependence to such a
+relation. This proves the lower bound eleven over either field.
+
+\subsection{Infinitely many specializations}
+
+For each prime \(p\) used above, the three root functions and \(t\)
+are regular at \(Q\). Their reductions are constant on a sufficiently
+small neighborhood in \(B(\Q_p)\). By the local formal group
+\cite{sil}, this neighborhood contains \(Q+U_p\) with \(U_p\)
+an open subgroup. The group \(B(\Q_p)\) is compact by projectivity,
+so each index is finite. Take \(M\) to be the product of the
+indices. All points \((1+kM)Q\), \(k\ge0\), satisfy the same local
+conditions. They are distinct and the reductions preserve all
+entries of \cref{tab:local}. The resulting fibers are smooth by
+\eqref{eq:disc} at any of these primes.
+
+The function \(j=256(S^2-3H)^3/\Delta(H)\) is nonconstant.
+Indeed \(\Delta\) has three distinct roots. A multiple root of the
+cubic in \(x\) is nonzero since \(W\ne0\), and cannot be triple
+since that would force \(S^3=27W^2\). If \(u\) is a double root
+and \(w\ne u\) the third root, substitution of
+\(S=-2u-w,\ H=u^2+2uw,\ W^2=-u^2w\) gives
+\(\Delta'(H)=-4u(u-w)^3\ne0\).
+Hence the denominator cannot be proportional to the cube in the
+numerator. The composite \(B\to\mathbb P^1_j\) is nonconstant and
+has finite fibers, proving the assertion on \(j\)-values.
+
+\section{The eight character spaces}
+
+Work over \(K=\Qb(t)\) and \(L=\Qb(T)\).
+For \(I\subseteq D\) let \(f_I=\prod_{v\in I}(t+v^2)\),
+\(r_I=\prod_{v\in I}r_v\) and \(\epsilon_I(\sigma)=\sigma(r_I)/r_I\).
+These are all eight characters of \(\Gamma=\operatorname{Gal}(L/K)\).
+Consider the quadratic twists
+\begin{equation}\label{eq:twist}
+ E_I:\quad y^2=x^3+Sf_Ix^2+Hf_I^2x+W^2 f_I^3 .
+\end{equation}
+The map \((x,y)\mapsto(f_I x,r_I^3 y)\) identifies \(E\)
+with \(E_I\) over \(L\). Its inverse carries \(E_I(K)\) onto the
+points \(P\) satisfying \(\sigma P=\epsilon_I(\sigma)P\).
+On \(E(L)\otimes\Q\), the operators
+\(e_I=8^{-1}\sum_{\sigma\in\Gamma}\epsilon_I(\sigma)\sigma\)
+are orthogonal idempotents summing to one by character
+orthogonality. The numerator of \(e_I P\) for an actual point
+is an actual point with the indicated sign rule. Therefore
+\begin{equation}\label{eq:split}
+ E(L)\otimes\Q\simeq\bigoplus_{I\subseteq D} E_I(K)\otimes\Q .
+\end{equation}
+The points \(P_0,P_{v,s},\Pa\) belong respectively to the empty,
+singleton and full characters. In particular \(\Pa\) gives the
+rational point \((tf_D,f_D^2)\) on \(E_D\) over \(\Q(t)\).
+
+The intermediate extensions and their contributions are shown
+in \cref{fig:chars}. The rank of a field obtained by adjoining
+a subset of the roots is the sum over characters supported on that
+subset. Indeed its Galois subgroup fixes precisely those characters,
+and averaging points over the subgroup gives descent after tensoring.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=3.3cm,y=1.13cm,
+ every node/.style={fill=white,inner sep=2pt}]
+\node (o) at (0,0){\(\varnothing\ \boldsymbol{+1}\)};
+\node (a) at (-1,1){\(a\ \boldsymbol{+3}\)};
+\node (b) at (0,1){\(b\ \boldsymbol{+3}\)};
+\node (c) at (1,1){\(c\ \boldsymbol{+3}\)};
+\node (ab) at (-1,2){\(ab\ \boldsymbol{+0}\)};
+\node (ac) at (0,2){\(ac\ \boldsymbol{+0}\)};
+\node (bc) at (1,2){\(bc\ \boldsymbol{+0}\)};
+\node (d) at (0,3){\(abc\ \boldsymbol{+1}\)};
+\foreach \x in {a,b,c}{\draw[->] (o)--(\x);}
+\foreach \x/\y in {a/ab,a/ac,b/ab,b/bc,c/ac,c/bc}{
+ \draw[->] (\x)--(\y);}
+\foreach \x in {ab,ac,bc}{\draw[->] (\x)--(d);}
+\end{tikzpicture}
+\caption{Adjoining a root along each arrow gives the same field
+along either path around a square. The bold number at \(I\) counts
+the rank of the character \(\epsilon_I\) alone. The three pairs
+give no rank increase, but their common upper vertex contributes
+\(\Pa\).}\label{fig:chars}
+\end{figure}
+
+\subsection{Elliptic surfaces}
+
+For each \(I\) use the relatively minimal smooth elliptic surface
+over \(\mathbb P^1\) with generic fiber \eqref{eq:twist} and section
+at infinity. We recall the surface facts used below
+\cite[Sections~4--6, 8, 11--12]{ss}. The trivial lattice is generated
+by the zero section, a fiber and the components of reducible fibers
+not meeting the zero section. Its rank is two plus the sum of the
+numbers of these components. Shioda--Tate identifies the quotient
+of the N\'eron--Severi group by this lattice, after tensoring with
+\(\Q\), with the Mordell--Weil space of the generic fiber.
+Orthogonal projection away from the trivial lattice realizes the
+quotient with negative definite intersection form. The projection
+commutes with Galois action because the lattice and the pairing
+are invariant.
+
+Write \(k=|I|\), and take \(m=1\) for \(k=0,1\) and \(m=2\)
+for \(k=2,3\). The discriminant of \eqref{eq:twist} is
+\(16 f_I^6\Delta(H)\). The three simple zeros of \(\Delta(H)\)
+give nodal fibers of type \(\mathrm I_1\). They are disjoint from
+the zeros of \(f_I\) by the distinct squares in \cref{tab:triples}.
+Each zero of \(f_I\) is a twist of a smooth fiber by a uniformizer
+and gives type \(\mathrm I_0^*\). At \(u=1/t=0\), change
+coordinates to \(u^{2m}x,u^{3m}y\). The orders of the coefficients
+of \(x^2,x,1\) are respectively
+\[
+ 2m-k,\qquad 4m-2k-1,\qquad 6m-3k .
+\]
+The discriminant order is \(12m-6k-3\), equal to nine for even \(k\)
+and three for odd \(k\). All local discriminant orders are below
+twelve, so the equations are minimal. The Kodaira table gives
+\(\mathrm{III}^*\) and \(\mathrm{III}\), respectively. Indeed the
+invariant \(c_4=16(S^2-3H)f_I^2\), scaled by \(u^{4m}\), has order
+three or one there.
+
+The fundamental line bundle is \(\mathcal O(m)\) by this coordinate
+change. For \(m=1\) the surface is rational of geometric Picard rank
+ten. For \(m=2\) it is a K3 surface with second Betti number \(22\).
+Each \(\mathrm I_0^*\) contributes four to the trivial lattice rank,
+and \(\mathrm{III}^*,\mathrm{III}\) contribute seven and one.
+This gives \cref{tab:ranks}. The first two lines determine the
+ranks \(1,3\) by Shioda--Tate.
+
+\begin{table}[!htbp]\centering
+\caption{The last column is the dimension of the complement of
+the trivial lattice in degree-two cohomology, before imposing
+algebraicity. All rows also have three fibers of type
+\(\mathrm I_1\).}\label{tab:ranks}
+\begin{tabular}{cccrrr}
+\toprule
+\(k\)&Number of twists&Fiber at infinity&\(b_2\)&Trivial rank&Complement\\
+\midrule
+0&1&\(\mathrm{III}^*\)&10&9&1\\
+1&3&\(\mathrm{III}\)&10&7&3\\
+2&3&\(\mathrm{III}^*\)&22&17&5\\
+3&1&\(\mathrm{III}\)&22&15&7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reduction of the four K3 surfaces}
+
+Fix \(k=2\) or \(3\), let \(\mathcal X_I\) be the smooth surface
+over \(\Q\), and put
+\[
+ V_I=\left(\text{trivial lattice}\right)^\perp
+ \subset H^2_{\et}(\mathcal X_{I,\Qb},\Q_3(1)).
+\]
+Here \((1)\) denotes the Tate twist. The cup product followed by the
+trace gives a nondegenerate symmetric form on this cohomology
+with values in \(\Q_3\). The trivial lattice is nondegenerate by
+the fiber intersection matrices, so the same holds on \(V_I\).
+We use the cycle class injection
+\(\NS(\mathcal X_{I,\Qb})\otimes\Q_3\hookrightarrow H^2_{\et}
+(\mathcal X_{I,\Qb},\Q_3(1))\) from the Kummer sequence
+\cite{huy}. Its image in \(V_I\) after orthogonal projection is
+the Mordell--Weil space tensored with \(\Q_3\). On this subspace
+the Galois action factors through a finite group, since finitely
+many divisors spanning it are defined over a common number field.
+
+\subsection{Good reductions}
+
+We describe the resolutions to ensure that all reductions used
+below have the same intersection space. For \(p=43,67,79\) the
+residues in \cref{tab:good} show that the branch points stay smooth
+before twisting and that \(\Delta(H)\) retains three simple roots.
+Here \(dW(S^3-27W^2)\) controls the change of parameter, the exclusion
+of zero as a cubic root and the exclusion of triple roots.
+All these primes exceed three.
+
+\begin{table}[!htbp]\centering
+\caption{Residues for the good reductions. The last three columns
+give \(s^2\bmod p\) for the entries of the indicated triples.}
+\label{tab:good}
+\begin{tabular}{rrrrr}
+\toprule
+\(p\)&\(dW(S^3-27W^2)\bmod p\)&\(A_a\)&\(A_b\)&\(A_c\)\\
+\midrule
+43&3&\(31,4,35\)&\(36,24,10\)&\(23,38,9\)\\
+67&54&\(40,54,65\)&\(10,47,35\)&\(16,17,59\)\\
+79&49&\(46,44,38\)&\(23,5,21\)&\(4,72,52\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The section at infinity is smooth in the Weierstrass model.
+At a nodal fiber the derivative in the base direction is nonzero
+at the node. In fact the twist is a unit there, and rescaling \(x\)
+by the twist reduces the derivative on the cubic at its double root
+to a nonzero multiple of \(-d^2x\). For the additive fibers we give
+the local blowups over \(\Z_p\), along the indicated sections of the
+singular locus. The same equations apply on the generic and special
+fibers.
+
+At a zero of \(f_I\), write \(f_I=uF\) with \(u\) a local parameter
+and \(F\) a unit. The equation has the form
+\[
+ y^2=C_3(x,u)+\text{terms of degree at least four in }(x,u),
+ \qquad C_3=\prod_{s\in A_v}(x+s^2F(0)u).
+\]
+The three directions are distinct over both fields. Blowing up
+the origin in the chart \(x=uX,\ y=uY\) gives
+\(Y^2=u(C_3(X,1)+uG(X,u))\).
+On the exceptional line singularities occur precisely at the three
+simple roots. At each, the factor in parentheses is a local
+coordinate \(z\), so the equation is \(Y^2=uz\).
+One blowup resolves this ordinary double point, with a split smooth
+conic as exceptional curve. The direction \(u=0\) in the other
+chart is smooth since \(C_3(1,0)=1\).
+This argument also applies to any split cubic with three distinct
+projective directions by interchanging \(x,u\) as necessary.
+
+At infinity for odd \(k\), the quadratic part is \(y^2-bux\)
+with \(b\) a unit. Its projective conic is smooth and split,
+so blowing up once resolves the ordinary double point. For even
+\(k\) the equation has the form
+\[
+ y^2=x^3+u^2 A_1 x^2+u^3 B_1 x+u^6 C_1,\qquad B_1(0)\in\Z_p^\times ,
+\]
+where \(A_1,B_1,C_1\) are regular functions of \(u\). With
+\(x=uX,\ y=uY\) the first blowup gives
+\[
+ Y^2=uX^3+u^2 A_1 X^2+u^2 B_1 X+u^4 C_1.
+\]
+Only \(u=X=Y=0\) remains singular. In the other chart
+\(u=xz,\ y=xY\), the coefficient of \(x\) on the right is one.
+At the remaining point blow up again. The two charts give
+\begin{align*}
+ X=uZ,\ Y=uV:\quad
+ V^2&=u^2 Z^3+u^2 A_1Z^2+u B_1 Z+u^2 C_1,\\
+ u=Xz,\ Y=XV:\quad
+ V^2&=X^2 z+X^2 z^2 A_1+Xz^2 B_1+X^2z^4 C_1 .
+\end{align*}
+The first has an ordinary double point at the origin since
+\(B_1(0)\) is a unit. In the second the cubic part
+\(Xz(X+B_1(0)z)\) has three distinct directions, so the preceding
+split cubic calculation applies. The doubled tangent planes have
+no pure \(y\)-direction, and these charts cover their exceptional
+lines.
+
+All remaining ordinary double points have smooth tangent conics
+with rational points. In each direction chart of their blowup the
+equation on the exceptional divisor is the dehomogenized smooth
+conic, so a partial derivative is a unit. These blowups resolve
+both fibers over \(\Z_p\). The centers are sections, and the strict
+transform equations are flat over \(\Z_p\) since they remain
+nonzero modulo \(p\) in the charts. Smoothness follows from the
+fiberwise calculations. The model is proper since we started with
+the projective Weierstrass fibration and used blowups. Each isolated
+double point blowup on a surface preserves the canonical class by
+adjunction, as the ambient discrepancy two cancels the multiplicity
+two. Thus the resolution is minimal. The exceptional lines and conics
+are split, as are the strict transforms of the cuspidal cubics.
+In particular every additive fiber component is defined over
+\(\F_p\).
+
+\subsection{The trace formula}
+
+Smooth proper base change \cite{mil} identifies the intersection
+space with that of each reduction, including the fiber components
+above. Write \(F_p\) for geometric Frobenius acting on \(V_I\).
+For \(q=p^j\) let \(\chi\) be the quadratic character of \(\F_q\)
+with \(\chi(0)=0\), and put
+\[
+ G_q(t)=\sum_{x\in\F_q}\chi(x^3+Sx^2+(U-d^2t)x+W^2).
+\]
+We claim
+\begin{equation}\label{eq:trace}
+ q\tr(F_p^j\mid V_I)=\sum_{t\in\F_q}\chi(f_I(t))G_q(t).
+\end{equation}
+For \(f_I(t)\ne0\), replacing \(x\) by \(f_I(t)x\) in the twisted
+cubic gives the fiber count \(q+1+\chi(f_I(t))G_q(t)\), including
+at nodes. An additive fiber with \(s\) components has \(q+1+(s-1)q\)
+points. Indeed the reduced components are projective lines in a
+tree meeting at rational points. For type \(\mathrm{III}\) the two
+components meet tangentially in one point, giving the same count.
+Thus the full point count is
+\[
+ (q+1)^2+q(\rho_0-2)+\sum_{t\in\F_q}\chi(f_I(t))G_q(t),
+\]
+where \(\rho_0\) is the trivial rank in \cref{tab:ranks}.
+By the cohomological trace formula \cite{mil} the count also equals
+\(1+q^2+q(\rho_0+\tr(F_p^j\mid V_I))\), since the odd cohomology
+of a K3 surface vanishes and the Tate twist divides the degree-two
+eigenvalues by \(q\). Subtraction gives \eqref{eq:trace}.
+
+\section{Trace values and the geometric rank}
+
+The finite sums in \eqref{eq:trace} give \cref{tab:trace}. In the
+tables below \(ab,ac,bc,abc\) denote subsets of \(D\).
+
+\begin{table}[!htbp]\centering
+\caption{Values of \(p^j\tr(F_p^j\mid V_I)\).
+The final line uses the characters for \(a,c\).}\label{tab:trace}
+\begin{tabular}{rcrrr}
+\toprule
+\(p\)&\(I\)&\(j=1\)&\(j=2\)&\(j=3\)\\
+\midrule
+43&\(ab\)&\(-21\)&957&\(-58797\)\\
+43&\(bc\)&\(-21\)&957&\(-58797\)\\
+43&\(abc\)&\(-15\)&\(-3473\)&41001\\
+67&\(ab\)&3&\(-9907\)&951963\\
+67&\(ac\)&35&\(-4403\)&313019\\
+67&\(bc\)&35&12749&\(-510277\)\\
+79&\(ac\)&\(-113\)&4869&832303\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact evaluation of the character sums}
+
+We give the finite arithmetic for reproducing all entries without
+a double sum of \(q^2\) terms. For \(x\ne0\), put
+\[
+ \phi(x)=(x^2+Sx+U+W^2/x)/d^2,\qquad
+ M(z)=\sum_{\substack{x\ne0\\\phi(x)=z}}\chi(x).
+\]
+The cubic equals \(d^2 x(\phi(x)-t)\) for \(x\ne0\).
+The term at zero contributes one, so
+\begin{equation}\label{eq:conv}
+ G_q(t)=1+\chi(-1)\sum_z M(z)\chi(t-z).
+\end{equation}
+Use \(\F_p\) for \(j=1\) and
+\(\F_p[\theta]/(\theta^j-b_j)\) for \(j=2,3\), with the parameters
+below. The checks \(b_2^{(p-1)/2}=-1\) and
+\(b_3^{(p-1)/3}\ne1\) modulo \(p\) exclude a root in \(\F_p\),
+so both polynomials are irreducible.
+\begin{equation}\label{eq:fields}
+\begin{array}{c|rrrr}
+p& b_2&b_3&L&\zeta\\ \hline
+43&2&3&159617&5555\\
+67&2&2&602197&19186\\
+79&3&2&987659&12279
+\end{array}
+\end{equation}
+Each \(L\) is prime by trial division through \(\lfloor\sqrt L\rfloor\),
+and \(\zeta\ne1,\ \zeta^p\equiv1\pmod L\).
+For an array \(A\) indexed by the coefficient vectors
+\(x\in\F_p^j\), form
+\[
+ \mathcal F_\pm A(y)=\sum_{x\in\F_p^j}
+     \zeta^{\pm x\cdot y}A(x)\pmod L .
+\]
+On each coordinate line this requires only the \(p\times p\) matrix
+\((\zeta^{\pm rs})_{0\le r,s<p}\). Applying it on all \(j\) axes
+in succession gives the displayed sum by expanding the product.
+The geometric sum of \(\zeta^{rs}\) over \(r\) is \(p\) for \(s=0\)
+and zero otherwise. Thus
+\(q^{-1}\mathcal F_-((\mathcal F_+M)(\mathcal F_+\chi))\)
+equals the convolution in \eqref{eq:conv} modulo \(L\):
+expansion leaves exactly the pairs of arguments summing to \(t\).
+Its absolute value over the integers is at most \(q-1\), since
+\(\sum_z|M(z)|\le q-1\). As \(L>2p^3\), the unique lift in
+\((-L/2,L/2)\) gives the exact value.
+
+For each \(p,j\) the following recurrence specifies the evaluation
+in full. Write \(\operatorname{lift}\) for this centered lift,
+\(\chi(x)=0\) at \(x=0\), and otherwise take the sign represented
+by \(x^{(q-1)/2}\) in \(\F_q\).
+\begin{align*}
+ M(z)&\gets0\quad(z\in\F_q),\\
+ M(\phi(x))&\gets M(\phi(x))+\chi(x)
+              \quad\text{once for each }x\in\F_q^\times,\\
+ C&\gets\operatorname{lift}\big(q^{-1}\mathcal F_-
+                      ((\mathcal F_+M)(\mathcal F_+\chi))\big),\\
+ T_I&\gets\sum_{t\in\F_q}(1+\chi(-1)C(t))
+              \prod_{v\in I}\chi(t+v^2).
+\end{align*}
+The last line uses integers. The entries of \cref{tab:trace}
+are \(T_I\), before division by \(q\).
+
+\subsection{The eigenvalues of finite order}
+
+For \(I=D\), remove the line supplied by \(\Pa\) from \(V_D\)
+by taking its orthogonal complement. The line is fixed pointwise
+because the twisted section is rational and the projection is
+Galois equivariant. It is nondegenerate by independence and the
+height pairing. For the other three spaces remove nothing at
+this stage. The resulting dimensions are six and five, respectively.
+
+For each row of \cref{tab:trace}, divide the entries by
+\(p,p^2,p^3\), respectively, then subtract one from each if \(I=D\).
+Call the results \(x,y,w\). For the restricted operator \(F\),
+Newton's identities give the first coefficients of its determinant
+polynomial
+\[
+ \det(1-zF)=1+\alpha z+\beta z^2+\gamma z^3+\cdots,\quad
+ \alpha=-x,\ \ \beta=(x^2-y)/2,\ \ 
+ \gamma=(-x^3+3xy-2w)/6.
+\]
+As \(F\) is an isometry, \(F^{-1}\) is conjugate to its transpose.
+In dimension \(m\) the polynomial therefore equals its coefficient
+reversal times \((-1)^m\det F\in\{1,-1\}\).
+In dimension five substitution gives \(\gamma=-\beta\ne0\).
+Thus the reversal has sign \(-1\) and \(1-z\) is a factor.
+In dimension six the middle coefficient \(\gamma\) is nonzero,
+so the sign is \(+1\).
+
+Let \(R(z)\) be the polynomial after dividing by \(1-z\) in
+dimension five, and the full polynomial in dimension six. Put
+\(e=\deg(R)/2\) and define \(P\) by
+\(pR(z)=z^e P(z+z^{-1})\). Symmetry gives the polynomials in
+\cref{tab:polys}. For instance at \(p=79,\ I=ac\), the first
+three coefficients after the constant are
+\(113/79,\ 50/79,\ -50/79\). Division gives
+\(79R=79+192z+242z^2+192z^3+79z^4\).
+
+\begin{table}[!htbp]\centering
+\caption{Polynomials after removing the indicated eigenvalue one.
+The last column is the discriminant of each quadratic.}
+\label{tab:polys}
+\begin{tabular}{rclr}
+\toprule
+\(p\)&\(I\)&\(P(s)\)&\(\disc(P)\)\\
+\midrule
+43&\(ab,bc\)&\(43s^2+64s-28\)&8912\\
+43&\(abc\)&\(43s^3+58s^2-28s-8\)&\\
+67&\(ab\)&\(67s^2+64s+4\)&3024\\
+67&\(ac\)&\(67s^2+32s-60\)&17104\\
+67&\(bc\)&\(67s^2+32s-188\)&51408\\
+79&\(ac\)&\(79s^2+192s+84\)&10320\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each quadratic has nonsquare discriminant. The cubic modulo three is
+\(s^3+s^2-s+1\), whose values at \(0,1,-1\) are \(1,2,2\).
+All the displayed polynomials are thus irreducible over \(\Q\).
+They are primitive with leading coefficient \(p>1\), hence none
+has an algebraic integer as a root by Gauss's lemma. If \(R\)
+vanished at a root of unity \(z\), then \(z+z^{-1}\) would be such
+a root of \(P\). Consequently the finite-order eigenvalues on
+\(V_D\) consist of the one removed eigenvalue one. On each pair
+space \(V_I\) only one eigenvalue one is possible, with multiplicity
+exactly one. Since algebraic classes have finite Galois action,
+the full character has rank one and the pair characters have rank
+at most one each.
+
+\subsection{Comparing two reductions}
+
+Suppose a pair space has rank one. Its algebraic line in \(V_I\)
+is nondegenerate and Galois stable. Both Frobenius elements in
+\cref{tab:trace} for this pair must fix it, since their only
+finite-order eigenvalue is one. Its orthogonal complement \(U_I\)
+is a single four-dimensional quadratic space over \(\Q_3\), on
+which each of these elements has determinant polynomial \(R\).
+In particular each has determinant one and no eigenvalue \(1,-1\).
+
+For the form matrix \(B\) on \(U_I\) and either isometry \(F\),
+the equality \(F^{\mathsf T} B=BF^{-1}\) makes \(B(F-F^{-1})\)
+nonsingular alternating. Its determinant is a square, being the
+square of its Pfaffian. In \(\Q_3^\times/\Q_3^{\times2}\) we have
+\[
+ [\det B]=[\det(F-F^{-1})]=[R(1)R(-1)] ,
+\]
+since \(\det F=1\), the dimension is even and
+\(F-F^{-1}=F^{-1}(F-I)(F+I)\).
+The two proposed values can be compared after multiplying by the
+square \(p^2\). Using \(p^2R(1)R(-1)=P(2)P(-2)\) for the quadratics
+gives
+\[
+ \begin{array}{c|rr|rr}
+ I&p&p^2R(1)R(-1)&p'&{p'}^2R_{p'}(1)R_{p'}(-1)\\ \hline
+ ab&43&4352=17\cdot16^2&67&57600=240^2\\
+ ac&67&39168=17\cdot48^2&79&12544=112^2\\
+ bc&43&4352=17\cdot16^2&67&2304=48^2
+ \end{array}
+\]
+where \(R_{p'}\) denotes the polynomial for the second prime.
+But \(17\equiv2\pmod3\) is a nonsquare unit of \(\Q_3\). Thus
+each row contradicts equality of the discriminant classes.
+All three pair ranks are zero.
+
+\begin{proof}[Conclusion of the proof of \cref{thm:rank}]
+Summing the ranks in \eqref{eq:split} gives
+\(1+3\cdot3+3\cdot0+1=11\) over \(\Qb(T)\).
+The eleven independent points defined over \(\Q(T)\) therefore
+span after tensoring with \(\Q\) over either field. The local
+conditions above give the asserted rational fibers.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{elk} N.~D.~Elkies, An elliptic K3 surface \(X/\Q(t)\) with
+Mordell--Weil rank 17, I: Formulas for \(X\) and base changes of rank
+18 and 19, preprint, 2026.
+\href{https://arxiv.org/abs/2608.25406}{arXiv:2608.25406}.
+\bibitem{huy} D.~Huybrechts, \emph{Lectures on K3 Surfaces},
+Cambridge University Press, 2016.
+\bibitem{mil} J.~S.~Milne, \emph{Lectures on \'Etale Cohomology},
+course notes, version 2.21, 2013.
+\href{https://www.jmilne.org/math/CourseNotes/LEC.pdf}{Online edition}.
+\bibitem{ss} M.~Sch\"utt and T.~Shioda, Elliptic surfaces,
+\emph{Adv. Stud. Pure Math.} \textbf{60} (2010), 51--160.
+\href{https://arxiv.org/abs/0907.0298}{arXiv:0907.0298}.
+\bibitem{sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, New York, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+\bibitem{vl} R.~van Luijk, K3 surfaces with Picard number one and
+infinitely many rational points,
+\emph{Algebra Number Theory} \textbf{1} (2007), 1--15.
+\href{https://arxiv.org/abs/math/0506416}{arXiv:math/0506416}.
+\end{thebibliography}
+\end{document}

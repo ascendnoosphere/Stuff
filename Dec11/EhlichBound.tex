@@ -1,0 +1,765 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Approaching the Ehlich Bound with Three Borders}
+\newcommand{\PaperShortTitle}{Approaching the Ehlich Bound with Three Borders}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Sgn}{\{\pm1\}}
+\newcommand{\kap}{\kappa}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For \(n=28\cdot4^a+3\), \(a\ge6\), we construct a sign matrix \(A\)
+with \(\abs{\det A}^2=(n-3)^n(4/7)(11/7)^6\).
+The ratio of \(\abs{\det A}\) to the Ehlich partition bound is
+\(1-189/(88n)+O(n^{-2})\). Thus this bound is asymptotically sharp
+along an infinite sequence of orders congruent to three modulo four.
+We assign Hadamard matrices of order \(28\) to the directions of
+an affine plane. Their sum prescribes the action on constant functions
+and leaves a kernel of dimension three. Three sign columns and their
+transposes remove the kernel. The determinant magnitude is independent
+of the nine remaining signs.
+\end{abstract}
+\maketitle
+
+\section{The determinant problem}
+
+A \emph{sign matrix} has entries in \(\Sgn\). Put
+\(D(n)=\max\{\abs{\det A}:A\in\Sgn^{n\times n}\}\).
+Hadamard's inequality \cite{hadamard} gives \(D(n)\le n^{n/2}\)
+by bounding the volume of the row parallelepiped by the product of
+its edge lengths. Equality requires pairwise orthogonal rows. In odd
+order each scalar product is odd, which excludes equality for \(n>1\).
+
+Let \(n\equiv3\pmod4\), \(n>3\), and write \(m=n-3\).
+For a partition \(\boldsymbol{s}=(s_1,\ldots,s_r)\) of \(n\) into
+positive integers, define
+\begin{equation}\label{eq:partition}
+ E(n)^2=\max_{\boldsymbol{s}}\;
+ m^{n-r}\prod_{i=1}^r(m+4s_i)
+ \left(1-\sum_{i=1}^r\frac{s_i}{m+4s_i}\right).
+\end{equation}
+We use \(E(n)>0\), the partition form of Ehlich's bound
+\cite{ehlich}. The one-part value is positive.
+The expression maximizes the Gram determinant for scalar products
+\(3\) within each class of distinct rows and \(-1\) between classes.
+Seven almost equal classes give the leading term for large \(n\).
+We prove the upper comparison needed here in \cref{sec:upper}.
+
+\begin{theorem}\label{thm:main}
+Let \(q=2^a\), \(a\ge6\), \(m=28q^2\) and \(n=m+3\).
+There is a sign matrix \(A\) of order \(n\) such that
+\begin{equation}\label{eq:main}
+ \abs{\det A}^2=\kap m^n,\qquad
+ \kap=\frac47\left(\frac{11}{7}\right)^6 .
+\end{equation}
+Along these orders, as \(a\to\infty\),
+\begin{equation}\label{eq:ratio}
+ 1-\frac{189}{88n}+O(n^{-2})
+ =\frac{\abs{\det A}}{E(n)}\le\frac{D(n)}{E(n)}\le 1 .
+\end{equation}
+\end{theorem}
+
+Neubauer and Radcliffe \cite{nr} constructed an infinite family
+in this residue class. Browne, Egan, Hegarty and \'O Cath\'ain
+\cite[\S7.1]{survey} obtained a family exceeding \(0.48\) of the
+Ehlich bound. The limit in \eqref{eq:ratio} is one.
+The coefficient \(189/88\) refers to \eqref{eq:partition} and to
+the constructed matrices. A simpler upper estimate such as
+\(\kap n(n-1)^6m^{n-7}\) for \(D(n)^2\)
+\cite[Theorem~28]{survey} has a different first-order term.
+
+\section{An order-28 matrix with a prescribed kernel}\label{sec:seed}
+
+Write \(I_s\) for the identity, \(\one_s\) for the column of ones and
+\(J_s=\one_s\one_s\T\). The Kronecker product \(X\otimes Y\) has
+blocks \(x_{ij}Y\), with indices in lexicographic order.
+We need a sign matrix \(K\) of order \(28=7\cdot4\) and three
+sign columns \(W\) for which
+\begin{equation}\label{eq:goal}
+ KK\T+WW\T=28I_{28}+4I_7\otimes J_4-J_{28},
+ \qquad KW=K\T W=0.
+\end{equation}
+The seven diagonal blocks prescribe the desired classes.
+A fourth coordinate in each class permits three orthogonal columns
+of sum zero.
+
+For \(d=7,27\), let \(\chi_d\) be the quadratic character on
+\(\F_d\), extended by zero, and let \(Q_d=(\chi_d(y-x))_{x,y\in\F_d}\).
+The squaring map has kernel \(\{1,-1\}\) on \(\F_d^\times\),
+so the nonzero squares have index two. Since \(4\nmid d-1\), there
+is no element of order four, and \(\chi_d(-1)=-1\). Thus
+\begin{equation}\label{eq:char}
+ Q_d\T=-Q_d,\qquad Q_d\one_d=0,\qquad
+ Q_dQ_d\T=dI_d-J_d .
+\end{equation}
+Indeed, each row has \(d-1\) nonzero entries, half of each sign.
+For \(x\ne z\), the row product is the sum of
+\(\chi_d((y-x)/(y-z))\) over \(y\ne z\). The fraction runs once
+through \(\F_d\setminus\{1\}\), since its value \(u\ne1\) gives
+\(y=(x-uz)/(1-u)\). This sum is \(-1\).
+
+\begin{construction}\label{con:seed}
+Set \(R=J_4-2I_4\). With \(+\) and \(-\) denoting \(1\) and \(-1\), put
+\begin{equation}\label{eq:kernel}
+ \begin{aligned}
+ K&=I_7\otimes J_4+Q_7\otimes R,\\
+ W&=\one_7\otimes V,
+ \end{aligned}
+ \qquad
+ V=\begin{pmatrix}
+ +&+&+\\ +&-&-\\ -&+&-\\ -&-&+
+ \end{pmatrix}.
+\end{equation}
+\end{construction}
+The diagonal blocks of \(K\) are \(J_4\), and its other blocks are
+\(R\) or \(-R\). Each entry is a sign. Since \(R^2=4I_4\) and
+\(J_4R=RJ_4\), the two mixed terms of \(KK\T\) cancel by
+\eqref{eq:char}. Consequently
+\begin{align}
+ KK\T&=4I_7\otimes J_4+4(7I_7-J_7)\otimes I_4,\label{eq:KK}\\
+ WW\T&=J_7\otimes(4I_4-J_4),&
+ W\T W&=28I_3.\label{eq:WW}
+\end{align}
+Here \(VV\T=4I_4-J_4\) and \(V\T V=4I_3\) follow by taking
+scalar products. The two terms in \(KW\) vanish separately by
+\(J_4V=0\) and \(Q_7\one_7=0\). The same holds for \(K\T W\).
+Adding \eqref{eq:KK} and \eqref{eq:WW} proves \eqref{eq:goal}.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.108cm,y=-.108cm]
+\foreach \i in {0,...,27}{
+ \foreach \j in {0,...,27}{
+ \pgfmathtruncatemacro{\d}{mod(int(\j/4)-int(\i/4)+7,7)}
+ \pgfmathtruncatemacro{\e}{mod(\i,4)==mod(\j,4)}
+ \pgfmathtruncatemacro{\f}{\d==1 || \d==2 || \d==4}
+ \ifnum\d>0
+ \ifnum\e=\f\fill[black!83] (\j,\i) rectangle ++(1,1);\fi\fi
+ }}
+\foreach \i in {0,4,...,28}{
+ \draw[gray,thin] (\i,0)--(\i,28) (0,\i)--(28,\i);}
+\draw (0,0) rectangle (28,28);
+\node at (14,31.3) {\(K\)};
+\foreach \i in {0,4,...,24}{
+ \fill[black!83] (32,\i+1) rectangle ++(2,1)
+ (31,\i+2) rectangle ++(1,1) (33,\i+2) rectangle ++(1,1)
+ (31,\i+3) rectangle ++(2,1);
+ \draw[gray,thin] (31,\i)--(34,\i);}
+\draw (31,0) rectangle (34,28);
+\node at (32.5,31.3) {\(W\)};
+\node at (42.5,14) {\(\longrightarrow\)};
+\fill[black!17] (51,0) rectangle (79,28);
+\foreach \i in {0,4,...,24}{
+ \fill[black!55] (51+\i,\i) rectangle ++(4,4);}
+\foreach \i in {0,...,27}{
+ \fill (51+\i,\i) rectangle ++(1,1);}
+\draw (51,0) rectangle (79,28);
+\node at (65,31.3) {\(\left[ K\ W\right]\left[ K\ W\right]\T\)};
+\end{tikzpicture}
+\caption{The two sign arrays at left use black for \(-1\) and
+white for \(1\). Their joint row Gram matrix at right has entries
+\(31\) on the diagonal, \(3\) in the rest of each dark square
+and \(-1\) in the light region.}
+\label{fig:seed}
+\end{figure}
+
+\section{A sum of 59 Hadamard matrices}\label{sec:sum}
+
+A Hadamard matrix of order \(s\) is a sign matrix \(H\) with
+\(HH\T=sI_s\). Signed permutations of rows or columns preserve this
+identity. We shall represent the matrix in \cref{fig:seed} by a sum
+of this type. The small number of summands lets us start at \(q=64\).
+
+\begin{lemma}\label{lem:sum}
+The matrix \(K\) in \eqref{eq:kernel} is a sum of \(59\) Hadamard
+matrices of order \(28\). It is therefore a sum of \(q+1\) such
+matrices for each even \(q\ge58\).
+\end{lemma}
+
+\begin{proof}
+We give the finite data first. All row and column indices start at
+zero. Use the Paley matrix \cite{paley}
+\[
+ P=\begin{pmatrix}1&\one_{27}\T\\ \one_{27}&Q_{27}-I_{27}\end{pmatrix}.
+\]
+The lower rows have sum zero. Their Gram matrix is
+\(J_{27}+Q_{27}Q_{27}\T+I_{27}=28I_{27}\) by \eqref{eq:char}.
+Thus \(PP\T=28I_{28}\).
+
+To specify the ordering, take
+\(\F_{27}=\F_3[z]/(z^3-z-1)\). The cubic takes value \(-1\)
+on \(\F_3\), hence has no linear factor. Label
+\(b_0+b_1z+b_2z^2\) by \(b_0+3b_1+9b_2\), with \(0\le b_i\le2\).
+Label \(u\) corresponds to index \(1+u\) of \(P\).
+Squaring with \(z^3=z+1\) gives the nonzero square labels
+\[
+ \mathcal S=\{1,3,4,5,9,11,12,13,15,16,20,22,25\}.
+\]
+Thus for nonzero indices \(h,k\), \(P_{hk}=1\) precisely when the
+base-three digitwise difference \((k-1)-(h-1)\) modulo three has
+label in \(\mathcal S\). All other entries in this block are \(-1\).
+
+\begin{table}[!htbp]\centering
+\caption{Permutations for \(G\), row signs and final correction.
+The two lines for each permutation are consecutive. Signs in the
+last two rows are grouped in blocks of four.}
+\label{tab:perms}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Indices & Entries in increasing index order\\
+\midrule
+\(\rho_{0:13}\)& \(13,20,14,4,6,5,9,25,8,15,17,21,7,10\)\\
+\(\rho_{14:27}\)& \(16,11,22,12,19,1,3,27,18,23,24,2,26,0\)\\
+\(\pi_{0:13}\)& \(2,27,18,7,26,11,4,24,10,6,23,1,15,0\)\\
+\(\pi_{14:27}\)& \(8,20,21,19,16,9,12,17,5,14,22,3,25,13\)\\
+\midrule
+\(\sigma_{0:26}\)&\texttt{++++ ---- -++- -+++ ---+ -++- -+-}\\
+\(w_{0:27}\)&\texttt{00-+ ++++ ---0 0+00 00-- -+++ 00+0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From \cref{tab:perms} form
+\[
+ G_{ij}=\varepsilon_jP_{\rho_i,\pi_j},\qquad
+ \varepsilon_j=\begin{cases}-1&j<12,\\1&j\ge12,\end{cases}
+ \qquad D_i=\tfrac12(K_{i,*}-G_{i,*}).
+\]
+The rows \(D_i\) have entries \(0,\pm1\). The two identities needed are
+\begin{equation}\label{eq:check}
+ \abs{\supp D_i}=14\quad(0\le i<27),\qquad
+ D_{27}-\sum_{i=0}^{26}\sigma_iD_i=2w .
+\end{equation}
+For clarity, the following gives the arithmetic of the substitution.
+Split \(i=4u+b,\ j=4v+c\) with \(0\le b,c<4\).
+Use \(k_{ij}=1\) if \(u=v\), and otherwise
+\(k_{ij}=\chi_7(v-u)(1-2\mathbf 1_{b=c})\), where the positive
+residues for \(\chi_7\) are \(1,2,4\). Summing \(k_{ij}G_{ij}\) over
+\(j\) gives the zero vector of length \(28\). Hence every row differs
+in exactly \(14\) positions. For the second identity set
+\(t=(-\sigma_0,\ldots,-\sigma_{26},1)\T\).
+The two column sums, grouped as in the table, are
+\[
+\begin{aligned}
+ \tfrac12 t\T K={}&(-5,-1,-3,-5,\;5,1,-1,5,\;1,-1,1,-3,\;1,3,1,-1,\\
+ &\hphantom{(}-3,-3,-1,-1,\;1,-1,1,5,\;1,3,3,1),\\
+ \tfrac12 t\T G={}&(-5,-1,-1,-7,\;3,-1,-3,3,\;3,1,3,-3,\;1,1,1,-1,\\
+ &\hphantom{(}-3,-3,1,1,\;3,-3,-1,3,\;1,3,1,1).
+\end{aligned}
+\]
+Their difference is \(2w\), as required.
+
+We now realize the correction \(K-G\). Fix \(i<27\). Any two distinct
+rows of \(P\) differ in \(14\) places by orthogonality. Put these
+rows at positions \(i,27\). Permute columns to put their differences
+on \(\supp D_i\). Change column signs so that the first selected row
+equals \(D_i\) on this support. In the resulting Hadamard matrix \(T\)
+the difference of rows \(i,27\) is \(2D_i\).
+
+Let \(S_i\) interchange rows \(i,27\) and let \(L_i\) multiply row
+\(27\) by \(-\sigma_i\), fixing all other rows. If \(e_j\) denotes
+the coordinate column, then
+\[
+ L_iT+(-L_iS_iT)=2(e_i+\sigma_i e_{27})D_i .
+\]
+Both summands are Hadamard. Adding these \(27\) pairs to \(G\)
+corrects all rows except the last. By \eqref{eq:check}, the remaining
+correction is \(4e_{27}w\).
+
+Write \(2w=u+v\) with sign rows \(u,v\). Where \(w_j\ne0\), use
+\(u_j=v_j=w_j\). Elsewhere use \(u_j=1,\ v_j=-1\).
+For either row \(y\in\{u,v\}\), make the last row of \(P\) equal to
+\(y\) by column signs. Subtract the matrix obtained by negating
+that row alone. The resulting sum of two Hadamard matrices is
+\(2e_{27}y\). Thus the number of summands is \(1+2\cdot27+4=59\).
+Adding \((q-58)/2\) pairs \(P,-P\) gives the last assertion.
+\end{proof}
+
+\section{Directions of an affine plane}\label{sec:plane}
+
+Fix \(q=2^a\), \(a\ge6\). The roots of \(X^q-X\) in a splitting field
+over \(\F_2\) are distinct since the derivative is \(-1\). They are
+closed under addition and multiplication by the Frobenius identity,
+and under inversion away from zero. They form a field \(\F_q\).
+Put \(\mathcal P=\F_q^2\), \(s=q^2\), \(m=28s\). A direction is a
+one-dimensional subspace \(L\) of \(\mathcal P\). The \(q^2-1\)
+nonzero vectors split into sets of \(q-1\) nonzero vectors of each
+direction, giving \(q+1\) directions. Define the real matrices
+\[
+ (B_L)_{xy}=\mathbf 1_{y-x\in L},\qquad x,y\in\mathcal P.
+\]
+Each coset \(x+L\) has \(q\) points. Distinct directions \(L,M\)
+satisfy \(\mathcal P=L\oplus M\), so \(x+L\) meets \(y+M\) once.
+Counting intermediate points gives
+\begin{equation}\label{eq:plane}
+ B_L\T=B_L,\quad B_L^2=qB_L,\quad B_LB_M=J_s\ (L\ne M),
+ \qquad \sum_LB_L=qI_s+J_s.
+\end{equation}
+In the sum, equal points contribute for every direction. Distinct
+points contribute only for the direction spanned by their difference.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.67cm,y=.67cm,line cap=round]
+\foreach \i in {0,1,2,3}{
+ \begin{scope}[shift={({4.7*\i},0)}]
+ \ifcase\i
+ \foreach \j in {0,1,2}{\draw[black!65,thick] (-.2,\j)--(2.2,\j);}
+ \or
+ \foreach \j in {0,1,2}{\draw[black!65,thick] (\j,-.2)--(\j,2.2);}
+ \or
+ \draw[black!65,thick] (-.2,-.2)--(2.2,2.2) (-.2,.8)--(1.2,2.2)
+ (.8,-.2)--(2.2,1.2) (-.2,1.8)--(.2,2.2) (1.8,-.2)--(2.2,.2);
+ \or
+ \draw[black!65,thick] (-.2,2.2)--(2.2,-.2) (-.2,1.2)--(1.2,-.2)
+ (.8,2.2)--(2.2,.8) (-.2,.2)--(.2,-.2) (1.8,2.2)--(2.2,1.8);
+ \fi
+ \foreach \x in {0,1,2}{\foreach \y in {0,1,2}{\fill (\x,\y) circle(1.65pt);}}
+ \fill[white] (0,0) circle(3pt) (2,2) circle(3pt);
+ \draw (0,0) circle(3pt) (2,2) circle(3pt);
+ \end{scope}}
+\node at (1,-.78) {\(y=c\)};
+\node at (5.7,-.78) {\(x=c\)};
+\node at (10.4,-.78) {\(y-x=c\)};
+\node at (15.1,-.78) {\(y+x=c\)};
+\end{tikzpicture}
+\caption{The incidence identity \eqref{eq:plane} illustrated over
+\(\F_3\). Each panel shows one parallel class, with coordinates
+taken modulo three. The open points lie on a common line only in
+the third panel.}
+\label{fig:directions}
+\end{figure}
+
+Assign the \(q+1\) summands of \cref{lem:sum} bijectively to the
+directions, writing them as \(H_L\). Set
+\begin{equation}\label{eq:B}
+ B=\sum_L H_L\otimes B_L,\qquad \sum_L H_L=K .
+\end{equation}
+For indices \((i,x),(j,y)\), the entry is \(K_{ij}\) if \(x=y\),
+and \((H_{\langle y-x\rangle})_{ij}\) otherwise, by the incidence
+rule in \cref{fig:directions}. Thus \(B\) is a sign matrix.
+The equal-direction terms of \(BB\T\) sum to
+\(28q I_{28}\otimes(qI_s+J_s)\). The other terms sum to
+\((KK\T-28(q+1)I_{28})\otimes J_s\). Hence
+\begin{equation}\label{eq:gramB}
+ BB\T=mI_m+(KK\T-28I_{28})\otimes J_s .
+\end{equation}
+In particular \(BB\T\) acts by the scalar \(m\) on
+\(\R^{28}\otimes\one_s^\perp\).
+On the remaining subspace use \(\iota(v)=v\otimes\one_s\).
+Each \(B_L\) has row sums \(q\), so
+\[
+ B\iota(v)=\iota(qKv),\qquad B\T\iota(v)=\iota(qK\T v).
+\]
+This isolates the entire kernel in the constant functions.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ \R^3\ar[r,hook,"W"]\ar[d,equal]&
+ \R^{28}\ar[r,"qK"]\ar[d,hook,"\iota"]&
+ \R^{28}\ar[d,hook,"\iota"]\\
+ \R^3\ar[r,hook,"U"']&
+ \R^m\ar[r,"B"']&\R^m
+\end{tikzcd}
+\caption{The sign columns lift from order \(28\) to order \(m\)
+by \(U=\iota W\). Both horizontal composites vanish. The right
+square also commutes for the transposed operators.}
+\label{fig:kernel}
+\end{figure}
+
+\section{Three borders and seven classes}
+
+As in \cref{fig:kernel}, let \(U=W\otimes\one_s\). From
+\eqref{eq:goal} and \eqref{eq:WW},
+\[
+ BU=B\T U=0,\qquad U\T U=sW\T W=mI_3 .
+\]
+Adjoin \(U\) and \(U\T\) to \(B\). For any \(C\in\Sgn^{3\times3}\),
+\begin{equation}\label{eq:border}
+ A=\begin{pmatrix}B&U\\U\T&C\end{pmatrix},
+ \qquad
+ AA\T=\begin{pmatrix}
+ G&UC\T\\ CU\T&mI_3+CC\T
+ \end{pmatrix},
+ \quad G=BB\T+UU\T .
+\end{equation}
+Here \(G\) denotes the new Gram block, of order \(m\).
+Since \(UU\T=WW\T\otimes J_s\), equations \eqref{eq:gramB}
+and \eqref{eq:goal} give
+\begin{equation}\label{eq:gramG}
+ G=mI_m+4I_7\otimes J_{m/7}-J_m .
+\end{equation}
+Split the coordinates into the seven consecutive groups of
+size \(m/7\). Write \(T\) for the subspace of vectors constant on
+each group. The matrix \(I_7\otimes J_{m/7}\) acts by \(m/7\)
+on \(T\) and by zero on \(T^\perp\). The matrix \(J_m\) acts by
+\(m\) on \(\R\one_m\) and by zero on \(\one_m^\perp\). We obtain
+the full spectrum in \cref{tab:spectrum}.
+\begin{table}[!htbp]\centering
+\caption{Orthogonal decomposition for the two Gram matrices.
+The border raises exactly three zero eigenvalues to \(m\).}
+\label{tab:spectrum}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Subspace & Dimension & \(BB\T\) & \(G\)\\
+\midrule
+\(\R\one_m\) & \(1\)& \(4m/7\)& \(4m/7\)\\
+\(T\cap\one_m^\perp\) & \(6\)& \(11m/7\)& \(11m/7\)\\
+\(T^\perp\cap(\im U)^\perp\) & \(m-10\)& \(m\)& \(m\)\\
+\(\im U\) & \(3\)& \(0\)& \(m\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Indeed, \(J_4V=0\) gives \(\im U\subseteq T^\perp\).
+Since \(U\T U=mI_3\), \(UU\T\) is \(m\) times the orthogonal
+projection onto \(\im U\). Subtracting it from \(G\) gives the
+third column of the table. In particular \(G\) is positive definite,
+\(G^{-1}U=U/m\), and \(U\T G^{-1}U=I_3\).
+Subtract \(CU\T G^{-1}\) times the first block row of \(AA\T\)
+from the second. The lower left block becomes zero and the lower
+right becomes \(mI_3+CC\T-CI_3C\T=mI_3\). Therefore
+\[
+ \abs{\det A}^2=m^3\det G
+ =m^3\,\frac{4m}{7}\left(\frac{11m}{7}\right)^6m^{m-7}
+ =\kap m^{m+3}.
+\]
+This proves \eqref{eq:main}, including independence of \(C\).
+
+\section{The upper comparison}\label{sec:upper}
+
+We give a direct proof of the required part of Ehlich's comparison
+\cite{ehlich}. The construction already supplies a lower bound. We
+use it to control the smallest eigenvalue of a maximizing Gram matrix.
+
+\begin{lemma}\label{lem:upper}
+For all sufficiently large orders in \cref{thm:main}, \(D(n)\le E(n)\).
+\end{lemma}
+\begin{proof}
+For odd \(n\), negating a row reverses the product of its entries.
+Make every row product \(+1\). Two rows then differ in an even
+number of places, so their scalar product belongs to \(-1+4\Z\).
+Maximize \(\det G\) among positive definite real symmetric matrices
+of order \(n\) with diagonal \(n\) and all other entries in \(-1+4\Z\).
+There are finitely many candidates since each two-by-two principal
+minor forces \(\abs{g_{ij}}<n\) for \(i\ne j\). By \eqref{eq:main},
+\(\det G\ge D(n)^2\ge\kap m^n\).
+
+\emph{Spectral estimate.}
+Let \(H=G/n\), with eigenvalues \(\lambda_i>0\), and set
+\(u=\min_i\lambda_i\). Since \(\sum_i\lambda_i=n\), for
+\(h(y)=y-\log(1+y)\) we have
+\begin{equation}\label{eq:loss}
+ L=-\log\det H=\sum_i h(\lambda_i-1)
+ \le -n\log(1-3/n)-\log\kap<0.85
+\end{equation}
+for large \(n\). We use \(\log\kap>2.15\),
+\(\log(100/27)>1.30\) and \(\log2<0.70\).
+For instance, for each of these three arguments \(x\), put
+\(z=(x-1)/(x+1)\). Summing
+\(2\sum_{j=0}^{19}z^{2j+1}/(2j+1)\) gives a lower bound for
+\(\log x\) with error at most \(2z^{41}/(41(1-z^2))\)
+by integration of the geometric series.
+
+For each off-diagonal entry \(g\), \((g+1)(g-3)\ge0\). Using
+\(\one_n\T G\one_n\ge un^2\) gives
+\[
+ \sum_i(\lambda_i-1)^2
+ =n^{-2}\sum_{i\ne j}g_{ij}^2
+ \ge\frac{3n(n-1)+2(un^2-n^2)}{n^2}=1+2u-3/n .
+\]
+The function \(h(y)/y^2=\int_0^1 t/(1+ty)\,dt\), extended at
+zero, decreases for \(y>-1\). For a list of deviations \(y_i\)
+with \(\sum_i y_i^2=S>0\) we have \(y_i\le\sqrt S\), whence
+\(\sum_i h(y_i)\ge h(\sqrt S)\). The same holds for \(S=0\).
+Omit one least eigenvalue and use that \(h\) increases on
+\([0,\infty)\). We obtain
+\[
+ L\ge h(u-1)+h\!\left(\sqrt{\max\{0,4u-u^2-3/n\}}\right).
+\]
+For \(0<u\le0.27\) the first term has derivative \(1-1/u<-2\).
+The second is continuous and piecewise differentiable with derivative
+zero on the zero part and
+\((2-u)/(1+\sqrt{4u-u^2-3/n})\le2\) on the positive part.
+Thus the sum is least at \(0.27\) on this interval.
+There \(4u-u^2>1\), so for large \(n\) the right side exceeds
+\(1.30-0.73+1-0.70=0.87\), contradicting \eqref{eq:loss}.
+Hence \(u>0.27\).
+
+\emph{Projection lengths.}
+Represent \(G\) by inner products of \(n\) independent vectors
+using its positive square root. Let \(d_i\) be the squared length
+of the projection of vector \(i\) onto the span of the others.
+With the \(i\)-th index first, write
+\(G=\left(\begin{smallmatrix}n&x\T\\x&R\end{smallmatrix}\right)\).
+The projection coefficients solve \(Rc=x\), so \(d_i=x\T R^{-1}x\).
+Solving \(Gv=e_i\) gives \((G^{-1})_{ii}=1/(n-d_i)\). Thus for
+\(z_i=(H^{-1})_{ii}=n/(n-d_i)\ge1\),
+\(d_i=n(1-1/z_i)\le n(z_i-1)\). We deduce
+\begin{equation}\label{eq:mean}
+ \frac1n\sum_i d_i\le\tr H^{-1}-n
+ =\sum_i\frac{(\lambda_i-1)^2}{\lambda_i}
+ \le\frac{0.73^2}{0.27\cdot0.57}L<2.95 .
+\end{equation}
+The equality uses \(\tr H=n\). For the last bound,
+\((1+y)h(y)/y^2\) increases, since
+\((1+y)/(1+ty)\) increases for \(0\le t\le1\).
+Now \(y\ge u-1>-0.73\) and \(h(-0.73)>0.57\).
+
+\emph{Replacement of one vector.}
+Choose \(i\) with \(d_i<2.95\). For any \(j\ne i\), write \(R\)
+for the principal submatrix omitting both indices and \(x,y\) for
+the columns from \(i,j\) into \(R\). Put
+\(r=x\T R^{-1}x,\ s=y\T R^{-1}y,\ b=x\T R^{-1}y\).
+Projection onto a smaller span gives \(r\le d_i,\ s\le d_j\).
+Elimination of \(R\), followed by elimination of index \(i\), gives
+\begin{equation}\label{eq:elim}
+ \frac{\det G}{\det R}
+ =(n-r)(n-s)-(g_{ij}-b)^2=(n-r)(n-d_j).
+\end{equation}
+Replace \(y\) by \(x\) and the mutual entry by \(3\), retaining
+symmetry. After elimination the final two-by-two block has diagonal
+\(n-r\) and off-diagonal \(3-r\). It is positive definite since
+\(n-r>\abs{3-r}\). This replacement is admissible.
+Optimality and \eqref{eq:elim} imply
+\[
+ (n-r)(n-d_j)\ge(n-r)^2-(3-r)^2,\qquad
+ d_j\le r+\frac{(3-r)^2}{n-r}\le2.95+\frac9{n-2.95}<3
+\]
+for large \(n\). Hence every \(d_j<3\).
+
+Now take any two indices, ordered so that \(r\le s\).
+By Cauchy--Schwarz, \(\abs b\le\sqrt{rs}\le(r+s)/2<3\).
+If \(g_{ij}\ne-1\), then \(g_{ij}\ge3\) or \(g_{ij}\le-5\).
+The replacement increases the determinant divided by \(\det R\)
+by at least
+\[
+ (n-r)(s-r)+\left(3-\frac{r+s}2\right)^2-(3-r)^2
+ =(n-3)(s-r)+\frac14(s-r)^2 .
+\]
+Maximality forces \(r=s\) and \(\abs{g_{ij}-b}=3-r\).
+The bound \(\abs b\le r<3\) forces \(g_{ij}=3,\ b=r\).
+Then \((x-y)\T R^{-1}(x-y)=0\) gives \(x=y\).
+
+Declare \(i\sim j\) if \(i=j\) or \(g_{ij}=3\).
+Equal entries against every third index give transitivity.
+After grouping the classes,
+\[
+ G=M-\one_n\one_n\T,\qquad
+ M=mI_n+4\operatorname{diag}(J_{s_1},\ldots,J_{s_r}),
+\]
+where \(r\) now counts the classes. The block \(mI_{s_i}+4J_{s_i}\)
+acts by \(m+4s_i\) on constants and by \(m\) on their orthogonal
+complement. Factoring \(M\) out of \(G\) gives
+\[
+ \det G=\det M\,(1-\one_n\T M^{-1}\one_n)
+ =m^{n-r}\prod_i(m+4s_i)
+ \left(1-\sum_i\frac{s_i}{m+4s_i}\right).
+\]
+Indeed \(I_n-M^{-1}\one_n\one_n\T\) fixes \(\one_n^\perp\)
+and scales \(M^{-1}\one_n\) by the factor in parentheses.
+Taking the maximum in \eqref{eq:partition} proves the claim.
+\end{proof}
+
+\section{The size of the gap}
+
+\begin{proof}[Proof of \cref{thm:main}]
+It remains to evaluate the partition maximum.
+Set \(t=n/m=1+3/m\) and \(x_i=s_i/m\), padding by zeros to length
+\(n\). After division by \(m^n\), the expression in
+\eqref{eq:partition} becomes
+\[
+ F(x)=\prod_i(1+4x_i)\left(1-\sum_i\frac{x_i}{1+4x_i}\right).
+\]
+Maximize over the compact simplex \(x_i\ge0,\ \sum_i x_i=t\),
+choosing a maximizer with the fewest positive entries.
+For two positive entries \(x_i,x_j\) of fixed sum \(v\), put
+\(C=\sum_{k\notin\{i,j\}}x_k/(1+4x_k)\).
+Dividing by the positive product of the other factors leaves
+\[
+ (1-C)(1+4v)-v+(8-16C)x_i x_j.
+\]
+If \(C\ge1/2\), merging the two entries cannot lower the value,
+contrary to minimal support. Otherwise the product must be maximal,
+giving \(x_i=x_j\).
+All \(r\) positive entries therefore equal \(t/r\).
+For \(r\ge8\) we would have \(C=(r-2)t/(r+4t)\ge1/2\), since
+\(t\ge1\). The remaining candidates are
+\[
+ F_r(t)=(1+4t/r)^{r-1}(1+4t/r-t),\qquad 1\le r\le7.
+\]
+At \(t=1\) their values in order are
+\[
+ 4,\quad6,\quad\frac{196}{27},\quad8,\quad
+ \frac{26244}{3125},\quad\frac{6250}{729},\quad
+ \frac{7086244}{823543}=\kap .
+\]
+They increase strictly, so continuity gives the maximum at \(r=7\)
+for all sufficiently large \(m\).
+
+Conversely choose a partition with seven sizes
+\(\lfloor n/7\rfloor\) or \(\lceil n/7\rceil\), adding to \(n\).
+The seven positive \(x_i\) differ from \(t/7\) by at most \(1/m\).
+Their deviations sum to zero. At equal coordinates all seven first
+partial derivatives agree by symmetry. Thus the linear term vanishes
+in Taylor's formula, and the second partial derivatives are bounded
+in a fixed neighborhood of \((1/7,\ldots,1/7)\).
+The two estimates yield
+\[
+ E(n)^2/m^n=F_7(1+3/m)+O(m^{-2}).
+\]
+Since \(F_7'(1)/F_7(1)=24/11-3/4=63/44\), we obtain
+\[
+ \frac{\abs{\det A}}{E(n)}
+ =\left(1+\frac{189}{44m}+O(m^{-2})\right)^{-1/2}
+ =1-\frac{189}{88n}+O(n^{-2}),
+\]
+using \eqref{eq:main} and \(1/m=1/n+O(n^{-2})\).
+The definition of \(D(n)\) and \cref{lem:upper} give
+\eqref{eq:ratio}.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{survey} P.~Browne, R.~Egan, F.~Hegarty and P.~\'O Cath\'ain,
+A survey of the Hadamard maximal determinant problem,
+\emph{Electron. J. Combin.} \textbf{28} (2021), no.~4, Paper 4.41.
+\bibitem{ehlich} H.~Ehlich, Determinantenabsch\"atzungen f\"ur bin\"are
+Matrizen mit \(n\equiv3\pmod4\), \emph{Math. Z.} \textbf{84} (1964), 438--447.
+\bibitem{hadamard} J.~Hadamard, R\'esolution d'une question relative
+aux d\'eterminants, \emph{Bull. Sci. Math.} \textbf{17} (1893), 240--246.
+\bibitem{nr} M.~G.~Neubauer and A.~J.~Radcliffe, The maximum determinant
+of \(\pm1\) matrices, \emph{Linear Algebra Appl.} \textbf{257} (1997), 289--306.
+\bibitem{paley} R.~E.~A.~C.~Paley, On orthogonal matrices,
+\emph{J. Math. Phys.} \textbf{12} (1933), 311--320.
+\end{thebibliography}
+\end{document}

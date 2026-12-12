@@ -1,0 +1,469 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Orders That Exclude Amicable Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Orders That Exclude Amicable Hadamard Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We prove that amicable Hadamard matrices do not exist at orders \(92\),
+\(116\), or \(4\cdot29^{10j+1}\) for any integer \(j\ge0\).
+This answers the question of existence at every multiple of four in
+the negative. For odd \(n\), a skew Hadamard matrix \(H\) and a symmetric
+Hadamard matrix \(K\) of order \(4n\) with \(HK^{\mathsf T}=KH^{\mathsf T}\)
+would require one squarefree divisor \(d\mid n\) such that \(-2d\)
+is a square modulo every prime of odd multiplicity in \(4n-1\).
+The integral idempotent \((H+K)/2\) defines a lattice of rank \(2n\).
+Reduction at two determines the parity of its determinant valuation.
+At each prime in the test, the reduced lattice contains a totally
+isotropic subspace of dimension \(n\).
+\end{abstract}
+\maketitle
+
+\section{The existence question}
+
+A real Hadamard matrix of order \(N\) is a matrix
+\(H\in\{1,-1\}^{N\times N}\) with \(HH^{\mathsf T}=NI_N\).
+We use the convention of Seberry and Yamada \cite[p.~487]{survey}.
+An \emph{amicable Hadamard pair} consists of two real Hadamard matrices
+\(H,K\) of the same order satisfying
+\begin{equation}\label{eq:pair}
+ H+H^{\mathsf T}=2I_N,\qquad K^{\mathsf T}=K,\qquad
+ HK^{\mathsf T}=KH^{\mathsf T}.
+\end{equation}
+Thus \(H\) is skew Hadamard and \(K\) is symmetric.
+The last equation alone also occurs as a definition of amicability for
+general matrices \cite[Definition~1]{designs}. We require all three.
+
+Wallis \cite{wallis} constructed pairs of order \(q+1\) for prime powers
+\(q\equiv3\pmod4\). Seberry and Yamada \cite[Section~6]{survey} recorded
+the conjecture that such pairs exist at every order divisible by four.
+This is also Problem~5 of \DJ okovi\'c et al.~\cite{recent}.
+We give a negative answer. For example, order \(92\) admits a skew
+Hadamard matrix \cite{skew}, but no skew Hadamard matrix of this order
+admits a symmetric partner as in \eqref{eq:pair}.
+
+Write \(v_p(b)\) for the exponent of a prime \(p\) in a positive integer
+\(b\), and \((\F_p^\times)^2=\{x^2:x\in\F_p^\times\}\).
+
+\begin{theorem}\label{thm:main}
+Suppose \(n\) is odd and an amicable Hadamard pair of order \(4n\)
+exists. There is a positive squarefree divisor \(d\) of \(n\) such that
+\begin{equation}\label{eq:test}
+ -2d\bmod p\ \in (\F_p^\times)^2
+ \qquad\text{for every prime \(p\) with \(v_p(4n-1)\) odd.}
+\end{equation}
+\end{theorem}
+
+The same \(d\) must work at all these primes. To see the source of this
+constraint, we construct a single integral Gram matrix \(A\). Its
+determinant has the form \(2d\,b^2\) over \(\Z\), whereas its image modulo
+each prime in \eqref{eq:test} is the negative of a nonzero square.
+
+\section{Two integral lattices}
+
+Put \(N=4n\), \(r=2n\), \(q=N-1\) and \(S=H-I_N\). In matrix identities
+we suppress the size of an identity matrix when the size is clear.
+By \eqref{eq:pair}, \(S^{\mathsf T}=-S\). The Hadamard equations and
+\((I+S)K=K(I-S)\) give
+\begin{equation}\label{eq:skew}
+ S^2=-qI,\qquad K^2=NI,\qquad SK=-KS.
+\end{equation}
+It follows that \((K+S)^2=(N-q)I=I\). Hence
+\begin{equation}\label{eq:P}
+ P=\tfrac12(H+K)=\tfrac12(I+K+S),\qquad
+ P^2=P,\quad S=P-P^{\mathsf T},\quad K=P+P^{\mathsf T}-I.
+\end{equation}
+The entries of \(P\) are integers because \(H\) and \(K\) have odd entries.
+The matrix \(S\) is invertible over \(\Q\) and conjugates \(K\) to \(-K\).
+Thus \(\tr K=0\). Since \(\tr S=0\), we have \(\tr P=N/2=r\).
+An idempotent acts as the identity on its image and vanishes on its
+kernel. These spaces are complementary, so \(\rank P=r\).
+
+Choose a \(\Z\)-basis of \(P\Z^N\), a free subgroup of \(\Z^N\) of rank
+\(r\). Let \(X\in\Z^{N\times r}\) have these basis columns. Express the
+columns of \(P\) in this basis to obtain \(Y\in\Z^{N\times r}\) with
+\[
+ P=XY^{\mathsf T},\qquad XY^{\mathsf T}X=PX=X.
+\]
+The independence of the columns gives \(Y^{\mathsf T}X=I_r\). Transposition
+gives \(X^{\mathsf T}Y=I_r\), and hence \(P^{\mathsf T}Y=Y\).
+In particular \(P^{\mathsf T}\Z^N=Y\Z^r\). Define
+\begin{equation}\label{eq:grams}
+ A=X^{\mathsf T}X,\qquad B=Y^{\mathsf T}Y.
+\end{equation}
+Both matrices are positive definite. The maps in \cref{fig:grams}
+explain the product of these two Gram matrices.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ \Z^r\arrow[r,"A"]\arrow[d,"X"',hook]&
+ \Z^r\arrow[r,"B"]\arrow[d,"Y",hook]&
+ \Z^r\arrow[d,"X",hook]\\
+ \Z^N\arrow[r,"P^{\mathsf T}"']&
+ \Z^N\arrow[r,"P"']&
+ \Z^N
+\end{tikzcd}
+\caption{The identities \(P^{\mathsf T}X=YA\) and \(PY=XB\) give two
+commuting squares of abelian groups. The composite on \(X\Z^r\)
+is multiplication by \(N\).}\label{fig:grams}
+\end{figure}
+
+Indeed, expansion of \(K^2\) in \eqref{eq:P} yields
+\[
+ NI=PP^{\mathsf T}+P^{\mathsf T}P-P-P^{\mathsf T}+I.
+\]
+Right multiplication by \(X\) cancels the last four terms in pairs,
+since \(PX=X\). Thus \(NX=PP^{\mathsf T}X=XBA\). Cancelling \(X\)
+and transposing gives
+\begin{equation}\label{eq:AB}
+ BA=AB=NI_r,\qquad \det A\det B=N^r .
+\end{equation}
+
+\section{The factor at two}
+
+\begin{lemma}\label{lem:two}
+For odd \(n\), the two integers \(v_2(\det A)\) and \(v_2(\det B)\)
+are \(r-1\) and \(r+1\), in some order.
+\end{lemma}
+\begin{proof}
+Let \(\mathbf1\) be the column of \(N\) ones and put \(J=\mathbf1\mathbf1^{\mathsf T}\).
+In \(\F_2\), write \(u=X^{\mathsf T}\mathbf1\) and \(v=Y^{\mathsf T}\mathbf1\).
+Every entry of \(K\) reduces to one, so \(P+P^{\mathsf T}\equiv I+J\pmod2\).
+The integral identities \(PX=X\), \(P^{\mathsf T}Y=Y\) give
+\begin{align*}
+ X^{\mathsf T}(P+P^{\mathsf T})X&=2A,&
+ Y^{\mathsf T}(P+P^{\mathsf T})Y&=2B,\\
+ X^{\mathsf T}(P+P^{\mathsf T})Y&=AB+I_r=(N+1)I_r.
+\end{align*}
+Comparison with \(I+J\) gives, over \(\F_2\),
+\[
+ A=uu^{\mathsf T},\qquad B=vv^{\mathsf T},\qquad uv^{\mathsf T}=0.
+\]
+The last identity forces \(u=0\) or \(v=0\). They cannot both vanish,
+since \(Xv+Yu=(I+J)\mathbf1=\mathbf1\) for even \(N\).
+Consequently one Gram matrix is zero modulo two and the other has
+rank one.
+
+Interchange \(X,Y\) for this calculation if necessary.
+Write \(A=2C\), with \(C\) integral and \(\rank_{\F_2}B=1\).
+Then \(CB=2nI_r\). Every nonzero column of \(B\bmod 2\) equals a fixed
+one. Subtract its integral lift in \(B\) from all the other columns
+nonzero modulo two. This preserves \(\det B\) and leaves \(r-1\) even
+columns. Also \(CB\equiv0\pmod2\) and \(B\not\equiv0\pmod2\), so \(C\)
+has nonzero kernel modulo two. Thus
+\[
+ v_2(\det B)\ge r-1,\qquad v_2(\det C)\ge1,\qquad
+ v_2(\det B)+v_2(\det C)=r\,v_2(2n)=r .
+\]
+Both inequalities are equalities and \(v_2(\det A)=r+v_2(\det C)=r+1\).
+\end{proof}
+
+Since \(r=2n\), the valuations in \cref{lem:two} are odd.
+By \eqref{eq:AB} every odd prime dividing \(\det A\) divides \(n\).
+Take \(d\) to be the product of those odd primes whose exponents in
+\(\det A\) are odd, with empty product one. Positivity now gives
+\begin{equation}\label{eq:d}
+ \det A=2d\,b^2,\qquad b\in\Z_{>0},\qquad d\mid n .
+\end{equation}
+
+\section{Reduction at odd primes dividing \texorpdfstring{\(4n-1\)}{4n-1}}
+
+Fix \(p\mid q\), so \(p\nmid N\). We first express \(S\) on two
+orthogonal lattices. The identity \(X^{\mathsf T}Y=I_r\) gives
+\[
+ \Z^N=Y\Z^r\oplus\ker X^{\mathsf T}.
+\]
+Indeed \(a=YX^{\mathsf T}a+(a-YX^{\mathsf T}a)\), and \(X^{\mathsf T}\)
+is injective on \(Y\Z^r\). Choose a basis matrix \(Z\) for the kernel
+and put \(D=Z^{\mathsf T}Z\). Thus \(Z\) has \(N-r=r\) columns and
+\([Y\ Z]\) is unimodular, meaning its determinant is \(\pm1\).
+Since \(X-YA\) has columns in the kernel, there is an integral
+matrix \(T\) with
+\[
+ SX=X-YA=ZT,\qquad SZ=XY^{\mathsf T}Z=XU,\qquad U=Y^{\mathsf T}Z .
+\]
+Here the two equalities involving \(S\) follow from \eqref{eq:P}.
+In particular
+\[
+ [X\ Z]=[Y\ Z]\begin{pmatrix}A&0\\T&I_r\end{pmatrix},\qquad
+ [X\ Z]^{\mathsf T}[X\ Z]=\begin{pmatrix}A&0\\0&D\end{pmatrix}.
+\]
+The first determinant is \(\pm\det A\). The second identity gives
+\((\det A)^2=\det A\det D\), so \(\det D=\det A\).
+Both are prime to \(p\) by \eqref{eq:AB}.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ \Z^r\arrow[d,"X"',hook]\arrow[r,"T"]&
+ \Z^r\arrow[d,"Z",hook]\arrow[r,"U"]&
+ \Z^r\arrow[d,"X",hook]\\
+ \Z^N\arrow[r,"S"']&\Z^N\arrow[r,"S"']&\Z^N
+\end{tikzcd}
+\caption{The maps \(T,U\) express \(S\) between orthogonal lattices.
+The two upper arrows compose to \(-qI_r\).
+After reduction modulo \(p\mid q\) the composite vanishes.}
+\label{fig:exchange}
+\end{figure}
+
+Applying \(S^2=-qI\) to \(X\) and \(Z\) gives the first identity below
+as in \cref{fig:exchange}. For the second, compute \(X^{\mathsf T}SZ\)
+using \(S^{\mathsf T}=-S\). For the third, take the Gram matrix of \(SX\)
+using \(S^{\mathsf T}S=qI\). We get
+\begin{equation}\label{eq:links}
+ UT=TU=-qI_r,\qquad AU=-T^{\mathsf T}D,\qquad T^{\mathsf T}DT=qA.
+\end{equation}
+
+\begin{lemma}\label{lem:iso}
+If \(v_p(q)=2h+1\) with \(h\in\Z_{\ge 0}\), the form \((z,w)\mapsto z^{\mathsf T}Aw\)
+on \(\F_p^r\) vanishes identically on a subspace of dimension \(n\).
+\end{lemma}
+\begin{proof}
+Work over \(R=\Z_{(p)}=\{a/b:a,b\in\Z,\ p\nmid b\}\).
+An element of \(R\) is a unit exactly when it is nonzero modulo \(p\).
+Put \(e=v_p(q)\). By \eqref{eq:links}, \(T\) is invertible over \(\Q\).
+Over \(R\) there are invertible matrices \(L,M\) with
+\[
+ LTM=\operatorname{diag}(p^{a_1},\ldots,p^{a_r}),\qquad
+ 0\le a_1\le\cdots\le a_r .
+\]
+For completeness, move a nonzero entry of least valuation to the top
+left and scale it by a unit to a power of \(p\). It divides all entries.
+Clear the rest of its column by row operations and the rest of its row
+by column operations. All remaining entries are still divisible by this
+pivot. Iteration gives the displayed form. The ideal of all \(j\)-rowed
+minors is unchanged under invertible row and column operations, by
+multilinearity and the inverse operations. On the diagonal form this
+ideal is \(p^{a_1+\cdots+a_j}R\), so the ordered list is unique.
+
+Since \(A,D\) are invertible over \(R\), the identity
+\(U=-A^{-1}T^{\mathsf T}D\) gives \(U\) the same exponents as \(T\).
+On the other hand \(U=-qT^{-1}\) gives
+\[
+ M^{-1}UL^{-1}=-q\operatorname{diag}(p^{-a_1},\ldots,p^{-a_r}).
+\]
+The left side has entries in \(R\), so \(a_i\le e\). The ordered list
+for \(U\) is therefore \(e-a_r,\ldots,e-a_1\).
+Uniqueness gives \(a_i+a_{r+1-i}=e\) for every \(i\).
+As \(e=2h+1\) and \(r=2n\), precisely \(n\) exponents are at least \(h+1\).
+
+Let \(W\subseteq\F_p^r\) be the span of the reductions of the last \(n\)
+columns of \(M\). Invertibility of \(M\) gives \(\dim W=n\).
+Any \(z,w\in W\) lift to \(R\)-linear combinations \(\tilde z,\tilde w\)
+of these columns. By the diagonal form,
+\(T\tilde z,T\tilde w\in p^{h+1}R^r\). Hence \eqref{eq:links} gives
+\[
+ q\,\tilde z^{\mathsf T}A\tilde w
+   =(T\tilde z)^{\mathsf T}D(T\tilde w)\in p^{2h+2}R .
+\]
+Division by \(q\) leaves an element of \(pR\). Thus \(z^{\mathsf T}Aw=0\)
+over \(\F_p\).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+For every \(p\) in \eqref{eq:test}, extend a basis of \(W\) from
+\cref{lem:iso} to a basis of \(\F_p^r\), with basis matrix \(V\).
+The two blocks in each direction have size \(n\). Thus
+\[
+ V^{\mathsf T}AV=\begin{pmatrix}0&F\\F^{\mathsf T}&G\end{pmatrix},
+ \qquad (\det V)^2\det A=(-1)^n(\det F)^2.
+\]
+Indeed, exchanging the two block columns has sign
+\((-1)^{n^2}=(-1)^n\) and gives a block triangular matrix.
+Since \(n\) is odd and \(p\nmid\det A\), \eqref{eq:d} yields
+\[
+ -2d=\left(\frac{\det F}{b\det V}\right)^2\in(\F_p^\times)^2 .
+\]
+The integer \(d\) in \eqref{eq:d} is independent of \(p\).
+\end{proof}
+
+\newpage
+\section{Excluded orders}
+
+\begin{corollary}\label{cor:orders}
+There is no amicable Hadamard pair of order \(92\) or of order
+\(4\cdot29^{10j+1}\) for any integer \(j\ge0\). In particular order
+\(116\) is excluded.
+\end{corollary}
+\begin{proof}
+For \(n=23,29\) the only divisors are \(1,n\).
+The two proposed residues in each row of \cref{tab:orders} follow
+by reducing \(-2\) and \(-2n\) modulo \(p\). Squaring
+\(1,\ldots,(p-1)/2\) gives the last column. In each row \(p\) divides
+\(4n-1\) exactly once and both proposed residues fail \eqref{eq:test}.
+
+\begin{table}[!htbp]\centering
+\caption{The two local contradictions.}
+\label{tab:orders}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(4n\)&\(4n-1\)&\(p\)&\(\{-2,-2n\}\bmod p\)&\((\F_p^\times)^2\)\\
+\midrule
+\(92\)&\(7\cdot13\)&\(7\)&\(\{5,3\}\)&\(\{1,2,4\}\)\\
+\(116\)&\(5\cdot23\)&\(5\)&\(\{3,2\}\)&\(\{1,4\}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(n=29^{10j+1}\) the positive squarefree divisors are still \(1,29\).
+Since \(29\equiv4\pmod{25}\) and \(4^5\equiv-1\pmod{25}\), we get
+\(4n-1\equiv4\cdot4-1=15\pmod{25}\).
+Thus \(v_5(4n-1)=1\), and the same two nonsquares modulo five exclude
+every member of the family.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{wallis} J.~Wallis, Amicable Hadamard matrices,
+\emph{J. Combin. Theory Ser. A} \textbf{11} (1971), 296--298.
+\bibitem{skew} J.~Wallis, A skew-Hadamard matrix of order 92,
+\emph{Bull. Austral. Math. Soc.} \textbf{5} (1971), 203--204.
+\bibitem{survey} J.~Seberry and M.~Yamada, Hadamard matrices, sequences,
+and block designs, in \emph{Contemporary Design Theory: A Collection of
+Surveys} (J.~H.~Dinitz and D.~R.~Stinson, eds.), Wiley, New York, 1992,
+pp.~431--560.
+\bibitem{designs} J.~Seberry, Strong amicable orthogonal designs and
+amicable Hadamard matrices, \emph{Australas. J. Combin.} \textbf{55}
+(2013), 5--13.
+\bibitem{recent} D.~\v Z.~\DJ okovi\'c, I.~S.~Kotsireas, K.~Kumar,
+P.~\'O Cath\'ain and J.~Seberry, Skew and symmetric Hadamard matrices,
+\href{https://arxiv.org/abs/2612.12658v1}{arXiv:2612.12658v1}
+(2026).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,612 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Counting Closed Points by Selmer Class}
+\newcommand{\PaperShortTitle}{Counting Closed Points by Selmer Class}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\GG}{G_{\Q}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\vp}[1]{\lVert #1\rVert_v}
+\newcommand{\lv}[1]{\lvert #1\rvert_v}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Fix an isogeny \(\phi:A\to E\) of elliptic curves over \(\Q\) of degree \(d\).
+We count degree \(m\) closed points on \(E\) of trace zero whose conjugate
+differences admit compatible lifts through \(\phi\). We impose local
+solubility at the ramified primes and splitting at a fixed set of places.
+For \(m\ge3\) the lifts are unique. For \(m=2\) we count the assignments
+of lifts. With a weight defined by local volumes and homogeneous resultants,
+the count up to projective height \(B\) is asymptotic to
+\(\#\Sel_\phi[m]\,B^{m/d}/(2\zeta(m))\).
+Each class contributes equally. Varying \(m\) determines all elementary
+divisors of the Selmer group. The parameter spaces are twists of complete
+linear systems with prescribed sum.
+\end{abstract}
+\maketitle
+\section{Conjugate differences}
+For a field \(K\) of characteristic zero put \(G_K=\Gal(\overline K/K)\).
+Use continuous Galois cohomology, with geometric points as discrete
+modules. Fix a \(\Q\)-isogeny \(\phi:A\to E\) of degree \(d\). Put
+\[
+ T=(\ker\phi)(\overline\Q),\qquad t=\#T^{\GG},\qquad
+ \Sel_\phi=\ker\left(H^1(\Q,T)\longrightarrow
+                 \prod_v H^1(\Q_v,A)\right).
+\]
+The arrow is restriction followed by inclusion. The group is finite
+by isogeny descent \cite[Chap.~X]{Sil}. Write \(O\) for either origin.
+For \(m\ge2\), the fibre of addition on \(\Sym^m E\) over \(O\) is
+\(Y=|m[O]|\simeq\PP^{m-1}\). Indeed, a divisor of degree \(m\) and
+sum \(V\) has class \((m-1)[O]+[V]\) by the identification of \(E\)
+with its degree-zero Picard group. Riemann--Roch gives \(m\) sections.
+We use the same description on \(A\).
+
+Fix rational coordinates on \(Y\) and the height
+\(H([y])=\prod_v\vp{y}\), with maximum norms and \(|p|_p=p^{-1}\).
+Choose a finite set \(S\) containing infinity, primes of bad reduction
+of either curve, primes dividing \(d\), and primes where the coordinates
+do not extend to the projective space of the integral linear system.
+Only finitely many primes need to be included since a rational basis
+is integral and invertible away from finitely many primes.
+
+\begin{definition}\label{def:tests}
+Take a reduced \(D=\sum_i[P_i]\in Y(\Q)\) with splitting field \(M\).
+Require \(\Gal(M/\Q)=S_m\) on its points, \(M\cap\Q(T)=\Q\), and complete
+splitting at \(S\). An assignment consists of \(L_{ij}\in A(M)\) with
+\begin{equation}\label{eq:diff}
+ \phi L_{ij}=P_i-P_j,\quad \sigma L_{ij}=L_{\sigma i,\sigma j},\quad
+ L_{ij}+L_{jk}=L_{ik}.
+\end{equation}
+For each ramified \(p\notin S\) choose \(w\mid p\) in \(M\). Require
+\begin{equation}\label{eq:local}
+ \exists Z\in A(M_w)\quad
+ \forall \sigma\in\Gal(M_w/\Q_p),\qquad \sigma Z-Z=L_{\sigma 1,1}.
+\end{equation}
+Write \(\mathcal D_m\) for the resulting pairs \((D,L)\), with no
+choice of ordering counted.
+\end{definition}
+
+Transitivity makes \(D\) a single closed point of degree \(m\).
+The trace condition \(\sum_i P_i=O\) accounts for the annihilator
+\(m\) in the following formula. The weight in \cref{eq:weight} uses
+only \(D,L\) at \(S\).
+\begin{theorem}\label{thm:main}
+For every \(m\ge2\) one has
+\begin{equation}\label{eq:main}
+ \lim_{B\to\infty}2\zeta(m)B^{-m/d}
+ \sum_{\substack{(D,L)\in\mathcal D_m\\H(D)\le B}} w(D,L)
+ =\#\Sel_\phi[m].
+\end{equation}
+Each class in \(\Sel_\phi[m]\) contributes one to this limit. The
+formula also holds if \(M\) is required to be linearly disjoint from
+any additional fixed finite extension of \(\Q\).
+\end{theorem}
+
+\begin{lemma}\label{lem:unique}
+For \(m\ge3\), \cref{eq:diff} has a solution precisely when
+\(P_1-P_2\in\phi A(\Q(P_1,P_2))\), and that solution is unique.
+For \(m=2\) the number of solutions, if positive, is \(\#T^{\GG}[2]\).
+\end{lemma}
+\begin{proof}
+Necessity follows by fixing both indices. Conversely transport a lift
+by \(S_m\) to each ordered pair \(i\ne j\), giving \(W_{ij}\). The
+pair stabilizer fixes the lift, so transport is well defined. For
+distinct \(i,j,k\) the defect \(W_{ij}+W_{jk}-W_{ik}\) is in
+\(T(M)=T^{\GG}\) by disjointness. Triple transitivity gives one value
+\(b\). Add the defects for \((i,j,k)\) and \((j,i,k)\) to obtain
+\(W_{ij}+W_{ji}=2b\). Thus \(L_{ij}=W_{ij}-b\) off the diagonal,
+with \(L_{ii}=O\), satisfies all three identities, including repetitions.
+Two solutions differ by a single rational kernel element \(a\) off the
+diagonal, by double transitivity. A triple gives \(a+a=a\).
+For two indices only \(a=-a\) is required, and every such change works.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ x_1 \arrow[r,"{+L_{21}}"]\arrow[rr,bend left=23,"{+L_{31}}"]
+ \arrow[d,"\phi"'] & x_2\arrow[r,"{+L_{32}}"]\arrow[d,"\phi"] &
+ x_3\arrow[d,"\phi"]\\
+ P_1\arrow[r,"{+(P_2-P_1)}"'] & P_2\arrow[r,"{+(P_3-P_2)}"']&P_3
+\end{tikzcd}
+\caption{A lifted triangle. The two upper paths agree after removal
+of the common defect. Translating all \(x_i\) by the same kernel
+element preserves every edge.}\label{fig:tri}
+\end{figure}
+
+\section{The class of a closed point}
+Choose \(x_1\in A(\overline\Q)\) above \(P_1\), and put
+\(x_i=x_1+L_{i1}\), as in \cref{fig:tri}. Then \(x_i-x_j=L_{ij}\).
+Equivariance gives
+\[
+ (\sigma x_i-x_{\sigma i})-(\sigma x_j-x_{\sigma j})=0,
+ \qquad c_\sigma=\sigma x_i-x_{\sigma i}\in T.
+\]
+Substitution gives \(c_{\sigma\tau}=c_\sigma+\sigma c_\tau\).
+A common translation by \(a\in T\) adds the coboundary \(\sigma a-a\).
+These are all choices of the lifts with the same differences, so
+\([c]\) is independent of labelling and choices. In particular
+\begin{equation}\label{eq:sum}
+ C=\sum_i x_i\in T,\qquad \sigma C-C=m c_\sigma,
+\end{equation}
+since \(\phi C=\sum_iP_i=O\).
+
+\begin{lemma}\label{lem:sel}
+For data satisfying all conditions of \cref{def:tests} except possibly
+\cref{eq:local}, the latter tests are equivalent to \([c]\in\Sel_\phi[m]\).
+\end{lemma}
+\begin{proof}
+By \cref{eq:sum} only local triviality in \(A\) remains. We have
+\[
+ c_\sigma=(\sigma x_1-x_1)-L_{\sigma 1,1}.
+\]
+At a split place the last term vanishes. At a finite place it is a
+cocycle through the local decomposition group. If it is a coboundary
+over \(\overline{\Q}_p\), its primitive is fixed by \(G_{M_w}\), hence
+lies in \(A(M_w)\). This proves the equivalence at ramified primes and
+independence of the chosen index and completion.
+
+For \(p\notin S\) unramified in \(M\), write \(J=\Gal(M_w/\Q_p)\),
+with residue extension \(l/\F_p\). Reduction is onto by smoothness.
+Lang's theorem \cite{Lang} and inflation--restriction give
+\(H^1(J,\widetilde A(l))=0\). Thus, after subtraction of a coboundary,
+a cocycle takes values in the first formal kernel \(A_1\). For
+\(r\ge1\), the groups \(A_r\) of points reducing to zero modulo \(p^r\)
+have \(A_r/A_{r+1}\simeq(l,+)\) via a formal parameter divided by \(p^r\).
+The normal basis theorem identifies this module with \(\F_p[J]\),
+whose first cohomology vanishes by Shapiro's lemma. Induction gives
+\(H^1(J,A_1/A_r)=0\). The sets of primitives in \(A_1\) modulo \(A_r\)
+are nonempty nested compact sets. An element of their intersection is
+a primitive since \(\bigcap_r A_r=0\).
+\end{proof}
+
+\section{Linear systems for one class}
+Fix a representative \(c\) of a class in \(\Sel_\phi[m]\).
+Since \(m[c]=0\), \cref{eq:sum} has a solution \(C\in T\). All
+solutions form a coset of \(T^{\GG}\), of size \(t\).
+For each \(C\) descend the space of unordered tuples on \(A\) of sum
+\(C\) by the rule
+\[
+ \sigma\star\{x_i\}=\{\sigma x_i-c_\sigma\}.
+\]
+The cocycle law gives an action, and \cref{eq:sum} preserves the sum.
+All data factor through a finite extension for descent. Denote the
+resulting form of \(\PP^{m-1}\) by \(X_{c,C}\). Applying \(\phi\)
+to each entry gives a morphism \(f_{c,C}:X_{c,C}\to Y\), since
+\(\phi c_\sigma=O\).
+
+\begin{proposition}\label{prop:systems}
+Each \(X_{c,C}\) is a rational projective space over \(\Q\).
+The map \(f_{c,C}\) is finite with \(f_{c,C}^*\OO(1)=\OO(d)\).
+Over each admissible \((D,L)\) of class \([c]\) there are exactly
+\(t\) rational tuples inducing \(L\) in the disjoint union of these
+spaces.
+\end{proposition}
+\begin{proof}
+At every \(v\) choose \(R\in A(\overline{\Q}_v)\) with
+\(\sigma R-R=c_\sigma\) on \(G_{\Q_v}\). Put \(U=\phi R\),
+\(V=C-mR\). Both are rational locally, and \(\phi V=-mU\).
+Translation \(z_i=x_i-R\) identifies the twist with the ordinary
+linear system of sum \(V\). Thus its Brauer class is locally zero
+everywhere. By Brauer--Hasse--Noether it is zero over \(\Q\), which
+splits the form of projective space \cite{GS,Neu}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ (X_{c,C})_{\Q_v}\arrow[r,"\{x_i\}\mapsto\{x_i-R\}"]
+ \arrow[d,"f_{c,C}"'] & \lvert(m-1)[O]+[V]\rvert\arrow[d,"g_{U,V}"]\\
+ Y_{\Q_v}\arrow[r,equal]&Y_{\Q_v}
+\end{tikzcd}
+\caption{The local linear system. The right map sends
+\(\{z_i\}\) to \(\{\phi z_i+U\}\). The sum of its entries is zero.}
+\label{fig:local}
+\end{figure}
+
+Finiteness follows from properness and finite fibres, since each
+entry has finitely many lifts. Over \(\overline\Q\), the hyperplane
+of divisors containing a general \(P\in E\) pulls back to the sum
+of the \(d\) hyperplanes of divisors containing a lift of \(P\).
+Indeed the degree \(m\) system is base point free by Riemann--Roch,
+and on the locus of distinct entries the incidence equation is the
+product of the individual point equations. Each lift is simple since
+\(\phi\) is étale. For \(m=2\) choose \(P\ne-P\), so the two entries
+cannot both map to \(P\). For \(m>2\) one may freely choose the
+remaining entries except the last, avoiding further incidences and
+coincidences. Thus the generic multiplicities are one. This gives
+the asserted line bundle.
+
+For a rational tuple over reduced \(D\), label by its distinct images.
+Rationality means \(\sigma x_i=x_{\sigma i}+c_\sigma\), so differences
+lie in \(A(M)\), are equivariant and satisfy \cref{eq:diff}.
+Conversely, starting with an assignment of class \([c]\), translate
+the lifts by an element of \(T\) to fix the representative \(c\).
+The remaining translations are precisely \(T^{\GG}\). Each tuple
+determines its own sum \(C\), and distinct translations give distinct
+unordered tuples because the images distinguish the entries.
+\end{proof}
+\section{Local volumes}
+For an assignment use \(U=P_1\) and \(V=\sum_i L_{i1}\) at \(v\in S\).
+These are local points by splitting. In \cref{fig:local} this is
+exactly the choice \(R=x_1\) for a rational tuple above the assignment.
+Write \(g=(g_1,\ldots,g_m)\) for degree \(d\) forms in arbitrary
+source coordinates representing \(g_{U,V}\) in the fixed target
+coordinates. There is no common projective zero.
+Let \(\Omega_v\) be the set of source points with distinct, completely
+split output. For \(p\notin S\) use any local choice of \(R\) in \cref{fig:local} and put \(\Omega_p=\PP^{m-1}(\Q_p)\).
+Normalize additive measure by \(\operatorname{vol}(\Z_p^m)=1\) and
+ordinary Lebesgue measure at infinity. Define
+\begin{align}
+ I_\infty(g)&=\operatorname{vol}\{x\in\R^m\setminus\{0\}:
+       [x]\in\Omega_\infty,\ \norm{g(x)}_\infty\le1\},\notag\\
+ I_p(g)&=\frac{1}{1-p^{-m}}\int_{\substack{\norm{x}_p=1\\{[x]}\in\Omega_p}}
+             \norm{g(x)}_p^{-m/d}\,dx,\notag\\
+ W_v(g)&=\lv{\Res(g)}^{1/d^m} I_v(g),\qquad
+ w(D,L)=\prod_{v\in S} W_v(g_{U,V})^{-1}.\label{eq:weight}
+\end{align}
+Here the homogeneous resultant has value one on the tuple of pure
+powers \(x_i^d\).
+
+\begin{lemma}\label{lem:vol}
+All volumes are finite and positive. The factors \(W_v\) are independent
+of source coordinates and of the tuple representing the map. The weight
+is independent of the index chosen in the assignment. On each
+\(X_{c,C}\) the product of the \(W_v(f_{c,C})\) over \(S\) is constant
+and equals the inverse weight of each admissible image with its induced
+assignment.
+\end{lemma}
+\begin{proof}
+On each unit sphere \(\vp{g(x)}\) is continuous and bounded away from
+zero by compactness. This bounds the real region and the finite-place
+integrand. To produce split output choose \(m-1\) local entries on
+\(A\) and supply the last by the sum \(V\). Coincidences among images
+lie on proper closed subsets. In particular, with other entries fixed,
+equality with the last image gives an equation under \([2]\phi\),
+a finite map. Every local group contains an infinite neighbourhood of
+the origin and a product of these sets is Zariski dense. Hence simple
+split output occurs, and persists on an open set by the local inverse
+function theorem. Off the discriminant, splitting is locally constant
+by continuity of simple roots over a splitting field and uniqueness
+of a root in each sufficiently small disjoint neighbourhood. The
+discriminant pulls back to a proper algebraic subset, of measure zero.
+The additional real boundary lies on \(g_i(x)=\pm1\) or at zero.
+These observations also give the boundary conditions used below.
+
+For \(b\ne0\) and \(Q\in\mathrm{GL}_m(\Q_v)\) one has
+\begin{align*}
+ I_v(b\,g(Qx))&=\lv b^{-m/d}\lv{\det Q}^{-1}I_v(g),\\
+ \Res(b\,g(Qx))&=b^{m d^{m-1}}(\det Q)^{d^m}\Res(g).
+\end{align*}
+The first follows over \(\R\) by substitution and dilation. Over
+\(\Q_p\), the integrand with its indicator is homogeneous of absolute
+degree \(-m\). Its integral on any set equals that on a scalar
+multiple. Both the unit sphere and its \(Q\)-image meet each orbit of
+\(p^\Z\) once. Partition the latter by norms and scale the parts to
+the unit sphere, where their images partition it. Only the change of
+variables determinant remains. For the second equality, the resultant
+is the irreducible equation of common projective vanishing, of degree
+\(d^{m-1}\) in each form \cite[Chap.~13, \S1]{GKZ}. Indeed, fixing the other
+forms generically gives \(d^{m-1}\) simple intersection points, each
+giving a distinct linear condition. Substitution preserves this locus
+and hence acts on the equation by a character of \(\mathrm{GL}_m\).
+Putting \(Q=aI_m\) gives \(a^{m d^m}\), so the character is
+\((\det Q)^{d^m}\). The two factors cancel in \(W_v\).
+
+Replacing index 1 by \(j\) changes \(U\) to \(U+\phi L_{j1}\)
+and \(V\) to \(V-mL_{j1}\). The simultaneous translation by
+\(-L_{j1}\) identifies the source systems over the target. This is
+a projective linear change, as is the identification in
+\cref{fig:local}. The assertions follow.
+\end{proof}
+
+\begin{lemma}\label{lem:good}
+For any fixed rational tuple \(f\) representing \(f_{c,C}\),
+\[
+ W_p(f)=1\quad(p\notin S),\qquad
+ I_\infty(f)\prod_p I_p(f)=\prod_{v\in S}W_v(f).
+\]
+\end{lemma}
+\begin{proof}
+At \(p\notin S\) use \cref{fig:local}. Properness extends \(U,V\)
+over \(\Z_p\), and the Néron mapping property extends the isogeny
+between the two abelian schemes \cite{BLR}. The map \(z\mapsto\phi z+U\)
+on relative symmetric powers preserves the specified sum fibres.
+These fibres are projective spaces over \(\Z_p\). Indeed the line
+bundles \(\OO((m-1)[O]+[V])\) and \(\OO(m[O])\) have vanishing first
+cohomology and \(m\) sections on each geometric fibre. Cohomology and
+base change give free modules of sections of rank \(m\), and their
+projectivizations parametrize the effective divisors in the given
+classes. The pulled-back hyperplane bundle is \(\OO(d)\) since its
+generic degree is \(d\) and \(\operatorname{Pic}(\PP^{m-1}_{\Z_p})=\Z\).
+In integral coordinates the map therefore has integral forms with no
+common projective zero after reduction. The resultant is a unit and
+the output norm on the unit sphere is one. Its measure is \(1-p^{-m}\).
+This proves the first assertion by \cref{lem:vol}. For the second,
+apply the product formula to the nonzero rational number \(\Res(f)\).
+All but finitely many factors are one.
+\end{proof}
+
+\section{Counting the tuples}
+\begin{proof}[Proof of \cref{thm:main}]
+Fix \(c,C\) and rational coordinates on \(X_{c,C}\). Use primitive
+\(x\in\Z^m\) up to sign. Then
+\[
+ H(f([x]))=\norm{f(x)}_\infty\prod_p\norm{f(x)}_p .
+\]
+Choose a finite set \(F\) of primes containing the finite places in
+\(S\) and all primes at which this fixed tuple has a denominator or
+nonunit resultant. Outside \(F\) every primitive input has output
+norm one. At each \(p\in F\) the output norm on the unit sphere has
+finitely many values by compactness and nonvanishing. For a choice
+\(b_p\) of these values set
+\[
+ U_p(b_p)=\{x\in\Z_p^m:\norm{x}_p=1,\ [x]\in\Omega_p,\
+                     \norm{f(x)}_p=b_p\},\qquad
+ R_B=\left(B/\prod_{p\in F} b_p\right)^{1/d}.
+\]
+The real region is \(R_B\) times the region defining \(I_\infty(f)\).
+For fixed finite congruence conditions its lattice count divided by
+\(R_B^m\) tends to the real volume times the product of the residue
+densities, by the Chinese remainder theorem and Riemann sums on
+each residue lattice. The sets \(U_p(b_p)\) have null boundary by
+\cref{lem:vol}, hence inner and outer approximation by finite unions
+of residue classes gives the same formula for them.
+
+Impose primitivity also at primes outside \(F\) through a cutoff \(L\).
+Each gives the factor \(1-p^{-m}\). All vectors lie in a box of
+radius \(K B^{1/d}\) for a fixed \(K\). Any prime dividing all
+coordinates of a nonzero vector is at most this radius. The number
+lost beyond \(L\) is bounded by
+\[
+ \sum_{L<p\le K B^{1/d}}(1+2K B^{1/d}/p)^m
+ \ \le\ (3K)^m B^{m/d}\sum_{p>L}p^{-m}.
+\]
+Since \(m\ge2\), division by \(B^{m/d}\) and passage to \(L\to\infty\)
+remove the error. Summing the finitely many choices of the \(b_p\)
+and dividing by two for sign gives the leading coefficient
+\[
+ \frac{I_\infty(f)}{2}
+ \prod_{p\notin F}(1-p^{-m})
+ \prod_{p\in F}\sum_{b_p}b_p^{-m/d}\operatorname{vol}(U_p(b_p))
+ =\frac{\prod_{v\in S}W_v(f)}{2\zeta(m)}
+\]
+by \cref{lem:good}.
+
+It remains to impose the Galois conditions. On the open set of
+distinct outputs, ordering the entries and ordering their images
+give the same \(S_m\)-cover. Its geometric total space is a nonempty
+open subset of \(A^{m-1}\), since the last entry is prescribed by
+the sum. Thus the cover is geometrically connected. For a finite
+Galois field \(K_0\) containing \(\Q(T)\) and the additional extension,
+the composite cover has group \(S_m\times\Gal(K_0/\Q)\) by geometric
+connectedness. A proper specialization group fixes a coset in some
+proper-subgroup quotient and thus gives a rational point on that
+quotient above the specialization. These finitely many covers of
+degree greater than one, together with the excluded closed subset,
+give a thin exceptional set. The height form of Hilbert irreducibility
+\cite[Application of the Large Sieve to Thin Sets]{Serre} bounds its rational points of height at most
+\(X\) in \(\PP^{m-1}\) by \(o(X^m)\). Taking \(X=K B^{1/d}\)
+therefore changes no leading coefficient. The full product group
+gives the required disjointness.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+\node (l) at (0,0) {\(\displaystyle\bigsqcup_{C}X_{c,C}(\Q)_{\rm adm}\)};
+\node (r) at (6.2,0) {\(\{(D,L)\in\mathcal D_m:[c(D,L)]=[c]\}\)};
+\draw[->] (l) -- node[above]{\(\phi,\ x_i-x_j\)} node[below]{\(t:1\)} (r);
+\node (ll) at (0,-1.2) {\(\displaystyle t\cdot\frac{1}{2\zeta(m)}\)};
+\node (rr) at (6.2,-1.2) {\(\displaystyle\frac{1}{2\zeta(m)}\)};
+\draw[->] (ll) -- node[above]{divide by \(t\)} (rr);
+\end{tikzpicture}
+\caption{Weighted coefficients of \(B^{m/d}\) for a fixed class.
+The subscript denotes tuples with admissible images. Each assignment
+has \(t\) lifts across all sum fibres together.}\label{fig:mass}
+\end{figure}
+
+The weight cancels the local factors by \cref{lem:vol}. Each of the
+\(t\) spaces contributes \(1/(2\zeta(m))\) before division by the
+fibre size \(t\) in \cref{prop:systems}. By \cref{lem:sel} this gives
+exactly the desired assignments, as in \cref{fig:mass}. Summing over
+the finite group proves \cref{eq:main}.
+\end{proof}
+
+\section{Elementary divisors}
+Let \(b(m)\) denote the limit in \cref{eq:main}, and set \(b(1)=1\).
+The exponent \(e\) of \(T\) annihilates every \(T\)-valued cocycle.
+Write \(\Sel_\phi[p^\infty]\simeq\bigoplus_j\Z/p^{a_j}\Z\). Then
+\[
+ b(p^i)=p^{\sum_j\min(i,a_j)},\qquad
+ \#\{j:a_j\ge i\}=\log_p\frac{b(p^i)}{b(p^{i-1})}
+ \quad(1\le i\le v_p(e)).
+\]
+Successive differences determine the multiplicities of each exponent.
+If \(2\mid e\), choose any odd \(u>1\) coprime to \(e\). Multiplication
+by \(u\) is invertible on \(\Sel_\phi\), so \(b(2)=b(2u)\).
+Thus \cref{lem:unique} permits recovery from closed points alone.
+
+\begin{corollary}\label{cor:kummer}
+Take \(A=E\), \(\phi=[n]\), \(m=n\ge2\), and let \(r=\rank E(\Q)\).
+Restrict the sum to assignments with \(\sum_jL_{ij}=P_i\) for each
+\(i\). Then each divisor occurs at most once and
+\[
+ \lim_{B\to\infty}2\zeta(n)B^{-1/n}
+ \sum_{\substack{(D,L)\in\mathcal D_n,\ H(D)\le B\\
+                  \sum_j L_{ij}=P_i\ \text{for all } i}}w(D,L)
+ =n^r\,\#\mathrm{Sha}(E/\Q)[n],
+\]
+where \(\mathrm{Sha}(E/\Q)\) is the kernel of localization from
+\(H^1(\Q,E)\) to \(\prod_v H^1(\Q_v,E)\).
+\end{corollary}
+\begin{proof}
+Since \(\sum_jL_{ij}=nx_i-C=P_i-C\), the restriction selects precisely
+\(C=O\). This sum is independent of the lift, as \(nT=0\).
+For \(n=2\) the restriction prescribes \(L_{12}=P_1\), and for
+\(n>2\) uniqueness follows from \cref{lem:unique}.
+Every class of \(\Sel_{[n]}\) is killed by \(n\). For each class
+the fibre \(C=O\) exists by \cref{eq:sum}, and all \(t\) translates
+of each retained tuple stay in that fibre. Thus the limit is
+\(\#\Sel_{[n]}/t\), since \(d=n^2\). The cohomology sequence for
+multiplication by \(n\) gives
+\[
+ 0\longrightarrow E(\Q)/nE(\Q)\longrightarrow\Sel_{[n]}
+ \longrightarrow\mathrm{Sha}(E/\Q)[n]\longrightarrow0 .
+\]
+Indeed each locally trivial class killed by \(n\) lifts globally to
+\(H^1(\Q,E[n])\), and its lift satisfies the defining local tests.
+By the Mordell--Weil theorem \(E(\Q)\simeq\Z^r\oplus F\) with \(F\)
+finite. The kernel and cokernel of \(n:F\to F\) have equal size
+\(\#F[n]=t\). This gives the stated factor.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BLR} S.~Bosch, W.~L\"utkebohmert and M.~Raynaud,
+\emph{N\'eron Models}, Ergebnisse der Mathematik 21, Springer, 1990.
+\bibitem{GKZ} I.~M.~Gel'fand, M.~M.~Kapranov and A.~V.~Zelevinsky,
+\emph{Discriminants, Resultants, and Multidimensional Determinants},
+Birkh\"auser, 1994.
+\bibitem{GS} P.~Gille and T.~Szamuely, \emph{Central Simple Algebras
+and Galois Cohomology}, second ed., Cambridge University Press, 2017.
+\bibitem{Lang} S.~Lang, Algebraic groups over finite fields,
+\emph{Amer. J. Math.} \textbf{78} (1956), 555--563.
+\bibitem{Neu} J.~Neukirch, \emph{Algebraic Number Theory},
+Grundlehren der mathematischen Wissenschaften 322, Springer, 1999.
+\bibitem{Serre} J.-P.~Serre, \emph{Lectures on the Mordell--Weil Theorem},
+third ed., Aspects of Mathematics E15, Vieweg, 1997.
+\bibitem{Sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves},
+second ed., Graduate Texts in Mathematics 106, Springer, 2009.
+\end{thebibliography}
+\end{document}

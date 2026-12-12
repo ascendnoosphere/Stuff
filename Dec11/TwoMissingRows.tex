@@ -1,0 +1,509 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Two Missing Rows in a Generalized Hadamard Matrix}
+\newcommand{\PaperShortTitle}{Two Missing Rows in a Generalized Hadamard Matrix}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\La}{\Lambda}
+\newcommand{\T}{^{\mathsf T}}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(G\) be a group of order \(g\ge2\), and \(n=g\lambda\).
+Suppose the entrywise quotients of each pair of distinct rows of an
+\((n-2)\times n\) array over \(G\) contain each group element
+\(\lambda\) times. The array extends to a generalized Hadamard matrix
+whenever \(g\ne4\). Every completion is unique up to interchanging
+the added rows and multiplying them independently on the left.
+The residual column Gram matrix generates the root lattice
+\(A_{2g-1}\) or \(E_7\). The former recovers the two rows from
+a complete bipartite graph. The latter precludes completion and
+occurs over the Klein group at index two.
+\end{abstract}
+\maketitle
+\section{The completion problem}
+Fix a finite group \(G\) of order \(g\ge2\), \(\lambda\ge1\) an integer
+and \(n=g\lambda\). A matrix \(H\) with \(n\) columns over \(G\) is
+\emph{balanced} if
+\begin{equation}\label{eq:bal}
+ \#\{j:H_{ij}H_{kj}^{-1}=a\}=\lambda
+ \qquad(i\ne k,\ a\in G).
+\end{equation}
+These are difference matrices. A balanced square is a generalized
+Hadamard matrix in the group sense of Drake and Jungnickel
+\cite{Drake,Jung}. Completion questions also arise for nets
+\cite{JS}. Here one must recover the group action on the missing
+rows. In particular, a partition of the missing entries into two
+coordinates must be compatible with every right translation in \(G\).
+
+\begin{theorem}\label{thm:completion}
+Let \(H\) be balanced with \(n-2\) rows. Its residual lattice
+\(\La\) in \cref{eq:res,eq:lat} is isometric to \(A_{2g-1}\) or \(E_7\).
+The former case gives exactly \(2g^2\) ordered pairs of completing
+rows, all obtained from one pair by interchange and independent
+left multiplication. The latter case requires \(g=4\), admits no
+completion, and occurs for \(G=\F_2^2,\ \lambda=2\).
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+\node (h) at (0,0) {\(H\)};
+\node (d) at (2.1,0) {\(D\)};
+\node (l) at (4,0) {\(\La\)};
+\node (a) at (6,.55) {\(A_{2g-1}\)};
+\node (e) at (6,-.55) {\(E_7\)};
+\node (k) at (8.1,.55) {\(K_{g,g}\)};
+\node (s) at (10,.55) {\((a,b)\)};
+\node (x) at (8.6,-.55) {obstruction};
+\draw[->] (h)--node[above]{Gram}(d);
+\draw[->] (d)--node[above]{roots}(l);
+\draw[->] (l)--(a);\draw[->] (l)--(e);
+\draw[->] (a)--(k);\draw[->] (k)--node[above]{\(G\)}(s);
+\draw[->] (e)--(x);
+\end{tikzpicture}
+\caption{The two possible residual lattices. The edges in a column
+of the path case form a perfect matching. Their endpoints give the
+two new entries after labelling the vertices by \(G\).}\label{fig:road}
+\end{figure}
+
+\section{A Gram matrix of rank \texorpdfstring{\(2g-1\)}{2g-1}}
+Let \(L(a)e_x=e_{ax}\) on the standard basis of \(\R^G\). Put
+\(V=\mathbf1^\perp\), let \(J_s\) be the \(s\times s\) all-ones
+matrix and write \(X=(L(H_{ij}))\). On the constant lines, in unit
+bases, \(X\) is the all-ones rectangular matrix. On \(V^{n-2}\),
+\(XX\T=nI\), since each off-diagonal block on the full space equals
+\(\lambda\sum_{a\in G}L(a)=\lambda J_g\).
+For a balanced square the two restrictions on the copies of \(V\)
+are square, so the column Gram there is also \(nI\). Conversely,
+this column condition for a square implies the row condition.
+On constants the Gram is \(nJ_n\). Hence the full off-diagonal row
+block is \((n/g)J_g=\lambda J_g\). Its column indexed by the identity
+records precisely the multiplicities in \cref{eq:bal}.
+
+The required column Gram for two more rows is therefore
+\begin{equation}\label{eq:res}
+ D=B-X\T X,\qquad B_{jk}=
+ \begin{cases}n I_g&j=k,\\\lambda J_g&j\ne k.\end{cases}
+\end{equation}
+On constants \(D=2J_n\). On \(V^n\), \(X\T X/n\) is an orthogonal
+projection of rank \((n-2)(g-1)\), so \(D/n\) is its complementary
+projection of rank \(2(g-1)\). Thus \(D\) is positive semidefinite of
+rank \(r=2g-1\) with diagonal blocks \(2I_g\). This also holds for
+\(n=2\) with \(X\) empty. Choose spanning vectors in \(\R^r\) with
+\begin{equation}\label{eq:lat}
+ \ip{v_{j,x}}{v_{k,y}}=D_{(j,x),(k,y)},\qquad
+ \La=\sum_{j,x}\Z v_{j,x}.
+\end{equation}
+Pairing with any \(r\) independent generators embeds \(\La\) into
+\(\Z^r\) by a real linear isomorphism of the ambient spaces. Thus it
+is discrete. Integrality and evenness follow from the integer Gram
+entries and even diagonal.
+
+\begin{lemma}\label{lem:frame}
+The vector \(c=\sum_{x\in G}v_{j,x}\) is independent of \(j\), and
+\begin{equation}\label{eq:frame}
+ \ip c{v_{j,x}}=2,\quad \norm c^2=2g,\qquad
+ F:=\sum_{j,x}v_{j,x}v_{j,x}\T=nI_r+\frac n{2g}cc\T .
+\end{equation}
+The generators admit no partition into two nonempty orthogonal sets.
+\end{lemma}
+\begin{proof}
+Each block of \(D\) has all row and column sums two. Thus the
+column sums of vectors have pairwise inner product \(2g\), including
+with themselves. Their differences have zero norm. Summing against
+one vector gives the first equality, hence \(Fc=2nc\). The nonzero
+spectra of a matrix times its transpose and the reverse product agree.
+From \(D\) we obtain \(2n\) once and \(n\) with multiplicity \(r-1\).
+This proves \cref{eq:frame}. An orthogonal partition would make \(F\)
+preserve both spans, whereas for generators \(u,v\) across it,
+\(\ip u{Fv}=2n/g>0\).
+\end{proof}
+
+\section{The possible diagrams}
+Call a vector of squared norm two a root. The following argument gives
+the part of the root system classification needed here
+\cite{Humphreys}.
+\begin{lemma}\label{lem:ADE}
+The lattice has a basis of roots with Gram matrix \(2I_r-A\), where
+\(A\) is the adjacency matrix of a path \(A_r\), a tree \(D_r\) with
+arms \(1,1,r-3\) and \(r\ge4\), or the tree \(E_7\) with arms \(1,2,3\).
+\end{lemma}
+\begin{proof}
+There are finitely many roots by discreteness. Choose a linear
+functional nonzero on each and declare a root positive when its
+value is positive. A simple root is a positive root which is not
+the sum of two positive roots. Induction on the finite ordered set
+of positive values expresses each positive root as a sum of simple
+roots. Since the generators are roots, the simple roots generate
+\(\La\). Distinct simple roots have inner product in \(\{-1,0,1\}\)
+by integrality and strict Cauchy--Schwarz. If it were one, their
+difference would be a root. Its positive sign in one order would
+decompose the larger root. Hence the products are nonpositive.
+In a dependence, positivity of the functional forces coefficients of
+both signs. Moving the negative terms to the other side gives two
+equal nonzero vectors with nonpositive inner product, impossible.
+Thus we have the stated type of Gram matrix.
+
+If the graph were disconnected, each root would lie in one component,
+since two nonzero orthogonal lattice components contribute squared
+norm at least four. Every component must contain some generator
+because the generators span. This contradicts \cref{lem:frame}.
+The quadratic form is
+\(2\sum_i z_i^2-2\sum_{ij\ {\rm edge}}z_i z_j\).
+Putting ones along a cycle gives a nonpositive value. A vertex with
+four neighbours gives the same contradiction by putting two at the
+centre and one at four neighbours. For two branching vertices put
+two along their joining path of \(k\) vertices and one at two outside
+neighbours at each end. The value is
+\(2(4k+4)-2(4(k-1)+8)=0\). All unlisted coordinates are zero.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[dot/.style={circle,draw,fill=white,inner sep=1.8pt},font=\small]
+\foreach \shift/\lab in {0/A_7,4/D_7,8/E_7}{
+ \begin{scope}[xshift=\shift cm,x=.49cm,y=.53cm]
+ \node at (3,-.8) {\(\lab\)};
+ \ifnum\shift=0
+ \draw (0,0)--(6,0);\foreach \i in {0,...,6}\node[dot] at (\i,0){};
+ \else
+ \draw (.5,0)--(5.5,0);
+ \ifnum\shift=4 \def\branch{1.5}\else\def\branch{2.5}\fi
+ \draw (\branch,0)--(\branch,1) node[dot]{};
+ \foreach \i in {0,...,5}\node[dot] at (\i+.5,0){};
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{All candidates in rank seven. Edges mean inner product
+\(-1\). The two short arms of \(D_7\) lead to the coordinate
+obstruction in \cref{lem:noD}.}\label{fig:roots}
+\end{figure}
+
+A path on \(k\) vertices has determinant \(q_k\) for its Gram matrix,
+where \(q_0=1,\ q_1=2,\ q_k=2q_{k-1}-q_{k-2}\) by end expansion.
+Hence \(q_k=k+1\), and the inverse diagonal entry at an end is
+\(k/(k+1)\). For three arms of lengths \(a\le b\le h\), eliminating
+the paths leaves central entry
+\[
+ 2-\frac a{a+1}-\frac b{b+1}-\frac h{h+1}
+ =\frac1{a+1}+\frac1{b+1}+\frac1{h+1}-1>0.
+\]
+This forces \(a=1\). If \(b\ge3\) the sum of the three fractions
+is at most one. If \(b=2\), then \(2\le h\le4\), and odd rank
+\(1+a+b+h\) forces \(h=3\). Here the determinant equals
+\(2\cdot3\cdot4(1/2+1/3+1/4-1)=2\). The case \(b=1\) gives \(D_r\).
+\end{proof}
+
+\begin{lemma}\label{lem:noD}
+The diagram \(D_r\) cannot occur.
+\end{lemma}
+\begin{proof}
+For \(D_r\) the basis may be identified by its Gram matrix with
+\(e_1-e_2,\ldots,e_{r-1}-e_r,e_{r-1}+e_r\) in \(\R^r\).
+All roots have integral coordinates and squared norm two, so have
+form \(\pm e_i\pm e_j\) for \(i\ne j\).
+In one column the \(g\) orthogonal roots have pairwise disjoint or
+equal supports. At most two use a fixed support. In their sum \(c\),
+a single support contributes absolute entries \((1,1)\), a doubled
+one contributes \((2,0)\) in some order. Change coordinate signs so
+\(c_i\ge0\). By \(\ip c{v_{j,x}}=2\), every generator uses either
+two ones or a two and a zero. The two types are orthogonal, so only
+one occurs. The first type alone needs \(2g\) coordinates in the
+chosen column, exceeding \(r\). With only the second type there are
+\(g/2\) entries equal to two by \(\norm c^2=2g\). This is an integer,
+and \(2g-1\ge4\) forces at least two. For two of these indices every
+summand of \(F\) has zero cross entry, whereas \cref{eq:frame} gives
+\(2n/g>0\).
+\end{proof}
+
+\section{Recovering both rows}
+Suppose the diagram is the path \(A_{2g-1}\). Identify the basis
+with \(e_i-e_{i+1}\), \(1\le i<2g\), in \(\mathbf1^\perp\subset\R^{2g}\).
+The roots have integral coordinates summing to zero and squared
+norm two, so each is \(e_i-e_k\). Orthogonality within one column
+uses \(g\) disjoint pairs. Thus \(c\) has \(g\) entries \(+1\) on a
+set \(P\) and \(g\) entries \(-1\) on its complement \(Q\).
+The first equality in \cref{eq:frame} forces every generator to be
+\(e_p-e_q\) with \(p\in P,\ q\in Q\).
+In ambient coordinates the identity of the hyperplane is represented
+by \(I-J_{2g}/(2g)\). Consequently
+\begin{equation}\label{eq:edge}
+ -\#\{(j,x):v_{j,x}=e_p-e_q\}=F_{pq}
+     =-\frac n{2g}+\frac n{2g}c_pc_q=-\lambda .
+\end{equation}
+Thus every edge of \(K_{g,g}\) occurs, each column being a perfect
+matching. This proves the graph assertion of \cref{fig:road}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+\foreach \i in {0,1,2}{
+ \foreach \j in {0,1,2}\draw[black!28] (0,-.8*\i)--(2,-.8*\j);
+}
+\foreach \i/\j in {0/1,1/2,2/0}
+ \draw[very thick] (0,-.8*\i)--(2,-.8*\j);
+\foreach \i in {0,1,2}{
+ \fill (0,-.8*\i) circle(2pt) node[left] {\(p_{\i}\)};
+ \draw[fill=white] (2,-.8*\i) circle(2pt) node[right] {\(q_{\i}\)};
+}
+\node at (1,-2.15) {one column};
+\begin{scope}[xshift=5.6cm]
+\foreach \i in {0,1,2}{
+ \draw[very thick] (0,-.8)--(2,-.8*\i);
+ \fill (0,-.8*\i) circle(2pt) node[left] {\(p_{\i}\)};
+ \draw[fill=white] (2,-.8*\i) circle(2pt) node[right] {\(q_{\i}\)};
+}
+\node at (1,-2.15) {one star};
+\end{scope}
+\end{tikzpicture}
+\caption{In \(K_{3,3}\), the three bold edges at left are mutually
+orthogonal roots. The three at right have pairwise inner product
+one. The latter set recovers \(p_1\) without vertex labels.}
+\label{fig:edges}
+\end{figure}
+
+\begin{lemma}\label{lem:group}
+The permutations \((j,x)\mapsto(j,xh)\), \(h\in G\), induce regular
+right actions on \(P\) and \(Q\).
+\end{lemma}
+\begin{proof}
+Right translation commutes with every left permutation and preserves
+\(J_g\). Thus it preserves \(D\). Inner product two detects equality
+of generators, and for distinct edges inner product one detects
+incidence. Hence \(G\) acts on the distinct edges preserving incidence.
+A maximal set of pairwise incident edges is a full star. Indeed for
+two edges at one vertex a third edge meeting both either contains
+that vertex or forms a triangle, which is impossible. For \(g=2\)
+a star is already a pair. As in \cref{fig:edges}, stars recover the
+vertices. Two distinct stars meet precisely when their centres are
+adjacent. The induced permutations on stars obey the same right action
+law as those on edges.
+
+Each column is preserved and its edges are freely and transitively
+permuted by right translation of \(x\). If \(h\) fixes a vertex, it
+fixes the unique incident edge of that column, whence \(h=1\).
+There are therefore two vertex orbits of size \(g\). If an edge lay
+within one orbit, its entire column would do so by transitivity,
+contrary to coverage of every vertex. Since every edge occurs by
+\cref{eq:edge}, no orbit can meet both \(P\) and \(Q\). Thus the
+orbits are the two sides.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:completion}, except for the example]
+Choose one vertex in each orbit as base and label its translate
+by \(x\) with \(x\in G\). Write \(a_j,b_j\) for the labels of the
+endpoints of the edge at \((j,1)\). By \cref{lem:group}, the endpoints
+at \((j,x)\) are \(a_jx,b_jx\). Changing all signs on the second side
+is an isometry and sends \(v_{j,x}\) to
+\(e_{a_jx}\oplus e_{b_jx}\), exactly the corresponding column for
+the two rows \((a_j)_j,(b_j)_j\) in the regular representation.
+Their column Gram is \(D\), which suffices by \cref{eq:res}.
+
+Conversely, in any completion the new rows give these edge vectors
+after the sign change. Each pair \(u,v\in G\) occurs \(\lambda\) times,
+since \(a_jb_j^{-1}=uv^{-1}\) gives \(\lambda\) choices of \(j\)
+and then \(x=a_j^{-1}u\) is forced. All edge differences generate the
+sum-zero lattice, by telescoping along paths of the connected graph.
+Equality of Gram matrices gives an isometry of the generated lattices,
+since a relation is detected by its squared norm. The path lattice
+has determinant \(2g\), whereas \(E_7\) has determinant two. Thus
+\(E_7\) precludes completion, and its rank requires \(g=4\), by
+\cref{lem:ADE,lem:noD}.
+
+Every completion realizes the same intrinsic stars, so the only
+choices are the order of the sides and their base vertices. Replacing
+a base by its translate by \(h\) changes labels \(x\) to \(h^{-1}x\).
+These choices give \(2g^2\) distinct pairs. A nonidentity left
+multiplication cannot fix any entry, and if interchange followed by
+translations fixed a pair then the rows would be left translates
+of one another, contradicting \cref{eq:bal}.
+\end{proof}
+
+\section{The exceptional case}
+\begin{proof}[Construction for \cref{thm:completion}]
+Let \(G=\F_2^2\) and label the eight columns by \(t\in\F_2^3\).
+Identify the integers \(0,\ldots,7\) with their three-bit expansions,
+and write \(\oplus\) for binary addition. For each numbered column of
+\cref{tab:example} take the row \(t\mapsto(x\cdot t,y\cdot t)\),
+using the dot product over \(\F_2\).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{c*{6}{c}c}
+\toprule
+Character label&1&2&3&4&5&6&Unused labels\\
+\midrule
+\(x\)&2&3&4&5&6&7&\(0,1\)\\
+\(y\)&1&5&4&7&3&6&\(0,2\)\\
+\(x\oplus y\)&3&6&0&2&5&1&\(4,7\)\\
+\bottomrule
+\end{tabular}
+\caption{Six rows over the Klein group. Each of the three nontrivial
+characters gives a different list of Walsh functions.}
+\label{tab:example}
+\end{table}
+
+In each list the labels are distinct. The two component forms of
+a row difference are nonzero, and their sum is nonzero as well.
+They are therefore independent and each output has two preimages.
+This proves balance. For \(u\in\F_2^3\) write
+\(w_u(t)=(-1)^{u\cdot t}\). These eight words form an orthogonal
+basis, since a nonzero linear functional takes both values equally
+often. If one more row were possible, its two component signs and
+their product would each be orthogonal to the six old signs of the
+corresponding character by balance. They would belong to the spans
+of the unused pairs in \cref{tab:example}. A sign vector
+\(aw_u+bw_v\), \(u\ne v\), requires \(a+b,a-b\in\{1,-1\}\), by
+multiplication by \(w_u\). Thus it is a single Walsh word up to sign.
+But \(w_u w_v=w_{u\oplus v}\), and
+\[
+ \{u\oplus v:u\in\{0,1\},\ v\in\{0,2\}\}
+ =\{0,1,2,3\},\qquad
+ \{0,1,2,3\}\cap\{4,7\}=\varnothing.
+\]
+Even a single row cannot be added. By the proved dichotomy this
+array realizes \(E_7\).
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{Drake} D.~A.~Drake, Partial geometries and generalized
+Hadamard matrices over groups, \emph{Canad. J. Math.} \textbf{31}
+(1979), 617--627.
+\bibitem{Humphreys} J.~E.~Humphreys, \emph{Introduction to Lie
+Algebras and Representation Theory}, Graduate Texts in Mathematics
+9, Springer, 1972.
+\bibitem{Jung} D.~Jungnickel, On difference matrices, resolvable
+transversal designs and generalized Hadamard matrices,
+\emph{Math. Z.} \textbf{167} (1979), 49--60.
+\bibitem{JS} D.~Jungnickel and S.~S.~Sane, On extensions of nets,
+\emph{Pacific J. Math.} \textbf{103} (1982), 437--455.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,680 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Recovering an Elliptic L-Function from One Twisted Value}
+\newcommand{\PaperShortTitle}{Recovering an Elliptic L-Function from One Twisted Value}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(E/\Q\) have conductor \(N\), and let \(p\nmid N\) be an odd
+prime. We recover \(L(E,s)/\Omega_E\) from one residue of a normalized
+central twist by a primitive character of \(p\)-power order and
+conductor \(p^n\). The auxiliary data are \(N\), \(a_p\) and two bounds
+for real modular symbols. We give a sufficient threshold for \(n\)
+and require \(O(\log_p n)\) digits in each of \(\varphi(p^{n-1})\)
+cyclotomic coordinates. The proof lifts bounded integer coordinates,
+then recovers Fourier coefficients by a first moment with explicit
+error. The recovered function gives its normalized leading coefficient
+at analytic rank two. For rational cusp forms, two oldforms have the
+same twisted principal ideals and absolute field norms at every such
+level, but their untwisted leading coefficients differ by a factor of two.
+\end{abstract}
+\maketitle
+
+\newcommand{\zt}{\zeta}
+\newcommand{\Om}{\Omega_E}
+\newcommand{\Gq}{G_q}
+\newcommand{\Pq}{\mathcal P_q}
+\newcommand{\Zp}{\Z_p}
+\newcommand{\Qp}{\Q_p}
+\newcommand{\Ord}{\mathcal O}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\Err}{\mathcal E}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\half}{\tfrac12}
+
+\section{One residue at a fixed conductor}
+
+Let \(E/\Q\) be an elliptic curve of conductor \(N\). Let
+\(\Om=\int_{E(\R)}\abs{\omega_E}\) for a global minimal invariant
+differential \(\omega_E\). Write \(e(z)=\exp(2\pi iz)\),
+\(e_q(a)=e(a/q)\). By modularity \cite{bcdt,ds} there is a normalized
+newform \(f\) of weight two and level \(\Gamma_0(N)\) with
+\[
+ f(z)=\sum_{m\ge1}a_m e(mz),\qquad a_1=1,\qquad
+ L(E,s)=L(f,s)=\sum_{m\ge1}a_m m^{-s}
+ \quad(\Re s>3/2).
+\]
+Here \(\Gamma_0(N)\) consists of matrices in \(\SL_2(\Z)\)
+whose lower left entry is divisible by \(N\). For a Dirichlet
+character \(\chi\) we use \(L(f,\chi,s)\) for the continuation
+of the series with coefficients \(a_m\chi(m)\). Characters are
+extended by zero on nonunits.
+
+Fix an odd prime \(p\nmid N\). For \(n\ge2\) put
+\[
+ q=p^n,\qquad \Gq=(\Z/q\Z)^\times,\qquad
+ \Delta=\{\delta\in\Gq:\delta^{p-1}=1\},\qquad \gamma=1+p.
+\]
+The primitive characters modulo \(q\) trivial on \(\Delta\) form
+the set \(\Pq\). For \(\chi\in\Pq\) define
+\begin{equation}\label{eq:value}
+ \zeta=\chi(\gamma),\qquad
+ \tau(\chi)=\sum_{a\in\Gq}\chi(a)e_q(a),\qquad
+ D_\chi=\frac{\tau(\chi)L(f,\chi^{-1},1)}{\Om}.
+\end{equation}
+Here \(\chi^{-1}\) means the inverse character on units. For rising
+conductors, Rohrlich \cite{rohrlich} studied nonvanishing of these
+twists. Luo and Ramakrishnan \cite[\S\S2,5]{lr} recover modular
+forms from twisted values and study determination by \(p\)-adic
+\(L\)-functions. We ask how much precision in one algebraic special
+value suffices for explicit recovery.
+
+Define \(F(z)=\sum_{m\ge1}a_m e(mz)/m\) and
+\(S(x)=\Re F(x)/\Om\), using the boundary value at \(x\in\Q\).
+By \cref{lem:symbols} there are constants \(M\in\Z_{\ge1}\),
+\(C\ge1\) such that, for every reduced fraction \(a/b\), \(b>0\),
+\begin{equation}\label{eq:bounds}
+ MS(a/b)\in\Z,\qquad \abs{S(a/b)}\le C(1+\log b).
+\end{equation}
+
+\begin{theorem}\label{thm:recover}
+Suppose \(p,n,\chi,N,a_p,M,C\) are given, with \(M,C\)
+satisfying \eqref{eq:bounds}. Choose an embedding of
+\(\Q(\zeta)\) into \(\overline{\Q}_p\), with \(\zeta\) marked.
+Then \(MD_\chi\in\Z[\zeta]\). For any integer \(b\) with
+\begin{equation}\label{eq:precision}
+ p^b>4M(p-1)C(1+n\log p),
+\end{equation}
+the single residue \(MD_\chi\bmod p^b\Zp[\zeta]\) determines
+all \(D_\psi\) for \(\psi\in\Pq\). If \(n\) is sufficiently large
+in terms of \(N,p\), the residue determines \(f\), \(\Om\) and
+the entire function \(L(E,s)/\Om\). A sufficient test on \(n\)
+is given in \eqref{eq:threshold}.
+\end{theorem}
+
+The least \(b\) in \eqref{eq:precision} is \(O(\log_p n)\) for
+fixed \(p,M,C\). This is a precision per coordinate. The ring of
+residues has \(p^{b\varphi(p^{n-1})}\) elements, where \(\varphi\)
+is Euler's totient. The two steps in \cref{fig:recover} use the
+integrality of different quantities, first the coordinates and
+then the \(a_k\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[row sep=large,column sep=3.2em]
+ MD_\chi\bmod p^b
+ \arrow[r,"\text{lift}"] & MD_\chi\in\Z[\zeta]
+ \arrow[r,"\text{conjugate}"] &
+ (D_\psi)_{\psi\in\Pq}\arrow[d,"\text{average}"]\\
+ L(E,s)/\Om & f,\Om \arrow[l,"\text{Mellin}"'] &
+ (U_q(k))_{p\nmid k}\arrow[l,"\text{invert}"']
+\end{tikzcd}
+\caption{Recovery from a primitive character. The moments \(U_q(k)\)
+in \eqref{eq:moment} give a finite list of coefficients.
+One nonzero \(D_\psi\) then supplies the period.}
+\label{fig:recover}
+\end{figure}
+
+\section{Rational modular symbols}
+
+\begin{lemma}\label{lem:symbols}
+The limits defining \(S(x)\) exist. They satisfy \eqref{eq:bounds}
+for some \(M,C\), and \(S(x+1)=S(x)=S(-x)\).
+\end{lemma}
+\begin{proof}
+We have \(dF=2\pi i f(z)\,dz\) and \(F(i\infty)=0\).
+This differential is invariant under \(\Gamma_0(N)\) and extends
+holomorphically across the cusps since \(f\) is cuspidal.
+In a local parameter at a cusp it has a holomorphic primitive.
+Thus \(F\) has a limit along the vertical path to every rational
+cusp. Its differences are the corresponding integrals of \(dF\).
+Periodicity and the reality of the coefficients give the two
+symmetries.
+
+Use a modular parametrization \(X_0(N)\to E\) over \(\Q\) taking
+\(\infty\) to the origin and pulling \(\omega_E\) back to \(c\,dF\)
+with \(c\in\Q^\times\) \cite{ds,wuthrich}. By the Manin--Drinfeld
+theorem the cusp differences have torsion classes in the Jacobian.
+Hence all cusp images are torsion. There are only finitely many
+cusps on \(X_0(N)\), so one positive integer \(t\) kills their images.
+If \(\Lambda\) is the period lattice of \(\omega_E\), we obtain
+\(tcF(x)\in\Lambda\). The lattice is invariant under conjugation.
+The real periods form the group
+\(\Lambda\cap\R=(\Om/h)\Z\), where
+\(h=[E(\R):E(\R)^0]\). Indeed the real line modulo this intersection
+parametrizes the identity component, and translation gives the
+same integral of \(\abs{\omega_E}\) on each component. Adding a
+period to its conjugate gives
+\(2tch\,S(x)\in\Z\). Taking the absolute numerator of \(2tch\)
+in lowest terms gives a suitable \(M\).
+
+By periodicity assume \(0\le a<b\). The successive convergents
+of a simple continued fraction for \(a/b\), starting at \(\infty\),
+have adjacent determinants \(\pm1\). Each adjacent integral is
+therefore, up to sign, one between the images of \(0,\infty\)
+under a matrix of \(\SL_2(\Z)\). It depends only on the left
+coset modulo \(\Gamma_0(N)\), so there are finitely many values.
+After the initial term each denominator is at least the sum of
+the preceding two. Thus the number of integrals is \(O(1+\log b)\).
+Summation and division by \(\Om\) prove the height bound.
+\end{proof}
+
+The reduction \(\Delta\to\F_p^\times\) is bijective by simple root
+lifting. Also \(v_p((1+p)^{p^j}-1)=j+1\) for \(j\ge0\). Indeed
+if \(v_p(u)\ge1\) the term \(pu\) in \((1+u)^p-1\) has strictly
+lower valuation than the other terms, since \(p\) is odd.
+It follows that \(\Gq=\Delta\times\langle\gamma\rangle\) and the
+second factor has order \(p^{n-1}\). Its characters are primitive
+modulo \(q\) exactly when they are faithful on that factor, since
+the kernel of reduction modulo \(q/p\) is its unique subgroup
+of order \(p\). Thus
+\[
+ d=p^{n-2},\qquad \abs{\Pq}=(p-1)d,\qquad
+ \operatorname{ord}(\zeta)=pd.
+\]
+In particular \(\chi(-1)=1\).
+
+\begin{lemma}\label{lem:sum}
+For \(\chi\in\Pq\),
+\[
+ D_\chi=\sum_{a\in\Gq}\chi(a)S(a/q),\qquad
+ \tau(\chi)\tau(\chi^{-1})=q.
+\]
+\end{lemma}
+\begin{proof}
+For a unit \(m\), replacing \(a\) by \(m^{-1}a\) gives
+\(\sum_a\chi(a)e_q(ma)=\chi^{-1}(m)\tau(\chi)\).
+For \(p\mid m\), the additive factor is constant on each fiber
+modulo \(q/p\), and the primitive character sums to zero there.
+The same identity thus holds for all \(m\). The sum of squared
+absolute values over \(m\bmod q\) is \(q\varphi(q)\), by expanding
+and using additive orthogonality. Hence \(\abs{\tau(\chi)}^2=q\).
+Evenness gives \(\overline{\tau(\chi)}=\tau(\chi^{-1})\).
+
+For \(\Re s>3/2\) integrate the Fourier expansion to obtain
+\[
+ \sum_{a\in\Gq}\chi(a)\int_0^\infty f(a/q+iy)y^{s-1}\,dy
+ =\frac{\Gamma(s)}{(2\pi)^s}\tau(\chi)L(f,\chi^{-1},s).
+\]
+Absolute convergence follows from the coefficient bound proved
+below in \eqref{eq:coeff}. Cuspidality gives exponential decay at
+infinity and \(O(y^{-2}e^{-c_a/y})\) at zero with \(c_a>0\),
+by changing to a cusp coordinate. Thus the integral continues
+to \(s=1\), where \(2\pi\int_0^\infty f(a/q+iy)\,dy=F(a/q)\).
+Pairing \(a,-a\) replaces \(F(a/q)\) by its real part.
+Division by \(\Om\) gives the claim.
+\end{proof}
+
+\section{Exact lifting of the residue}
+
+Put \(A_j=M\sum_{\delta\in\Delta}S(\delta\gamma^j/q)\)
+for \(0\le j<pd\). By periodicity the representatives do not matter.
+By \cref{lem:sum} and \eqref{eq:bounds}, \(MD_\chi=\sum_j A_j\zeta^j\)
+with \(A_j\in\Z\). For \(0\le r<d\) and \(0\le i<p-1\) put
+\(B_{ri}=A_{r+id}-A_{r+(p-1)d}\). The relation
+\(\sum_{i=0}^{p-1}\zeta^{id}=0\) gives
+\begin{equation}\label{eq:coord}
+ MD_\chi=\sum_{r=0}^{d-1}\sum_{i=0}^{p-2} B_{ri}\zeta^{r+id},
+ \qquad \abs{B_{ri}}\le2M(p-1)C(1+\log q).
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.66cm,>=Stealth]
+\foreach \i in {0,1,2,3,4}{
+ \foreach \j in {0,1,2,3,4}{
+ \pgfmathtruncatemacro{\k}{\j+5*\i}
+ \ifnum\i=4 \fill[black!14] (\j-.49,-\i-.47) rectangle (\j+.49,-\i+.47);\fi
+ \node at (\j,-\i) {\(A_{\k}\)};
+ }}
+\draw[thick] (-.55,-3.5)--(4.55,-3.5);
+\draw[->] (4.85,-2)--node[above]{\(\ -\ \)}(5.65,-2);
+\foreach \i in {0,1,2,3}{
+ \foreach \j in {0,1,2,3,4}{
+ \node at (6.5+\j,-\i-.5) {\(B_{\j\i}\)};
+ }}
+\end{tikzpicture}
+\caption{For \(p=5\), \(n=3\), each column has a fixed residue \(r\)
+modulo \(d=5\). Subtract its shaded entry from each of the other
+four. The twenty differences are coordinates in a power basis.}
+\label{fig:digits}
+\end{figure}
+
+To see that the coordinates are recovered separately, let
+\(D=(p-1)d\). The polynomial
+\(\Phi_{pd}(1+X)=\sum_{i=0}^{p-1}(1+X)^{id}\) is monic of degree
+\(D\), has constant term \(p\), and reduces modulo \(p\) to \(X^D\)
+by the geometric sum identity. It is Eisenstein. Consequently
+\([\Qp(\zeta):\Qp]=D\) and \(v_p(\zeta-1)=1/D\), with \(v_p(p)=1\).
+Indeed the residue of \(\zeta\) is \(1\) in characteristic \(p\),
+so in the polynomial equation the leading term must cancel the
+constant term of valuation one, all other terms having valuation
+greater than one.
+
+For coefficients \(b_j\in\Qp\), the nonzero terms
+\(b_j(\zeta-1)^j\), \(0\le j<D\), have distinct valuations modulo
+\(\Z\). A sum of them has nonnegative valuation exactly when
+\(b_j\in\Zp\) for every \(j\). The triangular basis change to
+\(1,\zeta,\ldots,\zeta^{D-1}\) has determinant one over \(\Zp\).
+Thus the ring of integers is \(\Zp[\zeta]\), with this basis.
+Reduction modulo \(p^b\) gives each \(B_{ri}\) modulo \(p^b\).
+By \eqref{eq:precision} the interval in \eqref{eq:coord} has length
+less than \(p^b\), hence contains exactly one lift of the observed
+residue. Finally the substitutions \(\zeta\mapsto\zeta^u\) for
+\(u\in(\Z/pd\Z)^\times\) give all \(MD_{\chi^u}\) by \cref{lem:sum}.
+
+\section{An explicit first moment}
+
+For \(k\ge1\), \(p\nmid k\), put
+\begin{equation}\label{eq:moment}
+ U_q(k)=\frac1{\abs{\Pq}}\sum_{\chi\in\Pq}
+            \frac{\chi(k)D_\chi}{\tau(\chi)}.
+\end{equation}
+We use the constants
+\[
+ A=\prod_{\substack{\ell<256\\\ell\ \mathrm{prime}}}
+        (1-\ell^{-1/8})^{-2},\qquad
+ J=\int_0^\infty x^{-3/8}e^{-2\pi x}\,dx,\quad Q=q/p.
+\]
+For every \(m\ge1\), with \(\sigma_0(m)\) its number of divisors,
+\begin{equation}\label{eq:coeff}
+ \abs{a_m}\le \sigma_0(m)\sqrt m\le A m^{5/8}.
+\end{equation}
+Indeed, at a good prime \(\ell\) the roots \(\alpha,\beta\) of
+\(X^2-a_\ell X+\ell\) have modulus \(\sqrt\ell\) by Hasse's bound.
+The coefficient of degree \(j\) in
+\(((1-\alpha X)(1-\beta X))^{-1}\) is the sum of \(j+1\)
+monomials of modulus \(\ell^{j/2}\). At bad primes the coefficients
+of the local series have modulus at most one \cite{ds}. Multiply
+these inequalities. For \(\ell\ge256\),
+\(j+1\le2^j\le\ell^{j/8}\). For the smaller primes use
+\((j+1)\ell^{-j/8}\le\sum_{i\ge0}(i+1)\ell^{-i/8}\), proving
+\eqref{eq:coeff}.
+
+\begin{proposition}\label{prop:moment}
+If \(k^{p-1}<Q\), then
+\[
+ \abs{\Om U_q(k)-a_k/k}\le \Err_q(k),
+\]
+where
+\begin{align}
+ \Err_q(k)=A\big(&2\pi k^{5/8}q^{-3/2}
+ +(p-1)(Q^{-3/(8(p-1))}+pJq^{-1/16})\notag\\
+ &+2p^{3/2}JN^{5/8}q^{-3/16}\big).\label{eq:err}
+\end{align}
+In particular the error is \(O_{N,p,k}(q^{-c_p})\), with
+\(c_p=\min\{1/16,3/(8(p-1))\}\).
+\end{proposition}
+\begin{proof}
+First express the moment as an additive average. For \(a\in\Gq\)
+write \(S^\Delta(a)=(p-1)^{-1}\sum_{\delta\in\Delta}S(\delta a/q)\).
+By character orthogonality on \(\Gq\),
+\[
+ S^\Delta(a)=\frac1{\varphi(q)}\sum_\chi \chi^{-1}(a)
+        \sum_{u\in\Gq}\chi(u)S^\Delta(u).
+\]
+The inner sum vanishes unless \(\chi\) is trivial on \(\Delta\).
+For such primitive \(\chi\) it equals \(D_\chi\) by \cref{lem:sum}.
+After multiplication by \(e_q(-ka)\) and summation over \(a\),
+each imprimitive term vanishes, since that character is constant
+on fibers modulo \(Q\) and \(p\nmid k\). For a primitive term,
+\(\sum_a\chi^{-1}(a)e_q(-ka)=\chi(k)\tau(\chi^{-1})\)
+by evenness. Hence
+\[
+ \frac1{\varphi(q)}\sum_a S^\Delta(a)e_q(-ka)
+ =\frac{q\abs{\Pq}}{\varphi(q)^2}U_q(k)
+ =\frac{U_q(k)}{p-1}.
+\]
+Changing variables by \(\delta\) and permuting the inverses in
+\(\Delta\) gives
+\begin{equation}\label{eq:add}
+ \Om U_q(k)=\sum_{\delta\in\Delta}
+ \frac1{\varphi(q)}\sum_{a\in\Gq}\Re F(a/q)e_q(-k\delta a).
+\end{equation}
+This is real by the pairing \(a,-a\).
+
+\emph{Splitting the integral.}
+Let \(w\in\{1,-1\}\) be the root number, so the Fricke involution
+\(W_N:z\mapsto-1/(Nz)\) satisfies \(W_N^*dF=-w\,dF\)
+\cite{ds}. Choose \(u,v\in\Z\) with \(uq-vNa=1\), possible since
+\(p\nmid Na\). The matrix
+\(\gamma_a=\left(\begin{smallmatrix}u&v\\Na&q\end{smallmatrix}\right)\)
+lies in \(\Gamma_0(N)\). Direct substitution gives
+\[
+ \gamma_a W_N(a/q+iy)=v/q+i/(Nq^2y),\qquad
+ v\equiv-(Na)^{-1}\pmod q .
+\]
+Since \(F+w F\circ\gamma_a W_N\) has zero differential, taking
+\(y\downarrow0\) determines its constant. With \(y=q^{-3/2}\) this gives
+\begin{equation}\label{eq:split}
+ F(a/q)=F(a/q+iy)+wF(v/q+i/(N\sqrt q)).
+\end{equation}
+
+\emph{Contribution of the first term.}
+In the real part of the first Fourier series, the average of the
+\(m\)-th cosine against \(e_q(-k\delta a)\) equals
+\[
+ \frac{R_q(m-k\delta)+R_q(m+k\delta)}{2\varphi(q)},\qquad
+ R_q(t)=\sum_{a\in\Gq}e_q(ta)
+       =q\ind_{q\mid t}-Q\ind_{Q\mid t}.
+\]
+The last equality subtracts multiples of \(p\) from all residues.
+For \(m=k\), reduction of \(\Delta\) modulo \(Q\) is injective, so
+only \(\delta=\pm1\) contribute. Each gives \(1/2\) since
+\(p\nmid2k\). This yields \(a_k e^{-2\pi ky}/k\), which differs
+from \(a_k/k\) by at most \(2\pi A k^{5/8}y\).
+
+All other terms belong to progressions \(m\equiv\pm k\delta\bmod Q\).
+Then \(m^{p-1}\equiv k^{p-1}\bmod Q\); since \(m\ne k\) and
+\(k^{p-1}<Q\), one has \(m^{p-1}\ge Q\). On a single progression,
+omitting \(k\), the first weight \(m^{-3/8}e^{-2\pi my}\)
+is at most \(Q^{-3/(8(p-1))}\). Each later weight is bounded by the
+integral of this decreasing function on the preceding interval of
+length \(Q\), divided by \(Q\). These intervals are disjoint up to
+endpoints. The sum is therefore at most
+\[
+ Q^{-3/(8(p-1))}+Q^{-1}Jy^{-5/8}
+ =Q^{-3/(8(p-1))}+pJq^{-1/16}.
+\]
+Use \(\abs{R_q(t)}\le\varphi(q)\) and \eqref{eq:coeff}. There
+are \(2(p-1)\) progressions counted with the factor \(1/2\).
+
+\emph{Contribution of the second term.}
+Each exponential average in the second real part of \eqref{eq:split}
+has numerator of the form
+\(K(\alpha,\beta)=\sum_{a\in\Gq}e_q(\alpha a+\beta a^{-1})\)
+with \(\alpha=-k\delta\) a unit and \(\beta=\pm mN^{-1}\bmod q\).
+Put \(j=\lceil n/2\rceil\) and write \(a=r+p^jt\), with \(r\)
+a fixed unit representative modulo \(p^j\), \(t\bmod p^{n-j}\).
+Since \(2j\ge n\),
+\[
+ a^{-1}\equiv r^{-1}-p^jt r^{-2}\pmod q,\qquad
+ \sum_{t\bmod p^{n-j}} e_{p^{n-j}}\big((\alpha-\beta r^{-2})t\big)
+ =p^{n-j}\ind_{\alpha r^2\equiv\beta\bmod p^{n-j}} .
+\]
+For \(p\mid\beta\) there are no solutions. Otherwise there are at
+most two simple roots modulo \(p\), each lifting uniquely modulo
+\(p^{n-j}\) since \(2\alpha r\) is a unit. This leaves at most
+\(2p^{2j-n}\) choices of \(r\) modulo \(p^j\).
+Thus \(\abs{K(\alpha,\beta)}\le2p^j\le2\sqrt{pq}\).
+The two exponential summands of each cosine each have weight \(1/2\).
+Using the integral bound for a decreasing function again gives
+\[
+ (p-1)\frac{2\sqrt{pq}}{\varphi(q)}
+ A\sum_{m\ge1}m^{-3/8}e^{-2\pi m/(N\sqrt q)}
+ \ \le\ 2p^{3/2}A J N^{5/8}q^{-3/16}.
+\]
+Together these three errors give \eqref{eq:err}.
+\end{proof}
+
+\section{Recovery and the central leading coefficient}
+
+\begin{proof}[Proof of \cref{thm:recover}]
+The exact lifting step was proved in \cref{eq:coord} and the
+paragraphs following it. Put
+\(K=\max\{1,\lfloor[\SL_2(\Z):\Gamma_0(N)]/6\rfloor\}\).
+For every \(1\le k\le K\) prime to \(p\), require
+\begin{equation}\label{eq:threshold}
+ k^{p-1}<Q,\qquad
+ 2k\Err_q(k)+(2\sigma_0(k)\sqrt k+1)\Err_q(1)<1 .
+\end{equation}
+Such \(n\) exist by \cref{prop:moment}. The inequalities then hold
+at every larger \(n\). In particular \(\Om U_q(1)>0\).
+By \eqref{eq:coeff} and \cref{prop:moment},
+\[
+ \left|\frac{kU_q(k)}{U_q(1)}-a_k\right|
+ \le\frac{k\Err_q(k)+\sigma_0(k)\sqrt k\,\Err_q(1)}
+          {1-\Err_q(1)}<\half .
+\]
+Rounding gives each integer \(a_k\). For the remaining indices use
+\(a_{p^j k}=a_{p^j}a_k\) for \(p\nmid k\) and
+\(a_{p^{j+1}}=a_p a_{p^j}-p a_{p^{j-1}}\) for \(j\ge1\).
+
+These coefficients determine \(f\). Indeed a nonzero difference
+of two such forms would vanish at infinity to order at least
+\(K+1\). Multiply its weight-two translates over the left cosets
+of \(\Gamma_0(N)\) in \(\SL_2(\Z)\). The product is a nonzero
+holomorphic form of weight \(2[\SL_2(\Z):\Gamma_0(N)]\) on the
+full modular group. The identity factor supplies order at least
+\(K+1\), and all other factors have nonnegative order by
+holomorphy at the cusps. This exceeds the weight divided by twelve,
+contrary to the valence formula \cite{ds}.
+
+Since \(U_q(1)\ne0\), some \(D_\chi\ne0\), and all are nonzero
+by conjugacy. With \(f\) known, \eqref{eq:value} now determines
+\(\Om=\tau(\chi)L(f,\chi^{-1},1)/D_\chi\).
+Thus the normalized Dirichlet series, and hence its continuation,
+are determined.
+\end{proof}
+
+For an explicit expression, change variables \(t\mapsto1/t\) on
+the interval \((0,1)\) in the Mellin integral. The Fricke relation
+\(f(i/(t\sqrt N))=w t^2f(it/\sqrt N)\) gives
+\[
+ \Gamma(s)\left(\frac{\sqrt N}{2\pi}\right)^s
+ \frac{L(E,s)}{\Om}
+ =\int_1^\infty\frac{f(it/\sqrt N)}{\Om}
+        (t^{s-1}+w t^{1-s})\,dt.
+\]
+The integrand and all its \(s\)-derivatives decay exponentially
+locally uniformly in \(s\) by \eqref{eq:coeff}. If the analytic
+order at \(1\) is two, the symmetry about \(1\) forces \(w=1\).
+Differentiate twice. Terms containing \(L(E,1)\) or \(L'(E,1)\)
+vanish, so the normalized leading coefficient is
+\[
+ \frac{L''(E,1)}{2\Om}
+ =\frac{2\pi}{\sqrt N}\int_1^\infty
+       \frac{f(it/\sqrt N)}{\Om}(\log t)^2\,dt .
+\]
+
+\section{The information lost on passing to ideals}
+
+The algebraic number in \eqref{eq:value} records more than its
+principal ideal. We exhibit the difference among rational cusp
+forms, as summarized in \cref{tab:units}. Use the same positive period \(\Om\) for both forms.
+
+\begin{proposition}
+At the common level \(Ng^2\), \(g=1+p\), two weight-two cusp
+forms with rational coefficients, first coefficient one and the
+same Fricke eigenvalue have identical principal fractional ideals
+of their normalized twists and identical norms to \(\Q\) for every
+\(\chi\in\Pq\), \(n\ge2\), whenever the values are nonzero.
+Their untwisted orders at \(1\) agree, and the ratio of their
+leading coefficients is two.
+\end{proposition}
+\begin{proof}
+Put \(f_j(z)=g^j f(g^jz)\), \(0\le j\le2\), and let
+\(f_A=f_0+f_2,\ f_B=f_0+2f_1+f_2\).
+Conjugation by \(\operatorname{diag}(g^j,1)\) takes
+\(\Gamma_0(Ng^2)\) into \(\Gamma_0(N)\), since the lower left
+entry is divided by \(g^j\) and the upper right multiplied by it.
+The maps \(z\mapsto g^jz\) send cusps to cusps, so the pullbacks
+of \(f(z)\,dz\) are cuspidal differentials. Only \(f_0\) contributes
+to the first Fourier coefficient. Substitution of \(g^{2-j}z\)
+into \(f(-1/(Nz))=-wNz^2 f(z)\) gives
+\[
+ (Ng^2 z^2)^{-1} f_j(-1/(Ng^2z))=-w f_{2-j}(z).
+\]
+Thus both forms have Fricke eigenvalue \(-w\).
+
+Set \(x=\chi(g)^{-1}=\zeta^{-1}\), of order \(p^{n-1}\).
+The twisted series for \(f_j\) is that for \(f\) multiplied by
+\(x^j g^{j(1-s)}\), by the change of index \(m\mapsto g^jm\).
+The two values defined by \eqref{eq:value} are therefore
+\((1+x^2)D_\chi\) and \((1+x)^2D_\chi\).
+For \(a=1,2\), \(1+x^a=(1-x^{2a})/(1-x^a)\) is an algebraic
+integer of norm one, since \(x\mapsto x^2\) is a field automorphism.
+It is a unit. Hence the two values have the same ideal and field
+norm, or both vanish. At the trivial twist the factors are
+\(1+g^{2(1-s)}\) and \((1+g^{1-s})^2\). They take the nonzero values
+\(2,4\) at \(1\), giving the asserted order and ratio.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Factors for the two oldforms. Each entry in the second
+column multiplies \(D_\chi\), where \(x=\chi(1+p)^{-1}\).
+The last column multiplies the leading coefficient of \(L(f,s)\)
+at \(s=1\).}
+\label{tab:units}
+\begin{tabular}{cccc}
+\toprule
+Form & Twisted factor & Norm to \(\Q\) & Untwisted factor at \(1\)\\
+\midrule
+\(f_A\) & \(1+x^2\) & \(1\) & \(2\)\\
+\(f_B\) & \((1+x)^2\) & \(1\) & \(4\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bcdt}
+C.~Breuil, B.~Conrad, F.~Diamond and R.~Taylor,
+On the modularity of elliptic curves over \(\Q\): wild 3-adic exercises,
+\emph{J. Amer. Math. Soc.} \textbf{14} (2001), 843--939.
+\bibitem{ds}
+F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms},
+Graduate Texts in Mathematics, vol.~228, Springer, New York, 2005.
+\bibitem{lr}
+W.~Luo and D.~Ramakrishnan, Determination of modular forms by twists
+of critical \(L\)-values, \emph{Invent. Math.} \textbf{130} (1997), 371--398.
+\bibitem{rohrlich}
+D.~E.~Rohrlich, On \(L\)-functions of elliptic curves and cyclotomic
+towers, \emph{Invent. Math.} \textbf{75} (1984), 409--423.
+\bibitem{wuthrich}
+C.~Wuthrich, On the integrality of modular symbols and Kato's Euler
+system for elliptic curves, \emph{Doc. Math.} \textbf{19} (2014), 381--402.
+\end{thebibliography}
+\end{document}

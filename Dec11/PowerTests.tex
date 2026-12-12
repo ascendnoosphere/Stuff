@@ -1,0 +1,934 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Testing the Hodge and Tate Conjectures on a Single Power}
+\newcommand{\PaperShortTitle}{Testing the Hodge and Tate Conjectures on a Single Power}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For a smooth projective complex variety we give one explicit Cartesian
+power on which the rational Hodge conjecture is equivalent to the
+conjecture on all powers. For a smooth projective variety over
+\(\Q\) we obtain corresponding tests for rational Tate classes over
+the ground field and over finite extensions. The exponents depend on
+the dimension and Betti numbers, and in the ground field test also
+on \(\ell\). For abelian varieties over finitely generated fields of
+characteristic zero the geometric bound is \((2g)^2(2g)!(2g)^{2g}\)
+in dimension \(g>0\). The proof bounds the lengths of invariant
+tensors by relations among central characters. Over \(\Q\) the
+bounded cycle test itself implies semisimplicity.
+\end{abstract}
+\maketitle
+
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\Gm}{\mathbf{G}_m}
+\newcommand{\Lie}{\operatorname{Lie}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\der}{\mathrm{der}}
+\newcommand{\bQ}{\overline{\Q}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+
+\section{Cycle classes on powers}
+
+Fix a smooth projective geometrically integral variety \(X\) of
+dimension \(d\). Write \(X^m\) for its \(m\)-fold Cartesian power.
+For \(X/\C\), let \(\mathsf H(X)\) denote the rational Hodge
+conjecture. For each \(r\), the cycle classes of codimension \(r\)
+must span the rational classes of type \((r,r)\) in \(H^{2r}(X,\Q)\).
+
+For \(X/k\) over a finitely generated field of characteristic zero,
+fix a prime \(\ell\), an algebraic closure \(\bar k\), and put
+\(\Gamma_k=\Gal(\bar k/k)\), \(H^i(X)=H^i_{\mathrm{\acute et}}
+(X_{\bar k},\Q_\ell)\). The twist \((1)\) is by the cyclotomic
+character. Write \(C^r_F(X)\) for the \(\Q_\ell\)-span of cycle
+classes over \(k\subseteq F\subseteq\bar k\).
+The two rational Tate assertions at \(\ell\) are
+\begin{align*}
+ \mathsf T_k(X)&:\quad C^r_k(X)=H^{2r}(X)(r)^{\Gamma_k},\\
+ \mathsf P(X)&:\quad C^r_{\bar k}(X)
+ =\bigcup_{[F:k]<\infty}H^{2r}(X)(r)^{\Gamma_F},
+ \qquad 0\le r\le d .
+\end{align*}
+Both require all codimensions. The second is equivalent to
+\(\mathsf T_F(X_F)\) for every finite extension \(F/k\).
+Indeed a finite list of geometric cycles descends to one finite
+extension. If their linear combination has invariant class over
+\(F\), push the cycles down to \(F\) from a common finite Galois
+extension and divide by its degree. The class is unchanged.
+
+Set \(b_i=\dim H^i(X)\), using Betti cohomology over \(\C\).
+For \(N\ge2\), \(D\ge1\), define
+\begin{equation}\label{eq:size}
+ B=N^2 N!\,(ND)^N,\qquad
+ c=\abs{\GL_N(\Z/q\Z)},\qquad
+ q=\begin{cases}\ell&\ell>2,\\4&\ell=2.\end{cases}
+\end{equation}
+
+\begin{theorem}\label{thm:power}
+In each row of \cref{tab:tests}, the indicated assertion
+\(\mathsf A\) satisfies
+\[
+ \mathsf A(X^e)\quad\Longleftrightarrow\quad
+ \mathsf A(X^m)\text{ for all integers }m\ge1 .
+\]
+Use \(N=1+\sum_i b_i\), \(D=\max(1,d)\).
+For an abelian variety of dimension \(g>0\), one may instead use
+\(N=2g\), \(D=1\). In this case both Tate assertions hold as
+equivalences for every finitely generated \(k/\Q\).
+\end{theorem}
+
+\begin{table}[!htbp]\centering
+\caption{Exponents for a single power. The last column uses
+\(B,c\) from \eqref{eq:size}.}\label{tab:tests}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Classes&Field&Assertion&\(e\)\\
+\midrule
+Rational Hodge&\(\C\)&\(\mathsf H\)&\(B\)\\
+Tate over finite extensions&\(\Q\)&\(\mathsf P\)&\(B\)\\
+Tate over the ground field&\(\Q\)&\(\mathsf T_{\Q}\)&\(cB\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exponent bounds the number of factors. It gives no bound on
+the degrees of cycles representing the classes. For example, even
+the smaller exponent gives \(B=32\) at \(g=1\).
+
+Cycle classes on powers are related by products, permutations and
+contractions. The description of Hodge tensors by their stabilizer
+is classical \cite{deligne,milne}. Schrijver \cite{schrijver}
+gives a generation theorem for mixed tensors closed under contractions
+and adjoints. The issue here is to bound the lengths needed to
+determine the stabilizer. A second issue arises for Tate classes.
+Moonen \cite{moonen} deduces semisimplicity from the Tate conjecture
+in characteristic zero. We keep track of the powers needed for
+his determinant argument over \(\Q\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \text{cycles on }X^e\arrow[r,"\mathrm{cl}"]\arrow[d,dashed,"{\text{cycle operations}}"']&
+ \text{bounded invariants}\arrow[d,"{\text{tensor operations}}"]\\
+ \text{cycles on }X^m\arrow[r,"\mathrm{cl}"']&
+ \text{invariants on }X^m
+\end{tikzcd}
+\caption{How the test propagates. For each tensor expression on
+the right the corresponding cycle operations on the left give
+the same class. The expression can use several copies of an input.}
+\label{fig:idea}
+\end{figure}
+
+An assertion on \(X^e\) implies the assertion on each \(X^j\),
+\(1\le j\le e\). Pull back by projection and then evaluate the
+extra factors on a zero-cycle of degree one with rational
+coefficients. A closed point divided by its degree suffices.
+Both operations preserve algebraic classes. We will use this
+observation in both directions around \cref{fig:idea}.
+
+\section{Semisimplicity from the cycle test}
+
+We use the convention that \(\Q_\ell(-1)\) has Hodge--Tate
+weight \(1\). By the Hodge--Tate comparison theorem
+\cite{faltingsht}, the weights on \(H^i\) of a smooth projective
+variety of dimension \(d\) over a finite extension of \(\Q_\ell\)
+are in \([0,d]\). Hodge--Tate representations are closed under
+subquotients, products, and duals, with additive weights on tensor
+products. Indeed, after tensoring with the completed algebraic
+closure they are sums of simple semilinear Tate lines.
+
+\begin{lemma}\label{lem:finite}
+Let \(K\) be a number field and \(E/\Q_\ell\) a finite extension.
+Suppose \(\psi:\Gamma_K\to E^\times\) is continuous and unramified
+outside finitely many places. If at every \(v\mid\ell\) its underlying
+\(\Q_\ell\)-representation is Hodge--Tate with all weights zero,
+then its image is finite.
+\end{lemma}
+\begin{proof}
+At \(v\mid\ell\), Sen's theorem \cite{sen} gives finite inertia image
+because the representation becomes trivial as a semilinear
+representation over the completed algebraic closure. At a finite
+place of residue characteristic \(p\ne\ell\), local reciprocity
+identifies the abelian inertia image with an image of the local
+units. They have an open pro-\(p\) subgroup, whereas the compact
+image in \(E^\times\) has an open pro-\(\ell\) subgroup.
+The image of this inertia group is therefore finite.
+A single positive power of \(\psi\) kills all inertia and the real
+complex conjugations. By global class field theory it factors
+through the finite ideal class group of \(K\). A further power
+equals one, and \(E\) has only finitely many roots of that order.
+\end{proof}
+
+\begin{proposition}\label{prop:ss}
+For \(X/\Q\), either Tate test in \cref{tab:tests} with
+\(N=1+\sum b_i\) implies that each \(H^i(X)\) is a semisimple
+\(\Gamma_{\Q}\)-module.
+\end{proposition}
+\begin{proof}
+Write \(V_i=H^i(X)\). For a nonzero subrepresentation \(W\subset V_i\)
+of dimension \(m\) consider the character
+\[
+ \theta=(\det W)^{\otimes2}(im).
+\]
+It is unramified outside finitely many places by smooth proper base
+change. Over \(\Q\) there is one place above \(\ell\), and this
+\(\Q_\ell\)-line has a single Hodge--Tate weight \(a\).
+By \cref{lem:finite}, \(\theta(a)\) has finite image.
+At a good prime \(p\ne\ell\), geometric Frobenius on \(V_i\)
+has algebraic eigenvalues of absolute value \(p^{i/2}\) under every
+complex embedding \cite{weil}. Those on \(W\) form a submultiset.
+The absolute value on \(\theta(a)\) is thus \(p^{-a}\), forcing \(a=0\).
+
+Let \(u=1\) for \(\mathsf P\), and \(u=\ell-1\) for
+\(\mathsf T_{\Q}\) at odd \(\ell\), or \(u=2\) at \(\ell=2\).
+In the ground field case \(\theta^u=1\), since these exponents
+kill the torsion of \(\Q_\ell^\times\). Also \(u\le c\) in that case
+by the scalar subgroup modulo \(q\). Put \(b=2u\). A generator of
+\[
+ (\det W)^{\otimes b}(imb/2)
+ \ \subset\  V_i^{\otimes mb}(imb/2)
+ \ \subset\ H^{imb}(X^{mb})(imb/2)
+\]
+is a tested class \(x\), using the alternating inclusion on each
+exterior power. Indeed \(mb\le 2Nu\le e\), and in the potential
+case a finite extension kills \(\theta\). Thus \(x\) is algebraic.
+
+We explain why \(x\) admits an invariant pairing partner over some
+finite extension. Choose an ample class defined over \(\Q\).
+The rational Betti polarization on \(H^i\) obtained by primitive
+Lefschetz decomposition transports to a Galois-equivariant pairing
+\(V_i\otimes V_i\to\Q_\ell(-i)\). In fact the primitive kernels,
+the decomposition by powers of the ample class and the primitive
+forms given by cup product and trace commute with Galois after
+the indicated twists. The Hodge--Riemann relations give a
+polarization on the tensor product with its twist \cite{voisin}.
+
+The projector onto \(V_i\) is algebraic with \(\Q_\ell\) coefficients
+over \(\overline{\Q}\). Its class under Poincar\'e duality belongs to
+\(H^{2d}(X^2)(d)^{\Gamma_{\Q}}\), so the test on \(X^2\) applies.
+On the \(mb\) factors apply these projectors to the geometric cycle
+span. Under comparison with Betti cohomology the result is scalar
+extension of a rational subspace of type \((0,0)\). Indeed the
+projectors are rational on Betti cohomology and geometric cycles
+have rational classes there. This subspace contains \(x\) after
+extension of scalars. The polarization is definite on the real
+subspace of type \((0,0)\), hence nondegenerate on the rational
+subspace and after scalar extension. Consequently some projected
+geometric class pairs nontrivially with \(x\). It is fixed by an
+open subgroup.
+
+Restrict the pairing functional to
+\((\bigwedge^m V_i)^{\otimes b}(imb/2)\), shrink to an open normal
+subgroup \(\Delta\) fixing the functional, and choose a generator
+\(w\) of \(\det W\). After choosing a basis of the twisting line
+and rescaling, we get a multilinear functional \(f\) with
+\(f(w,\ldots,w)=1\). Write \(\chi\) for the character on \(w\).
+Invariance of \(x\) on \(\Delta\) means that the twisting line
+has character \(\chi^{-b}\) there. Thus for \(\gamma\in\Delta\)
+\[
+ f(\gamma z_1,\ldots,\gamma z_b)=
+ \chi(\gamma)^b f(z_1,\ldots,z_b),\qquad
+ \varphi(\gamma z)=\chi(\gamma)\varphi(z),
+ \quad \varphi(z)=f(z,w,\ldots,w).
+\]
+The second identity follows by extracting \(b-1\) scalars.
+Therefore the map
+\[
+ V_i\longrightarrow
+ \Hom(\textstyle\bigwedge^{m-1} W,\det W)\simeq W,\qquad
+ v\longmapsto\big[z\longmapsto\varphi(v\wedge z)w\big]
+\]
+is \(\Delta\)-equivariant. On \(W\) it is the identity, by the
+perfect exterior product pairing and \(\varphi(w)=1\).
+Averaging its conjugates over \(\Gamma_{\Q}/\Delta\) gives the
+required equivariant retraction onto \(W\).
+\end{proof}
+
+\section{A length bound for a connected group}
+
+A mixed tensor word on \(V\) is a tensor product of copies of
+\(V\) and \(V^\vee\). Its length counts both kinds of factors.
+Work over an algebraically closed field of characteristic zero.
+Let \(S\subseteq\GL(V)\) be connected reductive, \(\dim V=N\ge2\).
+Write the isotypic decomposition as
+\[
+ V=\bigoplus_{i=1}^s U_i\otimes M_i,\qquad d_i=\dim U_i,\qquad
+ \sum_i d_i\le N .
+\]
+The \(U_i\) are distinct irreducible representations and the \(M_i\)
+are trivial multiplicity spaces. On \(U_i\) let \(\chi_i\) be the
+scalar character of the full center \(Z=Z(S)\).
+Our hypothesis for this section is that an integer matrix \(C\)
+with \(s\) columns satisfies
+\begin{equation}\label{eq:C}
+ \abs{C_{ji}}\le H=ND,\qquad
+ \ker_{\Z} C=\{a\in\Z^s:\prod_i(\det U_i)^{a_i}=1\text{ on } S\}.
+\end{equation}
+Here \(D\ge1\) is an integer. We prove that the bound \(B\) of
+\eqref{eq:size} suffices to generate every invariant.
+
+\begin{lemma}\label{lem:lattice}
+The lattice \(\Lambda=\{a\in\Z^s:\prod_i\chi_i^{a_i}=1\text{ on } Z\}\)
+is generated by vectors of sum norm at most \(N!H^{N-1}\).
+\end{lemma}
+\begin{proof}
+Put \(P=\operatorname{diag}(d_i)\). Restriction of determinants gives
+\(P\ker_{\Z} C\subseteq\Lambda\). Conversely, if \(a\in\Lambda\)
+and \(l=\prod_i d_i\), then \(lP^{-1}a\in\ker_{\Z} C\).
+Indeed the corresponding determinant product is trivial on \(Z\)
+and on the derived group \(S_{\der}\), which generate \(S\).
+The two lattices have the same rational span.
+
+Take \(r=\rank C\) independent rows and choose \(r\) independent
+columns there. If \(r=s\) there is nothing to prove. Otherwise
+adjoin one of the other columns and take the signed maximal minors
+of this \(r\)-by-\((r+1)\) matrix. Expansion by a repeated row gives
+a kernel vector, extended by zeros. Its new coordinate is nonzero
+and all coordinates have magnitude at most \(r!H^r\).
+For \(r=0\) use the coordinate vectors.
+Multiplying by \(P\) yields \(s-r\) independent vectors
+\(v_j\in\Lambda\), each of norm at most \(Nr!H^r\).
+In the expansion of any \(a\in\Lambda\) in this basis, subtract
+the integer parts of the coefficients. The remainder belongs to
+\(\Lambda\cap\sum_j[0,1)v_j\). These lattice points and the \(v_j\)
+generate \(\Lambda\).
+
+For \(r\ge1\), \((s-r)r!\le(N-1)!\), since
+\((N-1)!/r!\ge N-r\) for \(1\le r<N\).
+The norms are at most \((s-r)Nr!H^r\le N!H^{N-1}\).
+For \(r=0\) the sum of the norms of the vectors \(Pe_i\) is
+\(\sum_i d_i\le N\), which also suffices.
+\end{proof}
+
+For \(a\in\Lambda\) let \(W_a\) be the tensor product with
+\(a_i\) copies of \(U_i\) if \(a_i\ge0\), or \(-a_i\) copies of
+\(U_i^\vee\) otherwise. Choose embeddings in \(V,V^\vee\) using
+the multiplicity spaces. Each scalar tuple \((z_i)\in\Gm^s\)
+on the isotypic summands then acts by \(z^a=\prod_i z_i^{a_i}\).
+The condition on \(a\) makes \(Z\) act trivially. To obtain an
+\(S\)-invariant we add factors on which every such tuple acts
+trivially.
+
+\begin{lemma}\label{lem:weyl}
+For \(0\ne a\in\Lambda\) and \(L=\sum_i\abs{a_i}\), some
+\(W_a\otimes\Lie(S_{\der})^{\otimes m}\) has a nonzero
+\(S\)-invariant with \(L+2m\le N^3L\).
+\end{lemma}
+\begin{proof}
+Write \(\mathfrak g=\Lie(S_{\der})\subseteq\End(V)\), with the
+adjoint action. If \(\mathfrak g=0\), take \(m=0\).
+Otherwise work on the simply connected cover of \(S_{\der}\).
+Use a maximal torus, positive roots \(\Phi^+\), simple roots
+\(\alpha_i\), and \(\rho=\tfrac12\sum_{\alpha\in\Phi^+}\alpha\).
+We use standard highest weight theory and the Weyl character
+formula \cite{humphreys}. The center of the cover maps into \(Z\)
+because its image commutes with \(S_{\der}\) and with \(Z\).
+Thus each irreducible constituent of \(W_a\) has highest weight
+in the root lattice.
+
+In particular \(W_a\) has weight zero. To see this, write a dominant
+highest weight \(\lambda=\sum b_i\alpha_i\) in the root lattice.
+All \(b_i\) are nonnegative. Indeed if
+\(\lambda=\lambda_+-\lambda_-\) separates positive and negative
+coefficients, the invariant inner product has
+\((\lambda_+,\lambda_-)\le0\). Dominance implies
+\(0\le(\lambda,\lambda_-)\le-\norm{\lambda_-}^2\).
+For any nonzero weight \(\beta=\sum b_i'\alpha_i\) with
+\(b_i'\ge0\), the identity
+\((\beta,\beta)=\sum b_i'(\beta,\alpha_i)>0\)
+gives an \(i\) with \(b_i'>0\) and
+\(\la\beta,\alpha_i^\vee\ra>0\). The root string gives the weight
+\(\beta-\alpha_i\). Repetition reaches zero.
+
+Every weight in a single factor pairs with each simple coroot
+in absolute value at most \(N-1\), by restriction to its
+\(\mathfrak{sl}_2\) and the dimension bound. Set
+\[
+ k=\left\lceil (N-1)L/2\right\rceil,\qquad \eta=2k\rho.
+\]
+For every weight \(\mu\) of \(W_a\), the sum \(\eta+\mu\)
+is dominant. If \(V_\eta\) denotes the irreducible module of
+highest weight \(\eta\), the Weyl formula gives
+\begin{equation}\label{eq:weyl}
+ W_a\otimes V_\eta\simeq \bigoplus_\mu V_{\eta+\mu}^{\oplus n_\mu},
+ \qquad n_\mu=\dim (W_a)_\mu .
+\end{equation}
+For the Weyl alternant, invariance of the multiplicities under the Weyl group gives
+\[
+ A(\nu)=\sum_w\det(w)e^{w\nu},\qquad
+ \bigg(\sum_\mu n_\mu e^\mu\bigg)A(\eta+\rho)
+ =\sum_\mu n_\mu A(\eta+\mu+\rho).
+\]
+Divide by \(A(\rho)\) and use complete reducibility.
+The term \(\mu=0\) gives a nonzero invariant in
+\(W_a\otimes V_\eta\otimes V_\eta^\vee\).
+
+Put \(t=\abs{\Phi^+}\). The wedge of one root vector for each
+positive root has weight \(2\rho\) in \(\bigwedge^t\mathfrak g\).
+Positive root vectors kill the wedge, since each nonzero bracket
+repeats a root space already present. Its \(k\)-fold tensor power
+therefore generates a copy of \(V_\eta\) in
+\(\mathfrak g^{\otimes kt}\). Duality and the Killing form give
+a copy of \(V_\eta^\vee\) in the same space.
+Thus \(m=2kt\) suffices. All factors together have trivial
+\(Z\)-action, so the invariant is fixed by \(S\).
+
+In a weight basis ordered by a regular dominant cocharacter,
+the positive root spaces act by strictly triangular matrices.
+Faithfulness gives \(t\le N(N-1)/2\). As \(2k\le NL\),
+\[
+ L+2m=L+4kt\le(1+N^2(N-1))L\le N^3L .
+\]
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ V_\eta\arrow[r,hook,"\mu=0"]\arrow[d,hook]&
+ W_a\otimes V_\eta\arrow[d,hook]\\
+ \mathfrak g^{\otimes kt}\arrow[r,dashed]&
+ W_a\otimes\mathfrak g^{\otimes kt}
+\end{tikzcd}
+\caption{The summand at weight zero in \eqref{eq:weyl}. Project
+the lower left space onto the chosen copy of \(V_\eta\) and then
+use the upper and right arrows. The resulting map retains the
+scalar character \(z^a\).}\label{fig:weyl}
+\end{figure}
+
+\begin{proposition}\label{prop:stabilizer}
+Under \eqref{eq:C}, \(S\) is the pointwise stabilizer in
+\(\GL(V)\) of its invariant mixed tensors of length at most \(B\).
+\end{proposition}
+\begin{proof}
+Let \(h\) fix those tensors. The length-two tensors
+\(\End_S(V)=\bigoplus_i 1\otimes\End(M_i)\)
+force \(h=\bigoplus_i h_i\otimes1\), by the projections and
+matrix units on the multiplicity spaces.
+
+For each simple ideal \(\mathfrak s\subset\mathfrak g\), take
+the orthogonal projector from \(\End(V)\) to \(\mathfrak s\)
+for \((A,B)\mapsto\tr(AB)\). The restriction is nondegenerate.
+Its radical is an ideal and the form is nonzero, since on the
+differential of a nontrivial coroot the trace of the square is
+a nonzero sum of integer squares. The projector is \(S\)-equivariant
+since the connected group preserves each ideal and the trace
+pairing. Fixing this length-four tensor forces conjugation by \(h\)
+to preserve \(\mathfrak s\).
+
+Take homogeneous generators of the adjoint invariant polynomials
+on \(\mathfrak s\), composed with its projector. By Chevalley
+restriction and the degrees of Weyl group invariants
+\cite{bourbaki,kostant}, their degrees are at most the Coxeter
+number, hence at most the number of roots and at most \(N^2\).
+Polarization gives invariant tensors of twice these degrees.
+Thus conjugation by \(h\) fixes every adjoint invariant polynomial.
+
+This automorphism of \(\mathfrak s\) is inner. Compose first with
+an inner automorphism to preserve a Cartan subalgebra. On that
+subalgebra each point goes to a Weyl conjugate, by Chevalley
+restriction. Indeed finite group invariants separate distinct
+orbits by polynomial interpolation and averaging.
+The kernels of the differences between the induced linear map and
+the Weyl group elements cover the Cartan subalgebra. A finite
+union of proper linear subspaces cannot cover a vector space over
+an infinite field, so one Weyl element gives the map.
+After an inner change it fixes the Cartan pointwise. It then
+rescales the simple root vectors. The adjoint torus realizes these
+scalings since the simple roots form its character basis.
+Brackets force the reciprocal scalings on opposite simple root
+vectors. These vectors and the Cartan generate the Lie algebra.
+
+The inner automorphisms on all simple ideals lift simultaneously
+to \(S_{\der}\) by its surjection onto the adjoint group.
+Removing this element leaves a matrix commuting with
+\(\mathfrak g\), hence with the connected group \(S_{\der}\).
+Each \(U_i\) stays irreducible on \(S_{\der}\) because \(Z\) acts
+by scalars. Thus every remaining \(h_i\) is a scalar \(z_i\).
+
+For each generator from \cref{lem:lattice}, \cref{lem:weyl}
+and \cref{fig:weyl} give an invariant with scalar character \(z^a\),
+since block scalars centralize \(\mathfrak g\). Its length is at most
+\[
+ N^3 N!H^{N-1}\le N^2N!H^N=B .
+\]
+Hence \(z^a=1\) for all \(a\in\Lambda\). Character duality for
+diagonalizable groups identifies this common kernel with the
+image of \(Z\) in \(\Gm^s\), including its finite components.
+This puts \(h\) in \(S\), and the reverse inclusion is immediate.
+\end{proof}
+
+\section{Generation and components}
+
+By generation we mean linear combinations of tensor products,
+permutations, contractions \(V^\vee\otimes V\to\mathbf1\), and
+insertions of the identity \(\mathbf1\to V\otimes V^\vee\).
+All of these operations commute with \(\GL(V)\).
+
+\begin{proposition}\label{prop:gen}
+Suppose a linear algebraic group \(G\subseteq\GL(V)\) has identity component \(S\) as in
+\cref{prop:stabilizer}. Write \(f=\abs{G/S}\). The \(S\)-invariants
+are generated by those of length at most \(B\), and the
+\(G\)-invariants by those of length at most \(fB\).
+\end{proposition}
+\begin{proof}
+First work over \(\C\). Choose a Hermitian form making a maximal
+compact subgroup \(K\) of \(S\) unitary. This subgroup is Zariski
+dense in \(S\). Generate the graded mixed tensor algebra from the
+\(S\)-invariants of length at most \(B\) using the operations above.
+It contains the identity and is closed under conjugate duality.
+Indeed the unitary identification \(\overline V\simeq V^\vee\)
+takes \(K\)-fixed tensors to \(K\)-fixed tensors of the same length
+and exchanges the two variances. It preserves the operations up
+to permutations. Schrijver's mixed tensor theorem \cite{schrijver}
+identifies this nondegenerate contraction-closed graded
+\(*\)-algebra with all the invariants of its pointwise stabilizer.
+That stabilizer contains \(S\) and, by \cref{prop:stabilizer}, equals
+\(S\). The argument applies to our coefficient fields by embedding
+\(\bQ_\ell\) into \(\C\) as abstract fields, or extending Betti
+scalars to \(\C\). Invariants commute with scalar extension as
+kernels of the coaction minus the trivial coaction. The generated
+span commutes with it by multilinearity. Equality descends by
+faithfulness of scalar extension.
+
+Set \(F=G/S\). On each space of \(S\)-invariants \(F\) acts, since
+\(S\) is normal. Average a generating expression for a \(G\)-invariant
+over \(F\). All external operations commute with the average, so
+it suffices to express sums
+\[
+ P(I)=\sum_{\gamma\in F}\bigotimes_{i\in I}\gamma t_i ,
+\]
+where each \(t_i\) is a short \(S\)-invariant and \(I\) is a nonempty
+ordered set of labels. If \(\abs I>f\), there is no injection
+\(I\to F\). Sum \(\bigotimes_i\gamma_i t_i\) over all assignments
+\(\gamma_i\in F\), with coefficient
+\(\sum_{\pi\in\mathfrak S_I:\,\gamma_{\pi(i)}=\gamma_i\ \forall i}
+\operatorname{sgn}(\pi)\).
+Each coefficient vanishes by pairing with a transposition in a
+repeated fiber. Summing first over permutations yields
+\[
+ 0=\sum_{\pi\in\mathfrak S_I}\operatorname{sgn}(\pi)
+ \bigotimes_{J\text{ cycle of }\pi}P(J),
+\]
+with factors put back in label order. The single-cycle terms
+have coefficient \((-1)^{\abs I-1}(\abs I-1)!\) on \(P(I)\).
+Division and induction give products with \(\abs J\le f\).
+Each such block is \(G\)-invariant of length at most \(fB\).
+\end{proof}
+
+\begin{lemma}\label{lem:component}
+If \(G\) is the Zariski closure of a compact subgroup
+\(\Gamma\subseteq\GL_N(\Q_\ell)\), then \(\abs{G/G^\circ}\le c\).
+\end{lemma}
+\begin{proof}
+Use a stable lattice, obtained by summing the translates of one
+lattice. There are finitely many translates because its stabilizer
+is open. An element congruent to the identity modulo \(q\) has all
+eigenvalues in \(1+q\mathcal O_E\) for some finite splitting field
+\(E/\Q_\ell\), by applying integrality to its difference from the
+identity divided by \(q\). The logarithm is injective there, so the
+subgroup generated by the eigenvalues is torsion free.
+In a diagonal basis the cyclic closure of the semisimple part has
+character group \(\Z^N\) modulo the relations among those eigenvalues.
+It is therefore connected. The unipotent part belongs to the
+connected subgroup given by exponentiating multiples of its
+nilpotent logarithm, the closure of its integral powers.
+Both parts lie in \(G\) by Jordan decomposition, so the original
+element lies in \(G^\circ\). Every geometric component meets
+\(\Gamma\) by density. The component quotient thus factors through
+the image modulo \(q\), of size at most \(c\).
+\end{proof}
+
+\section{The determinant relations in cohomology}
+
+For general \(X\) take the graded representation
+\[
+ V=\bigoplus_{i=0}^{2d} H^i(X)\ \oplus\ \mathbf1(-1).
+\]
+The last summand is the Tate line of weight two. For the smaller
+abelian bound take only \(V=H^1(X)\). Use Betti realizations in the
+Hodge case. Write \(G\) for the Mumford--Tate group or the Zariski
+closure of \(\Gamma_k\), respectively, and \(S=G^\circ\) after
+algebraic scalar extension. In both settings put
+\(D=\max(1,d)\), or \(D=1\) for \(H^1\) alone.
+
+In the Hodge setting \(G\) is the smallest rational algebraic
+group containing the Hodge homomorphism after real extension.
+Its invariants in mixed words are the rational tensors of type
+\((0,0)\). It is connected since the Hodge torus is connected, and
+reductive since the graded structure is a sum of polarizable pure
+structures. Indeed substructures split by weight and orthogonal
+complements for the polarizations, giving a faithful semisimple
+representation \cite{deligne}. For general \(X/\Q\) the Tate tests
+give semisimplicity by \cref{prop:ss}. A faithful semisimple
+representation implies reductivity of the identity component.
+Over characteristic zero semisimplicity persists under scalar
+extension, and the unipotent radical, normal in the full group,
+has a nonzero fixed vector in every irreducible summand, so fixes
+each summand.
+
+We record the specialization used for the smaller abelian bound.
+It lets us apply the number field theorems to the entire image.
+
+\begin{lemma}\label{lem:special}
+Let \(A/k\) be an abelian variety with \(k/\Q\) finitely generated.
+For fixed \(\ell\), the image on \(H^1(A)\) agrees, up to choice of
+basis, with the image on \(H^1\) of an abelian variety of the same
+dimension over a number field.
+\end{lemma}
+\begin{proof}
+Spread \(A\) to an abelian scheme over a smooth integral base \(U\)
+of function field \(k\) over the number field of constants.
+If \(U\) is a point the assertion holds. The lisse cohomology
+sheaf gives a representation of \(\pi_1(U)\) with image \(\Gamma\)
+equal to the generic image, since \(\Gamma_k\to\pi_1(U)\) is
+surjective for normal integral \(U\).
+
+Use an integral lattice and take the open normal pro-\(\ell\)
+subgroup \(P\) of \(\Gamma\) congruent to \(1\) modulo \(q\).
+It is topologically finitely generated. For detail, write
+\(P_j=P\cap(1+\ell^j M_N(\Z_\ell))\), \(j\ge v_\ell(q)\).
+Identify \(P_j/P_{j+1}\) with a subspace of \(M_N(\F_\ell)\)
+by the leading coefficient. Taking \(\ell\)-th powers carries
+this subspace into the next by the identity on coefficients, since
+\[
+ (1+\ell^j A)^\ell\equiv1+\ell^{j+1}A\pmod{\ell^{j+2}}.
+\]
+Thus the subspaces stabilize. Lifts of bases through the first
+stable level generate densely, by successively correcting each
+leading coefficient. The quotient by
+\(P'=\overline{P^\ell[P,P]}\) is therefore finite elementary
+abelian, and \(P'\) is normal in \(\Gamma\).
+A closed subgroup surjecting onto \(\Gamma/P'\) meets \(P\)
+in a subgroup surjecting onto \(P/P'\). Such an intersection
+must be \(P\), since otherwise its image in some finite
+\(\ell\)-group quotient is proper, hence contained in a maximal
+subgroup of index \(\ell\) containing powers and commutators.
+The closed subgroup then equals \(\Gamma\).
+
+Take the connected finite \'etale cover for \(\Gamma/P'\).
+After shrinking \(U\), Noether normalization gives a finite
+\'etale map to an open subset of affine space. Hilbert
+irreducibility \cite{serre} applied to the composite cover gives
+a rational point of this open set with connected fiber upstairs.
+The intermediate fiber in \(U\) is also connected, hence a single
+closed point with number field residue field. Over that field
+the fiber of the original Galois cover is connected, so the
+specialized image acts transitively on the regular
+\(\Gamma/P'\)-set. It surjects onto \(\Gamma/P'\) and is compact,
+thus equals \(\Gamma\). Smooth proper base change identifies its
+representation with the cohomology of the fiber.
+\end{proof}
+
+Faltings's semisimplicity theorem \cite{faltings} now gives
+reductivity also for this abelian representation.
+
+\begin{proposition}\label{prop:matrix}
+Each connected group \(S\) just obtained satisfies \eqref{eq:C}.
+\end{proposition}
+\begin{proof}
+For Hodge structures take the cocharacter acting on type \((p,q')\)
+by \(t^p\), with exponent \(1\) on the Tate line \(\mathbf1(-1)\).
+Take all its field conjugates in \(\C\). They generate the complex
+Mumford--Tate group as an algebraic group. In fact the closed group
+they generate descends to \(\Q\), since its defining equations in
+each bounded degree are stable under \(\Aut(\C/\Q)\), so their
+reduced row echelon bases are rational. The original cocharacter
+and its complex conjugate give both factors of the complexified
+Hodge homomorphism. Minimality now gives equality.
+For each cocharacter record its weights on the lines
+\(\det U_i\) as one row. The exponents on \(V\) stay in \([0,D]\)
+under conjugation, so the entries lie in \([0,d_iD]\).
+A determinant product is trivial precisely when it kills all rows.
+
+For Galois representations we may work over a number field by
+\cref{lem:special} in the abelian case. Pass to a finite extension
+\(K\) over which the image has connected closure \(S\), by taking
+the inverse image of \(S\). The preimage is open and its image is dense in
+\(S\) for the Zariski topology. Choose a finite coefficient extension
+\(E/\Q_\ell\) over which the irreducible summands \(U_i\) are
+defined. At each \(v\mid\ell\) decompose over \(\C_\ell\) according
+to the embeddings \(\sigma:E\hookrightarrow\C_\ell\). We may first
+enlarge the local field to contain all the images of \(E\), so
+each summand is stable under its local Galois group.
+For each pair \((v,\sigma)\) use the row
+\[
+ C_{(v,\sigma),i}=\wt_{v,\sigma}(\det U_i)
+ =\sum_{j=1}^{d_i}\wt_{v,\sigma,j}(U_i)\in[0,d_iD] .
+\]
+Here the weights are those of the Hodge--Tate decomposition of
+the \(\sigma\)-summand. The bound follows by embedding \(U_i\)
+into \(V\otimes E\) and applying comparison at \(v\).
+Taking every embedding records all weights of the underlying
+\(\Q_\ell\)-representation, including those of each determinant
+product.
+
+A trivial product kills the rows. Conversely a product killing
+them has only weight zero. Its inertia image at each \(v\mid\ell\)
+is finite by Sen's theorem on the chosen local extension and
+finite index. At all but finitely many places it is unramified,
+since this holds for \(V\). The class field argument of
+\cref{lem:finite} gives finite image. A character on a connected
+group with finite image on a dense subgroup is trivial.
+In both cases only finitely many distinct integral rows occur,
+and their entries are bounded by \(ND\).
+\end{proof}
+
+\section{From the generated tensors to cycles}
+
+\begin{proof}[Proof of \cref{thm:power}]
+Assume the test on \(X^e\). In the Galois case,
+invariants under open subgroups are precisely the \(S\)-invariants.
+Indeed a finite-index subgroup has closure containing the identity
+component, since finitely many translates of its closure cover \(G\).
+Conversely the preimage of \(S\) is open. Ground field invariants
+are the \(G\)-invariants. Thus \cref{prop:matrix,prop:gen,lem:component}
+give generation through length \(B\) or \(cB\) as appropriate.
+
+Split a mixed word into choices of individual degrees and Tate
+lines in every position. These are stable summands. Every nonzero
+invariant component has total weight zero, counting \(H^i\) with
+weight \(i\), \(\mathbf1(-1)\) with weight two, and duals with
+opposite weights. For Hodge classes this follows from type
+\((0,0)\). For Galois invariants use a good Frobenius over a
+number field fixing the tensor, with \cref{lem:special} if needed.
+The eigenvalues on a component of weight \(w\) have absolute
+value \(Q^{w/2}\) at a prime of residue size \(Q\) by purity.
+The eigenvalue one forces \(w=0\).
+
+First use total cohomology and the Tate line. Poincar\'e duality
+gives \((H^i)^\vee=H^{2d-i}(d)\).
+Absorbing the Tate lines into the twist identifies each invariant
+of length at most \(e\), component by component, with a class in
+\[
+ \left(\bigotimes_{j=1}^m H^{i_j}(X)\right)(r)
+ \ \subseteq\ H^{2r}(X^m)(r),\qquad
+ \sum_j i_j=2r,\qquad m\le e .
+\]
+For \(m=0\) the invariant is a scalar. Otherwise the test makes
+this class algebraic. Conversely every invariant class on every
+power lies in a sum of such words of unrestricted length by
+adjoining \(r\) copies of \(\mathbf1(1)\).
+
+For clarity, the evaluation in degree \(i\) is the composite in
+\cref{fig:eval}. Its inverse pairing tensor is the component of
+the diagonal corresponding to the identity on \(H^i\), algebraic
+by the test on \(X^2\). The same projectors select degree labels.
+The remaining operations are external products, permutations with
+the graded signs of the K\"unneth isomorphism, and evaluation on
+Tate lines. On fixed degree labels an ordinary permutation differs
+from the geometric one by at most a sign. Each operation preserves
+the appropriate cycle span.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ H^i\otimes H^{2d-i}(d)\arrow[r,hook]\arrow[d,"\smile"']&
+ H^{2d}(X^2)(d)\arrow[d,"\Delta_X^*"]\\
+ H^{2d}(X)(d)\arrow[r,equal]\arrow[dr,"\tr"']&
+ H^{2d}(X)(d)\arrow[d,"\tr"]\\
+ &\mathbf1
+\end{tikzcd}
+\caption{Evaluation via the diagonal \(\Delta_X\). The trace is
+pushforward to a point. Applying these two maps to a pair of
+factors contracts the corresponding tensor positions.}\label{fig:eval}
+\end{figure}
+
+For the abelian bound put \(U=H^1(X)\).
+An ample class \(L\) over the ground field gives the perfect
+pairing \(U\otimes U\to\mathbf1(-1)\) by cup product with
+\(L^{g-1}\) and trace. Thus \(U^\vee=U(1)\).
+Weight zero requires equal numbers of both variances. A mixed
+invariant of length \(2r\) therefore lies in \(U^{\otimes 2r}(r)\),
+and conversely any invariant there is obtained by choosing
+\(r\) dual positions. The test covers all generators. Evaluation
+uses the above pairing, and its inverse tensor lies in the
+tested \(U^{\otimes2}(1)\).
+
+Finally the cohomology of an abelian variety is the exterior
+algebra on \(U\), by the complex torus description and comparison.
+Cup product \(U^{\otimes j}\to H^j(X)\) has the equivariant section
+\[
+ u_1\wedge\cdots\wedge u_j\longmapsto
+ \frac{1}{j!}\sum_{\pi\in\mathfrak S_j}\operatorname{sgn}(\pi)
+ u_{\pi(1)}\otimes\cdots\otimes u_{\pi(j)} .
+\]
+Every invariant class therefore lifts to invariant tensors on
+\(U\), which are algebraic by generation. Multiplication back to
+the given factors is diagonal pullback and preserves algebraicity.
+Throughout, inclusion in a cycle span can be checked after scalar
+extension, since a vector vanishes in the quotient if and only if
+it vanishes after extension. This proves the assertion for every
+power. The converse follows by taking \(m=e\).
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{99}
+\bibitem{bourbaki} N.~Bourbaki, \emph{Lie Groups and Lie Algebras,
+Chapters 4--6}, Springer, Berlin, 2002.
+\bibitem{weil} P.~Deligne, La conjecture de Weil I,
+\emph{Publ. Math. IH\'ES} \textbf{43} (1974), 273--307.
+\bibitem{deligne} P.~Deligne, Hodge cycles on abelian varieties
+(notes by J.~S.~Milne), in \emph{Hodge Cycles, Motives, and Shimura
+Varieties}, Lecture Notes in Math. \textbf{900}, Springer, 1982,
+pp.~9--100.
+\bibitem{faltings} G.~Faltings, Endlichkeitss\"atze f\"ur abelsche
+Variet\"aten \"uber Zahlk\"orpern, \emph{Invent. Math.} \textbf{73}
+(1983), 349--366. Erratum, \textbf{75} (1984), 381.
+\bibitem{faltingsht} G.~Faltings, \(p\)-adic Hodge theory,
+\emph{J. Amer. Math. Soc.} \textbf{1} (1988), 255--299.
+\bibitem{humphreys} J.~E.~Humphreys,
+\emph{Introduction to Lie Algebras and Representation Theory},
+Graduate Texts in Math. \textbf{9}, Springer, 1972.
+\bibitem{kostant} B.~Kostant, Lie group representations on polynomial
+rings, \emph{Amer. J. Math.} \textbf{85} (1963), 327--404.
+\bibitem{milne} J.~S.~Milne, Lefschetz motives and the Tate conjecture,
+\emph{Compos. Math.} \textbf{117} (1999), 47--81.
+\bibitem{moonen} B.~Moonen, A remark on the Tate conjecture,
+\href{https://arxiv.org/abs/1709.04489}{arXiv:1709.04489} (2017).
+\bibitem{schrijver} A.~Schrijver, Tensor subalgebras and first
+fundamental theorems in invariant theory, \emph{J. Algebra}
+\textbf{319} (2008), 1305--1319.
+\bibitem{sen} S.~Sen, Continuous cohomology and \(p\)-adic Galois
+representations, \emph{Invent. Math.} \textbf{62} (1980), 89--116.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+2nd ed., Research Notes in Math. \textbf{1}, A K Peters, 2008.
+\bibitem{voisin} C.~Voisin, \emph{Hodge Theory and Complex Algebraic
+Geometry I}, Cambridge Studies in Advanced Math. \textbf{76},
+Cambridge University Press, 2002.
+\end{thebibliography}
+\end{document}

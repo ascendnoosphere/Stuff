@@ -1,0 +1,688 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Prime Torsion on Elliptic Curves from Cusp Residues}
+\newcommand{\PaperShortTitle}{Prime Torsion on Elliptic Curves from Cusp Residues}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We construct elliptic curves whose full torsion over a number field
+is cyclic of order \(61\) in degrees \(31,34,\ldots,48\), and cyclic
+of order \(67\) in degrees \(37,39,43,\ldots,57\).
+For each pair, a fiber of a modular unit on \(X_1(p)\) has a single
+noncuspidal closed point of the specified degree. The residues of a
+differential at the rational cusps determine the characteristic
+polynomial of a second unit on this fiber away from the cusps.
+Local factorizations certify the degree and give a place of good
+reduction that excludes all additional torsion.
+\end{abstract}
+\maketitle
+
+\section{The degree of a field of definition}
+
+A noncuspidal closed point on \(X_1(p)\), for \(p>3\) prime,
+gives an elliptic curve and a point of order \(p\) over its residue
+field. The degree of this field and the size of the full torsion
+subgroup impose separate conditions. We study both conditions for
+the degrees below.
+
+\begin{theorem}\label{thm:main}
+For each pair \((p,d)\) in the following ranges there exist a
+number field \(K\) and an elliptic curve \(E/K\) such that
+\([K:\Q]=d\) and \(E(K)_{\mathrm{tors}}\simeq\Z/p\Z\).
+\[
+\begin{array}{r|l}
+p&d\\ \hline
+61&31,\ 34\le d\le48\\
+67&37,\ 39,\ 43\le d\le57
+\end{array}
+\]
+\end{theorem}
+
+Van Hoeij \cite[p.~5]{vH} reports places in all these degrees.
+We give a common construction with an exact determination of the
+torsion group. The input consists of two modular units \(U,V\),
+a sign \(s\), and a few primes. A modular unit is a rational function
+whose zeros and poles lie at cusps. We take the divisor \(D\) of
+zeros of \(U-s\) away from the cusps. Its degree follows from the
+orders of \(U-s\) at the cusps.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=23mm,row sep=large]
+D \arrow[r,hook]\arrow[d] \arrow[rr,bend left=18,"V|_D"]&
+ Y_1(p) \arrow[d,"U"]\arrow[r,"V"']&\mathbf G_m\\
+\{s\}\arrow[r,hook]&\mathbf G_m&
+\end{tikzcd}
+\caption{The fiber \(D=U^{-1}(s)\) on the open modular curve.
+Evaluation of \(V\) on \(D\) gives the roots of one polynomial,
+counted with multiplicity.}\label{fig:eval}
+\end{figure}
+
+We recover this polynomial modulo small primes from the expansions
+of \(U\) and \(V\). Its factor degrees show that the geometric points
+of \(D\) form one Galois orbit. A simple root at one prime then
+gives a local field in which the marked point generates all torsion.
+
+\section{A residue formula for a finite divisor}
+
+Let \(X/\Q\) be a smooth projective geometrically connected curve,
+\(B\) a finite reduced divisor, and \(F,V\) rational functions
+regular on \(X\setminus B\), with \(F\) nonconstant. Put
+\(D=\operatorname{div}_0(F)|_{X\setminus B}\), with degree \(d>0\).
+Write \(f\) for the characteristic polynomial of multiplication by
+\(V\) on \(H^0(D,\mathcal O_D)\).
+
+Fix a prime \(\ell>d\). Assume that \(X\) has a smooth proper model
+over \(\Z_\ell\) with geometrically connected fibers. Suppose that
+the boundary is finite \'etale, that \(F,V\) extend regularly off
+it, and that each boundary expansion of \(F\) has the form
+\(t^eH(t)\) with \(H(0)\) a unit. Here \(t\) cuts out the section
+after unramified base change and \(H\) has integral coefficients.
+Use bars for reduction modulo \(\ell\).
+
+\begin{lemma}\label{lem:res}
+The polynomial \(f\) lies in \(\Z_\ell[T]\). Write
+\(\bar f=\sum_{i=0}^d c_i T^{d-i}\). Then
+\begin{align}
+ m_j&=-\sum_{x\in \bar B(\overline{\F}_\ell)}
+ \operatorname{Res}_x\left(\bar V^j\frac{d\bar F}{\bar F}\right)
+ \qquad(1\le j\le d),\label{eq:res}\\
+ c_0&=1,\qquad
+ c_i=-i^{-1}\sum_{j=1}^i c_{i-j}m_j\qquad(1\le i\le d).
+ \label{eq:newton}
+\end{align}
+\end{lemma}
+\begin{proof}
+Along each section, removal of \(t^e\) leaves a unit in the
+completed local ring. By faithful flatness of completion there
+are no residual zeros there. The same expansions show that
+\(\bar F\) is nonzero on the generic point of the special fiber.
+This fiber is geometrically integral by smoothness and geometric
+connectedness. Away from the boundary the equation \(F=0\)
+therefore cuts out a flat divisor. Indeed, in a local ring, if
+\(\ell a=Fb\) then \(\bar F\bar b=0\), whence \(b=\ell b'\) and
+\(a=Fb'\). Thus the quotient has no \(\ell\)-torsion.
+The divisor is closed in the proper model and has finite fibers,
+so is finite flat of rank \(d\). Its algebra is free over
+\(\Z_\ell\). The multiplication matrix on this algebra gives
+both assertions about integrality and specialization of \(f\).
+
+Over \(\overline{\F}_\ell\) a zero \(x\) of order \(h\) outside the
+boundary contributes \(h\bar V(x)^j\) to the trace of multiplication
+by \(\bar V^j\). Indeed, the local algebra has \(h\) successive
+one-dimensional quotients under the filtration by powers of its
+maximal ideal. Writing \(\bar F=t^hL\) with \(L\) a unit gives
+\(d\bar F/\bar F=h\,dt/t+dL/L\), so this trace is also the
+residue at \(x\). The residue theorem gives \eqref{eq:res}.
+The trace equals the \(j\)-th power sum of the roots, with
+multiplicities. Newton's identities give \eqref{eq:newton}
+since \(\ell>d\).
+\end{proof}
+
+\begin{lemma}\label{lem:single}
+For each such prime let \(S_\ell\) be the set of subset sums
+of the irreducible factor degrees of \(\bar f\), with repetitions.
+If
+\begin{equation}\label{eq:sub}
+\{1,\ldots,\lfloor d/2\rfloor\}\cap
+ \bigcap_{\ell\in L} S_\ell=\varnothing
+\end{equation}
+for a nonempty finite set \(L\) of these primes, then \(D=\Spec K\)
+for a degree-\(d\) field \(K\). If in addition \(\bar f\) has a
+simple root in \(\F_q\) for \(q\in L\), there is an embedding
+\(K\hookrightarrow\Q_q\) specializing off the boundary.
+\end{lemma}
+\begin{proof}
+If \(D\) splits as a sum of two nonempty rational effective
+divisors, the smaller has degree \(h\le d/2\). The product of
+\(T-V(x)\) over its geometric points with multiplicity is a
+monic rational factor of \(f\), by the local filtration argument.
+Every root is integral at each \(\ell\in L\) because \(f\) is monic
+and integral there. Both factors thus reduce with their degrees
+unchanged, so \(h\in S_\ell\) for each \(\ell\). This contradicts
+\eqref{eq:sub}. A multiple point would also give such a splitting.
+
+A simple root occurs at just one geometric point of the special
+divisor and that point has length one. Frobenius fixes the point
+because it fixes the root. Hence the point is rational over
+\(\F_q\) and \(\bar F\) has a simple zero there. Smoothness and
+Hensel's lemma lift it to a \(\Z_q\)-point of the divisor. Its
+generic point gives the required embedding.
+\end{proof}
+
+\section{Units on the modular curve}
+
+Let \(p=61\) or \(67\). We use the smooth compactification of
+\(Y_1(p)\) over \(\Z_\ell\) for \(\ell>3\), \(\ell\ne p\), and
+its Tate description \cite{KM,BJ}. The open curve represents
+pairs \((E,P)\) with \(P\) of order \(p\), and carries the
+universal elliptic curve. The fibers of \(X_1(p)\) are geometrically
+connected. The cusps form a finite \'etale boundary.
+Write \(Q\) for the Tate parameter and \(\zeta\) for a primitive
+\(p\)-th root of unity. A marking on the Tate curve
+\(\mathbf G_m/Q^\Z\) is \(\zeta^vQ^{u/p}\), where
+\((u,v)\ne(0,0)\bmod p\). Simultaneous sign is immaterial.
+Changing \(Q^{1/p}\) adds a multiple of \(u\) to \(v\).
+This gives the two rows of \cref{tab:cusp}, where \(h=(p-1)/2\).
+\begin{table}[!htbp]
+\centering
+\caption{Geometric cusps. The first row consists of rational cusps.
+The second splits over the cyclotomic field.}\label{tab:cusp}
+\begin{tabular}{cccc}
+\toprule
+index&parameter \(t\)&\(Q\)&marking \(z\)\\
+\midrule
+\(1\le u\le h\)&\(Q^{1/p}\)&\(t^p\)&\(t^u\)\\
+\(1\le v\le h\)&\(Q\)&\(t\)&\(\zeta^v\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Write \(A=(k_1,\ldots,k_w\mid k_{w+1},\ldots,k_{2w})\)
+for two lists in \(\{1,\ldots,h\}\) of disjoint support.
+Let \(e_k\) be the multiplicity in the first list minus the
+multiplicity in the second. Thus \(\sum e_k=0\).
+Put \(S_i=\sum k^ie_k\) and assume \(p\mid S_2\).
+We construct the desired unit by normalized division functions.
+For the relation between modular units and division polynomials
+see \cite{Str}.
+
+Choose integers \(a,b\) solving
+\[
+ S_2/p+a(p+2)+4b(p+1)=0.
+\]
+This is possible because \(p+2\) is odd and coprime to \(p+1\).
+With \(\delta_j\) the sequence supported at \(j\) with value one,
+set
+\[
+ \beta=e+a(\delta_{p+1}-\delta_1)+b(\delta_{2p+1}-\delta_1).
+\]
+Then \(\sum \beta_k=\sum k^2 \beta_k=0\) by expansion of the squares.
+We use primes \(\ell>h\) not dividing \(p(p+1)(2p+1)\).
+
+For an invariant differential \(\omega\) generating the invariant
+differentials locally, let \(\psi_k\) have divisor
+\([k]^*(O)-k^2(O)\) and leading term \(k t^{1-k^2}\) at \(O\)
+in a parameter with \(dt|_O=\omega|_O\). This function exists for
+each index in the support of \(\beta\). Indeed, \(k\) is invertible,
+and the sum of the geometric \(k\)-torsion points is \(O\) by
+pairing inverses and, for even \(k\), summing the four points of
+\(E[2]\). The degree-zero divisor is therefore principal on each
+fiber. The corresponding line bundle has one-dimensional spaces
+of sections on every geometric fiber. By cohomology and base change
+its direct image is a line bundle, and evaluation is an isomorphism
+since it is so on every fiber. This gives a function locally on the
+base, unique after normalization. Replacing \(\omega\) by
+\(c\omega\) multiplies \(\psi_k\) by \(c^{1-k^2}\). Hence
+\[
+ U_A=\prod_k\psi_k(P)^{\beta_k}
+\]
+is independent of the generator and defines a unit on \(Y_1(p)\)
+over \(\Z_\ell\) and over \(\Q\). In fact \(kP\ne O\) for each
+index, so every evaluation is invertible.
+
+\begin{lemma}\label{lem:tate}
+At a cusp of the second row of \cref{tab:cusp} the constant term
+of \(U_A\) is \(z^{-S_1/2}\prod_k(1-z^k)^{e_k}\), with the
+exponent interpreted modulo \(p\). At a cusp of the first row put
+\(ku=ph_k+r_k\) with \(1\le r_k<p\). Then
+\begin{align}
+ U_A&=\epsilon t^\nu
+ \prod_k\prod_{\substack{j>0\\ j\equiv\pm r_k\bmod p}}
+ (1-t^j)^{e_k},\label{eq:exp}\\
+ \nu&=\sum_k e_k\frac{r_k(r_k-p)}{2p},\qquad
+ \epsilon=(-1)^{\sum_k e_k(h_k+ku)}.\label{eq:order}
+\end{align}
+\end{lemma}
+\begin{proof}
+For \(\omega=dz/z\) on the Tate curve, put
+\[
+ \theta(z)=(1-z)\prod_{i\ge1}
+ \frac{(1-Q^iz)(1-Q^i/z)}{(1-Q^i)^2}.
+\]
+The product gives \(\theta(Qz)=-z^{-1}\theta(z)\), simple
+zeros at \(Q^\Z\), and leading term \(1-z\) at \(1\).
+Consequently
+\[
+ \psi_k(z)=(-1)^{1-k^2}z^{k(k-1)/2}
+ \frac{\theta(z^k)}{\theta(z)^{k^2}} .
+\]
+Indeed iteration gives
+\(\theta(Q^hz)=(-1)^hQ^{-h(h-1)/2}z^{-h}\theta(z)\)
+for \(h\ge0\). The quotient with its prefactor is periodic
+under \(z\mapsto Qz\) and has the required divisor and leading
+term. These determine it uniquely. This calculation on the
+complex Tate curve gives the formal expansions over the
+cyclotomic ring by equality of Laurent coefficients.
+
+In the product defining \(U_A\), the signs and common denominators
+cancel. For \(z=\zeta^v\) the exponent of \(z\) is
+\(-\sum k\beta_k/2\equiv -S_1/2\bmod p\). Equal residue classes of
+\(k\) have equal \(z^k\), which gives the stated constant term.
+For \(z=t^u\), replace \(\theta(t^{ku})\) by
+\[
+ (-1)^{h_k}Q^{-h_k(h_k-1)/2}t^{-r_kh_k}\theta(t^{r_k}).
+\]
+The exponent including the prefactor is
+\[
+ \frac{uk(k-1)}2-\frac{ph_k(h_k-1)}2-r_kh_k
+ =\frac{r_k(r_k-p)+(pu-u^2)k^2}{2p}.
+\]
+The quadratic part vanishes upon summation against \(\beta_k\).
+The remaining powers and factors depend only on \(k\bmod p\),
+so the corrections to \(e\) cancel. The sign exponent gains
+\((a+2b)u\) from the correction. Since \(a\equiv S_2/p
+\equiv S_1\bmod 2\), it gives precisely \eqref{eq:order}.
+The two arithmetic progressions of exponents in \eqref{eq:exp}
+come from the factors at \(t^{r_k}\) and \(Q/t^{r_k}\).
+\end{proof}
+
+\section{Orders and traces}
+
+Use \(F=U_A-s\) with \(s=\pm1\), and \(V=U_C\) with
+\begin{equation}\label{eq:C}
+ C=\begin{cases}
+ (1,8\mid4,7)&p=61,\ d=34,\\
+ (2,22\mid1,11)&p=61,\ d\ne34,\\
+ (1,3\mid17,18)&p=67.
+ \end{cases}
+\end{equation}
+At the cyclotomic cusps the unit \(V\) is regular. To make \(F\)
+a unit there as well, take \(0\le R<p\) with
+\(2R\equiv-S_1\bmod p\), and put
+\begin{equation}\label{eq:gcd}
+ G(Z)=Z^R\prod_{i\le w}(1-Z^{k_i})
+       -s\prod_{w<i\le2w}(1-Z^{k_i}),\qquad
+ \Phi_p(Z)=\sum_{i=0}^{p-1} Z^i .
+\end{equation}
+If \(\gcd(G,\Phi_p)=1\) modulo \(\ell\), the constant term of
+\(F\) is invertible at every such cusp by \cref{lem:tate}.
+Thus these cusps contribute zero to \eqref{eq:res}.
+
+For each rational cusp \(u\) use \(\nu,\epsilon\) from
+\eqref{eq:order} for \(A\) and put \(m=\min_{k:e_k\ne0}
+\min(r_k,p-r_k)\). The order of \(F\) is
+\begin{equation}\label{eq:e}
+ e(u)=\begin{cases}
+ \nu&\nu<0,\\
+ m&\nu=0,\ \epsilon=s,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Distinct indices between \(1\) and \(h\) have distinct distances
+to \(0\bmod p\) after multiplication by \(u\). Thus at a cancellation
+the coefficient of \(t^m\) is \(-\epsilon e_k\) for the unique
+minimizing index. Here \(1\le |e_k|\le2\) for every index in the support of a list below.
+All leading coefficients are units. Since the divisor of \(F\)
+has degree zero and all poles lie at cusps,
+\begin{equation}\label{eq:deg}
+ \deg D=-\sum_{u=1}^h e(u).
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.425cm,y=.145cm]
+\foreach \y in {-8,-4,4,8}{
+ \draw[gray!30] (.4,\y)--(30.6,\y);
+ \node[left,font=\scriptsize] at (.4,\y){\(\y\)};
+}
+\draw[->] (.4,0)--(31.3,0) node[right]{\(u\)};
+\foreach \h [count=\x] in {7,-7,-2,-4,-1,4,2,2,1,-3,5,-3,-2,1,0,9,-4,2,-9,-2,-3,4,5,1,-5,0,-5,6,-2,3}{
+ \ifnum\h<0 \fill[black!85] (\x-.32,0) rectangle (\x+.32,\h);
+ \else \ifnum\h>0 \fill[black!30] (\x-.32,0) rectangle (\x+.32,\h);
+ \else \draw[fill=white,thick] (\x,0) circle[radius=2pt];\fi\fi
+}
+\foreach \x in {1,5,10,15,20,25,26,30}{
+ \node[below,font=\scriptsize] at (\x,-9.4){\(\x\)};
+}
+\draw[thin,->] (15,-5.6) node[below,font=\scriptsize]{\(m=2\)} -- (15,-1);
+\draw[thin,->] (26,-5.6) node[below,font=\scriptsize]{\(m=19\)} -- (26,-1);
+\end{tikzpicture}
+\caption{Orders \(\nu\) of \(U_A\) at the thirty rational cusps for
+\(A=(8,11\mid25,29)\) on \(X_1(61)\). Dark bars give poles of
+total order \(52\). Light bars give zeros. At the circles \(U_A+1\)
+vanishes, leaving degree \(52-2-19=31\) off the cusps.}
+\label{fig:bars}
+\end{figure}
+
+Write \(F=t^{e(u)}H\), \(V=t^\alpha W\) at \(u\) with \(H,W\)
+units. Since \(dF/F=(e(u)+tH'/H)\,dt/t\), the residue is zero
+for \(\alpha>0\). For \(\alpha\le0\) compute in
+\(\F_\ell[t]/(t^N)\) with \(N=1-\alpha d\). Put
+\begin{equation}\label{eq:steps}
+ R_0=e(u)+tH'/H,\qquad R_j=W R_{j-1},\qquad
+ \rho_{u,j}=[t^{-\alpha j}]R_j .
+\end{equation}
+Here \([t^i]\) denotes coefficient extraction. Then
+\(m_j=-\sum_{\alpha(u)\le0}\rho_{u,j}\) by \eqref{eq:res}.
+To obtain \(H\), compute \(t^{-\nu}U_A\) modulo \(t^{N+m}\),
+restore \(t^\nu\), subtract \(s\), and divide by \(t^{e(u)}\).
+The precision suffices since \(e(u)-\nu\le m\). Differentiation
+followed by multiplication by \(t\) preserves this precision.
+
+\section{Factor degrees and full torsion}
+
+The data in \cref{tab:61,tab:67} use \(+\) and \(-\) for \(s=1,-1\).
+The entry \(\ell(b_1,\ldots,b_r)\) lists the degrees of the
+irreducible factors of \(\bar f\) modulo \(\ell\). A superscript
+indicates repetition of a degree. The first prime is \(q\).
+The two entries \(\lambda,\eta\) mean
+\(\bar f(\lambda)=0,\ \bar f'(\lambda)=\eta\) modulo \(q\).
+
+\begin{table}[!htbp]
+\centering
+\caption{Divisors on \(X_1(61)\) and their local data.}\label{tab:61}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{rcrrrl}
+\toprule
+\(d\)&\(A\)&\(s\)&\(\lambda\)&\(\eta\)&\(\ell\)(factor degrees)\\
+\midrule
+$31$&$8,11\mid 25,29$&$-$&$10$&$30$&$53(1,5,8,17)\enspace 71(4,7,20)$\\
+$34$&$1,11\mid 8,27$&$-$&$6$&$17$&$59(1^{2},9^{2},14)\enspace 53(4,10^{3})\enspace 67(4,15^{2})$\\
+$35$&$7,21\mid 8,11$&$+$&$29$&$22$&$53(1,3,9,22)\enspace 67(1^{4},31)\enspace 71(6,8^{2},13)$\\
+$36$&$5,23\mid 10,24$&$+$&$28$&$43$&$59(1,3^{2},29)\enspace 53(3,33)\enspace 67(1,6,12,17)$\\
+$37$&$1,2\mid 21,28$&$+$&$2$&$43$&$53(1,3,4,5,24)\enspace 59(1^{2},35)\enspace 71(2,3,4,28)$\\
+$38$&$1,6,24\mid 5,9,18$&$+$&$23$&$28$&$59(1^{2},36)\enspace 71(4,8,26)$\\
+$39$&$7,21\mid 12,23$&$+$&$28$&$32$&$59(1,7,13,18)\enspace 53(10,29)$\\
+$40$&$1,2\mid 3,22$&$-$&$25$&$9$&$67(1,2,9,28)\enspace 53(3,7,30)\enspace 59(12,28)$\\
+$41$&$1,1\mid 6,24$&$-$&$33$&$63$&$71(1,40)\enspace 53(9,11,21)$\\
+$42$&$4,13\mid 6,24$&$-$&$2$&$2$&$53(1,8,33)\enspace 73(2,4,10,26)$\\
+$43$&$7,21\mid 25,29$&$+$&$33$&$4$&$53(1,4,5,10,23)\enspace 59(1^{3},4,36)\enspace 67(2,7,8,12,14)$\\
+$44$&$4,13\mid 12,23$&$-$&$35$&$50$&$53(1,3,11,29)\enspace 71(1,4,5,17^{2})\enspace 73(3,7,34)$\\
+$45$&$5,23\mid 21,28$&$-$&$55$&$28$&$59(1^{3},2,40)\enspace 53(2,43)\enspace 71(5,10,30)$\\
+$46$&$7,21\mid 26,27$&$-$&$3$&$50$&$59(1^{3},5,7,9,10,12)\enspace 53(46)$\\
+$47$&$4,13\mid 26,27$&$-$&$20$&$42$&$53(1^{2},45)\enspace 71(4,11,16^{2})$\\
+$48$&$1,4,13\mid 7,8,16$&$+$&$30$&$42$&$67(1,2,3,42)\enspace 53(4,11,33)\enspace 71(3,11,34)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]
+\centering
+\caption{Divisors on \(X_1(67)\) and their local data.}\label{tab:67}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{rcrrrl}
+\toprule
+\(d\)&\(A\)&\(s\)&\(\lambda\)&\(\eta\)&\(\ell\)(factor degrees)\\
+\midrule
+$37$&$1,3\mid 23,33$&$-$&$29$&$28$&$53(1,8,28)\enspace 59(3,34)$\\
+$39$&$1,3\mid 2,26$&$-$&$21$&$41$&$59(1,2,3^{2},7,11,12)\enspace 53(3^{2},4,5^{2},8,11)\enspace 61(1^{2},37)$\\
+$43$&$2,20\mid 25,28$&$-$&$1$&$18$&$53(1^{2},4,37)\enspace 73(9^{2},25)$\\
+$44$&$11,22\mid 12,27$&$+$&$52$&$11$&$61(1,4,39)\enspace 53(3,9,11,21)$\\
+$45$&$2,20\mid 11,22$&$-$&$44$&$30$&$59(1,3,4,5,32)\enspace 53(9^{2},13,14)\enspace 61(1,2^{3},38)$\\
+$46$&$3,23\mid 11,22$&$-$&$17$&$52$&$53(1^{3},3,40)\enspace 61(1,12,33)\enspace 73(2,44)$\\
+$47$&$1,3\mid 14,22$&$+$&$36$&$5$&$59(1,3,6,9,12,16)\enspace 53(2,5,20^{2})\enspace 61(4,5,14,24)$\\
+$48$&$1,6,10\mid 15,30,33$&$+$&$1$&$43$&$53(1^{4},2^{2},3,4,12,21)\enspace 59(10,38)\enspace 79(4,8,17,19)$\\
+$49$&$1,1\mid 9,16$&$+$&$50$&$29$&$53(1,3,21,24)\enspace 97(16,33)$\\
+$50$&$2,20\mid 9,16$&$-$&$29$&$39$&$59(1,2,3,4,11,29)\enspace 53(3,4,7,36)\enspace 71(1,2^{2},8,37)\enspace 79(1^{2},14,34)$\\
+$51$&$11,22\mid 24,30$&$+$&$42$&$34$&$53(1,4,5^{2},11,25)\enspace 71(7,44)$\\
+$52$&$14,22\mid 17,18$&$-$&$2$&$18$&$53(1^{3},49)\enspace 79(5,47)$\\
+$53$&$2,26\mid 16,25$&$+$&$7$&$10$&$59(1^{2},11,12,28)\enspace 61(1^{2},19,32)\enspace 71(3,8,9,11,22)$\\
+$54$&$1,6,10\mid 2,7,33$&$+$&$52$&$34$&$59(1,6,7,17,23)\enspace 61(1^{3},2,49)\enspace 71(3^{2},4,8,18^{2})$\\
+$55$&$2,20\mid 6,10$&$-$&$7$&$19$&$59(1,20,34)\enspace 79(26,29)$\\
+$56$&$3,23\mid 6,10$&$-$&$9$&$6$&$59(1^{2},2,52)\enspace 83(20,36)$\\
+$57$&$1,3\mid 11,31$&$+$&$13$&$2$&$59(1,8,9,39)\enspace 73(1,2,6,16,32)\enspace 83(5,10,42)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of \cref{thm:main}]
+We detail the arithmetic giving the tables. In each row the
+two lists \(A,C\) have \(S_2\equiv0\bmod p\).
+For every listed prime \(\ell\), one has
+\(\ell>d\), \(\ell>h\), and \(\ell\nmid p(p+1)(2p+1)\).
+The following recurrences specify the calculations entirely.
+
+First apply the Euclidean algorithm to \((\Phi_p,G)\)
+from \eqref{eq:gcd}, replacing \((a,b)\) by
+\((b,a\bmod b)\) until \(b=0\). The final \(a\) has degree
+zero in each case. For \(1\le u\le h\), divide each \(ku\) by
+\(p\) with remainder, and apply \eqref{eq:order} and \eqref{eq:e}.
+The sums \(-\sum e(u)\), in row order, are
+\[
+\begin{array}{r|l}
+61&31,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48\\
+67&37,39,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57 .
+\end{array}
+\]
+Thus \(F\) is nonconstant and \(\deg D=d\). The unit conditions
+of \cref{lem:res} hold by \eqref{eq:e} and the gcd calculation.
+
+For each \(\ell\) and \(u\) with \(\alpha\le0\) use
+\eqref{eq:exp} and \eqref{eq:steps}, then \eqref{eq:newton}.
+For precision \(M\) retain only factors \(1-t^i\) with \(i<M\).
+Each occurrence in a numerator changes the coefficient vector
+\(a\) to \((a_j-a_{j-i})_{0\le j<M}\), taking negative indices
+as zero. For division by \(b=\sum b_j t^j\), use the quotient
+coefficients
+\[
+ z_j=b_0^{-1}\left(a_j-\sum_{i=1}^j b_i z_{j-i}\right)
+ \qquad(0\le j<M).
+\]
+The largest \(N=1-\alpha d\) used in \eqref{eq:steps} is \(400\).
+
+To obtain the last column set \(B=\bar f\).
+For \(k=1,\ldots,d\), while \(B\ne1\), form the monic gcd
+\[
+ H_k=\gcd(B,T^{\ell^k}-T).
+\]
+Compute the power by \(k\) successive \(\ell\)-th powers modulo
+\(B\), starting with \(T\). If \(H_k=1\), advance to \(k+1\).
+Otherwise record \(\deg H_k/k\) copies of \(k\), replace \(B\)
+by \(B/H_k\), and repeat at \(k\). Indeed \(T^{\ell^k}-T\)
+has the elements of \(\F_{\ell^k}\) as its simple roots and
+all factors of smaller degree have already been removed.
+To obtain \(\lambda,\eta\) at \(q\) use the least root with
+nonzero derivative, evaluating simultaneously by
+\[
+ (x_0,y_0)=(1,0),\qquad
+ (x_i,y_i)=(\lambda x_{i-1}+c_i,\lambda y_{i-1}+x_{i-1}).
+\]
+Thus \((x_d,y_d)=(0,\eta)\) in each row.
+
+For example, the first row has cusp orders as in \cref{fig:bars}.
+The coefficient lists \((c_0,\ldots,c_{31})\), split after \(c_{15}\),
+are
+\[
+\begin{array}{r|l}
+53&1,1,41,51,45,32,13,37,9,52,35,32,11,22,16,45\\
+  &12,30,29,20,33,8,35,4,34,24,42,18,30,30,1,1\\
+71&1,1,59,69,45,50,31,37,27,52,18,49,27,61,70,28\\
+  &61,10,70,20,34,42,51,24,69,6,43,0,30,48,1,1 .
+\end{array}
+\]
+Modulo \(53\) the nonconstant gcds occur at \(1,5,8,17\),
+each of the indicated degree. Modulo \(71\) the degrees are
+\(4,7,20\). The positive subset sums at most \(15\) are
+\(\{1,5,6,8,9,13,14\}\) and \(\{4,7,11\}\), which are disjoint.
+In every row, starting at \(S=\{0\}\) separately for each prime
+and replacing \(S\) by \(S\cup(b_i+S)\) for each listed degree
+gives
+\[
+ [0,\lfloor d/2\rfloor]\cap\bigcap_{\ell\in L}S_\ell=\{0\}.
+\]
+Hence \cref{lem:single} gives a field \(K\) of degree \(d\) and
+an embedding \(K\hookrightarrow\Q_q\).
+
+The universal pair over \(Y_1(p)\) pulls back to \((E,P)\) over
+\(K\) and has good reduction at the lifted point over \(\Z_q\).
+Its reduction still has a point of order \(p\), so
+\[
+ p\mid\#\widetilde E(\F_q),\qquad
+ \#\widetilde E(\F_q)\le q+1+2\sqrt q<2p,
+\]
+by Hasse's bound, since \(q\le71\) and \(p\ge61\).
+Thus \(\#\widetilde E(\F_q)=p\).
+The reduction kernel on \(E(\Q_q)\) is the formal group on
+\(q\Z_q\) \cite[Chapters IV and VII]{Sil}. Its logarithm is
+the integral of an invariant differential with integral coefficients
+and constant term one. At an input of valuation \(a\ge1\) the
+term of degree \(i\ge2\) has valuation at least
+\(ia-v_q(i)>a\) as \(q>2\). The bounds tend to infinity, so the
+logarithm converges and has valuation \(a\). Since it sends torsion
+to zero in \(\Q_q\), the kernel has no nonzero torsion.
+Consequently
+\[
+ \langle P\rangle\subseteq E(K)_{\mathrm{tors}}
+ \hookrightarrow\widetilde E(\F_q),\qquad
+ \#\langle P\rangle=\#\widetilde E(\F_q)=p .
+\]
+This proves the assertion for all the listed degrees.
+\end{proof}
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{BJ} B.~W.~Brock, B.~W.~Jordan, B.~Poonen, A.~J.~Scholl
+and J.~L.~Wetherell, Linear independence in linear systems on
+elliptic curves, \emph{Comment. Math. Helv.} \textbf{96}
+(2021), 199--213.
+\bibitem{KM} N.~M.~Katz and B.~Mazur, \emph{Arithmetic Moduli
+of Elliptic Curves}, Annals of Mathematics Studies, vol.~108,
+Princeton University Press, Princeton, 1985.
+\bibitem{Sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, 2009.
+\bibitem{Str} M.~Streng, Generators of the group of modular units
+for \(\Gamma^1(N)\) over the rationals, \emph{Ann. H. Lebesgue}
+\textbf{6} (2023), 95--116.
+\bibitem{vH} M.~van Hoeij, Low degree places on the modular curve
+\(X_1(N)\), June 2014 update.
+\href{https://arxiv.org/abs/1202.4355v5}{arXiv:1202.4355v5}.
+\end{thebibliography}
+\end{document}

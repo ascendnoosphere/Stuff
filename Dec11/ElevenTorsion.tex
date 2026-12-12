@@ -1,0 +1,568 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Torsion on Elliptic Curves over Fields of Degree Eleven}
+\newcommand{\PaperShortTitle}{Torsion on Elliptic Curves over Fields of Degree Eleven}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For \(n=26,28,30\) we construct an elliptic curve over a number
+field of degree eleven with full torsion group
+\(\Z/2\Z\oplus\Z/n\Z\). In each case the \(j\)-invariant
+generates the field. The three curves give at least \(36,24,24\)
+distinct closed points of degree eleven on \(X_1(2,n)\), respectively.
+The first two sets consist of sporadic points.
+We determine the orders of the marked points by a recurrence for
+secant slopes. One local reduction per curve gives the matching
+upper bound for torsion.
+\end{abstract}
+\maketitle
+
+\section{Three torsion groups}
+
+Let \(C_m=\Z/m\Z\). For a number field \(K\) and an elliptic curve
+\(E/K\), write \(E(K)_{\mathrm{tors}}\) for the subgroup of points
+of finite order. Put
+\[
+ \Phi(e)=\{[E(K)_{\mathrm{tors}}]:[K:\Q]=e,\ E/K\text{ elliptic}\},
+\]
+where brackets denote isomorphism classes. A point of order \(n\)
+and a second independent point of order two give an inclusion
+\(C_2\oplus C_n\hookrightarrow E(K)_{\mathrm{tors}}\).
+To determine membership in \(\Phi(e)\) one must also exclude
+additional torsion.
+
+Derickx and Sutherland \cite{DS} and Najman and Varivoda \cite{NV}
+study the groups that occur for infinitely many geometric isomorphism
+classes in degrees five through nine. Najman \cite{N10} determines
+\(\Phi(10)\). We give examples in degree eleven. For each of the three groups,
+the November 23 edition of Najman's census \cite{Census} lists points
+of degree ten on the corresponding modular curve. Its entries for these
+curves have degree at most ten.
+
+\begin{theorem}\label{thm:main}
+For each \(d\in\{13,14,15\}\) there are a field \(K\) and an elliptic
+curve \(E/K\) with
+\[
+ [K:\Q]=11,\qquad K=\Q(j(E)),\qquad
+ E(K)_{\mathrm{tors}}\simeq C_2\oplus C_{2d}.
+\]
+\end{theorem}
+
+The construction has two independent bounds. In the field \(K\)
+we find \(P,Q\) of orders \(2d,2\) with \(Q\ne dP\).
+At a place of \(K\) with completion \(\Q_p\) we show that the entire
+torsion injects into a group of order less than \(8d\).
+Its order is already a multiple of \(4d\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=34mm,row sep=large]
+ C_2\oplus C_{2d} \arrow[r,hook,"{(i,j)\mapsto iQ+jP}"]
+ \arrow[d,hook,"{(i,j)\mapsto i\bar Q+j\bar P}"']&
+ E(K)_{\mathrm{tors}} \arrow[d,hook] \\
+ \widetilde E(\F_p)&E(\Q_p)_{\mathrm{tors}}
+ \arrow[l,hook,"{\mathrm{red}}"']
+\end{tikzcd}
+\caption{The upper route embeds the marked group into local torsion.
+Reduction preserves its order. The Hasse bound then forces equality
+at every inclusion.}\label{fig:bounds}
+\end{figure}
+
+\section{Fields and equations}
+
+For a list \(u=(u_0,\ldots,u_s)\) write
+\([u](T)=\sum_{i=0}^s u_iT^i\). In \cref{tab:coeff}, each row
+specifies a polynomial by its coefficients in \emph{increasing}
+degree. An empty final entry means zero. Let
+\begin{equation}\label{eq:coeff}
+ K=\Q[T]/(F),\qquad \alpha=T\bmod F,\qquad
+ a=\frac{N_a(\alpha)}{D_a(\alpha)}\quad(a=b,c,z).
+\end{equation}
+Here and below the block indexed by \(d\) supplies all the data
+for a single curve.
+\begin{table}[!htbp]
+\caption{Field polynomials and coordinates for \eqref{eq:coeff}.}
+\label{tab:coeff}\centering\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{cr*{12}{r}}
+\toprule
+\(d\)& &0&1&2&3&4&5&6&7&8&9&10&11\\
+\midrule
+13&$F$&$-1$&0&$-9$&11&$-10$&23&23&$-69$&38&1&$-7$&1\\
+&$N_b$&$-1$&0&$-5$&6&9&$-8$&14&6&$-7$&2&2&\\
+&$D_b$&$-3$&11&7&$-31$&$-8$&27&1&$-2$&8&$-12$&4&\\
+&$N_c$&2&0&5&$-5$&$-10$&1&0&6&$-3$&0&1&\\
+&$D_c$&0&$-5$&$-3$&0&7&15&$-9$&5&4&$-16$&4&\\
+&$N_z$&$-2$&$-3$&$-11$&$-4$&6&$-2$&2&10&$-6$&1&2&\\
+&$D_z$&$-5$&8&6&$-14$&0&$-1$&7&13&$-5$&$-14$&5&\\
+\midrule
+14&$F$&$-1$&1&3&$-15$&17&21&$-49$&32&2&$-4$&0&1\\
+&$N_b$&0&0&0&6&$-9$&0&14&$-5$&$-4$&3&3&\\
+&$D_b$&1&$-2$&$-15$&$-6$&3&$-12$&5&8&2&&&\\
+&$N_c$&1&$-2$&3&1&$-3$&$-5$&0&4&$-1$&0&$-2$&\\
+&$D_c$&$-1$&0&2&$-12$&3&4&$-16$&&&&&\\
+&$N_z$&1&0&3&$-9$&15&$-14$&8&$-5$&0&3&$-4$&\\
+&$D_z$&$-5$&$-9$&8&$-2$&3&5&0&$-9$&$-6$&3&2&\\
+\midrule
+15&$F$&$-5$&60&$-310$&910&$-1696$&2129&$-1880$&1230&$-629$&250&$-59$&4\\
+&$N_b$&0&5&$-32$&51&18&$-122$&82&$-7$&6&$-29$&4&\\
+&$D_b$&9&$-17$&$-56$&89&22&16&37&$-64$&3&$-1$&$-10$&\\
+&$N_c$&$-1$&5&$-1$&$-15$&6&2&$-4$&19&$-33$&10&0&\\
+&$D_c$&$-4$&14&$-10$&16&8&$-82$&$-18$&29&$-31$&26&$-8$&\\
+&$N_z$&$-5$&15&12&$-60$&40&12&$-15$&60&$-82$&62&$-8$&\\
+&$D_z$&$-8$&4&$-4$&44&36&$-16$&$-104$&28&32&4&16&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:degree}
+Each \(F\) is irreducible over \(\Q\). In particular,
+\eqref{eq:coeff} defines elements of a field of degree eleven.
+\end{lemma}
+\begin{proof}
+Take \(\ell=3,3,31\), respectively. In \(\F_\ell[T]/(F)\)
+put \(u_0=T\) and \(u_{i+1}=u_i^\ell\).
+The following remainders include the middle step of the iteration.
+\[
+\begin{array}{cclc}
+d&\ell&[u_5]_{{\rm coeff}}&u_{11}\\ \hline
+13&3&(2,2,2,1,2,1,2,0,0,1,1)&T\\
+14&3&(0,0,1,1,2,2,1,0,2,0,2)&T\\
+15&31&(21,5,10,26,16,17,29,11,10,26,2)&T
+\end{array}
+\]
+Here \([u_5]_{\rm coeff}\) is the vector of coefficients through
+degree ten. For an explicit reduction rule write
+\(F=\sum f_iT^i\). In every product remove each term \(aT^h\)
+of degree \(h\ge11\), starting with the largest, by subtracting
+\((a/f_{11})T^{h-11}F\).
+Thus \(F\mid T^{\ell^{11}}-T\) modulo \(\ell\).
+Every irreducible factor has degree dividing eleven, since its roots
+lie in \(\F_{\ell^{11}}\). All factors are simple.
+If all factors were linear we would have \(u_1=T\), hence \(u_5=T\),
+contrary to the displayed vectors. A factor of degree eleven therefore
+accounts for the whole polynomial. Since \(\ell\nmid f_{11}\),
+irreducibility lifts by Gauss's lemma. The three nonzero denominators
+have degrees less than eleven.
+\end{proof}
+
+Put \(v=1-c\). Use the equation, the marked points and the cubic
+\begin{align}
+ E&:\quad y^2+vxy-by=x^3-bx^2,\label{eq:curve}\\
+ P&=(0,0),\qquad Q=\left(z,\frac{b-vz}{2}\right),\label{eq:points}\\
+ D(X)&=(vX-b)^2+4X^2(X-b).\label{eq:cubic}
+\end{align}
+The substitution \(Y=2y+vx-b\) gives \(Y^2=D(x)\).
+Negation sends \(Y\) to \(-Y\), so each root of \(D\) in \(K\)
+gives a point of order two once smoothness is known.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Local data. The three denominator values and all entries to
+their right are reduced modulo \(p\).}\label{tab:local}
+\begin{tabular}{rrrrcrrrr}
+\toprule
+\(d\)&\(p\)&\(r\)&\(F'(r)\)&\( (D_b,D_c,D_z)(r)\)&
+ \(\bar b\)&\(\bar c\)&\(\bar z\)&\(\operatorname{disc}(\bar D)\)\\
+\midrule
+13&41&34&34&\( (19,16,32)\)&11&6&34&16\\
+14&47&8&25&\( (39,32,37)\)&34&32&6&25\\
+15&53&43&51&\( (37,8,20)\)&43&27&39&24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:local}
+Each curve in \eqref{eq:curve} has good reduction at the embedding
+\(K\hookrightarrow\Q_p\) defined by \(\alpha\equiv r\pmod p\)
+in \cref{tab:local}. At this embedding,
+\[
+ E(K)_{\mathrm{tors}}\hookrightarrow\widetilde E(\F_p),
+ \qquad \#\widetilde E(\F_p)<8d.
+\]
+\end{lemma}
+\begin{proof}
+Substitution gives \(F(r)=0\bmod p\) and the indicated nonzero
+derivatives. Hensel's lemma lifts \(r\) to a root in \(\Z_p\).
+By \cref{lem:degree} this root defines an embedding.
+The denominators are units. The last column follows by taking the
+discriminant of the cubic with coefficients
+\((4,\bar v^2-4\bar b,-2\bar v\bar b,\bar b^2)\) in decreasing order.
+It is nonzero, and \(p>2\). Thus the reduced cubic and the original
+curve are smooth, including the point \(O\) at infinity.
+
+The kernel of reduction over \(\Q_p\) is the formal group on
+\(p\Z_p\) \cite[Chapters IV and VII]{Sil}.
+Its logarithm is the integral of the invariant differential
+\((1+\sum_{i\ge1}a_i t^i)\,dt\), where \(a_i\in\Z_p\).
+For \(t\ne0\) with \(v_p(t)=s\ge1\), the term of degree \(i\ge2\)
+has valuation at least \(is-v_p(i)>s\), since \(p\ge3\).
+These bounds tend to infinity, so the logarithm converges and has
+valuation \(s\). It maps torsion to zero in the additive group
+of \(\Q_p\). Thus the kernel contains no nonzero torsion.
+Finally \(\#\widetilde E(\F_p)\le p+1+2\sqrt p<8d\) by Hasse's
+bound \cite[Chapter V]{Sil} and the three pairs \(p,d\).
+\end{proof}
+
+\section{Orders of the marked points}
+
+Write \(iP=(x_i,t_ix_i)\) when \(x_i\ne0\), so \(t_i\)
+is the slope of the line through \(P\) and \(iP\). The tangent
+at \(P\) is \(y=0\) because \(b\ne0\).
+It meets the curve again at \((b,0)\), whose negative is \((b,bc)\).
+Thus \(x_2=b\) and \(t_2=c\).
+
+For the line \(y=t_ix\), removal of the root \(x=0\) in
+\eqref{eq:curve} leaves
+\[
+ x^2-(b+t_i^2+vt_i)x+bt_i=0.
+\]
+One root is \(x_i\). The other is the abscissa of
+\(-(i+1)P\). Negation replaces \(y\) by \(b-vx-y\). Hence
+\begin{equation}\label{eq:rec}
+ x_{i+1}=\frac{bt_i}{x_i},\qquad
+ t_{i+1}=\frac{b}{x_{i+1}}-v-t_i=\frac{x_i}{t_i}-v-t_i.
+\end{equation}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Reduction of the recurrence at the places in
+\cref{tab:local}. Columns give the index \(i\).}\label{tab:steps}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cc*{14}{r}}
+\toprule
+\(d\)&&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+\midrule
+13&\(\bar x_i\)&11&6&30&31&35&19&14&5&33&15&2&12&&\\
+&\(\bar t_i\)&6&35&10&39&12&13&25&15&4&40&32&32&&\\
+\addlinespace
+14&\(\bar x_i\)&34&32&12&26&8&21&43&11&1&37&33&2&31&\\
+&\(\bar t_i\)&32&3&23&31&16&39&7&10&8&29&13&35&35&\\
+\addlinespace
+15&\(\bar x_i\)&43&27&49&31&48&25&52&17&33&36&14&13&29&5\\
+&\(\bar t_i\)&27&32&23&42&39&29&7&34&19&45&3&10&12&12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:orders}
+The points in \eqref{eq:points} generate a group of order \(4d\)
+isomorphic to \(C_2\oplus C_{2d}\).
+\end{lemma}
+\begin{proof}
+Starting at \(i=2\), substitution into \eqref{eq:rec} gives
+\cref{tab:steps}. All displayed entries are nonzero. Induction
+therefore shows that every denominator through the computation of
+\(dP\) is a unit at the chosen place. In particular,
+\(P,2P,\ldots,dP\) are finite.
+
+We need the two identities in \(K\)
+\begin{equation}\label{eq:ends}
+ (2t_d+v)x_d-b=0,\qquad (vz-b)^2+4z^2(z-b)=0.
+\end{equation}
+Here are explicit polynomial operations for both identities.
+Represent \(a\in K\) by a pair \((A,B)\) with \(a=A(\alpha)/B(\alpha)\).
+Use the initial pairs in \cref{tab:coeff}. Reduce both entries
+by the rule of \cref{lem:degree}, now over \(\Q\), after each operation.
+With \(b=B_1/B_0\), \(v=V_1/V_0=(D_c-N_c)/D_c\),
+\(x_i=X_i/U_i\), \(t_i=T_i/W_i\), use
+\begin{align*}
+ (X_{i+1},U_{i+1})&=(B_1T_iU_i,\ B_0W_iX_i),\\
+ (T_{i+1},W_{i+1})&=(X_iW_i^2V_0-U_iT_i(V_1W_i+V_0T_i),
+                  \ U_iT_iW_iV_0).
+\end{align*}
+Take \((X_2,U_2)=(B_1,B_0)=(N_b,D_b)\) and
+\((T_2,W_2)=(N_c,D_c)\).
+The remainders of the two numerators are as follows, with
+\(Z=N_z\), \(L=D_z\), \(M=V_1 Z B_0-B_1 V_0 L\).
+\[
+\begin{array}{lccc}
+&d=13&d=14&d=15\\ \hline
+ B_0 X_d(2T_dV_0+W_dV_1)-B_1U_d W_dV_0&0&0&0\\
+ L M^2+4 Z^2(ZB_0-B_1 L)V_0^2 B_0&0&0&0
+\end{array}
+\]
+For smaller coefficients one may cancel any common nonzero
+field factor from a pair at each step. In particular one may multiply
+by the inverse of its denominator modulo \(F\), obtained from the
+Euclidean algorithm. Dividing by the nonzero denominators gives
+\eqref{eq:ends}.
+
+The first identity says that \(dP\) equals its negative, hence
+\(2dP=O\). Each proper divisor of \(2d\) is at most \(d\).
+No such multiple is \(O\), so \(P\) has order \(2d\).
+The second identity gives \(D(z)=0\), so \(Q\) has order two.
+The pairs \((\bar x_d,\bar z)\) are
+\((12,34),(31,6),(5,39)\), respectively. Thus \(Q\ne dP\),
+the unique element of order two in \(\langle P\rangle\).
+This proves the direct sum assertion.
+\end{proof}
+
+\section{The field of the invariant}
+
+We prove that the field degree remains eleven when the marking
+is forgotten. For the equation \eqref{eq:curve} let
+\begin{align*}
+ b_2&=v^2-4b,\quad b_4=-vb,\quad b_6=b^2,\quad b_8=-b^3,\\
+ c_4&=b_2^2-24b_4,\qquad
+ \Delta=-b_2^2b_8-8b_4^3-27b_6^2+9b_2b_4b_6.
+\end{align*}
+Then \(j(E)=c_4^3/\Delta\) by the Weierstrass formulas
+\cite[Chapter III]{Sil}.
+
+\begin{proof}[Proof of \cref{thm:main}]
+By \cref{lem:local,lem:orders}, the torsion order is a multiple of
+\(4d\) strictly below \(8d\). Thus \(E(K)_{\mathrm{tors}}=
+\langle P,Q\rangle\).
+
+Write \(a_i(u)\) for the coefficient of \(\alpha^i\) in
+\(u\in K\) in the power basis through degree ten.
+For \(u=\Delta,c_4^3\), the coefficients are integral at seven.
+Indeed \(7\nmid f_{11}\) and
+\(\gcd(F,D_b)=\gcd(F,D_c)=1\) in \(\F_7[T]\) in all three cases.
+Multiplication by either denominator has invertible reduction, so its
+inverse matrix has entries integral at seven. Reducing the formulas
+above modulo \(7\) and \(F\) gives the following determinants.
+\[
+\begin{array}{c|cc|cc|c}
+ d&a_0(\Delta)&a_1(\Delta)&a_0(c_4^3)&a_1(c_4^3)&
+ a_0(\Delta)a_1(c_4^3)-a_1(\Delta)a_0(c_4^3)\\ \hline
+ 13&5&3&2&5&5\\
+ 14&0&5&1&3&2\\
+ 15&0&5&2&1&4
+\end{array}
+\]
+Each determinant is nonzero, so \(\Delta,c_4^3\) are linearly
+independent over \(\Q\). Hence \(j(E)\notin\Q\).
+As \(11\) is prime, the tower law gives \(\Q(j(E))=K\).
+\end{proof}
+
+\section{Counting the closed points}
+
+Write \(X_1(2,n)\) for the compact modular curve whose noncuspidal
+geometric points classify elliptic curves with an ordered pair
+of generators of a subgroup \(C_2\oplus C_n\), of orders \(2,n\)
+respectively \cite{DS}. A closed point is \emph{sporadic} if the
+curve has only finitely many closed points of at most that degree.
+
+\begin{corollary}\label{cor:sporadic}
+The curves \(X_1(2,26), X_1(2,28), X_1(2,30)\) have at least
+\(36,24,24\) noncuspidal closed points of degree eleven, respectively.
+All the points in the first two sets are sporadic.
+\end{corollary}
+\begin{proof}
+Fix one of the three curves \(E/K\) and let \(G=C_2\oplus C_{2d}\).
+The possible markings on \(E\) over \(K\) are the isomorphisms
+\(G\to E(K)_{\mathrm{tors}}\), of which there are \(\#\Aut G\).
+Since \(j(E)\notin\{0,1728\}\), the geometric automorphisms of
+\(E\) are \(\{1,-1\}\) \cite[Chapter III]{Sil}. They act freely
+on the markings, as the second point has order greater than two.
+
+Every resulting point on the modular curve has residue field
+contained in \(K\) and containing \(\Q(j(E))=K\).
+If two such geometric points are conjugate, the conjugating
+automorphism fixes their common \(j\)-invariant, hence all of \(K\).
+It fixes every marking. Thus the \(\#\Aut G/2\) distinct geometric
+classes here give distinct closed points.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ \operatorname{Spec} K\arrow[r,"{(E,Q,P)}"]\arrow[d,"\sim"']&
+ X_1(2,2d)\arrow[d,"j"]\\
+ \operatorname{Spec}\Q(j(E))\arrow[r,hook]&\mathbf P^1_{\Q}
+\end{tikzcd}
+\caption{Each marking lies over the same degree-eleven point of
+the \(j\)-line. The left map preserves the residue field.}
+\label{fig:field}
+\end{figure}
+
+For odd \(d\) the primary decomposition gives
+\(\#\Aut G=\#\mathrm{GL}_2(\F_2)\,\varphi(d)=6\varphi(d)\),
+where \(\varphi\) is Euler's totient. For \(d=14\) the
+two-primary part is \(C_2\oplus C_4\). There are four choices
+of an element of order four and, for each, two elements of order
+two outside its cyclic subgroup. Thus \(\#\Aut G=8\varphi(7)\).
+Dividing by two yields the stated numbers.
+
+For \(n=26,28\), put \(X=X_1(2,n)\) and let \(J\) be its
+Jacobian. We have
+\[
+ \rank J(\Q)=0\quad\text{by \cite[Theorem 3.1(3)]{DE}},\qquad
+ \operatorname{gon}_{\Q} X\ge12\quad\text{by \cite[Table 1]{NV}}.
+\]
+Here gonality is the least degree of a nonconstant rational
+function over \(\Q\). For each \(e\le11\) with an effective
+rational divisor \(D_0\) of degree \(e\), the map
+\(D\mapsto [D-D_0]\in J(\Q)\) on such divisors is injective.
+Indeed, a collision between distinct divisors gives a principal
+difference and a nonconstant function of pole degree at most
+\(e\). The function may be taken over \(\Q\), since the
+one-dimensional space of sections of the trivial degree-zero
+class descends by base change for global sections.
+This contradicts gonality. The Mordell--Weil theorem makes
+\(J(\Q)\) finite. Hence there are only finitely many such divisors
+and in particular only finitely many closed points of degree
+at most eleven.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{DE} M.~Derickx, A.~Etropolski, M.~van Hoeij, J.~S.~Morrow
+and D.~Zureick-Brown, Sporadic cubic torsion,
+\emph{Algebra Number Theory} \textbf{15} (2021), no.~7, 1837--1864.
+\href{https://arxiv.org/abs/2007.13929}{arXiv:2007.13929}.
+\bibitem{DS} M.~Derickx and A.~V.~Sutherland, Torsion subgroups
+of elliptic curves over quintic and sextic number fields,
+\emph{Proc. Amer. Math. Soc.} \textbf{145} (2017), 4233--4245.
+\href{https://doi.org/10.1090/proc/13605}{DOI}.
+\bibitem{N10} F.~Najman, Torsion of elliptic curves over number
+fields of degree $10$, preprint (2026).
+\href{https://hexagonmath.org/2611.00234v2}{Hexagon 2611.00234v2}.
+\bibitem{Census} F.~Najman, \emph{Isolated and sporadic points on
+\(X_1(m,n)\), a census}, data of November 23, 2026.
+\href{https://github.com/x1mn-sporadic/x1mn-sporadic.github.io/tree/d09909ceddb4088524bf5116fea2ee210908423e}{Archived edition}.
+\bibitem{NV} F.~Najman and M.~Varivoda, Torsion groups of elliptic
+curves that appear infinitely often over septic, octic and nonic
+fields, preprint (2026).
+\href{https://arxiv.org/abs/2602.03513v3}{arXiv:2602.03513v3}.
+\bibitem{Sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, 2009.
+\end{thebibliography}
+\end{document}

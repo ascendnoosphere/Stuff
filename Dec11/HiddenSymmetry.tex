@@ -1,0 +1,658 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Row and Column Symmetries of Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Row and Column Symmetries of Hadamard Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(V\) be a finite elementary abelian \(p\)-group. We prescribe
+simultaneously the differences between the logarithms to base \(p\)
+of the row and column fixed counts for all subgroups of \(V\).
+Every integer function vanishing on cyclic subgroups occurs on a
+single Fourier matrix, with linear actions on a space and its dual.
+The matrix is real Hadamard when \(p=2\). The construction uses two
+spaces of triangular matrices whose rank-one elements coincide.
+For finite sets with a \(p\)-group action that agree on all subgroups generated by at most
+\(r\) elements but differ globally, the sharp lower bound on each
+cardinality is \(p\prod_{i=1}^r(1+p^i)\). At \(r=1\) we characterize
+the real Hadamard matrices on the extremal pair for \(\F_p^2\).
+For binary linear observations we also construct one Walsh matrix
+whose fixed-count ratios give the number of possible outputs after
+each choice of observations.
+\end{abstract}
+\maketitle
+
+\section{Fixed points on the two index sets}
+
+Let a finite group \(G\) act on two finite sets \(R,C\). A matrix
+\(H\in\C^{R\times C}\) is invariant if
+\(H_{gx,g\lambda}=H_{x,\lambda}\) for all \(g,x,\lambda\).
+The actions permute indices without sign changes. If \(P_R,P_C\)
+are the corresponding permutation matrices, invariance gives
+\(P_R(g)H=HP_C(g)\). When \(H\) is invertible, taking traces gives
+\begin{equation}\label{eq:tr}
+ |R^{\langle g\rangle}|=|C^{\langle g\rangle}|,
+ \qquad X^S=\{x\in X:sx=x\text{ for every }s\in S\}.
+\end{equation}
+Yet an equivariant bijection \(R\to C\) need not exist. Differences
+of sets with isomorphic complex permutation representations are
+Brauer relations. See Bartel and Dokchitser \cite{bd} for their
+classification and Webster \cite{web} for size bounds.
+
+We ask which subgroups can distinguish the index sets of one
+matrix. Let \(V\) be an \(m\)-dimensional space over \(\F_p\), written
+additively. Its subgroups are its subspaces. For a finite-dimensional
+\(\F_p\)-space \(M\), write \(M^*=\Hom_{\F_p}(M,\F_p)\).
+A linear action of \(V\) on \(M\) induces the action
+\((v\lambda)(x)=\lambda((-v)x)\) on \(M^*\). Put
+\[
+ H_M(x,\lambda)=\exp(2\pi i\lambda(x)/p),\qquad
+ f_M(S)=\log_p\frac{|M^S|}{|(M^*)^S|}
+       =\dim M^S-\dim (M^*)^S .
+\]
+The exponential uses any integral representative of \(\lambda(x)\).
+Evaluation is invariant. The inner product of two different rows
+is the sum over \(\lambda\) of a nontrivial character of \(M^*\).
+Translation by a functional on which that character differs from one
+preserves the sum and multiplies it by a number different from one.
+Hence \(H_M H_M^*=|M|I\), with \(H_M^*\) the conjugate transpose.
+For \(p=2\) this is a real Hadamard matrix, also called a Walsh matrix.
+
+\begin{theorem}\label{thm:main}
+An integer function \(f\) on the subspaces of \(V\) equals \(f_M\)
+for some \(M\) if and only if \(f(S)=0\) for \(\dim S\le1\).
+The action may be faithful and of the form
+\(v\mapsto I+N_v\), where \(N_vN_w=0\) for all \(v,w\in V\).
+\end{theorem}
+
+Thus the subgroups on which the two index sets are isomorphic
+can form any family closed under passage to smaller subgroups and
+containing the cyclic subgroups. We first give the inversion argument
+that connects these two formulations.
+
+\begin{lemma}\label{lem:marks}
+Finite \(G\)-sets \(X,Y\) are isomorphic if and only if
+\(|X^S|=|Y^S|\) for all \(S\le G\).
+\end{lemma}
+\begin{proof}
+Let \(n_X(K)\) count the points with stabilizer exactly \(K\).
+Then \(|X^S|=\sum_{K\ge S}n_X(K)\). Descending subtraction determines
+each \(n_X(K)\). In an orbit of type \(G/K\) the cosets with
+stabilizer \(K\) are exactly \(gK\) for \(g\) in the normalizer
+\(N_G(K)=\{g:gKg^{-1}=K\}\). Thus
+\(n_X(K)/[N_G(K):K]\) counts the orbits of this type.
+Taking one \(K\) per conjugacy class determines \(X\) up to isomorphism.
+The converse follows by restricting a bijection to fixed sets.
+\end{proof}
+
+For a family \(\mathcal K\) as above, choose \(f\) to be the indicator
+of its complement in \cref{thm:main}. By \cref{lem:marks} the sets
+are isomorphic over \(S\) precisely when \(f(T)=0\) for every
+\(T\le S\), equivalently \(S\in\mathcal K\). Conversely the family of subgroups admitting such
+isomorphisms is closed downwards, and
+\eqref{eq:tr} and \cref{lem:marks} include every cyclic subgroup.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+\begin{scope}
+\node (u) at (0,1){\(\C[C]\)};
+\node (v) at (3,1){\(\C[R]\)};
+\node (w) at (0,-1){\(\C[C]\)};
+\node (x) at (3,-1){\(\C[R]\)};
+\draw[->] (u)--node[above]{\(H\)}(v);
+\draw[->] (w)--node[below]{\(H\)}(x);
+\draw[->] (u)--node[left]{\(P_C(g)\)}(w);
+\draw[->] (v)--node[right]{\(P_R(g)\)}(x);
+\end{scope}
+\begin{scope}[xshift=8cm]
+\coordinate (t) at (0,1.55);
+\coordinate (b) at (0,-1.55);
+\foreach \i in {0,...,6}{
+ \coordinate (u\i) at ({.65*(\i-3)},.53);
+ \coordinate (d\i) at ({.65*(\i-3)},-.53);
+ \draw[gray!65] (t)--(u\i) (b)--(d\i);
+}
+\foreach \i in {0,...,6}{
+ \foreach \j in {0,1,3}{
+ \pgfmathtruncatemacro{\k}{mod(\i+\j,7)}
+ \draw[gray!65,thin] (u\i)--(d\k);
+ }}
+\foreach \i in {0,...,6}{
+ \filldraw[fill=white] (u\i) circle(2.4pt) (d\i) circle(2.4pt);
+}
+\filldraw[fill=white] (b) circle(2.4pt);
+\fill (t) circle (2.6pt) node[right]{\(V\)};
+\fill (u3) circle (2.6pt) node[above right=1pt,fill=white,inner sep=0pt]{\(A\)};
+\node[below=1pt] at (b){\(0\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The commuting square forces equality on cyclic subgroups.
+For \(V=\F_2^3\), the lattice at right shows a possible failure of
+isomorphism exactly at one plane \(A\) and \(V\) (solid dots).
+The seven planes are incident with triples of lines indexed by
+\(i+\{0,1,3\}\) modulo seven.}
+\label{fig:lattice}
+\end{figure}
+
+\section{One generator for each subspace}
+
+We construct the function \(u_A(S)=\mathbf 1_{A\le S}\) for each
+\(A\le V\) with \(a=\dim A\ge2\). The example in
+\cref{fig:lattice} uses one such function. The following auxiliary
+module separates the contributions to the two fixed dimensions.
+
+Use a coefficient space \(W\) of dimension \(a\). Identify
+\(\Hom(W,V)=V\otimes W^*\) with the dual of \(\Hom(V,W)\) by
+\(\langle s\otimes b,T\rangle=b(Ts)\). For \(D\le V\otimes W^*\)
+let \(E=D^\perp\) and put
+\[
+ M_D=E\oplus W,\qquad N_v(T,w)=(0,Tv).
+\]
+Then \(N_vN_{v'}=0\), so \((I+N_v)(I+N_{v'})=I+N_{v+v'}\).
+For \(S\le V\) define
+\[
+ d_D(S)=\dim(D\cap(S\otimes W^*)),\qquad
+ B_D(S)=\Span\{Ts:T\in E,\ s\in S\}.
+\]
+The codimension of \(M_D^S\) is the rank of the restriction
+\(E\to\Hom(S,W)\). Its dual sends \(S\otimes W^*\) to \(E^*\)
+with kernel \(D\cap(S\otimes W^*)\), since \(E^\perp=D\).
+The fixed functionals annihilate \(0\oplus B_D(S)\), the sum of
+the images of \(N_s\) for \(s\in S\). Subtraction gives
+\begin{equation}\label{eq:defect}
+ f_{M_D}(S)=\dim B_D(S)-a\dim S+d_D(S),\quad
+ B_D(S)^\perp=\{b\in W^*:s\otimes b\in D\text{ for all }s\in S\}.
+\end{equation}
+The last equality follows by pairing with every \(T\in E\).
+
+Fix an isomorphism \(i:W\to A\) followed by the inclusion in \(V\).
+Choose a basis of \(W\) and set
+\[
+ D_0=\{iL:L\text{ strictly upper triangular}\},\qquad
+ D_1=D_0+\F_p i .
+\]
+Every element of \(D_1\setminus D_0\) has the form \(i(L+tI)\),
+where \(\det(L+tI)=t^a\ne0\). Its image is exactly \(A\), so it
+has rank at least two. Thus the rank-one elements of \(D_0,D_1\)
+coincide. By \eqref{eq:defect} the two \(B\)-spaces agree for all
+\(S\). A map belongs to \(S\otimes W^*\) exactly when its image
+lies in \(S\). Thus \(d_{D_1}(S)-d_{D_0}(S)=u_A(S)\).
+
+Fixed dimensions add under direct sums, and \(M^{**}\simeq M\)
+equivariantly. Hence \(f_{M^*}=-f_M\). For
+\(M(A)=M_{D_1}\oplus M_{D_0}^*\) we obtain
+\begin{equation}\label{eq:gen}
+ f_{M(A)}=u_A,\qquad \dim M(A)=2a(m+1)-a(a-1)-1,
+\end{equation}
+since \(\dim M_D=ma-\dim D+a\) and \(\dim D_0=a(a-1)/2\).
+The action on a dual has operators \(-N_v^*\) whose pairwise
+products still vanish.
+
+\begin{proof}[Proof of \cref{thm:main}]
+Necessity follows from \eqref{eq:tr}. In increasing dimension set
+\(c_A=f(A)-\sum_{B<A}c_B\). The values are zero through dimension
+one, and \(f=\sum_{\dim A\ge2}c_Au_A\). For \(c_A>0\) take \(c_A\)
+copies of \(M(A)\), and for \(c_A<0\) take \(-c_A\) copies of its
+dual. Their direct sum works by \eqref{eq:gen}. Adjoin
+\(L\oplus L^*\) with \(L=V^*\oplus\F_p\) and
+\(v(b,t)=(b,t+b(v))\). This changes no value of \(f\). The action
+is faithful because the functionals separate points of \(V\).
+\end{proof}
+
+\section{How large must the two sets be?}
+
+We now allow an arbitrary finite \(p\)-group \(P\). The next bound
+concerns sets and thus applies to any invariant matrix on them.
+
+\begin{theorem}\label{thm:size}
+Let \(r\ge1\). Suppose finite \(P\)-sets \(X,Y\) are isomorphic on
+every subgroup generated by at most \(r\) elements but are not
+isomorphic over \(P\). Then
+\[
+ |X|=|Y|\ \ge\ p\prod_{i=1}^{r}(1+p^i).
+\]
+Equality is attained for \(P=\F_p^{r+1}\).
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:marks} choose \(H\le P\) of least order such that
+\(b=|X^H|-|Y^H|\ne0\). Use stabilizers in \(H\). In the notation
+of \cref{lem:marks}, descending subtraction gives
+\[
+ n_X(K)-n_Y(K)=b\mu(K,H),\qquad
+ \sum_{K\le T\le H}\mu(T,H)=\mathbf 1_{K=H}.
+\]
+Every proper subgroup \(K<H\) is properly contained in its normalizer.
+Indeed \(K\) acts on \(H/K\), and nontrivial orbits have size
+divisible by \(p\). The fixed coset \(K\) therefore belongs to a
+fixed set of size at least \(p\), equal to \([N_H(K):K]\).
+A maximal subgroup is consequently normal and has index \(p\),
+since its nontrivial quotient has no proper nontrivial subgroup.
+For such \(K\), \(\mu(K,H)=-1\), and each \(n_X(K),n_Y(K)\)
+is divisible by \(p\). Hence \(p\mid b\).
+
+Let \(\Phi\) be the intersection of all maximal subgroups of \(H\).
+The quotient \(H/\Phi\) embeds in the product of the cyclic quotients
+of order \(p\). Its dimension \(d\) over \(\F_p\) equals the minimum
+number of generators of \(H\). Indeed generators project to a
+spanning set, and lifts of a basis generate, since otherwise they
+lie in a maximal subgroup containing \(\Phi\). Thus \(d>r\).
+
+Sum \((-1)^{|\mathcal U|}\) over subfamilies \(\mathcal U\) of the
+maximal subgroups with intersection exactly \(K\), taking the empty
+intersection to be \(H\). The sum of these numbers over \(T\ge K\)
+is \((1-1)^s\), where \(s\) counts maximal subgroups containing
+\(K\). This is \(\mathbf 1_{K=H}\), with the empty product one.
+Thus the numbers equal \(\mu(K,H)\), which vanishes unless
+\(K\ge\Phi\).
+
+For \(K\ge\Phi\), put \(j=\dim(H/K)\). The interval above \(K\)
+is a subspace lattice and
+\begin{equation}\label{eq:mobius}
+ \mu(K,H)=(-1)^j p^{\binom j2},\qquad
+ \prod_{i=0}^{d-1}(1+p^i z)
+ =\sum_{j=0}^d \genfrac{[}{]}{0pt}{}{d}{j}_p\,p^{\binom j2}z^j ,
+\end{equation}
+where \(\genfrac{[}{]}{0pt}{}{d}{j}_p\) counts codimension-\(j\) subspaces.
+To verify the product formula, count \(j\)-dimensional spaces
+instead by taking annihilators. With a fixed hyperplane, the spaces
+contained in it number \(\genfrac{[}{]}{0pt}{}{d-1}{j}_p\). Each
+\((j-1)\)-space in the hyperplane has \(p^{d-j}\) extensions outside
+it, by choosing a vector of last coordinate one modulo that space.
+This recurrence, with out-of-range counts zero, gives the product
+by induction from \(d=0\). At \(z=-1\) the product vanishes in
+every positive dimension, verifying the recursion for \(\mu\).
+
+At \(z=1\), since \(|X|=|Y|\) by restriction to the trivial group,
+\[
+ 2|X|\ge\sum_{K\le H}|n_X(K)-n_Y(K)|
+       =|b|\prod_{i=0}^{d-1}(1+p^i)
+       \ge 2p\prod_{i=1}^r(1+p^i).
+\]
+For equality take \(P=H=\F_p^{r+1}\). Put
+\(m_K=p\mu(K,H)/[H:K]\). These are integers, since
+\(1+\binom j2-j=(j-1)(j-2)/2\ge0\). Take \(m_K\) orbits \(H/K\)
+in \(X\) for \(m_K>0\), and \(-m_K\) in \(Y\) for \(m_K<0\).
+The stabilizer differences are \(p\mu(K,H)\), so only \(H\) has
+unequal fixed counts. Apply \cref{lem:marks} on each proper subgroup.
+All the inequalities above are equalities.
+\end{proof}
+
+For \(V=\F_p^d\), \(d\ge2\), the prescription \(f_M=u_V\)
+therefore requires
+\[
+ 1+\sum_{i=1}^{d-1}\log_p(1+p^i)\le\dim M .
+\]
+The construction \eqref{eq:gen} gives \(\dim M=d^2+3d-1\).
+In particular the necessary dimension grows quadratically in \(d\).
+
+\section{Real matrices at the first equality size}
+
+Take \(P=V=\F_p^2\) and \(r=1\). Equality in \cref{thm:size}
+forces \(H=V\), \(|b|=p\) and
+\(\min(n_X(K),n_Y(K))=0\) for all \(K\). Up to interchange the two
+sets must therefore be
+\begin{equation}\label{eq:sets}
+ R=\{1,\ldots,p\}\sqcup V,\qquad
+ C=\coprod_{\dim L=1} V/L ,
+\end{equation}
+with the first \(p\) rows fixed and the other actions by translation.
+The relation between these sets is classical \cite{bd}. The order
+\(p(p+1)\) occurs in the construction of Scarpis, generalized by
+Djokovi\'c \cite{dj}. Here we require the specified permutations
+to preserve each entry.
+
+\begin{theorem}\label{thm:paley}
+An invariant real Hadamard matrix on \eqref{eq:sets} exists exactly
+for \(p\equiv3\pmod4\). All such matrices are obtained as follows.
+Use \(p\) rows \(D\) of a real Hadamard matrix of order \(p+1\)
+for the fixed rows, repeating each entry over its block \(V/L\).
+Write \(s\) for the remaining row. For each block choose a function
+\(a_L:V/L\to\{\pm1\}\) satisfying
+\[
+ \sum_x a_L(x)=s_L,\qquad
+ P_L(t):=\sum_x a_L(x)a_L(x+t)=-1\quad(t\ne0).
+\]
+The entry of free row \(v\) at \(x\in V/L\) is \(a_L(x-\bar v)\),
+where \(\bar v=v+L\).
+\end{theorem}
+
+\begin{proof}
+Invariance forces the repeated blocks and the translate formula,
+taking \(a_L\) from free row zero. Orthogonality gives
+\(DD^{\mathsf T}=(p+1)I_p\). The orthogonal projection onto the
+complement of the row space of \(D\) is
+\(I-D^{\mathsf T}D/(p+1)\), of rank one and constant diagonal
+\(1/(p+1)\). Its unit spanning vector therefore has entries of
+modulus \(1/\sqrt{p+1}\). Rescale it to a sign row. Since \(p+1\ge3\),
+the completed order is divisible by four. Indeed normalize the first
+row to all ones by column signs. The second row splits the columns
+into equal halves and orthogonality forces the third row to sum to
+zero on each half. Thus \(p\equiv3\pmod4\).
+
+The inner products with free row zero satisfy
+\begin{equation}\label{eq:corr}
+ \sum_L P_L(v+L)=p(p+1)\mathbf 1_{v=0}.
+\end{equation}
+For \(A_L=\sum_x a_L(x)\) we have
+\(\sum_{t\in V/L}P_L(t)=A_L^2\) by summing over all pairs.
+Summing \eqref{eq:corr} over \(V\) gives
+\(\sum_L A_L^2=p+1\). Since the \(p+1\) integers \(A_L\) are odd,
+each is a sign. Now fix \(L\) and sum \eqref{eq:corr} on the coset
+\(t\in V/L\). For \(L'\ne L\) the map \(t\to V/L'\) by reduction
+modulo \(L'\) is bijective since \(L\cap L'=0\). Hence
+\[
+ pP_L(t)+\sum_{L'\ne L}A_{L'}^2
+   =p(p+1)\mathbf 1_{t=0},\qquad
+ P_L(t)=(p+1)\mathbf 1_{t=0}-1.
+\]
+Orthogonality with the fixed rows gives \(DA^{\mathsf T}=0\),
+so choose \(s=A\) as the complementary row. Conversely these
+conditions give the fixed-row and mixed inner products. For \(v\ne0\)
+there is a unique line containing \(v\), so the left side of
+\eqref{eq:corr} is \(p+p(-1)=0\). Translating both free rows reduces
+every pair to this computation.
+
+For existence identify each quotient with \(\F_p\) and use the
+quadratic character \(\chi\), extended by \(\chi(0)=0\).
+Put \(a=\chi+\mathbf 1_{\{0\}}\). Its sum is one since multiplication
+by a nonsquare negates \(\chi\). For \(t\ne0\), the cross terms in
+its autocorrelation are \(\chi(t)+\chi(-t)=0\), as
+\(\chi(-1)=-1\). Moreover
+\[
+ \sum_{x\ne-t}\chi(x)\chi(x+t)
+ =\sum_{x\ne-t}\chi\big(x/(x+t)\big)
+ =\sum_{u\ne1}\chi(u)=-1 ,
+\]
+using the inverse \(x=ut/(1-u)\). Following the quadratic character
+construction of Paley \cite{pal}, append a final one to each
+translate of \(a\) and add the row \((1,\ldots,1,-1)\).
+The computed sums and correlations give a Hadamard matrix of order
+\(p+1\). Use its last row for \(s\) and put \(a_L=s_La\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=.32]
+\foreach \i in {0,...,11}{
+ \foreach \j in {0,...,11}{
+  \pgfmathtruncatemacro{\lidx}{int(\j/3)}
+  \pgfmathtruncatemacro{\xx}{mod(\j,3)}
+  \pgfmathtruncatemacro{\vx}{int((\i-3)/3)}
+  \pgfmathtruncatemacro{\vy}{mod(\i-3+3,3)}
+  \pgfmathtruncatemacro{\vv}{\lidx==3?\vx:\vy+\lidx*\vx}
+  \pgfmathtruncatemacro{\neg}{\i<3?(\lidx==3?0:(mod(\lidx-\i+6,3)==2)):(\lidx==3?(mod(\xx-\vv+12,3)!=2):(mod(\xx-\vv+12,3)==2))}
+  \ifnum\neg=1\fill (\j,-\i) rectangle ++(1,-1);\fi
+ }}
+\draw[step=1,gray,very thin] (0,-12) grid (12,0);
+\foreach \i in {0,3,6,9,12} {\draw[thick] (\i,0)--(\i,-12);}
+\foreach \i in {0,3,12} {\draw[thick] (0,-\i)--(12,-\i);}
+\foreach \i/\s in {0/y,1/y+x,2/y+2x,3/x}
+\node[above,font=\footnotesize] at (1.5+3*\i,0){\(\s\)};
+\node[left] at (0,-1.5){fixed};
+\node[left] at (0,-7.5){free};
+\begin{scope}[xshift=18cm,yshift=-10cm]
+ \foreach \i in {0,1,2}{\foreach \j in {0,1,2}{
+  \fill (4*\i,4*\j) circle(6pt);
+ }}
+ \draw[thick] (0,0)--(8,0) (0,0)--(0,8);
+ \draw[thick,dashed] (0,0)--(8,8);
+ \draw[thick,dotted] (0,0)--(4,8)--(8,4);
+ \node[below] at (4,-.7){\(V=\F_3^2\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The equality case at \(p=3\). Black denotes \(-1\).
+Each block is indexed by the indicated quotient coordinate on
+\((x,y)\). The four kernels at right each contain the origin and
+two further points. Free rows have lexicographic order.}
+\label{fig:matrix}
+\end{figure}
+
+\section{Binary observations and possible outputs}
+
+In \cref{fig:matrix} the difference is detected by a single group.
+We now use several subgroups of one binary space to measure how
+much a linear output can vary when some readings are fixed.
+
+\begin{theorem}\label{thm:obs}
+Let \(X,Z,Y_i\) be finite-dimensional binary spaces, \(i\in I\)
+with \(I\) finite. Let \(O_i:X\to Y_i\) and \(h:X\to Z\) be linear.
+Set
+\[
+ V=\bigoplus_{i\in I}Y_i\oplus Z\oplus\F_2,\qquad
+ S_J=\bigoplus_{i\notin J}Y_i\oplus Z\oplus\F_2,\qquad
+ K_J=\bigcap_{i\in J}\ker O_i .
+\]
+Here \(J\subseteq I\) and \(K_\varnothing=X\).
+There is one \(V\)-invariant Walsh matrix \(H_M\) with
+\(\dim M\le2\dim V+6\) such that for every \(J\) and \(x\in X\),
+\[
+ \frac{|M^{S_J}|}{|(M^*)^{S_J}|}
+   = |h(x+K_J)| .
+\]
+The two \(S_J\)-sets are isomorphic if and only if \(h\) is determined
+by the readings \((O_i)_{i\in J}\).
+\end{theorem}
+
+\begin{proof}
+For a subspace \(L\le V\), choose an alternating form \(B\) on \(V\)
+pulled back from \(V/L\) by pairing consecutive basis vectors in
+the quotient. Each pair has form matrix
+\(\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)\).
+For even quotient dimension put \(U=0\) and \(\ell=0:V\to U^*\).
+For odd dimension take \(U=\F_2\) and let \(\ell:V\to U^*\)
+record the last, unpaired coordinate. In both cases the linear map
+\(v\mapsto(B(v,-),\ell(v))\) has kernel \(L\).
+
+Fix a basis \(e_i\) of \(V\) and write
+\(Q(v)=\sum_{i<j}v_iv_jB(e_i,e_j)\). Then
+\(Q(v+w)=Q(v)+Q(w)+B(v,w)\). On
+\(D_L=\F_2\oplus V\oplus U\oplus\F_2\) let \(v\) act by \(I+N_v\),
+where
+\[
+ N_v(t,x,u,z)=(0,tv,0,tQ(v)+B(v,x)+\ell(v)(u)).
+\]
+The composite \(N_vN_w\) has only last coordinate \(tB(v,w)\).
+The identity for \(Q\) gives the group law.
+
+For \(0\ne S\le V\), a fixed point has \(t=0\). The remaining
+constraints have rank \(\dim S-\dim(S\cap L)\), so
+\[
+ \operatorname{codim}D_L^S=1+\dim S-\dim(S\cap L).
+\]
+The sum of the images of \(N_v\), \(v\in S\), projects onto \(S\).
+For \(S\nleq L\) it contains the last coordinate line by varying
+\(x,u\) at \(t=0\). For \(S\le L\) it is the graph of \(Q|_S\),
+which is linear there. Since dual fixed points annihilate this sum,
+\begin{equation}\label{eq:code}
+ f_{D_L}(S)=\dim(S\cap L)-\mathbf 1_{S\le L}\quad(S\ne0),
+ \qquad f_{D_L}(0)=0 .
+\end{equation}
+
+Put \(C=\im((O_i)_{i\in I},h,0)\le V\),
+\(C_0=C\cap\ker\operatorname{pr}_Z\), and
+\(M=D_C\oplus D_{C_0}^*\). Each summand has dimension at most
+\(\dim V+3\). The last coordinate keeps \(S_J\) outside both codes.
+Projection onto \(Z\) gives the exact sequence in \cref{fig:exact}.
+Indeed membership in \(C\cap S_J\) is equivalent to having a
+representative from \(K_J\), and the kernel of the projection is
+\(C_0\cap S_J\). Thus \eqref{eq:code} gives
+\[
+ f_M(S_J)=\dim(C\cap S_J)-\dim(C_0\cap S_J)=\dim h(K_J).
+\]
+The states with readings equal to those of \(x\) are exactly
+\(x+K_J\), whose outputs form \(h(x)+h(K_J)\). This proves the ratio.
+
+If \(h(K_J)=0\), then \(C\cap S_J=C_0\cap S_J\).
+Intersecting with any \(T\le S_J\) gives \(C\cap T=C_0\cap T\).
+Both terms of \eqref{eq:code} agree, so \cref{lem:marks} gives
+an isomorphism. Conversely an isomorphism forces ratio one and
+hence \(h(K_J)=0\). This is exactly the condition that the rule
+\((O_i x)_{i\in J}\mapsto h(x)\) be well defined.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ 0\arrow[r]& C_0\cap S_{J'}\arrow[r,hook]\arrow[d,hook]&
+ C\cap S_{J'}\arrow[r,two heads,"\operatorname{pr}_Z"]\arrow[d,hook]&
+ h(K_{J'})\arrow[r]\arrow[d,hook]&0\\
+ 0\arrow[r]& C_0\cap S_J\arrow[r,hook]&
+ C\cap S_J\arrow[r,two heads,"\operatorname{pr}_Z"]&
+ h(K_J)\arrow[r]&0
+\end{tikzcd}
+\caption{Increasing the readings from \(J\) to \(J'\supseteq J\)
+restricts the space of possible output differences. Each row is
+exact and the vertical arrows are inclusions.}
+\label{fig:exact}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bd} A.~Bartel and T.~Dokchitser, Brauer relations in
+finite groups, \emph{J. Eur. Math. Soc.} \textbf{17} (2015),
+2473--2512. \href{https://doi.org/10.4171/JEMS/563}{DOI}.
+\bibitem{dj} D.~\v Z.~Djokovi\'c, Generalization of Scarpis'
+theorem on Hadamard matrices, \emph{Linear Multilinear Algebra}
+\textbf{65} (2017), 1985--1987.
+\href{https://doi.org/10.1080/03081087.2016.1265062}{DOI}.
+\bibitem{pal} R.~E.~A.~C.~Paley, On orthogonal matrices,
+\emph{J. Math. Phys.} \textbf{12} (1933), 311--320.
+\href{https://doi.org/10.1002/sapm1933121311}{DOI}.
+\bibitem{web} B.~Webster, Small linearly equivalent \(G\)-sets
+and a construction of Beaulieu, \emph{J. Algebra} \textbf{317}
+(2007), 306--323.
+\href{https://doi.org/10.1016/j.jalgebra.2007.07.007}{DOI}.
+\end{thebibliography}
+\end{document}

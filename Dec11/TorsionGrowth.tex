@@ -1,0 +1,703 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{How Often Does Prime-Power Torsion Grow Linearly?}
+\newcommand{\PaperShortTitle}{How Often Does Prime-Power Torsion Grow Linearly?}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\tor}{\mathrm{tors}}
+\newcommand{\qb}{\overline{\Q}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Zp}{\Z_p}
+\newcommand{\Fp}{\F_p}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\cF}{\mathcal F}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For \(t>0\), let \(N_t(X)\) count the degrees \(D\le X\) of number
+fields admitting a CM elliptic curve whose full rational torsion
+has prime-power order at least \(tD\). Each degree is counted once.
+We prove \(N_t(X)=(C(t)+o(1))X/\log X\), with a finite formula
+for \(C(t)\) in terms of imaginary quadratic discriminants and
+class numbers. In particular \(N_3(X)\sim3X/(2\log X)\).
+For \(t>3\) we give the finer formula \(N_t(X)=B(t)\log X+O_t(1)\).
+The largest limiting ratio of prime-power torsion order to field
+degree is \(9/2\). The proof uses the reduced CM Galois representation
+to determine the possible degrees at large torsion order, and
+quadratic characters to count the distinct degrees.
+\end{abstract}
+\maketitle
+
+\section{Counting degrees}
+
+For an elliptic curve \(E\) over a number field \(F\subset\qb\),
+write \(T(E/F)=E(F)_{\tor}\). We require complex multiplication
+(CM), so \(\End_{\qb}(E)\) is an order in an imaginary quadratic
+field. Given a real \(t>0\), define
+\begin{equation}\label{eq:count}
+ N_t(X)=\#\left\{D\le X:
+ \begin{array}{l}
+ [F:\Q]=D,\ \ E/F\text{ has CM},\\
+ \#T(E/F)=p^j\ge tD,\quad p\text{ prime},\ j\ge1
+ \end{array}
+ \ \text{for some }F,E,p,j\right\}.
+\end{equation}
+The prime power is the order of the entire rational torsion group.
+The maximum size of CM torsion and its variation with the degree
+have been studied in \cite{bcp}. We count degrees for a fixed
+threshold, including coincidences between the degrees produced by
+different primes.
+
+For an imaginary quadratic field \(k\), let \(\Delta_k,h_k,w_k\)
+be its fundamental discriminant, class number and number of units.
+Set \(c_k=2h_k/w_k\) and \(\mathcal E=\{k:2\text{ is inert in }k\}\).
+For \(r\in\tfrac13\Z_{>0}\) put
+\[
+ \cF_r=\{k\in\mathcal E:r/c_k\in\Z_{>0}\},\qquad
+ \rho_r=\dim_{\F_2}\Span\{[\Delta_k]:k\in\cF_r\}
+       \quad\text{in }\Q^\times/\Q^{\times2}.
+\]
+These sets are finite by class number finiteness \cite{heilbronn}.
+The span of an empty set has dimension zero. All logarithms are natural.
+
+\begin{theorem}\label{thm:freq}
+For every fixed \(t>0\),
+\begin{equation}\label{eq:freq}
+ N_t(X)=(C(t)+o(1))\frac{X}{\log X},\qquad
+ C(t)=\sum_{\substack{r\in\tfrac13\Z_{>0}\\ r\le 1/t}}
+           \frac{1-2^{-\rho_r}}r .
+\end{equation}
+For \(3/2<t\le3\) the constant is \(3/2\).
+In particular if \(T(D)\) is the maximum torsion order over all
+elliptic curves over fields of degree \(D\), then
+\[
+ \liminf_{X\to\infty}\frac{\log X}{X}
+ \#\{D\le X:T(D)\ge3D\}\ \ge\ \frac32 .
+\]
+\end{theorem}
+
+For \(t>3\) the sum in \eqref{eq:freq} is empty. In this range
+write \(I_t(x)=\one_{\{t\le x\}}\).
+
+\begin{theorem}\label{thm:log}
+For fixed \(t>3\) one has \(N_t(X)=B(t)\log X+O_t(1)\), where
+\begin{equation}\label{eq:log}
+\begin{aligned}
+ B(t)={}&\frac{I_t(4)}{\log2}+\frac{I_t(9/2)}{\log3}\\
+ &+\sum_{p\equiv1\bmod3}
+ \frac{I_t\bigl(3p/(p-1)\bigr)+I_t\bigl(3p^2/(p-1)^2\bigr)}{\log p}\\
+ &+\sum_{\substack{p\ge5\\p\equiv2\bmod3}}
+ \frac{I_t\bigl(3p^2/(p^2-1)\bigr)}{2\log p}.
+\end{aligned}
+\end{equation}
+Both prime sums have finite support. Among CM curves for which the
+full rational torsion has prime-power order, the upper limit of
+\(\#T(E/F)/[F:\Q]\) as \([F:\Q]\to\infty\) is \(9/2\).
+\end{theorem}
+
+The two scales arise from different degree sets. Groups of prime
+order produce shifted primes multiplied by fixed rational numbers.
+At thresholds above three only finitely many primes contribute,
+and their powers give geometric progressions.
+
+\section{Degree divisibility from complex multiplication}
+
+Fix \(E/F\) with \(\OO=\End_{\qb}(E)\) of conductor \(f\) in \(k\).
+Put \(h=h(\OO)\), \(w=\#\OO^\times\), \(c=2h/w\), and
+\(H=k(j(E))\). By the ring class field theorem and the order class
+number formula \cite{cox,silvcm},
+\begin{equation}\label{eq:orders}
+ [H:\Q]=2h,\qquad
+ c=c_k\prod_{\ell^b\parallel f}\ell^{b-1}(\ell-\chi_k(\ell)),
+\end{equation}
+where \(\chi_k\) is the quadratic character of \(\Delta_k\).
+In particular \(c_k\ge1/3\), \(c\ge c_k\varphi(f)\), and the only
+orders of cost \(c<1\) are the maximal orders of discriminants
+\(-3,-4\), with costs \(1/3,1/2\), respectively.
+Indeed all other orders have only the two units \(\pm1\).
+
+We recall the CM input for arbitrary orders, including levels
+divisible by the conductor. For \(n\ge1\), \(E[n]\) is free of rank
+one over \(\OO/n\OO\). For a model \(E_0/H\) of this \(j\)-invariant,
+all endomorphisms are defined over \(H\), and the image on \(E_0[n]\)
+maps onto
+\begin{equation}\label{eq:reduced}
+ (\OO/n\OO)^\times/\im(\OO^\times)
+\end{equation}
+by the theorem of Stevenhagen in \cite[Thm.~1.4]{bc}.
+The assertion holds for every \(n\). Choosing an isomorphism
+\(E_{\qb}\simeq(E_0)_{\qb}\), the actions over \(Fk\) differ by
+an automorphism in \(\OO^\times\) for each Galois element. Hence
+the reduced representation for \(E\) there is the restriction of
+\eqref{eq:reduced}. We use ordinary units modulo \(n\) before
+taking the quotient to impose rationality of individual points.
+
+Suppose \(T=T(E/F)\) has order \(p^j\) and exponent \(p^a\).
+Write \(R=\OO/p^a\OO\) and choose \(E[p^a]\simeq R\).
+Set
+\begin{equation}\label{eq:J}
+ J=RT\subseteq R,\qquad I=\Ann_R J,\qquad
+ S=R/I,\qquad \#J=p^u .
+\end{equation}
+
+\begin{lemma}\label{lem:cost}
+One has \(\#S=p^u\), \(u\ge j\). For \(\lambda=[Fk:F]\in\{1,2\}\)
+and \(w_S=\#\im(\OO^\times\to S^\times)\),
+\begin{equation}\label{eq:cost}
+ \lambda D\in\frac{2h\,\#S^\times}{w_S}\Z_{>0},\qquad
+ D\ge\frac{c}{2}\,p^u(1-1/p)^2\ge\frac{c}{8}\,p^j .
+\end{equation}
+If \(k\subset F\), then \(J=T\) and \(u=j\).
+\end{lemma}
+\begin{proof}
+Take \(\OO=\Z+\Z\omega\). The coefficient of \(\omega\) in \(xy\)
+defines a perfect bilinear pairing on \(R\) over \(\Z/p^a\Z\),
+since its matrix in the basis \(1,\omega\) has first row \((0,1)\),
+first column \((0,1)^{\mathsf T}\) and determinant \(-1\).
+The orthogonal complement of \(J\) is \(I\). Indeed if \(x\)
+is orthogonal to \(J\), then for \(y\in J,z\in R\) the coefficient
+of \(\omega\) in \(xyz\) is zero since \(yz\in J\). Perfection
+gives \(xy=0\). Identifying the coefficient group with
+\(p^{-a}\Z/\Z\), finite character duality now gives
+\(\#I=\#R/\#J\), proving the order assertion. The inclusion
+\(T\subseteq J\) gives \(u\ge j\). For \(k\subset F\), all
+endomorphisms are defined over \(F\), so \(RT=T\).
+
+The map \(R^\times\to S^\times\) is onto: decompose \(R\) as a
+product of finite local rings, lift a unit in each surviving
+factor, and use \(1\) on each discarded factor.
+An element \(x\in R^\times\) fixes \(T\) pointwise exactly when
+\((x-1)J=0\), that is, when it maps to \(1\) in \(S^\times\).
+Thus the surjection
+\[
+ \Gal(\qb/H)\longrightarrow S^\times/\im(\OO^\times)
+\]
+is trivial on \(\Gal(\qb/Fk)\), by \eqref{eq:reduced}.
+Its image order divides \([Fk:H]\), giving the divisibility in
+\eqref{eq:cost}.
+
+The residue algebra of \(S\), by which we mean the quotient by
+its Jacobson radical, is a nonzero product of finite fields over
+\(\Fp\) of total dimension at most two, as \(R/pR\) has dimension
+two. Units are exactly the preimages of units of that product.
+Consequently
+\begin{equation}\label{eq:fractions}
+ \frac{\#S^\times}{\#S}\in
+ \left\{1-\frac1p,\ \left(1-\frac1p\right)^2,\ 1-\frac1{p^2}\right\}.
+\end{equation}
+Now \(w_S\le w\), \(\lambda\le2\), and \(u\ge j\) give both lower bounds.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ \Gal(\qb/H)\arrow[r,two heads]\arrow[d,two heads]&
+ R^\times/\im(\OO^\times)\arrow[d,two heads]\\
+ S^\times/\im(\OO^\times)\arrow[r,equal]&S^\times/\im(\OO^\times)
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[row sep=large,column sep=large]
+ &Fk\\
+ F\arrow[ur,hook]& &H\arrow[ul,hook]\\
+ &\Q\arrow[ul,hook]\arrow[ur,hook]
+\end{tikzcd}
+\caption{The quotient on the left kills \(\Gal(\qb/Fk)\).
+Its order divides the relative degree from \(H\) to \(Fk\).
+Passing from \(F\) to \(Fk\) costs at most a factor two.}
+\label{fig:cost}
+\end{figure}
+
+\begin{corollary}\label{cor:finite}
+For fixed \(t>0\) the condition \(p^j\ge tD\) allows only finitely
+many orders \(\OO\). For each \(p,j\) the number of possible
+degrees is \(O_t(1)\). All \(j\ge2\) together contribute
+\(O_t(\sqrt X\log X)\) degrees to \(N_t(X)\).
+\end{corollary}
+\begin{proof}
+By \cref{lem:cost} and \cref{fig:cost},
+\(c\le8/t\), \(p^{u-j}\le24/t\), and \(p^j\le24X\).
+The class number of \(k\) is bounded since \(w_k\le6\).
+Heilbronn's theorem \cite{heilbronn} gives finitely many \(k\).
+The conductors are bounded by \eqref{eq:orders} and
+\(\varphi(f)\ge\sqrt{f/2}\), obtained by multiplying
+\(\varphi(\ell^b)^2/\ell^b=\ell^{b-2}(\ell-1)^2\ge1\)
+except for \(\ell^b=2\), which gives \(1/2\).
+
+For each remaining order there are boundedly many \(u-j\),
+at most three fractions in \eqref{eq:fractions}, and boundedly
+many choices of \(w_S,\lambda\).
+The positive integer multiplier in \eqref{eq:cost} is at most
+\(24/t\), since the degree before taking multiples is at least
+\(p^j/24\). Thus each \(p,j\) gives \(O_t(1)\) possible degrees.
+When \(j\ge2\), \(p\le\sqrt{24X}\) and
+\(j\le\log(24X)/\log2\). Multiplication gives the claimed bound.
+\end{proof}
+
+\section{Exact torsion over a field containing the CM field}
+
+We give the realization step over the maximal order \(\OO_k\).
+For a nonzero proper integral ideal \(\mathfrak a\), let
+\(E[\mathfrak a]\) denote the points killed by every element of
+\(\mathfrak a\).
+
+\begin{proposition}\label{prop:exact}
+Suppose every prime of \(\OO_k\) with residue field \(\F_2\)
+divides \(\mathfrak a\), and the units of \(\OO_k\) inject into
+\((\OO_k/\mathfrak a)^\times\). Then there is an elliptic curve
+of CM by \(\OO_k\) with full rational torsion \(E[\mathfrak a]\)
+over a field containing \(k\) of degree
+\begin{equation}\label{eq:attain}
+ D_0=c_k\,\#(\OO_k/\mathfrak a)^\times .
+\end{equation}
+The torsion order is \(\#(\OO_k/\mathfrak a)\). Every positive
+multiple of \(D_0\) also occurs with this full group.
+\end{proposition}
+\begin{proof}
+Choose a maximal-order model \(E_0/H\), \(H=k(j(E_0))\).
+Let \(n\) be a positive integer with \(n\OO_k\subseteq\mathfrak a\).
+Inside \(E_0[n]\simeq\OO_k/n\OO_k\) the subgroup killed by
+\(\mathfrak a\) has order \(\#(\OO_k/\mathfrak a)\) and annihilator
+\(\mathfrak a\) in \(\OO_k\). Indeed, in a local factor
+\(\OO_k/\mathfrak p^b\) it is the ideal
+\(\mathfrak p^{b-e}/\mathfrak p^b\) for \(e=v_{\mathfrak p}(\mathfrak a)\).
+This also identifies the module with \(\OO_k/\mathfrak a\).
+
+By \eqref{eq:reduced} and reduction from level \(n\), the map
+\[
+ \Gal(\qb/H)\longrightarrow
+ (\OO_k/\mathfrak a)^\times/\im(\OO_k^\times)
+\]
+is surjective. Let \(F_0\) be the field of its kernel.
+Then \([F_0:\Q]=D_0\) by the unit injection.
+On \(\Gal(\qb/F_0)\) the action on \(E_0[\mathfrak a]\) is a
+unique unit \(\alpha(g)\in\OO_k^\times\) for each \(g\), so
+\(\alpha\) is a character. Twist by \(\alpha^{-1}\), using that
+all automorphisms are defined over \(F_0\). In the geometric
+identification the new action is \(\alpha(g)^{-1}\rho(g)\)
+on each division group, where \(\rho\) is the old action.
+In particular it fixes \(E[\mathfrak a]\) pointwise.
+
+For any multiple \(N\) of \(n\) the new image over \(F_0\) is precisely
+\begin{equation}\label{eq:kernel}
+ U_N=\ker\!\big((\OO_k/N\OO_k)^\times\to
+                        (\OO_k/\mathfrak a)^\times\big).
+\end{equation}
+One inclusion follows from the twist. Conversely, given \(x\in U_N\),
+\eqref{eq:reduced} gives \(g\in\Gal(\qb/H)\) with
+\(\rho_N(g)=\epsilon x\) for a unit \(\epsilon\in\OO_k^\times\).
+Its reduced action modulo \(\mathfrak a\) is trivial, hence \(g\)
+fixes \(F_0\) and \(\alpha(g)=\epsilon\). Thus the twisted action
+is \(x\).
+
+At \(\mathfrak p^b\parallel N\OO_k\) with \(e>0\) as above, the
+fixed points of \(U_N\) are exactly
+\(\mathfrak p^{b-e}/\mathfrak p^b\). For \(e<b\) use the unit
+\(1+\pi^e\) with \(\pi\) a local uniformizer, and for \(e=b\)
+the whole factor is fixed. If \(e=0\), the residue field has more
+than two elements by hypothesis. A unit with residue different
+from \(1\) then fixes only zero. The Chinese remainder theorem
+lets these choices act independently. Taking the union over \(N\)
+proves exactness.
+
+Finally fix an integer \(r\ge1\). At two good places of \(F_0\)
+of different residue characteristics, take the product \(B\)
+of the orders of the reductions over all residue extensions of
+degrees \(1,\ldots,r\) at both places. Over every degree-\(r\)
+extension the torsion is killed by \(B\): for each primary group
+use injectivity of reduction at a place of different characteristic.
+Choose a prime unramified in \(F_0(E[B])/F_0\) and an element \(z\)
+of valuation one there. The polynomial \(X^r-z\) is Eisenstein
+over \(F_0\) and remains so over the division field at a place
+above this prime. Thus adjoining a root gives a degree-\(r\)
+extension disjoint from the division field, so all its rational
+\(B\)-torsion was rational over \(F_0\). This proves the assertion.
+\end{proof}
+
+\section{Conjugation and the prime-order case}
+
+\begin{lemma}\label{lem:omit}
+For fixed \(t>0\), only finitely many degrees counted in
+\eqref{eq:count} can arise with \(k\not\subset F\).
+\end{lemma}
+\begin{proof}
+Choose \(\sigma\in\Gal(\qb/F)\) acting on \(k\) by conjugation.
+For \(\OO=\Z+\Z\omega\), put
+\[
+ \Delta=(\omega-\bar\omega)^2=f^2\Delta_k,\qquad v=v_p(\Delta).
+\]
+Conjugation on endomorphisms is the action on \(k\), as follows
+by the faithful action on invariant differentials in characteristic
+zero. Thus \(\sigma(\omega P)=\bar\omega\,\sigma(P)\).
+
+Write \(T\simeq C_{p^a}\oplus C_{p^b}\), \(0\le b\le a\), where
+\(C_n=\Z/n\Z\). Then \(E[p^b]\subseteq T\) by equality of orders
+on \(p^b\)-torsion. For \(P\in E[p^b]\), both \(P\) and
+\(\omega P\) are rational, so \((\omega-\bar\omega)P=0\).
+Squaring gives \(\Delta P=0\) and hence \(b\le v\).
+
+Take \(Q\in T\) of order \(p^a\). If \(m\omega Q\) is in
+\(\langle Q\rangle\), it is fixed by \(\sigma\), giving
+\(m(\omega-\bar\omega)Q=0\), hence \(p^a\mid m\Delta\).
+Therefore the order of \(\omega Q\) modulo \(\langle Q\rangle\)
+is at least \(p^{a-v}\). As \(J\) contains both points, we get
+\[
+ \#J\ge p^{2a-v},\qquad p^j\le p^{a+v},\qquad
+ t\le\frac{p^j}{D}\le\frac8c p^{2v-a}\le24p^{2v-a}.
+\]
+Only finitely many orders occur by \cref{cor:finite}.
+For each order, \(v=0\) outside finitely many primes, where
+\(p^a\le24/t\). For each remaining prime \(v\) is fixed and the
+same inequality bounds \(a\). Thus \(j\) and \(D\) are bounded.
+\end{proof}
+
+\begin{proposition}\label{prop:prime}
+For each \(t>0\), for all sufficiently large primes \(p\), the
+degrees \(D\le p/t\) admitting exact CM torsion \(C_p\) are precisely
+\begin{equation}\label{eq:progress}
+ D=r(p-1),\qquad r\in\tfrac13\Z_{>0},\quad r\le1/t,\qquad
+ p\text{ splits in some }k\in\cF_r.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \cref{cor:finite,lem:omit} we may assume \(k\subset F\) and
+\(p\nmid f\Delta_k\) for every possible order. Only finitely many
+primes arise at the exceptional degrees in \cref{lem:omit} by its
+proof. The module \(T\) is a line stable under
+\(\OO/p\OO\). In the inert case this ring is \(\F_{p^2}\), with no
+such line in its free rank-one module. Thus \(p\) splits and the
+line is one of the two factors of \(\Fp\times\Fp\). In
+\eqref{eq:J} this gives \(S=\Fp\).
+
+Since \(p\) is odd, \(E[2]\) has no nonzero rational fixed vector.
+The algebra \(\OO/2\OO\) is quadratic over \(\F_2\).
+In the split algebra all units act trivially, and in the dual
+numbers all units fix the nonzero element of the nilpotent ideal.
+Since \(k\subset F\), the action is by units. Thus the algebra
+must be the field \(\F_4\), requiring \(2\nmid f\) and \(2\) inert
+in \(k\). Indeed if \(2\mid f\) a generator \(f\omega_k\) from
+an integral basis \(1,\omega_k\) of \(\OO_k\) has square zero
+modulo \(2\OO\). Hence \(k\in\mathcal E\).
+By \eqref{eq:cost}, \(\lambda=1\) and \(w_S\mid w\) imply that
+\(D\) is a positive integer multiple of \(c(p-1)\), and thus of
+\(c_k(p-1)\) by \eqref{eq:orders}. The only nonintegral \(c_k\)
+in \(\mathcal E\) is \(1/3\). Consequently \(r=D/(p-1)\) belongs
+to \(\tfrac13\Z_{>0}\). The bound \(r\le p/(t(p-1))\) implies
+\(r\le1/t\) for all sufficiently large \(p\), by discreteness.
+
+Conversely take \(k\) as in \eqref{eq:progress} and one prime
+\(\mathfrak p\) of \(k\) above \(p\). For \(p\ge5\) the units
+inject modulo \(\mathfrak p\), since a nonidentity imaginary
+quadratic unit \(\epsilon\) has \(0<|N_{k/\Q}(\epsilon-1)|\le4\).
+No residue field of \(k\) has order two. Apply \cref{prop:exact}
+with \(\mathfrak a=\mathfrak p\). This gives \(C_p\) in degree
+\(c_k(p-1)\) and all its multiples, including \(D\).
+\end{proof}
+
+\section{Counting the shifted primes}
+
+\begin{proof}[Proof of \cref{thm:freq}]
+For each allowed \(r\), consider primes splitting in at least one
+field in \(\cF_r\). Outside finitely many primes the vector
+\((\chi_k(p))_{k\in\cF_r}\) depends only on the reduced residue
+class of \(p\) modulo the least common multiple of the
+\(|\Delta_k|\). The image of the residue group has order
+\(2^{\rho_r}\): by quadratic reciprocity a product of these characters
+is trivial precisely when the product of their discriminants is a
+rational square. More explicitly a nonsquare defines a nontrivial
+quadratic character of its fundamental discriminant, which remains
+nontrivial after inflation to the common modulus. All characters
+take value \(-1\) at \(-1\), since all fields are imaginary.
+Thus the all-negative pattern has proportion \(2^{-\rho_r}\).
+The empty family gives no splitting primes.
+
+By the prime number theorem for fixed arithmetic progressions
+\cite{dav}, the number of qualifying primes \(p\le1+X/r\) is
+\[
+ \left(\frac{1-2^{-\rho_r}}{r}+o(1)\right)\frac{X}{\log X}.
+\]
+Every \(r(p-1)\) here is integral: nonintegral \(r\) requires
+the field of discriminant \(-3\), where splitting forces
+\(p\equiv1\bmod3\) for \(p>3\). Distinct primes at fixed \(r\)
+give distinct degrees.
+
+To count overlaps, take distinct \(r,s\) and write \(r/s=u/v\)
+in lowest terms. A shared degree requires primes \(p,q\) with
+\[
+ r(p-1)=s(q-1),\qquad vq=up+v-u .
+\]
+Fix a finite set \(\mathcal P\) of odd primes avoiding \(uv(u-v)\).
+Apart from finitely many \(p,q\), at each \(\ell\in\mathcal P\)
+the condition \(q\not\equiv0\bmod\ell\) excludes the nonzero
+residue \(p\equiv(u-v)u^{-1}\bmod\ell\).
+By the Chinese remainder theorem and the same prime number theorem,
+the limiting upper proportion among primes \(p\) is at most
+\[
+ \prod_{\ell\in\mathcal P}\left(1-\frac1{\ell-1}\right).
+\]
+This can be made arbitrarily small by divergence of the sum of
+reciprocals of primes. Hence each pair contributes
+\(o(X/\log X)\) coincidences, as in \cref{fig:overlap}.
+There are only finitely many \(r\). The contribution of \(j\ge2\)
+is negligible by \cref{cor:finite}, and the finitely many small
+primes at \(j=1\) give finitely many degrees. This proves
+\eqref{eq:freq}.
+
+For \(3/2<t\le3\) only \(r=1/3\) occurs. Its single field is
+\(\Q(\sqrt{-3})\), giving \(\rho_r=1\) and \(C(t)=3/2\).
+Every CM example contributes to the unrestricted count, giving
+the final inequality.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \{(p,q):r(p-1)=s(q-1)\}\arrow[r,hook,"{(p,q)\mapsto p}"]
+ \arrow[d,hook,"{(p,q)\mapsto q}"']&
+ \{\text{primes }p\}\arrow[d,"{p\mapsto r(p-1)}"]\\
+ \{\text{primes }q\}\arrow[r,"{q\mapsto s(q-1)}"']&
+ \Q_{\ge0}
+\end{tikzcd}
+\caption{The upper left set uses prime pairs. Each extra auxiliary
+prime removes one reduced residue class from its projection to \(p\),
+up to finitely many exceptions. The overlap has relative density zero.}
+\label{fig:overlap}
+\end{figure}
+
+\section{The logarithmic range}
+
+\begin{proof}[Proof of \cref{thm:log}]
+Suppose \(t>3\). By \cref{lem:omit} we may take \(k\subset F\),
+losing \(O_t(1)\) degrees. Now \(u=j\), \(\lambda=1\) in
+\cref{lem:cost}. Hence
+\begin{equation}\label{eq:ratio}
+ \frac{p^j}{D}\ \le\ \frac{1}{c}\frac{\#S}{\#S^\times}
+ \ \le\ \frac3{(1-1/p)^2}.
+\end{equation}
+This bounds \(p\) in terms of \(t\). We may discard bounded \(j\)
+for each such prime at a total cost \(O_t(1)\).
+
+For odd \(p\), the argument on \(E[2]\) in \cref{prop:prime}
+again gives \(2\) inert in \(k\). If \(c\ge1\), the first bound
+in \eqref{eq:ratio} gives at most \((1-1/3)^{-2}=9/4\).
+Thus only the maximal order of discriminant \(-3\) remains.
+For \(p=2\), if \(c\ge1\) a ratio above three requires
+\(c=1\) and two residue factors \(\F_2\) in \(S\), since one
+factor gives a ratio at most two and \(c\) is then integral.
+In that case the right side of the first bound is \(4\).
+For \(c=1/3\), \(2\) is inert in the Eisenstein field, and the
+same bound is \(3/(1-1/4)=4\). For \(c=1/2\), \(2\) is ramified
+in the Gaussian field, giving \(2/(1-1/2)=4\).
+These are all possibilities at two.
+
+For a maximal order, \(S\) is a quotient by an ideal
+\(\mathfrak a\) of norm \(p^j\). A split prime allows either one
+or both primes above \(p\) in the support. An inert prime requires
+even \(j\), and the ramified prime has residue field \(\Fp\).
+This gives the ratios in \cref{tab:ratios}.
+\begin{table}[!htbp]\centering
+\caption{All possible ratios \(R>3\) at large \(j\), before
+imposing \(R\ge t\). The field shown suffices for attainment.
+The last column specifies one ideal of norm \(p^j\), with
+\(\mathfrak p\) a prime above \(p\).}
+\label{tab:ratios}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Prime & \(\Delta_k\) & \(R\) & \(j\) & \(\mathfrak a\)\\
+\midrule
+\(2\)&\(-4\)&\(4\)&all&\(\mathfrak p^j\)\\
+\(3\)&\(-3\)&\(9/2\)&all&\(\mathfrak p^j\)\\
+\(p\equiv1\bmod3\)&\(-3\)&\(3p/(p-1)\)&all&\(\mathfrak p^j\)\\
+\(p\equiv1\bmod3\)&\(-3\)&\(3p^2/(p-1)^2\)&all&
+ \(\mathfrak p^{j-1}\bar{\mathfrak p}\)\\
+\(p\ge5,\ p\equiv2\bmod3\)&\(-3\)&\(3p^2/(p^2-1)\)&even&
+ \(\mathfrak p^{j/2}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In detail \(D\) is a positive integer multiple of \(c\,\#S^\times\)
+by \eqref{eq:cost}, since \(w_S\mid w\). At three the corresponding
+ratio is \(3/(1-1/3)=9/2\). At split primes \(p\ge7\) the two
+fractions give \(3/(1-1/p)\) and \(3/(1-1/p)^2\).
+At inert \(p\ge5\) it is \(3/(1-1/p^2)\).
+Each listed ratio is at most \(9/2\), so any multiplier greater
+than one gives a ratio below three. Consequently only the degrees
+\(p^j/R\) in the table can contribute for large \(j\).
+
+Conversely in the indicated fields each ideal in the table meets
+the hypotheses of \cref{prop:exact} for \(j\ge3\), subject to the
+parity condition. At two the Gaussian field has one prime of norm
+two and it divides the ideal. In all other rows the Eisenstein
+field has no such prime. A nonidentity unit \(\epsilon\) has
+\(|N_{k/\Q}(\epsilon-1)|\le4<p^j\), so it cannot reduce to \(1\)
+modulo \(\mathfrak a\). Thus each degree is attained with exact
+torsion of order \(p^j\).
+
+For a given split prime the two possible ratios differ by a
+multiplicative factor \(p/(p-1)\), which is not an integral power
+of \(p\). Their degree sequences are therefore disjoint.
+For distinct primes, two common degrees would on division give
+equal nontrivial powers of distinct primes, impossible.
+Each row with \(R\ge t\) contributes
+\[
+ \#\{j\ge3:p^j/R\le X,\ j\text{ allowed}\}
+ =\frac{\log X}{e\log p}+O_t(1),
+\]
+where \(e=2\) for the even row and \(e=1\) otherwise.
+Only finitely many rows remain for fixed \(t>3\).
+Summing and removing the bounded overlaps proves \eqref{eq:log}.
+Every threshold \(t>9/2\) gives a bounded count, and the row at
+three attains \(9/2\) in unbounded degrees. This proves the upper
+limit assertion.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bc} A.~Bourdon and P.~L.~Clark, Torsion points and Galois
+representations on CM elliptic curves, \emph{Pacific J. Math.}
+\textbf{305} (2020), 43--88.
+\bibitem{bcp} A.~Bourdon, P.~L.~Clark and P.~Pollack, Anatomy of
+torsion in the CM case, \emph{Math. Z.} \textbf{285} (2017), 795--820.
+\bibitem{cox} D.~A.~Cox, \emph{Primes of the Form \(x^2+ny^2\):
+Fermat, Class Field Theory, and Complex Multiplication}, second ed.,
+Wiley, 2013.
+\bibitem{dav} H.~Davenport, \emph{Multiplicative Number Theory},
+third ed., Graduate Texts in Mathematics 74, Springer, 2000.
+\bibitem{heilbronn} H.~Heilbronn, On the class-number in imaginary
+quadratic fields, \emph{Quart. J. Math. Oxford Ser.} \textbf{5}
+(1934), 150--160.
+\bibitem{silvcm} J.~H.~Silverman, \emph{Advanced Topics in the
+Arithmetic of Elliptic Curves}, Graduate Texts in Mathematics 151,
+Springer, 1994.
+\end{thebibliography}
+\end{document}

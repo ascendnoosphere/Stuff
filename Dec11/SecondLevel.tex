@@ -1,0 +1,690 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{The Determinant Gap Below the Hadamard Bound}
+\newcommand{\PaperShortTitle}{The Determinant Gap Below the Hadamard Bound}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(4\mid n\). Every \(n\times n\) sign matrix \(A\) that is not
+Hadamard satisfies \(\abs{\det A}\le n^{n/2}(1-2/n)\).
+For \(n\ge8\), equality holds precisely when a single sign change
+makes \(A\) Hadamard. The position of the change is unique.
+Thus, whenever a Hadamard matrix exists, the second largest distinct
+determinant magnitude has exactly \(n^2\) times the multiplicity of
+the largest for \(n\ge8\). Outside these two classes, the squared
+Frobenius norm of \(AA^{\mathsf T}-nI\) is at least \(16(n-2)\),
+and the normalized determinant is at most \(1-4/n+O(n^{-3/2})\).
+Both the norm threshold and the leading loss are sharp.
+The proof combines the two Gram matrices, the parities of rows and
+columns, and a bound on the product of the Gram eigenvalues.
+\end{abstract}
+\maketitle
+
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\sgnset}{\{-1,1\}}
+\newcommand{\nf}[1]{\norm{#1}_{\mathrm F}^2}
+\newcommand{\del}{\Delta}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Had}{\mathcal H_n}
+\newcommand{\Near}{\mathcal S_n}
+
+\section{The two largest values}
+
+Let \(n\) be a positive multiple of four and let \(A=(A_{ij})\in
+\sgnset^{n\times n}\). Write \(a_i\) for row \(i\), and set
+\[
+ \del(A)=\frac{\abs{\det A}}{n^{n/2}},\qquad
+ \Had=\{H\in\sgnset^{n\times n}:HH\T=nI\}.
+\]
+Each row has length \(\sqrt n\). Orthogonal projection in the
+Gram--Schmidt procedure can only decrease these lengths. Their
+product after projection is \(\abs{\det A}\), so \(\del(A)\le1\),
+with equality precisely for \(A\in\Had\) \cite{hadamard,survey}.
+
+Craigen \cite[\S4]{craigen} asked what structure a large determinant
+forces, and how often each value occurs. His formulation uses
+\(0,1\) matrices of order \(n-1\). To pass between the two settings,
+multiply rows and columns of \(A\) by signs to make its first row
+and column all ones. The remaining block is \(J-2D\), where \(J\)
+is all ones and \(D\) has entries \(0,1\). Subtract the first row from
+all others to get \(\abs{\det A}=2^{n-1}\abs{\det D}\). Every such
+\(D\) occurs. For example, in order eight the two largest distinct
+values of \(\abs{\det A}/2^7\) are \(32\) and \(24\)
+\cite[\S8]{spectrum}. We determine this ratio of levels at
+every order admitting a Hadamard matrix.
+
+Let \(\Near\) be the set obtained by reversing one entry of a member
+of \(\Had\). Define the row and column defects and their common
+squared norm by
+\begin{equation}\label{eq:defects}
+ E=AA\T-nI,\qquad F=A\T A-nI,\qquad
+ h=\nf{E}=\nf{F}.
+\end{equation}
+Here \(\nf{E}=\sum_{i,j} E_{ij}^2=\tr(E^2)\) by symmetry.
+Expanding the traces and using \(\tr(XY)=\tr(YX)\) gives the equality.
+
+\begin{theorem}\label{th:main}
+For \(A\notin\Had\) one has \(\del(A)\le1-2/n\).
+If \(n\ge8\), equality holds if and only if \(A\in\Near\), and the
+entry whose reversal restores orthogonality is unique. In particular
+\(\abs{\Near}=n^2\abs{\Had}\) for labelled matrices.
+
+If \(n\ge8\) and \(A\notin\Had\cup\Near\), then
+\begin{equation}\label{eq:bound}
+ h\ge16(n-2),\qquad
+ \del(A)\le\exp\!\left(-\frac{t-\log(1+t)}2\right),
+ \quad t=\frac{4\sqrt{n-2}}{n}.
+\end{equation}
+The norm bound is sharp whenever \(\Had\ne\varnothing\).
+The determinant bound has expansion \(1-4/n+O(n^{-3/2})\);
+the coefficient \(4\) cannot be increased.
+\end{theorem}
+
+\subsection{The candidate values}
+Reverse \(r\) entries in a row of \(H\in\Had\) to obtain \(A\).
+The new row \(v\) has inner product \(n-2r\) with the old row.
+Expand \(v\) in the orthogonal row basis of \(H\). Only the coefficient
+of the old row survives in the determinant, since every other term
+has two identical rows. Also, the sum of the squares of the inner
+products of \(v\) with this basis is \(n\norm{v}^2=n^2\). Each
+off-diagonal entry contributes twice to \(h\) when counted by
+unordered pairs. Thus
+\begin{equation}\label{eq:changes}
+ \det A=(1-2r/n)\det H,\qquad
+ h=2\big(n^2-(n-2r)^2\big)=8r(n-r).
+\end{equation}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=3.7mm,y=-3.7mm]
+\foreach \shift/\s/\title in {0/0/{H},13/1/{r=1},26/2/{r=2}}{
+ \begin{scope}[shift={(\shift,0)}]
+  \node at (4,-1) {\(\title\)};
+  \foreach \i in {1,...,7}{
+   \ifnum\s=1
+    \fill[black!45] (\i,0) rectangle ++(1,1) (0,\i) rectangle ++(1,1);
+   \fi
+   \ifnum\s=2
+    \ifodd\i\else
+      \fill[black] (\i,0) rectangle ++(1,1) (0,\i) rectangle ++(1,1);
+    \fi
+   \fi
+  }
+  \draw[step=1,black!35,thin] (0,0) grid (8,8);
+  \draw (0,0) rectangle (8,8);
+ \end{scope}
+}
+\node at (4,9.3) {\(h=0\)};
+\node at (17,9.3) {\(h=56\)};
+\node at (30,9.3) {\(h=96\)};
+\end{tikzpicture}
+\caption{Absolute row defects for order eight. White, grey and
+black represent \(0,2,4\), respectively. Start with the matrix
+\(\big((-1)^{u\cdot v}\big)_{u,v\in\F_2^3}\) in binary order.
+Its distinct rows are orthogonal since each nonzero linear form
+takes both values equally often. Reverse the first \(r\) signs of
+row \(u=0\). For \(r=2\), the two changes add precisely on the
+three other rows whose last bit is zero.}\label{fig:examples}
+\end{figure}
+
+The converse at \(r=1\) is the main issue. The small norm
+in \cref{fig:examples} restricts both \(E\) and \(F\).
+We use the identities
+\begin{equation}\label{eq:link}
+ EA=AF,\qquad AFA\T=nE+E^2.
+\end{equation}
+The first follows by multiplying out. For the second, use
+\(AFA\T=EAA\T=E(nI+E)\).
+
+\section{When every inner product is divisible by four}
+
+\begin{lemma}\label{lem:sparse}
+If all entries of \(E,F\) are divisible by four and \(h<16n\), then
+\(A\in\Had\).
+\end{lemma}
+\begin{proof}
+Write \(M=E/4\), \(N=F/4\), \(w=h/16<n\). These symmetric integral
+matrices have zero diagonal. By \eqref{eq:link},
+\[
+ B=ANA\T=nM+4M^2,\qquad
+ \abs{B_{ij}}\le\sum_{u,l}\abs{N_{ul}}
+ \le\sum_{u,l}N_{ul}^2=w.
+\]
+For \(i\ne j\), put \(m=\abs{M_{ij}}\). Symmetry gives
+\[
+ 4\abs{(M^2)_{ij}}\le
+ 2\sum_{l\ne i,j}(M_{il}^2+M_{jl}^2)\le w-2m^2.
+\]
+The last sum counts both orientations of each pair incident with
+\(i\) or \(j\), except \(\{i,j\}\). It follows that
+\(nm\le2w-2m^2<2n\). Thus \(M_{ij}\in\{0,\pm1\}\).
+Applying the argument to \(A\T\) gives the same conclusion for \(N\).
+
+Suppose \(w>0\). Use the nonzero entries of \(M\) as signs on the edges
+of a simple graph. Let \(d_i\) be its degrees, and \(e_l\) the degrees
+for \(N\). Then \(\sum_i d_i=\sum_l e_l=w\), an even integer.
+Choose \(i\) of least positive degree \(d\) and a neighbour \(j\).
+Negating rows of \(A\) conjugates \(M\) by a diagonal sign matrix and
+preserves \(N\). Arrange \(M_{ij}=1\). Then
+\[
+ 4(M^2)_{ij}=B_{ij}-n\le w-n<0.
+\]
+Some common neighbour \(k\) satisfies \(M_{ik}M_{jk}=-1\).
+Choose its row sign so that \(M_{ik}=1\), \(M_{jk}=-1\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\normalsize}]
+ \foreach \v/\x/\y in {i/0/0,j/2.7/0.95,k/2.7/-0.95}
+  \node[circle,draw,inner sep=3pt,minimum size=6mm] (\v) at (\x,\y) {\(\v\)};
+ \draw[thick] (i)--node[above] {\(+1\)} (j)
+             (i)--node[below] {\(+1\)} (k);
+ \draw[thick,dashed] (j)--node[right] {\(-1\)} (k);
+ \node[anchor=west] at (4.2,0.7) {\(B_{ij},B_{ik}\ge n-4(d-1)\)};
+ \node[anchor=west] at (4.2,0) {\(B_{jj}=4d_j,\quad B_{kk}=4d_k\)};
+ \node[anchor=west] at (4.2,-0.7) {\(B_{jk}\le -n+4(\min(d_j,d_k)-1)\)};
+\end{tikzpicture}
+\caption{A forced triangle in the graph of \(M\).
+The positive edges make the rows \(a_j,a_k\) close in the
+weighted sum \eqref{eq:cancel}. The negative edge gives an
+upper bound on their product through \(N\).}\label{fig:tri}
+\end{figure}
+
+For adjacent vertices \(u,v\), at most \(\min(d_u,d_v)-1\) common
+neighbours contribute to \((M^2)_{uv}\). This gives the off-diagonal
+bounds of \cref{fig:tri}. Also \(B_{uu}=4d_u\). To compare these bounds
+write \(B_{uv}=a_uNa_v\T\). For each ordered edge \((b,l)\) of \(N\),
+\[
+ \abs{A_{jl}-A_{kl}}
+ \le 2-A_{ib}N_{bl}(A_{jl}+A_{kl}).
+\]
+Opposite signs give equality. Equal signs give zero on the left and
+either zero or four on the right. Summing over the ordered edges yields
+\begin{equation}\label{eq:cancel}
+ \sum_l e_l\abs{A_{jl}-A_{kl}}\le 2w-B_{ij}-B_{ik}
+ \le 2w-2n+8(d-1).
+\end{equation}
+For any \(u\), the absolute value of
+\(a_uN(a_j-a_k)\T\) is bounded by the left side. Apply this with
+\(u=j,k\) and use symmetry to obtain
+\begin{align*}
+ 4\max(d_j,d_k)-2w+2n-8(d-1)
+ &\le B_{jk}\\
+ &\le -n+4\big(\min(d_j,d_k)-1\big).
+\end{align*}
+Hence \(8(d-1)\ge n+2(n-w)+4\ge n+8\), since \(n,w\) are even.
+Thus \(d\ge n/8+2\). At least \(d+1\) vertices have positive degree,
+so
+\[
+ n>w\ge d(d+1)\ge
+ (n/8+2)(n/8+3)=n+\frac{(n-12)^2+240}{64}.
+\]
+This contradiction gives \(w=0\), hence \(E=0\).
+\end{proof}
+
+\section{Recovering the changed entry}
+
+The \emph{parity} of a sign vector is the number of its negative
+entries modulo two. Two rows at Hamming distance \(b\) have inner
+product \(n-2b\). Since \(4\mid n\), this product is \(0\) modulo four
+for rows of the same parity and \(2\) modulo four for opposite parities.
+If \(p\) rows and \(p'\) columns belong to the smaller of their two
+respective parity classes, then
+\begin{equation}\label{eq:classes}
+ h\ge8p(n-p),\qquad h\ge8p'(n-p'),\qquad p\equiv p'\pmod2.
+\end{equation}
+Each unordered pair across classes costs at least \(2\cdot 2^2\).
+The congruence follows by counting negative entries first by rows and
+then by columns, since the sizes of complementary classes have the
+same parity.
+
+\begin{proposition}\label{prop:repair}
+If \(n\ge8\) and \(h<16(n-2)\), then \(A\in\Had\cup\Near\).
+In the second case the unique correction is at the intersection of
+the exceptional row and the exceptional column.
+\end{proposition}
+\begin{proof}
+Since \(p(n-p)\) is increasing for \(0\le p\le n/2\),
+\eqref{eq:classes} implies \(p=p'\in\{0,1\}\). If both vanish,
+\cref{lem:sparse} applies. Otherwise permute the exceptional row
+and column to position one. Put
+\begin{equation}\label{eq:budget}
+ \begin{aligned}
+ B&=h-8(n-1)=C+L=C'+L',\\
+ C&=2\sum_{i>1}(E_{i1}^2-4),\qquad L=\sum_{i,j>1}E_{ij}^2,
+ \end{aligned}
+\end{equation}
+with \(C',L'\) defined by \(F\) in place of \(E\).
+For \(i>1\) we have \(E_{i1}=2b\) with \(b\) odd, so
+\(2(E_{i1}^2-4)=8(b^2-1)\) is a multiple of \(64\).
+Since \(L\) counts every off-diagonal square twice, \(32\mid L\).
+Hence \(32\mid B\). The strict bound \(B<8n-24\) and \(32\mid8n\)
+give
+\begin{equation}\label{eq:spare}
+ 0\le B\le 8n-32.
+\end{equation}
+
+\smallskip\noindent\emph{Isolated indices.}
+Draw an edge between \(i,j>1\) when \(E_{ij}\ne0\).
+Write \(R\) for the isolated rows in this graph and \(S\) for the
+isolated columns in the graph of \(F\) on indices \(2,\ldots,n\).
+Each nonisolated row contributes at least \(16\) to \(L\). Hence
+\begin{equation}\label{eq:isolated}
+ \abs R\ge n-1-L/16\ge n/2+1+C/16,\qquad
+ \abs S\ge n/2+1+C'/16.
+\end{equation}
+Some \(i\in R\) has \(\abs{E_{i1}}=2\), since otherwise
+\(C\ge64\abs R>C\). On \(R\times S\) the equation \(EA=AF\) reduces to
+\[
+ E_{i1}A_{1j}=A_{i1}F_{1j},
+ \qquad E_{i1}A_{i1}=F_{1j}A_{1j}.
+\]
+Both sets are nonempty, so all these products equal \(2\sigma\) for
+one sign \(\sigma\). Thus
+\begin{equation}\label{eq:sign}
+ E_{i1}=2\sigma A_{i1}\quad(i\in R),\qquad
+ F_{1j}=2\sigma A_{1j}\quad(j\in S).
+\end{equation}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=8mm,y=-6mm]
+\begin{scope}
+ \fill[black!15] (1,1) rectangle (5,5);
+ \fill[black!35] (1,0) rectangle (5,1) (0,1) rectangle (1,5);
+ \fill[black] (0,0) rectangle (1,1);
+ \draw (0,0) rectangle (7,6) (0,1)--(7,1) (1,0)--(1,6);
+ \draw[dashed] (5,0)--(5,6) (0,5)--(7,5);
+ \node[white] at (.5,.5) {\(a\)};
+ \node at (3,.5) {\(A_{1j}\)};
+ \node at (3,3) {\(R\times S\)};
+ \node[rotate=90] at (.5,3) {\(A_{i1}\)};
+ \node at (3,-.6) {\(S\)};
+ \node at (-.5,3) {\(R\)};
+\end{scope}
+\begin{scope}[shift={(9,3)}]
+ \node at (0,0) [anchor=west] {
+ \begin{tikzcd}[ampersand replacement=\&,column sep=large,row sep=large]
+ \R^n_{\rm col}\arrow[r,"A"]\arrow[d,"F"']\&
+ \R^n_{\rm row}\arrow[d,"E"]\\
+ \R^n_{\rm col}\arrow[r,"A"']\&\R^n_{\rm row}
+ \end{tikzcd}};
+\end{scope}
+\end{tikzpicture}
+\caption{The exceptional entry \(a=A_{11}\) and the two defect maps.
+Group the isolated indices first after index one. On the light
+rectangle, each composition uses only one term from the dark strips.
+All entries in the rectangle therefore give the same candidate sign
+\(\sigma\) in \eqref{eq:sign}.}\label{fig:isolated}
+\end{figure}
+
+\smallskip\noindent\emph{A restriction on vertices of degree one.}
+Suppose row \(i>1\) has exactly one neighbour \(k\).
+For \(j\in S\), use \(EA=AF\) and \eqref{eq:sign} to get
+\[
+ E_{ik}A_{kj}=(2\sigma A_{i1}-E_{i1})A_{1j}.
+\]
+Since \(E_{ik}\ne0\), the ratio \(A_{kj}/A_{1j}\) is one fixed
+sign on \(S\) (\cref{fig:isolated}). By \eqref{eq:isolated},
+\begin{align}
+ \abs{E_{k1}}&\ge 2\abs S-n\ge 2+C'/8,\nonumber\\
+ C&\ge2\big((2+C'/8)^2-4\big)=C'+(C')^2/32.\label{eq:leaf}
+\end{align}
+A vertex of degree one in the column graph likewise gives
+\(C'\ge C+C^2/32\). If both graphs have such a vertex, addition
+forces \(C=C'=0\). In that case \(\abs{E_{k1}}=2\), so the first line
+of \eqref{eq:leaf} and \eqref{eq:isolated} give
+\(\abs S=n/2+1\). By transposition \(\abs R=n/2+1\).
+
+Then \(n/2-2\) rows are nonisolated. Since \(L\le8n-32=16(n/2-2)\),
+each has exactly one neighbour. Every such row is the neighbour
+of a row of degree one. After a choice of row signs, all these rows
+agree with row one on \(S\). Any two therefore have inner product
+at least \(2\abs S-n=2\), so they form a complete graph. This
+contradicts degree one if \(n\ge12\). If \(n=8\), there are two such
+rows. Their respective inner products with row one have magnitude
+two. Agreement in five positions then forces disagreement in the other
+three. The two rows are identical after signing, so \(L\ge2\cdot8^2\),
+contrary to \eqref{eq:spare}.
+
+\smallskip\noindent\emph{Testing the candidate sign.}
+Transpose if necessary so that the row graph has no vertex of degree
+one. Each nonisolated row now contributes at least \(32\) to \(L\).
+Let \(e_1\) be the first coordinate column, \(a=A_{11}\), and set
+\[
+ Q=A-2\sigma e_1 e_1\T,\qquad U=QQ\T-nI,\quad V=Q\T Q-nI.
+\]
+The submatrices on indices \(2,\ldots,n\) are unchanged in \(U,V\)
+relative to \(E,F\). The remaining entries satisfy
+\[
+ U_{11}=V_{11}=4-4\sigma a,\qquad
+ U_{i1}=E_{i1}-2\sigma A_{i1},\quad
+ V_{1j}=F_{1j}-2\sigma A_{1j}\quad(i,j>1).
+\]
+In particular \(4\mid U_{ij},V_{ij}\) for all \(i,j\). By
+\eqref{eq:sign}, \(U_{i1}=0\) on \(R\). Elsewhere, for \(i>1\),
+\[
+ U_{i1}^2\le(\abs{E_{i1}}+2)^2\le2(E_{i1}^2-4)+16,
+\]
+since the difference in the last inequality is
+\((\abs{E_{i1}}-2)^2\). There are at most \(L/32\) nonisolated rows.
+Consequently
+\begin{equation}\label{eq:corrected}
+ \nf V=\nf U\le U_{11}^2+L+2C+32(L/32)
+ =U_{11}^2+2B\le16n.
+\end{equation}
+
+If \(\sigma=-a\), then \(Q_{11}=3a\) and \(U_{11}=V_{11}=8\).
+Write \(q_1\) for the first row of \(Q\), so \(a_1=q_1-2a e_1\T\).
+The identities \(QV=UQ\) and \(QVQ\T=nU+U^2\) give
+\begin{align*}
+ a_1Va_1\T
+ &=8n+64+\sum_{i>1}U_{1i}^2
+ -4a\Big(24a+\sum_{i>1}U_{1i}A_{i1}\Big)+32\\
+ &=8n+\sum_{i>1}U_{1i}(U_{1i}-4aA_{i1})\ge8n .
+\end{align*}
+Each summand is nonnegative because \(U_{1i}\) is a multiple of four.
+But \(a_1\) is a sign row, so \eqref{eq:corrected} gives
+\[
+ \abs{a_1Va_1\T}\le\sum_{i,j}\abs{V_{ij}}
+ \le\tfrac14\nf V\le4n.
+\]
+Thus \(\sigma=a\). Now \(Q\) is a sign matrix with
+\(\nf U\le2B<16n\), and \cref{lem:sparse} makes \(Q\) Hadamard.
+In a Hadamard matrix all rows have the same parity and all columns
+have the same parity. A single reversal changes just one row parity
+and one column parity. These two indices uniquely specify the entry.
+\end{proof}
+
+\section{From the Gram matrices to the determinant}
+
+For nonsingular \(A\), write \(1+x_i>0\) for the eigenvalues of
+\(AA\T/n\). The trace and the squared norm in \eqref{eq:defects} give
+\begin{equation}\label{eq:moments}
+ \sum_i x_i=0,\qquad
+ \sum_i x_i^2=h/n^2=s^2,\qquad
+ \prod_i(1+x_i)=\del(A)^2,
+ \qquad s=\sqrt h/n.
+\end{equation}
+We first give a bound uniform in \(n\), then a sharper one for small
+orders. The second is the upper arithmetic--geometric mean inequality
+at fixed variance of Rodin \cite{rodin}. Both follow from one integral.
+
+\begin{lemma}\label{lem:analytic}
+Put \(f(x)=x-\log(1+x)\) for \(x>-1\). Under \eqref{eq:moments},
+\begin{align}
+ -2\log\del(A)&\ge f(s),\label{eq:log}\\
+ \del(A)^2&\le(1+y)(1-y/(n-1))^{n-1},
+ \qquad y=s\sqrt{(n-1)/n}.\label{eq:rodin}
+\end{align}
+\end{lemma}
+\begin{proof}
+For \(x>-1\), substitution in \(f(x)=\int_0^x v/(1+v)\,dv\) gives
+\[
+ f(x)=x^2 g(x),\qquad g(x)=\int_0^1\frac{u}{1+ux}\,du .
+\]
+The function \(g\) decreases. Since \(x_i\le s\), we have
+\(\sum_i f(x_i)\ge s^2 g(s)=f(s)\). By \eqref{eq:moments} the sum
+on the left is \(-2\log\del(A)\).
+
+For the second estimate assume \(s>0\), the case \(s=0\) being equality.
+Cauchy's inequality gives
+\(x_i^2=(\sum_{j\ne i}x_j)^2\le(n-1)(s^2-x_i^2)\), so \(x_i\le y\).
+Also \(\sum_i(1+x_i)^2<(\sum_i(1+x_i))^2=n^2\) by positivity.
+Hence \(s^2<n(n-1)\), or \(y<n-1\).
+Set \(a=1-y/(n-1)>0\), \(b=1+y\). On \(0<z\le b\), apply the
+same decreasing function at \(x=(z-a)/a\) to obtain
+\begin{equation}\label{eq:quad}
+ \log z\le \log a+\frac{z-a}{a}
+ -g\left(\frac{b-a}{a}\right)\left(\frac{z-a}{a}\right)^2.
+\end{equation}
+Equality holds at \(a,b\). The list \((a,\ldots,a,b)\) has sum
+\(n\) and squared deviations \(y^2/(n-1)+y^2=s^2\).
+Thus summing the quadratic on the right over either this list or
+the \(1+x_i\) gives the same value, namely \((n-1)\log a+\log b\).
+Exponentiation proves \eqref{eq:rodin}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:main}]
+At \(n=4\), subtract the first row from each of the other three.
+The determinant is a multiple of eight, so below \(16\) its magnitude
+is at most eight. For \(n\ge8\), \eqref{eq:changes} gives
+\(\del(A)=1-2/n\) on \(\Near\). Uniqueness of the reversed position
+makes the map from \(\Had\times\{1,\ldots,n\}^2\) to \(\Near\)
+bijective.
+
+Take \(A\notin\Had\cup\Near\). By \cref{prop:repair},
+\(h\ge16(n-2)\). We may suppose \(A\) nonsingular, since the
+determinant bounds are strict for singular matrices. Now \(s\ge t\)
+and \(f'(x)=x/(1+x)\ge0\) on \(x\ge0\). Hence \eqref{eq:log} gives
+\eqref{eq:bound}. For comparison with a single reversal, the series
+for \(-\log(1-u)\) at \(u=2/n\) gives
+\begin{equation}\label{eq:target}
+ -2n\log(1-2/n)\le 2n\left(u+\frac{u^2}{2(1-u)}\right)
+ =4+\frac4{n-2}.
+\end{equation}
+
+\smallskip\noindent\emph{Orders \(n\ge16\).}
+Here \(t\le\sqrt{14}/4<15/16\), since \((n-2)/n^2\) decreases
+for \(n>4\). By Cauchy's inequality,
+\[
+ \frac14=\left(\int_0^1 u\,du\right)^2
+ \le g(t)\int_0^1 u(1+tu)\,du=g(t)(1/2+t/3).
+\]
+Thus \(g(t)\ge 1/(2+4t/3)\ge4/13\), and
+\[
+ -2n\log\del(A)\ge nf(t)
+ \ge16(1-2/n)\frac4{13}
+ \ge\frac{56}{13}>4+\frac4{n-2}.
+\]
+By \eqref{eq:target} this gives \(\del(A)<1-2/n\).
+
+\smallskip\noindent\emph{Orders \(n=8,12\).}
+Either \(h\ge16n-8\), or \(h=16(n-2)\) and one defect is supported
+between two parity classes. To prove this, use \(p,p'\) from
+\eqref{eq:classes}.
+
+If \(p=p'=0\), \cref{lem:sparse} gives \(h\ge16n\).
+If \(p=p'=1\), \eqref{eq:budget} gives \(h=8(n-1)+32b\)
+for an integer \(b\ge0\). Since \(h\ge16(n-2)\), one has
+\(32b\ge8n-24\) and therefore \(32b\ge8n\).
+If either minority has size at least three, then
+\(h\ge24(n-3)\ge16n-8\).
+In the remaining case one minority has size two. In its defect
+the cross terms cost at least \(16(n-2)\). A nonzero within-class
+product costs at least \(32\) per unordered pair. A cross product of
+magnitude greater than two costs at least \(2(6^2-2^2)=64\) extra.
+This proves the alternative.
+
+For the case \(h=16(n-2)\), transpose if necessary so that \(E\)
+vanishes within each class. Conjugating \(E\) by the diagonal matrix
+of signs \(+1,-1\) on the respective classes gives \(-E\).
+Thus the nonzero \(x_i\) occur in pairs \(x,-x\), with \(0<x<1\).
+Using \(-\log(1-x^2)\ge x^2\) gives
+\[
+ -2n\log\del(A)\ge n\sum_{x_i>0}x_i^2
+ =\frac h{2n}=\frac{8(n-2)}n>4+\frac4{n-2}.
+\]
+Apply \eqref{eq:target} again.
+
+If \(h\ge16n-8\), use \eqref{eq:rodin}. The function
+\(P_n(y)=(1+y)(1-y/(n-1))^{n-1}\) decreases on \(0<y<n-1\),
+since its logarithmic derivative is
+\(1/(1+y)-1/(1-y/(n-1))<0\).
+The rational comparisons in \cref{tab:small} now give
+\(\del(A)^2\le P_n(y_0)<(1-2/n)^2\).
+
+\begin{table}[!htbp]\centering
+\caption{The two small orders. Each \(y_0\) satisfies
+\(y_0^2\le (16n-8)(n-1)/n^3\le y^2\).}\label{tab:small}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+ \(n\)&\((16n-8)(n-1)/n^3\)&\(y_0\)&\(P_n(y_0)\)&\((1-2/n)^2\)\\
+\midrule
+ \(8\)&\(105/64\)&\(32/25\)&\((57/25)(143/175)^7\)&\(9/16\)\\
+ \(12\)&\(253/216\)&\(27/25\)&\((52/25)(248/275)^{11}\)&\(25/36\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, \(f(t)=t^2/2+O(t^3)\) and \(t^2=16(n-2)/n^2\).
+Thus \(\exp(-f(t)/2)=1-4/n+O(n^{-3/2})\).
+With two changes in one row, \eqref{eq:changes} gives
+\(h=16(n-2)\) and \(\del(A)=1-4/n\), outside both top classes.
+Such examples occur at unbounded orders. Starting from \((1)\),
+the block matrix
+\(\left(\begin{smallmatrix} H&H\\H&-H\end{smallmatrix}\right)\)
+has Gram matrix \(\operatorname{diag}(2HH\T,2HH\T)\), so the
+construction doubles each Hadamard order.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{hadamard}
+J.~Hadamard, R\'esolution d'une question relative aux d\'eterminants,
+\emph{Bull. Sci. Math.} (2) \textbf{17} (1893), 240--246.
+\bibitem{survey}
+P.~Browne, R.~Egan, F.~Hegarty and P.~\'O~Cath\'ain,
+A survey of the Hadamard maximal determinant problem,
+\emph{Electron. J. Combin.} \textbf{28} (2021), no.~4, Paper~4.41.
+\bibitem{craigen}
+R.~Craigen, The range of the determinant function on the set of
+\(n\times n\) \((0,1)\)-matrices,
+\emph{J. Combin. Math. Combin. Comput.} \textbf{8} (1990), 161--171.
+\bibitem{spectrum}
+R.~P.~Brent, W.~Orrick, J.~Osborn and P.~Zimmermann,
+Maximal determinants and saturated \(D\)-optimal designs of orders
+19 and 37 (2011), \href{https://arxiv.org/abs/1112.4160}{arXiv:1112.4160}.
+\bibitem{rodin}
+B.~Rodin, Variance and the inequality of arithmetic and geometric means,
+\emph{Rocky Mountain J. Math.} \textbf{47} (2017), no.~2, 637--648.
+\href{https://doi.org/10.1216/RMJ-2017-47-2-637}{DOI}.
+\end{thebibliography}
+\end{document}

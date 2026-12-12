@@ -1,0 +1,1164 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Gap Laws in Models of Prime Patterns}
+\newcommand{\PaperShortTitle}{Gap Laws in Models of Prime Patterns}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We classify the subsequential laws of consecutive gaps in sets of
+integers that satisfy a growing sieve and uniform prime tuple estimates
+in arithmetic progressions. We require every fixed tuple size and
+every fixed level of distribution below one. Suppose the largest
+observed offset divided by \(\log X\) tends to \(c\). The possible
+limit sets are exactly the nonempty compact connected families of
+stationary gap laws of mean at most one whose forward arrivals form
+a unit rate Poisson process on each interval \([0,t]\), \(t<c\).
+At \(c=0\) the arrival condition is void. At \(c=\infty\) the gaps
+are independent exponentials. We also prescribe the largest gap
+independently within the full admissible range of increasing functions
+of positive regular variation index. The construction transports
+point processes to sifted integers while preserving exact local
+product probabilities.
+\end{abstract}
+\maketitle
+
+\newcommand{\SSS}{\mathfrak S}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Law}{\mathcal P}
+\newcommand{\Lim}{\mathcal K}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\shift}{\vartheta}
+\newcommand{\gap}{\mathbf g}
+\newcommand{\ggap}{\mathbf G}
+\newcommand{\NN}{\mathcal I_N}
+\newcommand{\RR}{R_N}
+\newcommand{\cyl}{\mathcal F}
+\newcommand{\half}{\tfrac12}
+\newcommand{\Ptest}[2]{\langle #1,#2\rangle}
+
+\section{Pattern counts and consecutive gaps}
+
+A count of tuples in a short interval records distances between
+selected integers. It need not specify which of those integers
+are consecutive. We study the information that these counts give
+about an entire sequence of gaps, including its dependence across
+many successive positions.
+
+Gallagher \cite{gallagher} derived Poisson statistics in short intervals
+from a uniform prime tuple hypothesis. Kowalski \cite{kowalski}
+developed the connection with averages of singular series.
+Banks, Ford and Tao \cite{bft} studied large gaps in a random sieve
+and consequences of uniform tuple estimates for general sets.
+We consider sets of integers subject to explicit tests modeled on
+Hardy--Littlewood \cite{hl} and Elliott--Halberstam \cite{eh}.
+The estimates are hypotheses on the sets we construct. All
+realizations below concern these sets.
+
+Let \(D(X)\ge0\) be locally bounded for \(X\ge2\), with
+\(D(X)\to\infty\) and \(D(X)/\log X\to c\in[0,\infty]\).
+When \(c=\infty\) assume also \(D(X)\le(\log X)^2\) eventually.
+All logarithms are natural. For \(B=\{2\le b_1<b_2<\cdots\}\)
+write \(B(X)=\#\{i:b_i\le X\}\), and let \(W(n)=\ind_B(n)\log n\)
+for \(n\ge2\), zero otherwise.
+
+For \(H\subset\Z\) of cardinality \(h\ge1\) define
+\[
+ \nu_p(H)=\#(H\bmod p),\quad
+ \varphi_H(q)=q\prod_{p\mid q}(1-\nu_p(H)/p),\quad
+ \SSS(H)=\prod_p\frac{1-\nu_p(H)/p}{(1-1/p)^h},
+\]
+where \(p\) denotes a prime. Call \(H\) admissible if
+\(\nu_p(H)<p\) for all \(p\). Otherwise \(\SSS(H)=0\).
+For primes exceeding the diameter the factors are \(1+O_h(p^{-2})\).
+A residue \(a\bmod q\) is compatible if \((a+u,q)=1\)
+for all \(u\in H\). There are \(\varphi_H(q)\) such residues,
+by the Chinese remainder theorem.
+
+We impose the following two tests.
+\begin{itemize}
+\item[(R)] For all sufficiently large \(N=2^j\), each
+\(n\in B\cap\NN\), \(\NN=[N,2N)\cap\Z\), has no prime factor
+at most \(z_N=\exp(\sqrt{\log N})\).
+\item[(E)] For each fixed \(h\ge1,\ A>0,\ 0<\theta<1\),
+\begin{equation}\label{eq:E}
+ \sum_{q\le X^\theta}\max_{H,a}
+ \left|\sum_{\substack{1\le n\le X\\ n\equiv a\bmod q}}
+             \prod_{u\in H} W(n+u)
+      -\frac{X\SSS(H)}{\varphi_H(q)}\right|
+ \ll_{h,A,\theta}\frac{X}{(\log X)^A}.
+\end{equation}
+Here \(H\) ranges over admissible \(h\)-element subsets of
+\([0,D(X)]\cap\Z\) containing \(0\), and \(a\) over compatible
+residues. An empty maximum is zero. Constants may depend on \(D,B\).
+\end{itemize}
+
+Set \(g_i=(b_{i+1}-b_i)/\log b_i\) for \(i\ge1\) and \(g_i=0\)
+for \(i\le0\). Put \(\gap_i=(g_{i+k})_{k\in\Z}\) and define
+\[
+ P_X=\frac1{B(X)}\sum_{b_i\le X}\delta_{\gap_i},\qquad
+ G_B(X)=\max_{b_i\le X}(b_{i+1}-b_i)\qquad(X\ge b_1).
+\]
+Write \(\Lim(B)\) for the subsequential weak limits of \(P_X\)
+as \(X\to\infty\) on \([0,\infty)^\Z\) with the product topology.
+
+\begin{definition}\label{def:laws}
+Let \(\Law_c\) be the laws \(P\) of \(\ggap=(G_i)_{i\in\Z}\)
+in \([0,\infty)^\Z\) invariant under the shift
+\((\shift\ggap)_i=G_{i+1}\), with \(\EE_P G_0\le1\).
+Require in addition that for every \(0<t<c\) the arrivals
+\[
+ S_j=\sum_{i=0}^{j-1}G_i,\qquad j\ge1,
+\]
+restricted to \([0,t]\), form a unit rate Poisson process.
+Thus counts in any finite collection of disjoint subintervals,
+including singletons, are independent Poisson variables with
+means their lengths. We count multiplicities.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+As \(B\) ranges over sets satisfying \textup{(R)} and \textup{(E)},
+the sets \(\Lim(B)\) are exactly the nonempty compact connected
+subsets \(K\subseteq\Law_c\). For any such \(K\) and any eventually
+positive nondecreasing \(F\) with \(F(tX)/F(X)\to t^\gamma\)
+for all \(t>0\) and some \(\gamma>0\), there exists such a \(B\) with
+\[
+ \Lim(B)=K,\qquad G_B(X)\sim F(X)
+\]
+if and only if
+\begin{equation}\label{eq:size}
+ F(X)=o\big(X/(\log X)^A\big)\quad\text{for every }A>0 .
+\end{equation}
+\end{theorem}
+
+For instance \(F(X)=\sqrt X\) works for every \(K\).
+For \(0<c<\infty\), the possible means are exactly
+\([1-e^{-c},1]\). Indeed \(\PP_P(G_0>s)=e^{-s}\) for \(0<s<c\),
+so integration gives the lower bound. Let \(Z_i\) be independent
+unit exponentials. For \(0\le d\le1\) use
+\[
+ G_i=Z_i\ind_{\{Z_i<c\}}+(c+d)\ind_{\{Z_i\ge c\}} .
+\]
+The mean is \(1-e^{-c}+de^{-c}\). Replacing a gap at least \(c\)
+does not change arrivals before \(c\), as in \cref{fig:mean}.
+To verify the exponential description, the density for \(m\)
+ordered arrivals in \([0,t]\) and no further arrival by \(t\)
+is \(e^{-t}\) on the increasing simplex. Multiply the exponential
+gap densities and the last survival probability. Integration on
+disjoint intervals gives independent Poisson counts. Conversely
+these counts determine the ordered arrival law by arbitrarily
+fine partitions. Thus at \(c=\infty\) all forward gaps are independent
+unit exponentials. Stationarity gives the same two-sided law.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=2.1cm,y=2.35cm,>=Stealth]
+\draw[->] (0,0)--(4,0) node[right]{\(s\)};
+\draw[->] (0,0)--(0,1.2) node[above]{\(\PP(G_0>s)\)};
+\draw[dotted] (1.2,0)--(1.2,1.05);
+\fill[black!10] plot[domain=0:1.2,samples=60] (\x,{exp(-\x)}) --(1.2,0)--(0,0)--cycle;
+\draw[thick] plot[domain=0:1.2,samples=60] (\x,{exp(-\x)});
+\draw[dashed] plot[domain=1.2:3.85,samples=60] (\x,{exp(-\x)});
+\draw[thick] (1.2,{exp(-1.2)})--(2.2,{exp(-1.2)});
+\draw[densely dotted] (2.2,0)--(2.2,{exp(-1.2)});
+\draw[fill=white] (2.2,{exp(-1.2)}) circle (1.3pt);
+\fill (2.2,0) circle (1.3pt);
+\node[below] at (1.2,0){\(c\)};
+\node[below] at (2.2,0){\(c+1\)};
+\node[left] at (0,1){\(1\)};
+\node[font=\small] at (.49,.24){\(1-e^{-c}\)};
+\end{tikzpicture}
+\caption{The shaded area is the least possible mean. For \(d=1\)
+the solid horizontal segment restores the entire missing area
+\(e^{-c}\). The dashed curve is the exponential tail.}
+\label{fig:mean}
+\end{figure}
+
+\section{Two estimates for the sieve}
+
+Write \(\rho_z=\prod_{p\le z}(1-1/p)\) for \(z\ge3\). We need
+\begin{equation}\label{eq:mertens}
+ \rho_z^{-1}\ll\log z,\qquad \sum_{p\le z}1/p\le\log\log z+O(1).
+\end{equation}
+Indeed \(\sum_{m<p\le2m}\log p\le\log\binom{2m}{m}\le2m\log2\),
+since every such prime divides the binomial coefficient.
+Summing dyadically gives \(\sum_{p\le z}(\log p)/p\ll\log z\).
+For \(\sigma=1+1/\log z\),
+\(1/p-p^{-\sigma}\le(\log p)/(p\log z)\).
+Terms of degree at least two in the logarithms of both Euler
+products contribute \(O(1)\). Thus
+\(\log\rho_z^{-1}\le O(1)+\log\sum_{n\ge1}n^{-\sigma}\).
+The series is at most \(1+\log z\) by integration.
+Since \(-\log(1-1/p)\ge1/p\), both claims follow.
+
+\begin{lemma}\label{lem:box}
+Choose \(h\ge2\) integer offsets \(u_i\) independently and uniformly
+in intervals of lengths \(\asymp L\) in \([0,CL]\), where \(C\)
+is fixed. One offset may instead be fixed at zero. Give repetitions
+weight zero. Then
+\(\EE\SSS(\{u_1,\ldots,u_h\})\to1\) as \(L\to\infty\).
+\end{lemma}
+\begin{proof}
+Fix \(R>2h\) and put \(P_R=\prod_{p\le R}p\). The random residues
+modulo \(P_R\) become independent uniform residues in the limit.
+For each \(p\le R\), \(1-\nu_p/p\) is the probability that a fresh
+uniform residue avoids all the negatives of the offsets. If one
+offset is fixed, first avoid its single residue, then average over
+the independent remaining ones. With no fixed offset average over
+all offsets. Either way the local expectation is \((1-1/p)^h\).
+The Chinese remainder theorem gives limiting mean one for the
+partial singular series. Repetitions cost \(O_R(1/L)\) since the
+partial product is bounded at fixed \(R\).
+
+On distinct tuples write \(T_R\) for the product over \(p>R\).
+Taylor expansion, and \(h-\nu_p\) bounded by the number of colliding
+pairs, give
+\[
+ -C_h/R\le\log T_R\le C_h/R+
+ \sum_{i<j}\sum_{\substack{p>R\\p\mid u_i-u_j}}1/p .
+\]
+Write \(\mathbf u=(u_i)_i\). Condition on all residues modulo \(P_R\). For a pair with difference
+\(v\), fix one entry leaving the other random. For squarefree
+\(d\le CL\) supported on primes \(>R\), the probability of
+\(v\ne0,\ d\mid v\) is at most \(1/d+O_R(1/L)\), by counting one
+class modulo \(d\) in a progression of step \(P_R\). Put
+\(s=\binom h2\). Expanding the exponential as a product over prime
+divisors and summing over such \(d\) gives
+\begin{align*}
+ \EE\left[\ind_{\{v\ne0\}}\exp\left(s\sum_{\substack{p>R\\p\mid v}}1/p\right)
+       \,\middle|\, \mathbf u\bmod P_R\right]
+ &\le \prod_{p>R}\left(1+\frac{e^{s/p}-1}{p}\right)
+      +O_R\left(L^{-1}\prod_{R<p\le CL}e^{s/p}\right)\\
+ &\le 1+O_h(1/R)+o_R(1).
+\end{align*}
+The integrand is defined to be zero at \(v=0\). The last bound uses
+\eqref{eq:mertens}. Apply H\"older with exponent \(s\) to all
+pairs, keeping the distinctness indicators. That conditional mean
+of \(T_R\), including the zero weights, is at most
+\(1+O_h(1/R)+o_R(1)\) and at least
+\(e^{-C_h/R}(1-O_R(1/L))\). Multiply by the nonnegative partial
+product, average, then take \(L\to\infty\) followed by \(R\to\infty\).
+\end{proof}
+
+For \(N=2^j\) write
+\[
+ \ell=\log N,\qquad z=z_N,\qquad \rho=\rho_z,\qquad
+ \RR(n)=\ind_{\{(n,\prod_{p\le z}p)=1\}} .
+\]
+The same \(\RR\) is used on all translates in the next estimate.
+
+\begin{lemma}\label{lem:sieve}
+Fix \(h\ge1,\ \eta>0\). For an interval \(I\) of \(M\) integers,
+\(H\subseteq[0,10\ell^2]\cap\Z\) of size \(h\), and a compatible
+\(a\bmod q\), uniformly as \(N\to\infty\),
+\begin{align}
+ \sum_{\substack{n\in I\\n\equiv a\bmod q}}\prod_{u\in H}\RR(n+u)
+ &=\frac Mq\prod_{\substack{p\le z\\p\nmid q}}
+       (1-\nu_p(H)/p)\notag\\
+ &\quad+O_{h,\eta}\left(N^\eta+
+     \frac Mq\exp(-\kappa_\eta\sqrt\ell\log\ell)\right)
+ \label{eq:sieve}
+\end{align}
+for some \(\kappa_\eta>0\). For admissible \(H,\ q\le N\),
+\begin{equation}\label{eq:compare}
+ \rho^{-h}\prod_{\substack{p\le z\\p\nmid q}}(1-\nu_p(H)/p)
+ =\frac{q\SSS(H)}{\varphi_H(q)}
+  \big(1+O_h((1+\ell)/z)\big),\qquad
+ \frac{q\SSS(H)}{\varphi_H(q)}\ll_h\ell^h .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each \(p\le z\) outside \(q\) exclude the \(\nu_p\) forbidden
+classes. Truncate inclusion--exclusion at the largest even integer
+\(r\le\eta\sqrt\ell/2\) and at \(r-1\). The two sums bound the count
+from above and below, by the alternating binomial identity applied
+to the number of exclusions at each site. A selected product
+\(d\le z^r\) of distinct primes gives at most \(h^r\) classes modulo
+\(qd\), each of size \(M/(qd)+O(1)\) in \(I\). The total rounding
+error is \(O(z^r h^r)=O_{h,\eta}(N^\eta)\).
+The corresponding density sums bracket the independent product,
+and their difference is bounded by
+\[
+ \frac{(h\sum_{p\le z}1/p)^r}{r!}
+ \le\left(\frac{eh(\log\log z+O(1))}{r}\right)^r
+ \le\exp(-\kappa_\eta\sqrt\ell\log\ell).
+\]
+This proves \eqref{eq:sieve}. Every \(p>z\) exceeds all differences.
+For \(p\nmid q\) its missing local factor is \(1+O_h(p^{-2})\).
+For \(p\mid q\) the logarithm of its factor is \(O_h(1/p)\).
+There are at most \(\log q/\log2\) prime divisors, giving the
+relative error in \eqref{eq:compare}. The left side is at most
+\(\rho^{-h}\ll_h\ell^{h/2}\) by \eqref{eq:mertens}.
+The same bound on the right holds with \(N\) replaced by any
+large real \(X\), since the product comparison used no dyadic
+restriction.
+\end{proof}
+
+\section{What the counts force}
+
+By \(h=q=1\) in \eqref{eq:E},
+\[
+ \sum_{n\le X}W(n)=X+O_A(X/(\log X)^A),\qquad
+ B(X)\sim X/\log X.
+\]
+For the second assertion discard \(n\le X/(\log X)^3\) and use
+\(\log n\sim\log X\) uniformly on the remainder.
+Subtract the first estimate at \(x\) and \(x+x/(\log x)^{A+1}\)
+with error exponent \(A+3\). The interval contains a point for all
+large \(x\). Taking \(x=b_i\) and maximizing, using eventual
+monotonicity of \(x/(\log x)^{A+1}\), gives
+\begin{equation}\label{eq:needed}
+ G_B(X)=o(X/(\log X)^A)\quad(A>0),\qquad b_{i+1}/b_i\to1.
+\end{equation}
+Each integral of \(1/\log t\) from \(b_i\) to \(b_{i+1}\) is
+asymptotic to \(g_i\). The last right endpoint in the sum up to
+\(X\) is \(X+o(X)\). Consequently
+\begin{equation}\label{eq:mean}
+ \sum_{b_i\le X}g_i\sim\int_2^X\frac{dt}{\log t}\sim X/\log X,
+\end{equation}
+where the last estimate follows by splitting at \(X/(\log X)^2\).
+
+\subsection*{The topology of laws}
+Compactify one coordinate by \(u(x)=x/(1+x)\), \(u(\infty)=1\).
+On \(\mathcal X=[0,\infty]^\Z\) use the product topology. Choose a
+countable list \(f_1,f_2,\ldots\) of continuous cylinder functions,
+bounded by one in absolute value and Lipschitz in finitely many
+transformed coordinates, dense in the unit ball of \(C(\mathcal X,\R)\).
+For instance first freeze remote coordinates, then interpolate
+multilinearly on a finite rational grid with rational vertex
+values. Uniform continuity makes both errors arbitrarily small.
+A radius \(r\) of a test is a positive integer larger than all
+absolute coordinate indices used by it. Then \(r\) neighbors
+on each side suffice. With \(\Ptest fP=\int f\,dP\), put
+\[
+ d(P,Q)=\sum_{a\ge1}2^{-a}
+      \abs{\Ptest{f_a}P-\Ptest{f_a}Q}.
+\]
+By density this metrizes weak convergence on \(\mathcal X\).
+
+Probability measures on this compact metric space are sequentially
+compact. Indeed take refining finite Borel partitions with mesh
+tending to zero and extract a diagonal subsequence of all cell
+masses. The limits sum to one and each parent mass is the sum of
+its child masses. Select nested cells by these conditional probabilities
+on positive-mass parents. Their closures have a unique common point.
+Uniform continuity on shrinking cells shows that its law gives the
+limiting integrals of every continuous function.
+
+Any limit of \(P_X\) is stationary since shifting the sum loses
+only its two endpoints. By \eqref{eq:mean}, applying continuous
+truncations \(G_0\wedge M\) and then monotone convergence gives
+\(\EE G_0\le1\). Thus every coordinate is finite almost surely.
+Convergence to such a law holds also on \([0,\infty)^\Z\).
+Indeed every relatively closed set there is the intersection with
+a closed set in \(\mathcal X\). The weak upper bound on that closed
+set gives the same upper bound on the intersection. Conversely
+weak convergence on the subspace implies convergence in \(\mathcal X\).
+
+The limit set is nonempty and compact as the intersection of the
+closed tails in the compact space of laws. Adding one point changes
+the empirical measure by at most \(2/(B(X)+1)\) in \(d\).
+If the limit set had two disjoint nonempty compact pieces, choose
+open neighborhoods of the two pieces at positive distance from
+each other. Infinitely many transitions between them, with step
+sizes tending to zero, would give a limit outside their union.
+This proves connectedness.
+
+\subsection*{Arrivals in the observed range}
+Suppose \(0<t<c\) and put \(L=\log X\). Choose \(b_i\le X\)
+uniformly. Let \(Y_j\) count its successors with offsets in \(LJ_j\),
+where \(J_1,\ldots,J_s\) are disjoint positive-length intervals
+in \([0,t]\). For \(k_j\ge0\), set \(k=\sum_j k_j\) and write
+\((a)_m=a(a-1)\cdots(a-m+1)\), \((a)_0=1\). We claim
+\begin{equation}\label{eq:moments}
+ \EE\prod_j(Y_j)_{k_j}\ \longrightarrow\ \prod_j\abs{J_j}^{k_j}.
+\end{equation}
+For \(k=0\) this is immediate. Otherwise sum over distinct positive
+integer offsets \(u_1,\ldots,u_k\), with \(k_j\) ordered choices in
+\(LJ_j\). Each tuple has \(H=\{0,u_1,\ldots,u_k\}\) in the observed
+range eventually. For admissible \(H\) the weighted count is
+\(X\SSS(H)+O_A(X/L^A)\) by \eqref{eq:E} at \(q=1\).
+For inadmissible \(H\) an obstructing prime \(p\le k+1\) divides
+some \(n+u\) at each start \(n\). By (R) the product is zero for
+all sufficiently large \(n\), uniformly in the tuple.
+
+Discard all starts \(n\le X/L^{k+3}\). Their unweighted contribution
+over the \(O(L^k)\) tuples is \(O(X/L^3)\), and so is the weighted
+contribution after division by \(L^{k+1}\). On the remainder the
+product of logarithms is \(L^{k+1}(1+O_k(\log L/L))\) uniformly.
+The summed errors from \eqref{eq:E} after division are
+\(O_A(X/L^{A+1})\). By \cref{lem:box} the sum of the singular
+series is \((1+o(1))L^k\prod_j\abs{J_j}^{k_j}\).
+Divide by \(B(X)\sim X/L\) to obtain \eqref{eq:moments}.
+
+First moments give tightness. Higher moments of \(\sum_jY_j\)
+are bounded at every fixed order by expanding into joint factorial
+moments. The next higher order gives uniform integrability, so any
+subsequential counting limit \(Y\) has all the stated moments.
+For \(s_j\ge0\) the binomial expansion and monotone convergence give
+\[
+ \EE\prod_j(1+s_j)^{Y_j}
+   =\sum_{k_1,\ldots,k_s\ge0}
+     \prod_j\frac{(\abs{J_j}s_j)^{k_j}}{k_j!}
+   =\exp\left(\sum_j\abs{J_j}s_j\right).
+\]
+The resulting probability generating series converges absolutely
+on every bounded polydisc. Its coefficients give the independent
+Poisson law. Enclosing individual endpoints in arbitrarily short
+intervals shows by the first moments that they carry no limiting
+mass.
+
+For any fixed \(r\), round locations to endpoints of a partition
+of mesh \(\epsilon\), padding missing arrivals with \(t\). The
+first \(r\) ordered distances divided by \(L\), capped at \(t\),
+then have a distribution determined up to error \(\epsilon\) per
+coordinate by the counts. Taking \(\epsilon\downarrow0\) gives
+convergence to the capped Poisson arrivals. With probability \(1-o(1)\)
+we have \(b_i\ge X/L^2\). Until a distance \(tL\) is crossed, all
+gap starts then have logarithms \(L+O(\log L)\). The capped sums of
+the normalized gaps therefore differ from the capped distances by
+\(O_t(\log L/L)\). This holds also for a crossing gap, since
+\(\abs{\min(t,ax)-\min(t,x)}\le t\abs{a-1}/\min(1,a)\) for \(a>0\).
+The capped partial sums are continuous on \(\mathcal X\).
+Every limit law thus has the Poisson arrival law on \([0,t']\)
+for any \(t'<t\), since these arrivals are determined by all finite
+lists capped at \(t\). Varying \(t\) proves necessity in
+\cref{thm:main}.
+
+\section{From a typical point to a typical interval}
+
+We give the inversion argument for the gap laws used below.
+It is the one-dimensional form of Palm inversion
+\cite[Chapter~9]{lp}. A point configuration is a locally finite
+set of real numbers. At a point \(y\) of a configuration unbounded
+in both directions, write \(\gap(y)\) for its successive distances
+indexed so that the gap starting at \(y\) has index zero.
+
+\begin{lemma}\label{lem:palm}
+Let \(P\) be stationary with strictly positive gaps and
+\(\EE_PG_0\le1\). There is a random configuration \(Y\), empty
+or unbounded in both directions, such that for every nonnegative
+measurable \(V\),
+\begin{equation}\label{eq:campbell}
+ \EE\sum_{y\in Y}V(y,\gap(y))
+   =\int_\R \EE_P V(t,\ggap)\,dt .
+\end{equation}
+If \(P\in\Law_c,\ c>0\), then \(Y\) has the unit rate Poisson law
+on every interval of length less than \(c\).
+\end{lemma}
+\begin{proof}
+Set \(x_0=0,\ x_{j+1}-x_j=G_j\) for \(j\in\Z\).
+The event of finite forward sum is invariant under the shift.
+If it had positive probability, the conditional law would be stationary
+and \(G_j\to0\) almost surely as \(j\to\infty\). For each
+\(\epsilon>0\) the conditional probability of \(G_0>\epsilon\)
+would equal the limit of those of \(G_j>\epsilon\), hence zero.
+This contradicts positivity. The same proof applies backwards.
+
+For nonnegative measurable \(f\) define the law of \(Y\) by
+\begin{equation}\label{eq:palm}
+ \EE f(Y)=(1-\EE_PG_0)f(\varnothing)
+       +\EE_P\int_0^{G_0} f(\{x_j-s:j\in\Z\})\,ds .
+\end{equation}
+The total mass is one. For the sum in \eqref{eq:campbell} the
+term indexed by \(i\) integrates \(V(t,\shift^i\ggap)\) from
+\(x_i-G_0\) to \(x_i\). In the shifted coordinates
+\(x'_j=x_{j+i}-x_i\), the endpoints are \(-x'_{1-i},-x'_{-i}\).
+Stationarity removes the primes in expectation. These intervals
+partition \(\R\) up to endpoints, proving \eqref{eq:campbell} by
+nonnegative summation. In particular \(\EE\#(Y\cap I)=\abs I\)
+for every bounded interval \(I\).
+
+Now let \(\abs I<c\). For an increasing \(m\)-tuple in \(I\),
+apply \eqref{eq:campbell} at its first point \(t\). Under \(P\)
+the later arrivals in \(I-t\) to the right of zero are Poisson.
+Their increasing \((m-1)\)-tuple measure is Lebesgue measure on
+the increasing simplex. Indeed, on disjoint ordered subintervals
+the expected product of counts is the product of the lengths.
+Such boxes generate the strict simplex. Integrating in \(t\)
+gives the same result for increasing \(m\)-tuples of \(Y\).
+Summing over orders gives the joint factorial moments
+\eqref{eq:moments} exactly on disjoint subintervals of \(I\).
+The generating series argument above determines their law.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=.8cm,>=Stealth]
+\draw[thick] (-4.9,1.55)--(5.1,1.55);
+\draw[thick] (-4.9,0)--(5.1,0);
+\draw[line width=3pt,black!35] (0,1.55)--(2.6,1.55);
+\foreach \x/\j in {-3.3/-2,-1.9/-1,0/0,2.6/1,3.8/2,4.8/3}{
+ \fill (\x,1.55) circle(2pt) node[above=2pt]{\(x_{\j}\)};
+ \draw[->,thin,black!60] (\x,1.39)--({\x-1},.16);
+ \fill ({\x-1},0) circle(2pt);}
+\draw[dashed] (0,-.4)--(0,1.4);
+\node[below] at (0,-.35){\(0\)};
+\node[below] at (-1,0){\(-s\)};
+\node[below] at (1.6,0){\(G_0-s\)};
+\end{tikzpicture}
+\caption{In \eqref{eq:palm} the origin moves across the gray gap.
+Each term in \eqref{eq:campbell} uses the gaps at a different point
+of the translated configuration.}
+\label{fig:palm}
+\end{figure}
+
+When \(c>0\), the arrival condition gives \(\PP(G_0=0)=0\),
+hence strict positivity at all indices by stationarity. At \(c=0\)
+we need the following approximation.
+
+\begin{lemma}\label{lem:periodic}
+For \(P\in\Law_0\), a finite list of cylinder tests as above and
+\(\epsilon>0\), there is a positive periodic gap word of mean one
+whose law at a uniform index differs from \(P\) by less than
+\(\epsilon\) on each test integral.
+\end{lemma}
+\begin{proof}
+Replace \(G_i\) by \((1-\eta)(G_i\wedge M)+\eta/2\). For small
+\(\eta>0\) and large \(M\) bounded convergence gives errors less
+than \(\epsilon/4\). The new bounded stationary gaps have mean at
+most \(1-\eta/2\). Choose a common test radius \(r\) and word length
+\(m\) with \(4r/m<\epsilon/4\). Take \(k\) independent samples of
+\(m\) consecutive gaps. In each word sum the test values at positions
+whose \(r\) neighbors on either side are present, then divide by \(m\).
+The expectation is \(1-2r/m\) times the new integral. Each such
+average and the average gap are bounded. Their sample means have
+variances \(O(1/k)\). Hence for large \(k\) a choice exists with
+overall gap mean less than one and all sample test means within
+\(\epsilon/4\) of their expectations.
+
+Concatenate cyclically. Positions omitted near joins cost at most
+\(2r/m\) per integral, in addition to the expectation factor above.
+Add the total deficit from \(km\) to one gap. At most \(2r+1\)
+test positions change, at a cost at most \(2(2r+1)/(km)\).
+Take \(k\) large enough for this to be below \(\epsilon/4\).
+The resulting positive word has the required mean and accuracy.
+\end{proof}
+
+\section{Transferring the gaps to sifted integers}
+
+In \(\NN\) prescribe the selection probabilities
+\begin{equation}\label{eq:p}
+ p_n=\frac{\RR(n)}{\rho\log n},\qquad
+ \tau_n=-\log(1-p_n),\qquad
+ d_N=\left\lceil\sup_{N\le X\le N\exp(\sqrt\ell)}D(X)\right\rceil .
+\end{equation}
+By \eqref{eq:mertens},
+\(\max p_n\ll\ell^{-1/2}\) and
+\(\tau_n=(1+o(1))\RR(n)/(\rho\ell)\) uniformly. Also
+\(d_N=O(\ell^2)\) and \(d_N/\ell\to c\), since \(\log X/\ell\to1\)
+uniformly over this range. We require independent Bernoulli choices
+on \emph{each} interval of diameter at most \(d_N\).
+Dependence on larger spans will determine the gap law.
+
+\begin{lemma}\label{lem:mass}
+For any fixed \(\delta>0\) let \(m=\lfloor\delta\ell\rfloor\).
+Then
+\[
+ \frac1{N-m+1}\sum_{a=N}^{2N-m}
+ \left(\sum_{n=a}^{a+m-1}\tau_n-\delta\right)^2\longrightarrow0 .
+\]
+\end{lemma}
+\begin{proof}
+Average over these \(a\). For \(0\le u,v<m,\ u\ne v\),
+\cref{lem:sieve} with \(q=1,\ \eta=1/3\) gives
+\[
+ \EE_a\RR(a+u)=\rho+o(\ell^{-5}),\qquad
+ \EE_a\RR(a+u)\RR(a+v)
+    =\rho^2\SSS(\{u,v\})+o(\ell^{-5}).
+\]
+The errors are uniform by \eqref{eq:compare}. For an inadmissible
+pair both the product and singular series vanish. The mean of
+\(\sum_{u<m}\RR(a+u)/(\rho\ell)\), with \(u\ge0\), tends to
+\(\delta\). In the second moment the diagonal costs
+\(O(1/(\rho\ell))=o(1)\). The off-diagonal tends to \(\delta^2\)
+by \cref{lem:box} with both offsets random. The uniform relative
+comparison in \eqref{eq:p} now gives the result for the \(\tau_n\).
+\end{proof}
+
+Partition \(\NN\) into consecutive full blocks of \(J\) cells of
+\(m\) sites, with at most one shorter piece at each end. Here
+\(T>0\) is fixed, \(J\) is an integer and \(\delta=T/J\).
+For \(c>0\) let \(C^\circ=C\) for each cell \(C\). For \(c=0\)
+omit the first \(d_N\) sites of \(C\) to obtain \(C^\circ\).
+This is possible for large \(N\) since then \(d_N/m\to0\).
+Choose the block offset modulo \(Jm\) so that, for
+\(v_C=\sum_{n\in C^\circ}\tau_n\),
+\begin{equation}\label{eq:cells}
+ \sum_C\abs{v_C-\delta}+
+ \sum_C\sum_{n\in C\setminus C^\circ}\tau_n=o(N/\ell),
+\end{equation}
+over cells in full blocks. Indeed a uniform offset starts a full
+cell at any given site with probability at most \(1/m\).
+By \cref{lem:mass} and Cauchy's inequality the expected sum of
+full-cell absolute errors is \(o(N/m)\).
+For \(c=0\) the expected omitted mass is at most
+\((d_N/m)\sum_{n\in\NN}\tau_n=o(N/\ell)\), using \eqref{eq:sieve}
+at \(h=q=1\). Omitting sites increases absolute errors by at most
+their mass. Averaging the sum gives \eqref{eq:cells}.
+
+Call a block good if \(\sum_{C\text{ in block}}\abs{v_C-\delta}
+\le a_N\), where \(a_N\downarrow0\) slowly enough that there are
+\(o(N/\ell)\) bad blocks. Such a sequence exists by dividing the
+first error sum in \eqref{eq:cells} by \(N/\ell\) and taking, for
+example, a decreasing positive majorant of its square root.
+The total mass of bad blocks is \(o(N/\ell)\), by adding \(T\)
+per bad block and the errors and omissions in \eqref{eq:cells}.
+
+For a test \(f\) of radius \(r\) in a full block, sum \(f(\gap_i)\)
+over selected centers with \(r\) selected neighbors on either side
+inside that block. Call this the internal sum. It only uses choices
+in that block. For a prefix \(I\) of \(\NN\), let \(Z_f(I)\) be
+the sum of these internal sums over complete full blocks in \(I\).
+
+\begin{proposition}\label{prop:realize}
+Fix \(P\in\Law_c\), a finite list of tests of common radius \(r\)
+and \(b>0\). Choose \(T\) sufficiently large, then \(J\) sufficiently
+large. For all sufficiently large \(N\) there is a random selection
+on \(\NN\), independent between blocks and end pieces, such that
+\begin{enumerate}
+\item the selections in every interval of diameter at most \(d_N\)
+have the product Bernoulli law with probabilities \(p_n\),
+\item for every listed test and prefix \(I\),
+\begin{equation}\label{eq:prefix}
+ \left|\EE Z_f(I)-\frac{\abs I}{\ell}\Ptest fP\right|
+       \le bN/\ell .
+\end{equation}
+\end{enumerate}
+Here \(\abs I\) is the number of sites. We may also require
+\(2r\) times the number of full blocks to be at most \(bN/\ell\).
+\end{proposition}
+
+\begin{proof}
+For \(c>0\) put \(P'=P\). For \(c=0\) use \cref{lem:periodic}
+to choose \(P'\) within \(b/10\) on the list. Let \(Y\) have law
+\eqref{eq:palm} for \(P'\). In the periodic case its points have a
+fixed positive minimum spacing. Use independent copies of \(Y\)
+in distinct good blocks. In bad blocks and end pieces use independent
+Bernoulli trials with the given probabilities. All additional
+independent random choices below are fresh in each block.
+
+\emph{Positive observation radius.}
+For \(0<c<\infty\) put \(\lambda=1-\sqrt\delta\), with
+\(\delta<1\). For \(c=\infty\) put \(\lambda=1\). In a good block,
+starting at zero, place consecutive half-open intervals of lengths
+\(\lambda\tau_n\) in site order. Mark \(n\) if its interval contains
+a point of \(Y\), or if an additional independent Bernoulli trial
+of probability \(1-e^{-(1-\lambda)\tau_n}\) succeeds.
+For finite \(c\) a run of at most \(d_N+1\) sites meets at most
+\((d_N+1)/m+2\) cells. Its assigned length is bounded by
+\[
+ \lambda\big((d_N+1)\delta/m+2\delta+a_N\big)
+ \longrightarrow (1-\sqrt\delta)(c+2\delta)<c
+\]
+when \(\delta\) is sufficiently small. For \(c=\infty\) every
+finite assigned interval is permitted. By \cref{lem:palm} the
+occupancies on the run are independent. Each site is missed with
+probability \(e^{-\lambda\tau_n}e^{-(1-\lambda)\tau_n}=1-p_n\).
+Independence across blocks gives the product law even for runs
+crossing block boundaries.
+
+\emph{Zero observation radius.}
+Select the omitted sites independently with probabilities \(p_n\).
+For the remaining sites assign one interval of length
+\(w_C=1-e^{-v_C}\) per cell, consecutively starting at zero.
+For small \(\delta\) and large \(N\), \(w_C\le\delta+a_N\)
+is less than the minimum spacing of \(Y\). The interval contains
+at most one point, and by \eqref{eq:campbell} it is occupied
+with probability \(w_C\). When occupied draw the product Bernoulli
+sample on \(C^\circ\) conditioned on a nonempty sample. Otherwise
+leave it empty, also when \(w_C=0\).
+Since \(\prod_{n\in C^\circ}(1-p_n)=e^{-v_C}\), the unconditional
+law on \(C^\circ\) is the product law. A run of diameter at most
+\(d_N\) meets at most one such interior within the block.
+The independent omitted sites give the required product law.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.91cm,y=.75cm,>=Stealth]
+\foreach \x in {0,4,8}{
+  \fill[black!15] (\x,-.4) rectangle (\x+1,.4);
+  \draw (\x,-.4) rectangle (\x+4,.4);
+  \foreach \i in {1,...,7}{\draw[thin,black!45] (\x+.5*\i,-.4)--(\x+.5*\i,.4);}
+  \draw[<->] (\x+1,-.73)--node[below]{\(C^\circ\)}(\x+4,-.73);
+}
+\draw[thick] (0,2.2)--(12,2.2);
+\foreach \x in {0,3.7,8.3,12}{\draw (\x,2)--(\x,2.4);}
+\foreach \x/\i in {1.85/1,6/2,10.15/3}{\node[above] at (\x,2.4){\(w_{C_{\i}}\)};}
+\foreach \x/\y in {2.15/2.25,9.9/10.75}{
+ \fill (\x,2.2) circle (2pt);
+ \draw[->] (\x,2.05)--(\y,.5);
+ \fill (\y,0) circle (2.2pt);}
+\draw (3.25,0) circle (2.2pt);
+\draw[->,dashed] (2.15,2.05)--(3.25,.5);
+\end{tikzpicture}
+\caption{The rule at \(c=0\). The upper intervals contain at most
+one point each. A point requires a nonempty sample in the corresponding
+interior below. The open circle denotes a possible extra selection.
+Gray strips contain \(d_N\) independent sites.}
+\label{fig:cells}
+\end{figure}
+
+\emph{Comparison of internal sums.}
+In a good block use coordinates \((n-n_0)/\ell\), where \(n_0\)
+is its first site. Compare with \(Y\cap[0,T)\). Counting all these
+points using the full gaps of \(Y\) gives expected sum
+\(T\Ptest f{P'}\) by \eqref{eq:campbell}. Omitting points missing
+\(r\) neighbors on either side costs at most \(2r\).
+In any finite ordered list, one insertion or deletion changes
+an internal sum by at most \(8r+6\). Indeed only the inserted or
+deleted point, its \(r\) nearest neighbors on either side and the
+\(r\) positions at either end can change their windows or eligibility.
+Each term has absolute value at most one.
+
+For \(c>0\) the assigned union has length \(\lambda(T+O(a_N))\).
+Changing the endpoint from \(T\) costs at most
+\((1-\lambda)T+a_N\) expected point edits by \eqref{eq:campbell}.
+Keeping just one point in each occupied interval costs in expectation
+at most \(\sum_n(\lambda\tau_n)^2/2=o(1)\), since
+\(x-1+e^{-x}\le x^2/2\) and \(\max\tau_n=o(1)\).
+Additional successes cost at most \((1-\lambda)(T+a_N)\).
+The left endpoint of each assigned cell differs from its site
+coordinate by at most \((1-\lambda)T+a_N+J/\ell\), by summing the
+cell errors and \(\abs{m/\ell-\delta}\le1/\ell\). Each retained
+point and its site belong to the corresponding cells of lengths
+at most \(\delta+a_N\) and \(\delta\), respectively. Thus their
+displacement is bounded by
+\begin{equation}\label{eq:move}
+ (1-\lambda)T+2a_N+2\delta+J/\ell .
+\end{equation}
+
+For \(c=0\) put \(D_*=\sum_C(v_C-w_C)\) in this block. Then
+\[
+ 0\le D_*\le\half\sum_C v_C^2
+         \le\half(\delta+a_N)(T+a_N).
+\]
+Changing the endpoint costs at most \(D_*+a_N\) expected edits.
+Match one site to each occupied interval. Additional selections
+in the interiors have expectation
+\(\sum_C(\sum_{n\in C^\circ}p_n-w_C)\le D_*\).
+The omitted sites add at most their total \(\tau_n\) in expectation.
+The displacement bound \eqref{eq:move} holds with \((1-\lambda)T\)
+replaced by \(D_*\), by summing \(\abs{w_C-\delta}\) up to each
+cell. The physical coordinate is still measured from the full
+cell's left end.
+
+In both cases delete unmatched points, move the remaining ordered
+list, then insert unmatched sites. A displacement at most \(u\)
+changes each common gap by at most \(2u\). Replacing the denominator
+\(\ell\) by \(\log n\) costs \(O(T/\ell)\) per gap, since
+\(n\in\NN\) and the block length is at most \(T\ell\).
+The transformation \(x/(1+x)\) is 1-Lipschitz, and the expected
+number of common points is at most \(T+a_N\).
+Thus for fixed \(T,r\), apart from omitted sites, the expected
+comparison error beyond \(2r\) tends uniformly to zero as first
+\(N\to\infty\) and then \(J\to\infty\). This uses the finite
+maximum of the test Lipschitz constants.
+
+There are at most \(N/(Jm)\) full blocks, with \(Jm/\ell\to T\).
+Take \(T\) so large that \(2r/T<b/10\), then \(J\) large enough
+that the remaining comparison errors per block are below \(bT/10\)
+for all large \(N\). Bad blocks contribute \(o(N/\ell)\) in
+expectation since \(p_n\le\tau_n\). Their deterministic length
+divided by \(\ell\) is also \(o(N/\ell)\). The omitted mass is
+\(o(N/\ell)\) by \eqref{eq:cells}. Each prefix discards at most
+three partial or end pieces of length at most \(Jm\), and replacing
+\(Jm/\ell\) by \(T\) costs at most \(J/\ell\) per full block.
+Summation, including the error from \(P'\), proves
+\eqref{eq:prefix} and the stated boundary bound.
+\end{proof}
+
+\section{Simultaneous deterministic choices}
+
+Fix a nonempty compact connected \(K\subseteq\Law_c\).
+Choose \(P_j\in K\) with limit set \(K\) and \(d(P_j,P_{j+1})\to0\).
+Indeed every two points in \(K\) are joined by a finite chain with
+steps \(<1/k\), since the classes of points reachable by such chains
+are relatively open and have relatively open complements. Visit
+a finite \(1/k\)-net along these chains, starting from the last
+point of the previous visit. Concatenate the visits for increasing
+\(k\), repeating a point for a singleton. Compactness excludes
+other limits.
+
+In \(\NN\), \(N=2^j\), target \(P_j\). For stage \(k\) choose a finite
+subset of \(K\) approximating each member to within \(1/k\) on the
+first \(k\) test integrals. This is possible by compactness and
+continuity. Apply \cref{prop:realize} to each of these finitely many
+laws with \(b=1/k\). Each choice has fixed \(T,J\), so there is a
+threshold \(j_k\) above which all these constructions work, block
+and end lengths are at most \(\ell^2\), and \(k\) and the common
+test radius are at most \(\ell\). Increase the \(j_k\) to be strictly
+increasing with \(j_k\ge k\). Use the largest stage with \(j_k\le j\)
+and a law approximating \(P_j\). Leave the finite initial segment
+empty. Then for each fixed test \(f\),
+\begin{equation}\label{eq:expect}
+ \EE Z_f(I)=\frac{\abs I}\ell\Ptest f{P_j}+o(N/\ell)
+\end{equation}
+uniformly on prefixes, and the boundary loss of \(2r\) per full
+block is \(o(N/\ell)\).
+
+\begin{lemma}\label{lem:conc}
+For every large \(N\) a selection exists satisfying the sieve and
+the following bounds simultaneously. Let \(H\subseteq[0,d_N]\cap\Z\)
+contain zero, put \(h=\abs H\), and let \(I\) be any interval
+with \(I+u\subseteq\NN\) for \(u\in H\). For all \(q\le N\)
+and \(a\bmod q\), put
+\[
+ T_{I,H,q,a}=\sum_{\substack{n\in I\\n\equiv a\bmod q}}
+                    \prod_{u\in H}W(n+u).
+\]
+Then
+\begin{align}
+ \abs{T_{I,H,q,a}-\EE T_{I,H,q,a}}
+   &\le\ell^4(\log(2N))^h\sqrt{\abs I/q+1},\label{eq:dev}\\
+ \abs{Z_f(I')-\EE Z_f(I')}&\le\ell^4\sqrt N
+       \label{eq:devtest}
+\end{align}
+for every test of the stage and every prefix \(I'\).
+\end{lemma}
+\begin{proof}
+For a function \(T\) of independent block variables, let \(b_i\)
+bound its oscillation on changing variable \(i\), including end
+pieces as blocks. Successively condition on the first \(i\)
+variables. Each increment in conditional expectation has conditional
+mean zero and range of length at most \(b_i\), by independence.
+For a centered variable \(U\) of range length \(b_i\), the second
+derivative of \(\log\EE e^{sU}\) is a variance under exponential
+reweighting. It is at most \(b_i^2/4\) by measuring from the range
+midpoint. The value and derivative at zero are zero. Integrating
+twice and iterating the conditional bounds gives
+\(\EE e^{s(T-\EE T)}\le\exp(s^2\sum_i b_i^2/8)\).
+Markov's inequality for both signs at \(s=4u/\sum_i b_i^2\) gives
+\[
+ \PP(\abs{T-\EE T}>u)\le2\exp(-2u^2/\textstyle\sum_i b_i^2).
+\]
+The case of all zero oscillations is deterministic.
+
+For the pattern count let \(t_i\) be the number of summands meeting
+block \(i\). Each summand uses at most \(h\) blocks, and a start
+meeting block \(i\) lies in it or at most \(d_N\) sites to its left.
+Hence
+\[
+ b_i=t_i(\log(2N))^h,\qquad
+ \sum_i t_i\le h(\abs I/q+1),\qquad
+ \max_i t_i\le\ell^2+d_N+2.
+\]
+For a test sum use \(b_i=2\ell^2\) and at most \(N\) variables.
+Since \(h\le d_N+1=O(\ell^2)\), each exceptional probability in
+\eqref{eq:dev} and \eqref{eq:devtest} is at most \(2e^{-\kappa\ell^4}\)
+for an absolute \(\kappa>0\) and all large \(N\).
+There are at most \(2^{d_N+1}\) patterns and polynomially many
+choices in \(N\) for all other data. Their total exceptional
+probability is less than one. The sieve holds almost surely
+because \(p_n=0\) on excluded sites.
+\end{proof}
+
+Fix these choices, temporarily denoting the set by \(B_0\).
+For any fixed test, at most \(2r\) centers per full block and
+the sites of three pieces of length at most \(\ell^2\) are lost
+in \(Z_f(I)\). By \eqref{eq:expect} and \eqref{eq:devtest}, uniformly on prefixes,
+\begin{equation}\label{eq:actual}
+ \sum_{b_i\in I} f(\gap_i)
+   =\frac{\abs I}\ell\Ptest f{P_j}+o(N/\ell).
+\end{equation}
+This estimate applies regardless of the choices on neighboring
+dyadic intervals, since each retained center uses only its own block.
+
+\subsection*{Verification of the progression estimates}
+For every span in \cref{lem:conc}, \cref{prop:realize} gives
+\[
+ \EE \prod_{u\in H} W(n+u)
+ =\rho^{-h}\prod_{u\in H}\RR(n+u).
+\]
+Fix \(h,\theta\), put \(L=\log X,\ Q=\lfloor X^\theta\rfloor\)
+and \(\eta=(1-\theta)/3\). Retain dyadic intervals with
+\(Xe^{-\sqrt L/2}\le N\le X\), up to the prefix ending at \(X\).
+Then \(Q\le N\) and \(X\le N\exp(\sqrt{\log N})\) for large \(X\).
+Thus every \(H\) in \eqref{eq:E} lies in \([0,d_N]\).
+Trim the last \(d_N\) sites at the right boundary of each dyadic
+interval when needed, so all translates stay inside that interval.
+Earlier intervals together have length \(O(Xe^{-\sqrt L/2})\).
+For any piece of \(M\) starts the actual count is at most
+\(O_h(L^h(M/q+1))\), since \(D(X)\le2L^2\) eventually.
+Its main term is \(O_h(L^h M/q)\) by \eqref{eq:compare}.
+As there are \(O(L)\) boundaries, the total error from the earlier
+segment and all trims summed through \(Q\) is at most
+\[
+ O_h\big(L^{h+4}(Xe^{-\sqrt L/2}+Q)\big).
+\]
+
+On each remaining piece combine \eqref{eq:dev} with
+\eqref{eq:sieve} and \eqref{eq:compare}. For compatible \(a\) and admissible
+\(H\) the error from \(M\SSS(H)/\varphi_H(q)\) is bounded by
+\[
+ O_{h,\theta}\left(L^{h+5}
+ \left(X^\eta+\frac Mq e^{-\kappa'\sqrt L}
+              +\sqrt{M/q+1}\right)\right)
+\]
+for some \(\kappa'>0\), using \(\ell\sim L\).
+All bounds are uniform before taking the maximum over \(H,a\).
+Sum over \(O(L)\) pieces and \(q\le Q\), using
+\(\sum_{q\le Q}1/q\le1+\log Q\) and
+\(\sum_{q\le Q}q^{-1/2}\le2\sqrt Q\). Replacing \(\lfloor X\rfloor\)
+by \(X\) in main terms costs \(O_h(L^{h+1})\).
+Thus the left side of \eqref{eq:E} is at most
+\[
+ O_{h,\theta}\left(L^{h+8}
+       (QX^\eta+Xe^{-\kappa''\sqrt L}+\sqrt{XQ}+Q)\right)
+\]
+with \(\kappa''>0\). Each term is \(o(X/L^A)\) for every fixed \(A\),
+since \(\theta+\eta<1\) and \((1+\theta)/2<1\).
+
+\subsection*{The limiting laws}
+We now have \(B_0(X)\sim X/\log X\). For \(2^j\le X<2^{j+1}\)
+and fixed \(m\), use \eqref{eq:actual} on the current prefix and
+the preceding \(m\) intervals. Their targets have distance \(o(1)\)
+from \(P_j\) since successive steps vanish. The omitted earlier
+centers are a proportion \(O(2^{-m})\) by the counting asymptotic.
+For these last \(m+1\) pieces all \(\log N\sim\log X\).
+Consequently the difference of the empirical and target integrals
+for any fixed test is \(O(2^{-m})+o(1)\). First let \(j\to\infty\),
+then \(m\to\infty\). Truncating the summable series for \(d\)
+proves \(d(P_X,P_j)\to0\). In particular the subsequence \(X=2^j\)
+realizes every limit of \(P_j\), and all limits lie in \(K\).
+This proves \(\Lim(B_0)=K\).
+
+\section{Prescribing the largest gap}
+
+\begin{proof}[Completion of the proof of \cref{thm:main}]
+We already proved the necessary size condition in \eqref{eq:needed}.
+The constructed set satisfies \(G_{B_0}(X)=o(X^b)\) for every
+\(b>0\). Indeed fix \(0<e<\min(1,b)\). For all intervals of
+\(M=\lceil N^e\rceil\) sites inside \(\NN\), take \(h=q=1\)
+in \eqref{eq:dev} and \eqref{eq:sieve} with \(\eta=e/2\). Their weights sum to
+\[
+ M+O\left(\rho^{-1}(N^{e/2}+M e^{-\kappa_\eta\sqrt\ell\log\ell})
+          +\ell^4\log(2N)\sqrt{M+1}\right)=M(1+o(1)).
+\]
+They all contain a point. A gap crossing a dyadic boundary has
+length at most the sum of the two adjacent interval lengths, up
+to rounding. Thus \(G_{B_0}(X)=O(X^e)\).
+
+Suppose \(F\) satisfies \eqref{eq:size}. Iteration of
+\(F(2X)/F(X)\to2^\gamma\) and monotonicity give
+\(F(X)\gg X^{\gamma/2}\). Indeed the ratio is eventually at least
+\(2^{\gamma/2}\) and values between doublings are bounded below
+by the left endpoint. The same argument with exponent between
+\(1\) and \(\gamma\) excludes \(\gamma>1\). Also \(F(y)/F(x)\to1\)
+if \(x\to\infty,\ y/x\to1\), by bounding between the fixed ratios
+at \(1\pm\epsilon\) and letting \(\epsilon\downarrow0\).
+
+For every sufficiently large integer \(j\) put
+\[
+ a_j=\lfloor e^{\sqrt j}\rfloor,\qquad
+ I_j=[a_j,a_j+\lfloor F(a_j)\rfloor),\qquad
+ B=B_0\setminus\bigcup_j I_j .
+\]
+By the mean value theorem
+\(a_{j+1}-a_j\sim a_j/(2\log a_j)\) and \(a_{j+1}/a_j\to1\).
+Thus the intervals are disjoint eventually by \eqref{eq:size}.
+There are surviving points between consecutive intervals by the
+subpower gap bound. The endpoints of each new crossing gap differ
+from the endpoints of \(I_j\) by \(o(F(a_j))\), since
+\(G_{B_0}(2a_j)=o(a_j^{\gamma/2})\).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.92cm,y=.8cm,>=Stealth]
+\fill[black!10] (3,-.28) rectangle (8.1,1.5);
+\foreach \y in {0,1.2}{\draw[thin] (0,\y)--(11.6,\y);}
+\foreach \x in {.4,1.2,1.9,2.7,8.45,9,9.65,10.9,11.4}{
+ \fill (\x,0) circle(1.9pt);\fill (\x,1.2) circle(1.9pt);}
+\foreach \x in {3.2,3.9,4.2,5.05,5.6,6.2,7.1,7.7}
+ \draw (\x,1.2) circle(2pt);
+\draw[<->] (3,1.83)--node[above]{\(\lfloor F(a_j)\rfloor\)}(8.1,1.83);
+\draw[<->] (2.7,-.61)--node[below]{\(F(a_j)(1+o(1))\)}(8.45,-.61);
+\node[left] at (0,1.2){\(B_0\)};
+\node[left] at (0,0){\(B\)};
+\end{tikzpicture}
+\caption{The open circles are deleted. The excess of the new gap
+over the shaded interval is bounded by two gaps of \(B_0\).}
+\label{fig:gap}
+\end{figure}
+
+Condition (R) persists under deletion. There are \(O((\log X)^2)\)
+intervals starting by \(2X\). Every affected tuple with base at
+most \(X\) has its base in one of the translates \(I_j-u\),
+\(u\in H\), since \(D(X)\le2(\log X)^2\). In any class modulo \(q\)
+the lost weight is therefore
+\[
+ O_h\left((\log X)^{h+2}\big(F(2X)/q+1\big)\right).
+\]
+Summation through \(X^\theta\) gives \(o(X/(\log X)^A)\) for every
+\(A>0\) by \eqref{eq:size}. Thus (E) also persists. The number of
+deleted centers up to \(X\) is \(O((\log X)^2F(2X))=o(B_0(X))\).
+For a fixed radius \(r\) at most \(2r\) surviving centers per
+deleted interval have altered windows, apart from at most \(r\)
+last centers whose windows extend beyond \(X\). Normalizing by the
+new count thus changes each test integral by \(o(1)\), preserving
+\(\Lim(B)=K\).
+
+For the lower bound take the last \(a_j\le X\). It is asymptotic
+to \(X\), and the crossing gap starts before \(X\), so
+\(G_B(X)\ge(1-o(1))F(X)\). For the upper bound unchanged gaps
+are \(o(F(X))\). Any crossing gap starting by \(X\) has
+\(a_j\le(1+o(1))X\) as \(j\to\infty\) by its left endpoint bound.
+The finitely many early gaps are negligible. Monotonicity and the
+ratio property now give \(G_B(X)\le(1+o(1))F(X)\).
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bft}
+W.~Banks, K.~Ford and T.~Tao,
+Large prime gaps and probabilistic models,
+\emph{Invent. Math.} \textbf{233} (2023), 1471--1518.
+\bibitem{eh}
+P.~D.~T.~A.~Elliott and H.~Halberstam,
+A conjecture in prime number theory,
+\emph{Symposia Mathematica}, vol.~IV, Academic Press, London, 1970,
+59--72.
+\bibitem{gallagher}
+P.~X.~Gallagher, On the distribution of primes in short intervals,
+\emph{Mathematika} \textbf{23} (1976), 4--9.
+\bibitem{hl}
+G.~H.~Hardy and J.~E.~Littlewood,
+Some problems of \textquoteleft Partitio numerorum\textquoteright.
+III. On the expression of a number as a sum of primes,
+\emph{Acta Math.} \textbf{44} (1923), 1--70.
+\bibitem{kowalski}
+E.~Kowalski, Averages of Euler products, distribution of singular series
+and the ubiquity of Poisson distribution,
+\emph{Acta Arith.} \textbf{148} (2011), 153--187.
+\bibitem{lp}
+G.~Last and M.~Penrose, \emph{Lectures on the Poisson Process},
+Institute of Mathematical Statistics Textbooks, vol.~7,
+Cambridge University Press, Cambridge, 2017.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,462 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Free Actions on the Cube of an Elliptic Curve}
+\newcommand{\PaperShortTitle}{Free Actions on the Cube of an Elliptic Curve}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\DeclareMathOperator{\Ad}{Ad}
+\DeclareMathOperator{\SL}{SL}
+\newcommand{\Lie}{\mathfrak{sl}}
+\newcommand{\Pj}{\mathbb P}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(E\) be an elliptic curve over a field \(K\). A nonabelian free
+group acts freely on \(E^3\) by automorphisms over \(K\), with no
+geometric fixed point for any nonidentity word, if and only if
+\(E(K)\) contains a point of infinite order. We give explicit actions
+of every finite rank at least two. The translations are integer
+multiples of a single point. We differentiate a family of integral
+two-by-two matrices and bound the complex zeros of each nonconstant
+trace polynomial in this family by two in modulus. The derivative at three then
+detects every nonidentity word. The criterion holds for the cube of
+any abelian variety. Over fields of characteristic zero, dimension
+three is minimal among abelian varieties admitting such an action.
+\end{abstract}
+\maketitle
+
+\section{One rational point}
+
+Let \(K\) be a field, \(\overline K\) an algebraic closure and \(A/K\)
+a positive-dimensional abelian variety. We use automorphisms of the
+variety, which may move the origin. An action of a group \(G\) on a
+variety \(X/K\) is \emph{geometrically free} if
+\[
+ \{x\in X(\overline K): g x=x\}=\varnothing
+ \qquad(g\in G\setminus\{1\}).
+\]
+This condition also excludes fixed points over every extension of
+\(K\). A nonempty fixed locus of finite type over \(K\) has a closed
+point with finite residue field extension.
+
+Cantat, Paris-Romaskevich and Xie \cite[Theorem~2.3]{cpx} obtained a
+free action of a nonabelian free group on the cube of every complex
+elliptic curve. Their construction uses a Baire category argument
+to choose translations. Over a prescribed field, one can ask which
+rational points suffice to define the action.
+
+\begin{theorem}\label{thm:cube}
+Let \(r\ge2\) be an integer. The following conditions are equivalent.
+\begin{enumerate}
+\item \(A(K)\) contains a point \(P\) of infinite order.
+\item The free group \(F_r\) of rank \(r\) has a geometrically free
+action on \(A^3\) by automorphisms over \(K\).
+\item There is a \(K\)-automorphism of \(A^3\) for which the origin
+has infinite orbit.
+\end{enumerate}
+In the action constructed from \(P\), each group element acts by
+\[
+ X\longmapsto M X+([b_1]P,[b_2]P,[b_3]P),
+ \qquad M\in\mathrm{GL}_3(\Z),\quad b_i\in\Z .
+\]
+The matrices and integers depend only on the word.
+\end{theorem}
+
+The construction uses conjugation on traceless matrices. The
+differential of a matrix word supplies a translation, and a trace
+functional detects this translation on a quotient. This use of
+traces is related to the infinitesimal interpretation of affine
+displacements by Goldman and Margulis \cite{gm}. Here we need one
+integral specialization that works for every nonidentity word.
+
+\section{A derivative common to all words}
+
+In the free group \(F(a,b)\), put
+\begin{equation}\label{eq:generators}
+ c_j=a^jba^{-j}\quad(0\le j\le r),\qquad
+ g_j=c_jc_0^{-1}\quad(1\le j\le r).
+\end{equation}
+The \(c_j\) freely generate a subgroup. Indeed, a nonempty reduced
+word grouped into powers with adjacent indices different gives
+\[
+ c_{j_1}^{e_1}\cdots c_{j_k}^{e_k}
+ =a^{j_1}b^{e_1}a^{j_2-j_1}b^{e_2}\cdots
+ a^{j_k-j_{k-1}}b^{e_k}a^{-j_k}
+\]
+for \(k\ge2\), with all \(e_i\ne0\).
+Every interior power of \(a\) is nontrivial, so some letter \(b\)
+survives. The assertion for \(k=1\) follows by conjugation. The
+substitution \(c_j\mapsto c_j c_0^{-1}\) for \(j>0\), fixing
+\(c_0\), has inverse \(c_j\mapsto c_j c_0\). Thus
+\(G=\langle g_1,\ldots,g_r\rangle\simeq F_r\).
+Every word in \(G\) has exponent sums zero in both \(a\) and \(b\).
+
+Use the homomorphism \(w\mapsto M_w(z)\) from \(F(a,b)\) into
+\(\SL_2(\Z[z])\) defined by
+\[
+ M_a(z)=\begin{pmatrix}1&z\\0&1\end{pmatrix},\qquad
+ M_b(z)=\begin{pmatrix}1&0\\z&1\end{pmatrix},
+ \qquad p_w(z)=\tr M_w(z).
+\]
+
+\begin{lemma}\label{lem:trace}
+For \(w\in G\setminus\{1\}\) the polynomial \(p_w\) is nonconstant,
+every complex root has modulus at most two, and \(p'_w(3)\ne0\).
+\end{lemma}
+\begin{proof}
+Cyclic reduction and cyclic permutation conjugate the word, hence
+preserve its trace and exponent sums. A cyclically reduced conjugate
+cannot be a power of one letter. After a cyclic permutation it is
+\[
+ b^{l_1}a^{k_1}\cdots b^{l_s}a^{k_s},
+ \qquad s\ge1,\qquad l_i k_i\ne0.
+\]
+Write \(E_{ij}\) for the matrix units. The factors are
+\(I+l_i z E_{21}\) and \(I+k_i z E_{12}\), also for negative
+exponents. The leading coefficient is
+\[
+ [z^{2s}]p_w(z)=\tr((E_{21}E_{12})^s)\prod_{i=1}^s l_i k_i
+ =\prod_{i=1}^s l_i k_i\ne0.
+\]
+
+Fix \(z\in\C\) with \(\abs z>2\). On \(\Pj^1(\C)\) use the closed
+disk \(D=\{u:\abs u\le1\}\) and
+\(D'=\{u:\abs u\ge1\}\cup\{\infty\}\), with \(1/\infty=0\).
+For nonzero integers \(k,l\) the fractional linear maps satisfy
+\begin{align*}
+ u\in D &\ \Longrightarrow\ 
+  \abs{M_{a^k}(z)u}=\abs{u+kz}\ge\abs{kz}-1>1,\\
+ u\in D' &\ \Longrightarrow\
+  \abs{1/(M_{b^l}(z)u)}=\abs{1/u+lz}\ge\abs{lz}-1>1 .
+\end{align*}
+Thus each factor pair sends \(D\) into its interior.
+The whole product and its square have the same property.
+If the trace vanished, Cayley--Hamilton would give the square
+\(-I\), which acts identically on the projective line.
+This contradicts strict inclusion. Hence \(p_w(z)\ne0\).
+
+As illustrated in \cref{fig:roots}, the roots lie to the left of \(3\).
+For the complex roots \(\alpha_1,\dots,\alpha_{2s}\), counted with
+multiplicity, logarithmic differentiation gives
+\begin{equation}\label{eq:trace}
+ \frac{p'_w(3)}{p_w(3)}=\sum_{i=1}^{2s}\frac{1}{3-\alpha_i},
+ \qquad
+ \Re\frac{1}{3-\alpha_i}
+ =\frac{3-\Re\alpha_i}{\abs{3-\alpha_i}^2}>0 .
+\end{equation}
+Therefore \(p'_w(3)\) is a nonzero integer.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth,scale=.8]
+\draw[->] (-2.65,0)--(4,0) node[right]{\(\Re z\)};
+\draw[->] (0,-2.45)--(0,2.55) node[above]{\(\Im z\)};
+\draw[thick] (0,0) circle (2);
+\draw[densely dashed] (2,-2.25)--(2,2.25);
+\draw[thick,->] (.5,1.25)--node[above,sloped]{\(3-\alpha\)}(3,0);
+\fill (.5,1.25) circle (2pt) node[left]{\(\alpha\)};
+\fill (3,0) circle (2pt) node[below]{\(3\)};
+\node[below left] at (2,0){\(2\)};
+\node at (-.85,-.6){\(\abs z\le 2\)};
+\begin{scope}[xshift=6cm]
+\node (a) at (0,1.25){\(D\)};
+\node (b) at (3,1.25){\(\operatorname{int}D'\)};
+\node (c) at (3,-1.25){\(D'\)};
+\node (d) at (0,-1.25){\(\operatorname{int}D\)};
+\draw[->,thick] (a)--node[above]{\(a^k\)} (b);
+\draw[->] (b)--node[right]{\(\subset\)} (c);
+\draw[->,thick] (c)--node[below]{\(b^l\)} (d);
+\draw[->] (d)--node[left]{\(\subset\)} (a);
+\end{scope}
+\end{tikzpicture}
+\caption{At left the root bound places every \(3-\alpha\) in the
+open right half-plane. At right the two maps acting on the variable
+\(u\) for fixed \(\abs z>2\) give the strict inclusions used in
+\cref{lem:trace}.}
+\label{fig:roots}
+\end{figure}
+
+\section{An integral affine action}
+
+Write \(L=\Lie_2(\Z)\) for the lattice of traceless matrices in the
+ordered basis
+\[
+ H=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad E_{12},\qquad E_{21}.
+\]
+For \(w\in G\) define
+\begin{equation}\label{eq:cocycle}
+ N_w=M_w(3),\quad B_w=M'_w(3)N_w^{-1},\quad
+ R_w(Y)=N_w Y N_w^{-1}.
+\end{equation}
+These formulas are evaluated in the integers, in every characteristic.
+Since \(\det M_w(z)=1\), differentiating the determinant gives
+\(\tr B_w=0\). Thus \(B_w\in L\), and
+\(R_w\in\mathrm{GL}(L)\) with inverse \(R_{w^{-1}}\).
+The product rule gives
+\begin{align*}
+ B_{uv}
+ &=\big(M'_u(3)N_v+N_uM'_v(3)\big) N_v^{-1}N_u^{-1}\\
+ &=B_u+R_u(B_v).
+\end{align*}
+
+\begin{proof}[Proof of \cref{thm:cube}]
+Assume (1). For an extension \(K'/K\), identify
+\(A^3(K')=L\otimes_\Z A(K')\) in the chosen basis. Define
+\begin{equation}\label{eq:action}
+ \rho(w)(X)=R_wX+B_w\otimes P .
+\end{equation}
+The first term uses the integer matrix of \(R_w\) acting by group
+addition and integer multiplication. The second is translation
+by three integer multiples of \(P\). These operations define morphisms
+over \(K\). The product rule and \(R_{uv}=R_uR_v\) give
+\(\rho(uv)=\rho(u)\rho(v)\) and \(\rho(1)=1\). In particular all
+these morphisms are automorphisms.
+
+For \(w\ne1\), use the integral functional
+\(\ell_w(Y)=\tr(N_w Y)\) on \(L\). Cyclic invariance of the trace gives
+\[
+ \ell_w R_w=\ell_w,\qquad
+ \ell_w(B_w)=\tr\big(N_w M'_w(3)N_w^{-1}\big)=p'_w(3).
+\]
+It induces a homomorphism \(\lambda_w\colon A^3\to A\).
+As in \cref{fig:diagram}, for all \(X\) we have
+\begin{equation}\label{eq:translation}
+ \lambda_w(\rho(w)(X))=\lambda_w(X)+[p'_w(3)]P .
+\end{equation}
+By \cref{lem:trace} and the order of \(P\), the last summand is
+nonzero over \(K\) and stays nonzero under every field extension.
+Thus \(\rho(w)\) has no geometric fixed point. This proves (2).
+
+For (2) implies (3), take a free generator. A repeated image of
+the origin under its iterates would give a nonzero power fixing
+the origin. For (3) implies (1), write the automorphism as
+\(X\mapsto h(X)+Q\), where \(Q\in A^3(K)\) is the image of the
+origin. The morphism \(h\) preserves the origin, so it is a group
+homomorphism by rigidity \cite[Corollary~1.2]{milne}. If every point
+of \(A(K)\) has finite order, some \(m\ge1\) kills \(Q\).
+Then \([m]X=0\) implies \([m](h(X)+Q)=0\).
+The group \(A^3[m](\overline K)\) is finite since multiplication
+by \(m\) is a finite morphism \cite[Section~7]{milne}.
+The forward orbit of the origin is contained in this group.
+Since the automorphism is invertible, repetition makes the origin periodic,
+contradicting (3).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ A^3\arrow[r,"\rho(w)"]\arrow[d,"\lambda_w"']&
+ A^3\arrow[d,"\lambda_w"]\\
+ A\arrow[r,"{Y\mapsto Y+[p'_w(3)]P}"']& A
+\end{tikzcd}
+\caption{For each word, a homomorphism sends its affine action to a
+translation by a nonzero multiple of \(P\), as in
+\eqref{eq:translation}. A fixed point above would give one below.}
+\label{fig:diagram}
+\end{figure}
+
+\section{A rational example and the dimension bound}
+
+\begin{corollary}
+Over every field of characteristic zero the cube of
+\(E\colon y^2=x^3-2x\) admits the action of \cref{thm:cube}.
+The minimum dimension of an abelian variety admitting a geometrically
+free action of a nonabelian free group in characteristic zero is three.
+\end{corollary}
+\begin{proof}
+The curve has discriminant \(512\), and \(P=(2,2)\) lies on it.
+For a finite point \(Q=(x,y)\) with \(y\ne0\), the tangent formula
+\cite[Chapter~III]{silverman} gives
+\[
+ x(2Q)=\left(\frac{3x^2-2}{2y}\right)^2-2x
+       =\frac{(x^2+2)^2}{4x(x^2-2)},\qquad x(2P)=9/4.
+\]
+If \(v_2(x)=s<0\), then \(v_2(x^2\pm2)=2s\), so
+\(v_2(x(2Q))=s-2\). Thus the successive doubles of \(2P\) are
+distinct. The point \(P\) has infinite order over \(\Q\), hence
+over every field of characteristic zero.
+
+For the lower bound use the complex torus obstruction
+\cite[Lemma~1.1]{cpx}. We give the field reduction and linear
+argument. In dimensions one or two, descend the variety, its group
+law and two free generators with inverses to a finitely generated
+subfield of \(K\) over \(\Q\). This uses only the finitely many
+coefficients of projective equations and morphisms on finite affine
+covers. Such a subfield embeds into \(\C\) by choosing algebraically
+independent images for a transcendence basis and extending over the
+finite algebraic extension. For each nonempty reduced word its fixed
+locus over the subfield is empty, since it is empty after extension
+to \(\overline K\) and field extension is faithfully flat.
+It stays empty over \(\C\).
+
+Write the resulting complex abelian variety as \(\C^d/\Lambda\).
+A lifted automorphism has \(\Lambda\)-periodic derivative, because
+translation by a period changes its lift by a constant period.
+Liouville's theorem makes the derivative constant, so the lift
+is affine, \(x\mapsto Mx+b\). If \(1\) is not an eigenvalue of
+\(M\), then \((I-M)^{-1}b\) gives a fixed point. Hence every element
+of the linear image has eigenvalue one. For \(d=1\) the linear
+image is trivial. For \(d=2\) its determinant-one subgroup consists
+of unipotents. Two nonidentity members with distinct fixed lines
+would have, in a basis of these lines, the forms
+\[
+ \begin{pmatrix}1&a\\0&1\end{pmatrix},\qquad
+ \begin{pmatrix}1&0\\b&1\end{pmatrix},\qquad ab\ne0 .
+\]
+Their product would have trace \(2+ab\ne2\), a contradiction.
+The subgroup is therefore trivial or conjugate to a subgroup of
+the upper unitriangular group. In either case it is abelian.
+The determinant quotient and the translation kernel are abelian
+as well. Thus the acting group is solvable, whereas a free group
+on two generators has the nonsolvable quotient \(S_5\), generated
+by \((1\,2)\) and \((1\,2\,3\,4\,5)\). A point admits no such
+action either.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{cpx} S.~Cantat, O.~Paris-Romaskevich and J.~Xie,
+Free actions of large groups on complex threefolds,
+\emph{Bull. Lond. Math. Soc.} \textbf{54} (2022), 1791--1803.
+\href{https://doi.org/10.1112/blms.12656}{DOI}.
+\bibitem{gm} W.~M.~Goldman and G.~A.~Margulis, Flat Lorentz
+3-manifolds and cocompact Fuchsian groups,
+\emph{Contemp. Math.} \textbf{262} (2000), 135--146.
+\href{https://arxiv.org/abs/math/0005292}{arXiv:math/0005292}.
+\bibitem{milne} J.~S.~Milne, \emph{Abelian Varieties},
+course notes, version 2.0, 2008.
+\href{https://www.jmilne.org/math/CourseNotes/AV.pdf}{Online edition}.
+\bibitem{silverman} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106, Springer,
+New York, 2009. \href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+\end{thebibliography}
+\end{document}

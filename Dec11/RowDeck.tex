@@ -1,0 +1,456 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Recovering a Complex Hadamard Matrix from Row Deletions}
+\newcommand{\PaperShortTitle}{Recovering a Complex Hadamard Matrix from Row Deletions}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Deck}{\mathcal D}
+\newcommand{\TT}{\mathbb T}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dist}{d_\infty}
+\newcommand{\impart}{\operatorname{Im}}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Delete two rows of a complex Hadamard matrix of order \(n\ge4\)
+in all possible ways. Keep only the set of equivalence classes of
+the resulting rectangles, without multiplicities or column labels.
+This set determines the matrix up to equivalence. For the maximum
+entry metric on classes the inverse has modulus of continuity
+\(100n\sqrt{\varepsilon}\) in the Hausdorff distance between sets.
+A rank test in the three-dimensional space of traceless Hermitian
+matrices distinguishes unique completion of a single rectangle from
+a circle of completions. We also characterize strict containment
+of two sets of deletion classes.
+\end{abstract}
+\maketitle
+
+\section{What remains after deletion}
+Write \(\TT=\{z\in\C:|z|=1\}\). A complex Hadamard matrix of order
+\(n\) is \(H\in\TT^{n\times n}\) with \(HH^*=nI_n\). Two matrices
+of the same shape are equivalent if one is obtained from the other
+by permuting rows and columns and multiplying individual rows and
+columns by elements of \(\TT\). Equivalently, \(H\mapsto UHV\)
+for monomial unitary \(U,V\). See \cite{OV} for equivalence tests
+and \cite{BS} for partial Hadamard matrices.
+
+Fix \(n\ge4\). Let \(H_{\widehat{i,k}}\) denote deletion of rows \(i,k\).
+Call its class a \emph{card}, and the following set the \emph{deck}:
+\[
+ \Deck(H)=\{[H_{\widehat{i,k}}]:1\le i<k\le n\}.
+\]
+Each card has its own row and column equivalences. For either shape
+let \(\dist([B],[C])=\min_{U,V}\max_{i,j}|B_{ij}-(UCV)_{ij}|\).
+The action is isometric and the group compact. Thus minima exist,
+distance zero means equivalence, and composition gives the triangle
+inequality. We suppress brackets when no confusion is possible.
+Set
+\[
+ h(S,T)=\max_{s\in S}\min_{t\in T}\dist(s,t),\qquad
+ d_{\rm H}(S,T)=\max\{h(S,T),h(T,S)\}.
+\]
+
+\begin{theorem}\label{thm:recovery}
+Let \(H,K\) be complex Hadamard matrices of order \(n\ge4\). Set
+\(\varepsilon=d_{\rm H}(\Deck(H),\Deck(K))\). Then
+\begin{equation}\label{eq:holder}
+ \varepsilon\le\dist(H,K)\le100n\sqrt{\varepsilon}.
+\end{equation}
+In particular \(\Deck(H)=\Deck(K)\) if and only if \(H\sim K\).
+\end{theorem}
+
+A single rectangle can have infinitely many inequivalent completions.
+The reason is the familiar phase variation on a pair of rows
+\cite{Sz,Goy}. We first determine all possible completions, then
+identify a card that forces the whole matrix whenever the square
+is not equivalent to a real one.
+
+\section{The geometry of a single card}
+Let \(B\in\TT^{(n-2)\times n}\) satisfy \(BB^*=nI_{n-2}\). Let
+\(u,v\) be orthonormal rows spanning the orthogonal complement of
+its rows. Define
+\[
+ a_j=\sqrt{n/2}\binom{u_j}{v_j},\qquad
+ T_j=a_ja_j^*-I_2/2,\qquad d=\dim_{\R}\Span_{\R}\{T_j:1\le j\le n\}.
+\]
+The stacked matrix with rows \(B/\sqrt n,u,v\) is unitary. Its
+column norms give \(\norm{a_j}=1\), and the full column Gram gives
+\(a_i^*a_j=(nI_n-B^*B)_{ij}/2\).
+Traceless Hermitian matrices form a real Euclidean space of dimension
+three for \((X,Y)=\tr(XY)\). Thus
+\begin{equation}\label{eq:rank}
+ d=\rank_{\R}\left(\tfrac14|(nI_n-B^*B)_{ij}|^2-\tfrac12\right)_{i,j},
+\end{equation}
+since this matrix is the Gram matrix of the \(T_j\). It is unchanged
+up to simultaneous permutation by equivalence of \(B\).
+
+\begin{proposition}\label{prop:test}
+With the retained rectangle fixed, identify completions by phases
+and interchange of the added rows. There are no completions for
+\(d=3\), one for \(d=2\), and a circle modulo antipodes for \(d=1\).
+\end{proposition}
+\begin{proof}
+A row of norm \(\sqrt n\) in the complement has entries
+\(\sqrt2\,z^*a_j\) for a unit vector \(z\in\C^2\).
+Put \(Z=zz^*-I_2/2\). Then
+\[
+ \tr(Z^2)=\tfrac12,\qquad
+ \tr(ZT_j)=|z^*a_j|^2-\tfrac12 .
+\]
+Conversely each traceless Hermitian matrix of squared norm \(1/2\)
+has eigenvalues \(\pm1/2\). Adding \(I_2/2\) gives an orthogonal
+projection of rank one, hence \(zz^*\) with \(z\) unique up to phase.
+The orthogonal mate corresponds to \(I_2-zz^*\), or \(-Z\).
+Thus a row has unit entry moduli precisely when \(Z\) lies on the
+sphere and is perpendicular to all \(T_j\). Its mate then has unit
+entry moduli as well. Each \(T_j\) has squared norm \(1/2\), so
+\(d\ge1\). The perpendicular space has dimension \(3-d\), which
+gives \cref{fig:sphere} and the three cases.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+\foreach \a/\b in {0/1,4/2,8/3}{
+ \begin{scope}[xshift=\a cm]
+ \draw[black!55] (0,0) circle(1.02);
+ \draw[black!35,dashed] (-1.02,0) arc(180:0:1.02 and .32);
+ \draw[black!55] (-1.02,0) arc(180:360:1.02 and .32);
+ \node at (0,-1.36) {\(d=\b\)};
+ \end{scope}}
+\draw[thick] (0,0) ellipse(1.02 and .32);
+\draw[->] (0,0)--(0,1.26) node[right]{\(T_1\)};
+\draw[black!60] (4,-1.24)--(4,1.24);
+\fill (4,1.02) circle(2.4pt) node[right]{\(Z\)};
+\fill (4,-1.02) circle(2.4pt) node[right]{\(-Z\)};
+\draw[->] (4,0)--(5.21,0);
+\draw[->] (4,0)--(3.32,-.42);
+\draw[->] (8,0)--(9.21,0);
+\draw[->] (8,0)--(7.32,-.42);
+\draw[->] (8,0)--(8,1.26);
+\fill (8,0) circle(1.6pt);
+\end{tikzpicture}
+\caption{The sphere of possible row directions. Arrows span the
+constraints. The perpendicular space meets the sphere in a circle,
+an antipodal pair, or the empty set. The centre at right is off the
+sphere.}\label{fig:sphere}
+\end{figure}
+
+Call a completable card \emph{rigid} if \(d=2\) and \emph{flexible}
+if \(d=1\). For missing rows \(x,y\), use \(u=x/\sqrt n,\ v=y/\sqrt n\).
+Then
+\[
+ T_j=\tfrac12\begin{pmatrix}0&x_j\bar y_j\\
+                  \bar x_jy_j&0\end{pmatrix}.
+\]
+Flexibility means the ratios \(x_j\bar y_j\) lie on one real line
+through zero. Rephase \(y\) to make them signs. Orthogonality gives
+two sets \(S_+,S_-\) of size \(n/2\) on which \(y=\pm x\).
+Writing \(x_\pm=x|_{S_\pm}\), every flat row in this span has form
+\((a x_+,b x_-)\), \(|a|=|b|=1\), since it is a linear combination
+of \((x_+,x_-)\) and \((x_+,-x_-)\). After scaling the two rows,
+orthogonality forces exactly
+\begin{equation}\label{eq:change}
+ \begin{pmatrix}x_+&x_-\\x_+&-x_-\end{pmatrix}
+ \ \longmapsto\
+ \begin{pmatrix}x_+&t x_-\\x_+&-t x_-\end{pmatrix},
+ \qquad t\in\TT,\quad t\sim-t .
+\end{equation}
+Here the identification interchanges the two rows. Even full
+equivalence leaves infinitely many classes. Indeed, fix a retained
+row and a column in \(S_+\) and normalize them to ones. An entry
+of the first new row on \(S_-\) varies injectively with \(t\).
+Permutations followed by this normalization give at most \((n!)^2\)
+matrices per class, since diagonal phases cancel in the normalization.
+
+\section{Exact reconstruction and strict inclusion}
+For any matrix with unit entries the normalization at row \(i\),
+column \(j\), called dephasing, has entries
+\begin{equation}\label{eq:dephase}
+ H^{(i,j)}_{k\ell}
+   =H_{k\ell}\overline{H_{kj}}\,\overline{H_{i\ell}}H_{ij}.
+\end{equation}
+It is unaffected by diagonal phases. Thus a matrix equivalent to
+a real one, called \emph{real up to phases}, becomes real at any
+such normalization.
+
+\begin{lemma}\label{lem:real}
+A deck consists entirely of flexible cards exactly when its square
+is real up to phases. A real rectangle with a real completion has a
+unique real completion up to signs and interchange of the new rows.
+\end{lemma}
+\begin{proof}
+For rows define \(x\approx y\) if \(x_j\bar y_j\) lie on one real
+line. This is an equivalence relation by multiplication of ratios.
+Every pair is related exactly when all products in \cref{eq:dephase}
+are real, proving the first assertion. For a real completion the
+two missing rows have sign ratios. In \cref{eq:change} a real
+completion requires \(t=\pm1\) after the first block is fixed by
+row signs. These two choices interchange the rows.
+\end{proof}
+
+Equal decks now give equivalent squares. A common rigid card suffices
+by \cref{prop:test}, since row and column operations on the rectangle
+extend to the square. Otherwise both squares are real up to phases.
+Align a common card and dephase at a retained row and a column. The
+two squares are real with identical retained rows. Apply \cref{lem:real}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ H\arrow[r,"{\text{change a pair by }t}"]
+  \arrow[d,"{\text{delete the pair}}"']&
+ H(t)\arrow[d,"{\text{delete the pair}}"]\\
+ B\arrow[r,equal]&B
+\end{tikzcd}
+\caption{A common flexible card can survive a change of the square.
+Any deletion across two different ratio classes produces a rigid
+card of the changed square.}\label{fig:change}
+\end{figure}
+\begin{proposition}\label{prop:strict}
+One has \(\Deck(H)\subsetneq\Deck(K)\) precisely when \(H\) has a
+real representative whose signed row and column automorphisms act
+transitively on unordered row pairs, and \(K\) is equivalent to
+\cref{eq:change} on one such pair with \(t\notin\R\).
+\end{proposition}
+\begin{proof}
+A rigid card in the smaller deck would force equivalence. Thus
+\(H\) is real up to phases. If \(K\) were also real up to phases,
+a common card would give equivalence by \cref{lem:real}.
+A card real up to phases in \(K\) requires its \(n-2\) retained rows
+to lie in one \(\approx\)-class. There cannot be a class of \(n-1\)
+rows, since making these rows real leaves a one-dimensional complex
+complement spanned by a real vector. For \(n>4\) there is room for
+at most one class of size \(n-2\). For \(n=4\) all real two-row cards
+are equivalent, by making the first row positive and sorting the two
+signs in the second. Hence \(\Deck(H)\) is a singleton.
+
+An equivalence of two real rectangles can be taken to use signs.
+After permutations, all products \(u_i v_j\) of row and column
+multipliers are signs. Replacing them by \(u_i v_1,v_j/v_1\) gives
+signs on both sides. By real completion uniqueness these signed
+permutations extend to an automorphism of the real square carrying
+one deleted pair to the other. Thus a singleton deck gives exactly
+the transitivity stated. Matching its card in \(K\) yields
+\cref{eq:change}, necessarily with nonreal \(t\).
+
+Conversely, transitivity makes the deck a singleton. By
+\cref{fig:change} its card survives. A changed row and an unchanged
+row have ratios in \(\{\pm1\}\) on the first half and
+\(\{\pm t\}\) on the second, so deleting them gives a rigid card.
+This proves strict inclusion.
+\end{proof}
+
+\section{Stability}
+\begin{proof}[Proof of \cref{thm:recovery}]
+After optimal alignment, deleting corresponding rows proves both
+directed lower bounds \(h\le\dist(H,K)\). The case \(\varepsilon=0\)
+was proved above. Set \(\eta=\sqrt\varepsilon\). If
+\(\eta\ge1/(50n)\), the upper estimate follows from diameter two.
+Otherwise put
+\[
+ \rho(H)=\max_{i,j,k,\ell}|\impart H^{(i,j)}_{k\ell}|,
+ \qquad \delta=\max\{\rho(H),\rho(K)\}.
+\]
+Interchange \(H,K\) if necessary so that \(\rho(H)=\delta\).
+
+\smallskip\noindent\emph{Case \(\delta\ge\eta\).}
+Delete the two maximizing rows \(x,y\) of \(H\). Align a card of
+\(K\) within \(\varepsilon\), extending the operations to \(K\).
+For either missing row \(w\) of \(K\), write
+\[
+ w=\alpha x+\beta y+e,\quad
+ e=\sum_{b\ {\rm retained}}\gamma_b b,\qquad
+ \gamma_b=\tfrac1n\sum_j w_j\overline{b_j}.
+\]
+The matched row of \(K\) is orthogonal to \(w\), so subtraction
+gives \(|\gamma_b|\le\varepsilon\). Orthogonality yields
+\[
+ \norm e_\infty\le n\varepsilon,\qquad
+ 1-n\varepsilon^2\le|\alpha|^2+|\beta|^2\le1 .
+\]
+Since \(\big||w_j-e_j|^2-1\big|\le2n\varepsilon+n^2\varepsilon^2\),
+expansion gives
+\[
+ 2|\operatorname{Re}(\alpha\bar\beta x_j\bar y_j)|
+ \le 2n\varepsilon+(n^2+n)\varepsilon^2\le4n\varepsilon.
+\]
+At the two maximizing columns the real linear forms on
+\(\alpha\bar\beta\) have coefficients bounded by one. Their
+determinant has absolute value
+\(|\impart(x_j\bar y_j\bar x_\ell y_\ell)|=\delta\).
+Cramer's rule bounds each component by \(4n\varepsilon/\delta\).
+Thus \(|\alpha\bar\beta|\le6n\varepsilon/\delta\).
+The larger modulus is at least \(1/2\), so the smaller is at most
+\(12n\eta\). The larger squared modulus is at least
+\(1-n\varepsilon^2-(12n\eta)^2>1/2\).
+
+The two missing rows must have different dominant basis rows since
+the squared coefficients on any fixed basis row sum to one over
+all rows of \(K\) by unitarity. Reorder and rephase so that \(w\)
+corresponds to \(x\) with \(\alpha>0\). The reverse triangle
+inequality gives \(|1-\alpha|\le|\beta|+\norm e_\infty\). Therefore
+\(\norm{w-x}_\infty\le2(12n\eta+n\varepsilon)\le100n\eta\).
+The same bound holds for the other row.
+
+\smallskip\noindent\emph{Case \(\delta<\eta\).}
+Align any card of \(H\) and a matching card of \(K\) within
+\(\varepsilon\). Dephase both at the same retained row and column.
+On the retained part the discrepancy is at most \(4\varepsilon\)
+by telescoping the four unit factors of \cref{eq:dephase}.
+Every new entry \(z\) satisfies
+\[
+ \min_{\pm}|z\mp1|^2=2(1-|\operatorname{Re}z|)
+ \le 2|\impart z|^2<2\eta^2.
+\]
+Round to the nearer sign. Each off-diagonal row inner product
+changes by at most \(4n\eta<1\). As it becomes an integer, it is
+still zero. The rounded rectangles agree since corresponding signs
+differ by at most \(4\eta+4\varepsilon<2\).
+By \cref{lem:real}, signs and interchange align the remaining rows
+of the rounded squares. Each dephased square is within \(2\eta\)
+of its rounded square. Thus \(\dist(H,K)\le4\eta\), as required.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{BS} T.~Banica and A.~Skalski, The quantum algebra of partial
+Hadamard matrices, \emph{Linear Algebra Appl.} \textbf{469}
+(2015), 364--380.
+\bibitem{Goy} D.~Goyeneche, A new method to construct families
+of complex Hadamard matrices in even dimensions,
+\href{https://arxiv.org/abs/1210.7673}{arXiv:1210.7673}.
+\bibitem{OV} P.~R.~J.~\"Osterg{\aa}rd and T.~Valtonen, Equivalence of
+complex Hadamard matrices, \emph{J. Algebraic Combin.} \textbf{64}
+(2026), article 20.
+\bibitem{Sz} F.~Sz\"oll\H{o}si, Parametrizing complex Hadamard matrices,
+\emph{European J. Combin.} \textbf{29} (2008), 1219--1234.
+\end{thebibliography}
+\end{document}

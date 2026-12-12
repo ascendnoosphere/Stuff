@@ -1,0 +1,981 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Stable Torsion on Elliptic Curves of Bounded Height}
+\newcommand{\PaperShortTitle}{Stable Torsion on Elliptic Curves of Bounded Height}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\OO}{\mathcal O}
+\begin{abstract}
+Fix positive integers \(m\mid n\). In every sufficiently large
+degree divisible by \(\varphi(m)\) we construct a non-CM elliptic
+curve with full torsion \(\Z/m\Z\oplus\Z/n\Z\) over the field
+generated by its \(j\)-invariant. The heights of the invariants
+and short Weierstrass coefficients are uniformly bounded.
+The normal closures are jointly linearly disjoint over
+\(\Q(\zeta_m)\). Each torsion group remains unchanged over their
+entire compositum. The construction uses local sections with split
+zeros and a prime at which inertia exchanges just two conjugates.
+For \(m\le2\) the fields can all be totally real. We also construct
+one totally real Galois extension of \(\Q\) over which the full
+torsion groups are exactly the finite cyclic groups and the groups
+\(\Z/2\Z\oplus\Z/(2r)\Z\) for \(r\ge1\).
+\end{abstract}
+\maketitle
+
+\section{Torsion and field degree}
+
+Write \(C_r=\Z/r\Z\). Suppose an elliptic curve over a number field
+\(K\) has a subgroup \(A=C_m\oplus C_n\) with \(m\mid n\).
+Then its full \(m\)-torsion is rational over \(K\). The Weil pairing
+gives
+\[
+ F=\Q(\zeta_m)\subseteq K,\qquad e=\varphi(m)\mid [K:\Q].
+\]
+Here \(\zeta_m\) is a primitive \(m\)-th root of unity and \(\varphi\)
+is Euler's totient. For a real field one must have \(m\le2\).
+We prove sufficiency in all sufficiently large allowed degrees, with
+control of the height and the torsion after base change.
+
+Put \(\Delta=\Gal(F/\Q)\). Let \(h\) denote absolute logarithmic
+Weil height. Thus for \(\alpha\) in a number field \(D\),
+\[
+ h(\alpha)=\frac1{[D:\Q]}\sum_v [D_v:\Q_v]\log\max(1,|\alpha|_v),
+\]
+with absolute values extending the usual ones on \(\Q\). Here
+\(\Q_v\) denotes the completion below \(v\).
+
+\begin{theorem}\label{th:main}
+Let \(L/\Q\) be finite Galois with \(F\subseteq L\) and let \(S\)
+be a finite set of rational primes splitting completely in \(F\).
+There are computable \(d_0,H\) and, simultaneously for all integers
+\(d\ge d_0\), non-CM curves
+\[
+ E_d:\ y^2=x^3+a_dx+b_d,\quad j_d=j(E_d),\quad K_d=\Q(j_d)
+\]
+with \(a_d,b_d\in K_d\), \(F\subseteq K_d\), \([K_d:F]=d\) and
+\(\max\{h(a_d),h(b_d),h(j_d)\}\le H\).
+Let \(N_d\) be the normal closure of \(K_d/\Q\), and \(N\) their
+compositum. Then
+\begin{equation}\label{eq:group}
+ \Gal(N_d/\Q)\simeq S_d^\Delta\rtimes\Delta,\qquad
+ E_d(N)_{\tors}\simeq A ,
+\end{equation}
+where \(\Delta\) acts on the factors by left translation.
+The fields \(L,N_{d_0},N_{d_0+1},\ldots\) are jointly linearly
+disjoint over \(F\). Every prime in \(S\) splits completely in
+each \(N_d\). If \(m\le2\), each \(N_d\) is totally real.
+When \(n\ge4\) or \(m=n=3\), one also has \(E_d(LN)_{\tors}\simeq A\).
+In all cases the subgroup \(A\) is defined over \(K_d\).
+\end{theorem}
+
+The local conditions in the point constructions of Moret-Bailly
+\cite{mb} and the splitting conditions in Rumely's theorem \cite{ru}
+motivate our use of complete splitting. To retain control of the
+degree we choose a divisor in \(|dP|\) on a curve with a rational
+point \(P\). Products of sections in two fixed degrees keep the
+required local precision linear in \(d\). A norm then turns this
+precision into a constant bound for the heights of the points.
+\Cref{fig:fields} illustrates the two roles of the field extensions.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=17mm,row sep=8mm]
+ && LN\\
+ &N\arrow[ur,hook]& &L\arrow[ul,hook]\\
+ N_d\arrow[ur,hook]&&N_{d'}\arrow[ul,hook]\\
+ K_d\arrow[u,hook]&&K_{d'}\arrow[u,hook]\\
+ &F\arrow[ul,hook,"d"]\arrow[ur,hook,"{d'}"']\arrow[uuurr,hook,bend right=50]
+\end{tikzcd}
+\caption{Two distinct indices. The marked subgroup is defined at
+the \(K_d\) level. Complete splitting at finitely many primes bounds
+torsion over \(N\), and over \(LN\) when those primes also split in
+\(L\).}\label{fig:fields}
+\end{figure}
+
+\section{Finitely many local conditions}
+
+We construct a smooth projective geometrically integral curve \(X/F\),
+a point \(P\in X(F)\), and an elliptic curve over a nonempty open
+\(U\subseteq X\) with a marked copy of \(A\). After shrinking \(U\)
+we work with a short equation with coefficients \(a,b\in F(X)\)
+and nonconstant invariant \(j\). At each of finitely many distinct
+rational primes \(p\) split in \(F\), fix an embedding \(F\to\Q_p\)
+and a nonempty open disk \(W_p\subset U(\Q_p)\). The disks will
+impose good reductions bounding torsion and a nonintegral invariant
+excluding complex multiplication.
+
+First let \(n\ge4\) or \(m=n=3\).
+Take the component \(X_1(m,n)\) for a fixed primitive Weil pairing
+between the order-\(m\) mark and \(n/m\) times the order-\(n\) mark.
+The marking consists of independent points of orders \(m,n\).
+We recall the modular description \cite{km,ds}. Over \(\C\) the
+component is the compactification of the upper half-plane modulo
+the stabilizer in \(\mathrm{SL}_2(\Z)\) of the two marks in
+\((\Q/\Z)^2\). Indeed full level \(n\) with fixed pairing is
+connected. Any marking with the given pairing lifts to such a basis:
+take the order-\(n\) mark as first vector and complete to determinant
+one, choosing the pairing convention accordingly. In that basis the
+other mark has coordinates \((n/m)(c,1)\bmod n\), and adding \(c\)
+times the first vector to the second realizes it. Thus the component
+is geometrically connected and defined over \(F\). The Tate curve
+of parameter \(t^n\) with marks \(t,\zeta_m\) gives an \(F\)-rational
+cusp \(P\) where \(j\) has a pole.
+
+The marking has trivial stabilizer among automorphisms of the
+elliptic curve. For a nonidentity automorphism \(\gamma\),
+\(\deg(\gamma-1)\le4\) by the complex description as multiplication
+by a root of unity. Equality requires \(\gamma=-1\), fixing only
+two-torsion. A kernel of size at most three cannot contain the
+marking. Hence there is a universal curve on the open modular curve.
+The modular data are effective: one may impose the marks on a
+Weierstrass equation by the group law and the pairing, use the
+Tate normal form for the point of order at least four, and normalize
+the projective closure. For the full level-three case one can use
+the Hesse pencil \(X^3+Y^3+Z^3=3tXYZ\) with its nine fixed flexes,
+or work directly with the full level moduli problem.
+
+\begin{lemma}\label{lem:test}
+For each prime \(\ell\) one may choose an arbitrarily large prime
+\(p\ne\ell\) split completely in \(L\), and a disk of good reduction
+on which
+\[
+ \#\widetilde E(\F_p)[\ell^\infty]=\#A[\ell^\infty].
+\]
+\end{lemma}
+\begin{proof}
+Let \(c=1+v_\ell(n)\). Choose coordinates in which the marked
+subgroup has equations \(nx=my=0\) on \((\Q/\Z)^2\).
+The geometric monodromy on \(\ell^c\)-torsion contains the reductions
+of
+\[
+ u=\begin{pmatrix}1&m\\0&1\end{pmatrix},\qquad
+ v=\begin{pmatrix}1&0\\n&1\end{pmatrix}.
+\]
+Both matrices preserve the marks and act by continuation along
+loops in the complex uniformization. Removing finitely many
+additional points preserves these loops up to deformation.
+The second equation of \(uv(x,y)=(x,y)\) gives \(nx=0\),
+and the first then gives \(my=0\). Conversely those equations
+suffice. Hence the fixed subgroup of \(uv\) on
+\((\Z/\ell^c\Z)^2\) is precisely the marked primary subgroup.
+
+Adjoin \(L\) and all \(\ell^c\)-torsion to \(F(X)\).
+The resulting finite Galois extension has an element with action
+\(uv\) fixing \(L\), by restriction from geometric monodromy.
+Choose a finite map \(X\to\PP^1_F\). Hilbert irreducibility
+\cite[Chapter 3]{serre} applied to the normalization in the extension
+gives a fiber of full degree for the composite map, away from
+branch values and the excluded points. All intermediate fibers
+have full degree: the total degree is the product of their upper
+bounds. Over the resulting closed point \(x\) of \(X\) the
+specialized extension of \(\kappa(x)\) is Galois with the same
+group. Indeed the action on the geometric fiber of the upper
+unramified cover is free, so the specialized field has as many
+automorphisms as its degree. The action on the torsion and on
+the constants is retained by specialization of the finite
+\'etale covers.
+
+Extend the specialized element to the absolute normal closure
+of that field over \(\Q\). Chebotarev's theorem gives arbitrarily
+large unramified rational primes with a choice of place upstairs
+having this Frobenius. Avoid bad reduction and \(\ell\). The prime
+splits in \(L\), and the place on \(\kappa(x)\) has degree one
+since Frobenius fixes \(\kappa(x)\) pointwise. Thus \(x\) gives a
+local point over \(\Q_p\). Good reduction identifies the
+\(\ell^c\)-torsion and its Frobenius action with that of the special
+fiber \cite[Chapter VII]{sil}. Any larger primary subgroup would
+enlarge its \(\ell^c\)-kernel: an element of order at least
+\(\ell^c\) gives one of order exactly \(\ell^c\), whereas the
+marks have exponent at most \(\ell^{c-1}\) on this part.
+This proves the order assertion. Shrinking a disk about \(x\)
+preserves the reduction.
+\end{proof}
+
+Choose two good disks at distinct primes as in \cref{lem:test}.
+Let \(B\) be the product of the two reduction orders. For each
+\(\ell\mid B\) add one disk as in \cref{lem:test} at a fresh prime.
+Finally add a disk in \(U\) near \(P\) with \(|j|_p>1\) at another
+prime split in \(L\). Such a disk exists by the pole. These choices
+are effective by enumeration of split primes, local solutions in
+smooth charts certified by Hensel's lemma, and reduction orders.
+A nonintegral invariant excludes CM by integrality of singular
+moduli \cite{adv}.
+
+For the four remaining markings use \(X=\PP^1\), \(P=\infty\),
+and \cref{tab:small}. Use disks around \(t_0\) sufficiently small
+to preserve the indicated conditions. These primes need only split
+in the constructed normal closures.
+\begin{table}[!htbp]\centering\small
+\caption{Two good reductions \((p,\#\widetilde E(\F_p))\)
+and one prime \(q\) with \(v_q(j)<0\) at \(t_0\).}\label{tab:small}
+\begin{tabular}{clcccc}
+\toprule
+\(A\)&equation&\(t_0\)&first&second&\(q\)\\
+\midrule
+\(C_1\)&\(y^2=x^3-x+t\)&1&\((3,7)\)&\((5,8)\)&23\\
+\(C_2\)&\(y^2=x^3+x^2+tx\)&2&\((5,6)\)&\((11,16)\)&7\\
+\(C_2^2\)&\(y^2=x(x-1)(x-t)\)&3&\((5,4)\)&\((7,4)\)&3\\
+\(C_3\)&\(y^2+xy+ty=x^3\)&1&\((5,9)\)&\((11,6)\)&13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The marked points are the indicated roots with \(y=0\) in rows two
+and three, and \((0,0)\) in the last row, where \(y=0\) meets the
+curve to order three. The discriminant and fourth invariant in
+row order are
+\[
+\begin{array}{ll}
+16(4-27t^2),&48,\\
+16t^2(1-4t),&16(1-3t),\\
+16t^2(1-t)^2,&16(1-t+t^2),\\
+t^3(1-27t),&1-24t .
+\end{array}
+\]
+These give \(j=c_4^3/\Delta_E\) and the last column. The two orders
+follow by writing the equations as \(y^2+u(x)y=v(x)\) and summing
+\(1+\sum_{x\in\F_p}(1+\chi(u(x)^2+4v(x)))\), with \(\chi\) the
+quadratic character extended by zero. Completing the square and
+translating \(x\) eliminates the mixed and quadratic terms over
+\(\Q(t)\).
+
+For any finite field extension embedded into \(\Q_p\) at each
+designated disk, reduction is injective on prime-to-\(p\) torsion.
+Every prime divisor of the torsion order therefore divides \(B\)
+by using one of the two distinct good primes. For the modular
+families the additional tests bound each primary order by the
+corresponding order in \(A\). In \cref{tab:small} the gcd of the
+two orders is \(\#A\), and neither good prime divides the other
+order. Thus these tests also give exactness. The argument applies
+to a union of finite fields by considering the coordinates of each
+point separately.
+
+\section{Split zeros with controlled precision}
+
+Let \(g\) be the genus of \(X\). Write \(V_d=H^0(X,\OO(dP))\)
+as functions with poles bounded by \(dP\). For a place with
+\(F_v=\R\) or \(\Q_p\), prescribe a disk \(W\subset U(F_v)\).
+We require all \(d\) zeros simple, in \(U(F_v)\setminus\{P\}\),
+and at least one in \(W\).
+
+\begin{lemma}\label{lem:split}
+The required local sections exist for every sufficiently large \(d\).
+\end{lemma}
+\begin{proof}
+For \(g=0\), \(P\) gives an isomorphism with \(\PP^1\) and we
+choose distinct roots directly. Otherwise let \(J=\operatorname{Pic}^0 X\)
+and \(z(Q)=[Q-P]\). For distinct \(Q_i\) the differential of
+\((Q_i)_{i=1}^g\mapsto\sum_i z(Q_i)\) is dual to
+\[
+ H^0(X_{F_v},\Omega^1)\longrightarrow\bigoplus_{i=1}^g\Omega^1|_{Q_i},
+ \quad\omega\longmapsto(\omega(Q_i))_i .
+\]
+Indeed a first-order change of parameter from \(t_i\) to
+\(t_i-\varepsilon a_i\) gives principal part \(a_i/t_i\), paired
+with \(\omega\) by the residue of \(a_i\omega/t_i\).
+Choose \(Q_i\in W\) successively so that the kernel decreases
+in dimension at each step. This is possible since a nonzero
+differential has only finitely many zeros. The inverse function
+theorem gives an open set of tuples with invertible differential
+whose image contains \(y+V\) for a symmetric neighborhood \(V\)
+of zero in \(J(F_v)\).
+
+By compactness, some positive multiple \(ry\) with \(r\ge3\)
+lies in \(V\): take a difference of two sufficiently close
+multiples of \(3y\). Thus the sums of \(r\) such blocks contain
+a neighborhood of zero. For \(d\ge rg\) choose \(d-rg\) points
+close enough to \(P\) that the blocks can compensate their sum.
+On the resulting solution manifold any equality of two entries,
+or of an entry with a prescribed point, has empty interior.
+One can vary an entry and compensate in a block disjoint from
+both named entries, since \(r\ge3\). Avoiding these finitely many
+closed sets gives the desired distinct points. Their divisor is
+linearly equivalent to \(dP\) over \(F_v\), since its class
+difference is zero and the space of sections giving the equivalence
+descends by base change of global sections.
+\end{proof}
+
+Choose \(a_0\ge2g+1\) and \(x\in V_{a_0}\) of pole order \(a_0\).
+For each \(0\le i<a_0\), let \(b_i\) be the least nonnegative
+pole order congruent to \(i\bmod a_0\) realized by a function
+\(y_i\) regular off \(P\), with \(y_0=1\). Riemann--Roch supplies
+these choices. The functions
+\[
+ x^h y_i,\qquad h\ge0,\quad a_0h+b_i\le d,
+\]
+form a basis of \(V_d\) by distinct orders and successive subtraction
+of leading terms. Write \(f_d\) for the basis function of order
+\(d\) when it exists. The affine ring off \(P\) is free over
+\(F[x]\) on the \(y_i\), with a fixed polynomial multiplication
+table. Away from finitely many primes this basis works integrally
+and on the reductions. Indeed retain smooth reduction of \(X,P\),
+integrality of the fixed functions off \(P\), and unit leading
+coefficients at \(P\). The orders remain distinct. In degrees
+\(d\ge2g-1\) the required dimensions follow from Riemann--Roch,
+and in smaller degrees one excludes the finitely many dimension
+jumps by semicontinuity. These exclusions are effective by spreading
+out equations and computing ranks in the finitely many small degrees.
+
+\begin{lemma}\label{lem:bound}
+For each fixed local condition, there is an effective \(C>1\) such
+that for all sufficiently large \(d\) one may choose a section
+with all basis coordinates of absolute value at most \(C^d\).
+Changing each coordinate by at most \(C^{-d}\) preserves the required
+zeros.
+\end{lemma}
+\begin{proof}
+Choose two consecutive degrees \(k,k+1\), with \(k\ge2g+1\),
+admitting sections from \cref{lem:split} with disjoint zeros.
+The proof permits any finite additional exclusion. By openness and
+density, enumeration of \(F\)-sections and simple local root isolation
+finds such a pair. For each section \(s\) of degree \(h=k,k+1\),
+choose \(b\in V_h\) nonvanishing at every zero. This is possible
+by base point freeness and avoidance of finitely many proper linear
+subspaces. In disjoint neighborhoods of the zeros the function
+\(z=-s/b\) is a local coordinate. The pencil \(s+tb=b(t-z)\)
+has one zero on each branch for small \(t\). Shrink to compact
+coordinate disks or intervals so that the local conditions persist.
+
+If \(d=ak+r\) with \(0\le r<k\) and \(d\ge k^2\), use \(a-r\)
+members of the first pencil and \(r\) of the second. Their product
+lies in \(V_d\). Its coefficient norm is at most exponential in
+\(d\): the sum of the absolute coefficients in the \(y_i\)-expansion
+is submultiplicative up to a fixed factor by the multiplication
+table, and the individual members are bounded.
+
+At a real place, for a pencil used \(l>0\) times take
+\(t_i=i\epsilon/(l+1)\), \(1\le i\le l\), with fixed small
+\(\epsilon>0\). At either endpoint \(z=t_i\pm\epsilon/(3(l+1))\)
+the product satisfies
+\[
+ \prod_{j=1}^l |z-t_j|\ \ge\
+ \left(\frac{\epsilon}{3(l+1)}\right)^l(i-1)!(l-i)!
+ \ \ge\ C_1^{-l}.
+\]
+Indeed the factorial product is at least \((l-1)!/2^{l-1}\)
+and \(s!\ge(s/\exp(1))^s\) for \(s\ge1\).
+The factors \(b\) and all members of the other pencil are bounded
+away from zero there. The full product has opposite signs at each
+pair of endpoints. Basis evaluations are bounded by \(C_2^d\) on
+these fixed compact intervals by the monomial formula. Hence
+a sufficiently large \(C\) preserves every endpoint sign under
+the indicated perturbation, even after summing \(d+1\) errors.
+The \(d\) disjoint intervals give \(d\) distinct simple roots
+because the total degree is \(d\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.08cm,y=.72cm]
+\foreach \y/\j in {0/1,1/2,2/3}{
+ \draw[->] (0,\y)--(6.9,\y) node[right]{\(z\)};
+ \node[left] at (0,\y){\(Q_{\j}\)};
+ \foreach \i in {1,...,6}{
+  \draw[gray,line width=2pt] (\i-.28,\y)--(\i+.28,\y);
+  \fill (\i,\y) circle (1.6pt);
+ }
+}
+\foreach \i in {1,...,6}{
+ \draw[densely dotted] (\i,0)--(\i,2);
+ \node[above] at (\i,2){\(t_{\i}\)};
+}
+\end{tikzpicture}
+\caption{Six members of a pencil on three local branches. Each
+column comes from one member. Each gray interval retains a root
+when the coefficients change within the bound of \cref{lem:bound}.}
+\label{fig:pencil}
+\end{figure}
+
+At a finite place use \(t_i=p^u i\) with fixed sufficiently large
+\(u\). The valuation of the product of differences at \(t_i\) is
+\[
+ u(l-1)+v_p((i-1)!)+v_p((l-i)!)\le ul+l/(p-1).
+\]
+Thus the derivative of the full product at each root has absolute
+value at least \(C_3^{-d}\), using the same nonvanishing factors
+as above. A fixed rescaling to a unit disk changes the bound only
+by a constant factor. On that disk the convergent power series for
+the basis functions and product have coefficient norms at most
+\(C_4^d\) by their monomial and product expressions. Divide by a
+scalar of absolute value between \(C_4^d\) and \(pC_4^d\).
+The normalized series are integral and the derivative at each root
+has size at least \((p C_3 C_4)^{-d}\). Take \(C\) large enough that
+the perturbation norm is strictly smaller than the square of this
+bound. Hensel's lemma then gives a simple root at distance at most
+the error divided by the derivative bound. Increase \(C\) to make
+the displacement in \(z\) smaller than \(p^{-u}/l\), a lower bound
+on the separation of parameters on a branch. These roots are
+distinct and exhaust the degree.
+
+All constants can be obtained from the fixed pencils. At real places
+one may isolate the roots and bound the regular functions on small
+closed intervals by real algebraic elimination. At a finite place
+write smooth affine equations in \(z\) and dependent coordinates
+with invertible Jacobian in the latter. Translate to the algebraic
+root and multiply by the inverse Jacobian. Scale the dependent
+variables by a sufficiently high power of \(p\), then \(z\) by a
+still higher power. After division by the dependent scale the
+equations have the form \(Y=pG(z,Y)\) with integral polynomial
+coefficients. Substitution is a strict contraction in the coefficient
+norm on the unit disk. It gives integral convergent series, also
+for regular functions by adjoining their equations. Shrinking makes
+nonvanishing factors constant in absolute value. These finite
+inequalities, together with the displayed bounds, suffice to choose
+\(C\) and a threshold without an effective recurrence estimate
+on the Jacobian.
+\end{proof}
+
+\section{Local permutations of the zeros}
+
+Impose \cref{lem:bound} at every place over the test primes and
+over \(S\). At the designated embeddings use \(W_p\), and elsewhere
+choose any disk in \(U\), available near \(P\). For \(F=\Q\)
+also impose the real condition. All additional primes in this
+section are odd, split completely in \(F\), distinct from those
+already used and outside the finite exclusions for the basis.
+
+The following local observation applies to a section with nonzero
+reduction. Suppose it vanishes at \(P\) to order \(r>0\) in the
+special fiber, and its value in a local frame at \(P\) has valuation
+one. The series in an integral parameter has constant coefficient
+of valuation one, coefficients below degree \(r\) divisible by \(p\),
+and a unit coefficient in degree \(r\). Weierstrass preparation
+gives a unit times a monic polynomial reducing to \(T^r\), with
+constant coefficient of valuation one. This is Eisenstein, so the
+\(r\) roots form a single orbit of the local Galois group. Simple
+zeros elsewhere lift over the corresponding unramified extensions
+by Hensel's lemma.
+
+At one place impose \(s\equiv1+pf_d\bmod p^2\) in the basis.
+The reduction of \(1\) as a section of \(\OO(dP)\) has its only
+zero at \(P\), of order \(d\). The observation gives a transitive
+action and hence one closed point with field \(K\) of degree \(d\)
+over \(F\).
+
+Fix \(a\ge2g+1\). For \(b=a,a+1\) choose a function \(s_b\)
+of exact pole order \(b\) with simple zeros. Such sections form a
+nonempty open by base point freeness and Bertini in characteristic
+zero. At a separate prime split in the normal closure of the zeros
+and of good reduction for them, impose \(s\equiv s_b+pf_d\bmod p^2\)
+at one place. These primes exist by Chebotarev. The local group fixes
+\(b\) letters individually and acts transitively on \(d-b\) others.
+Take \(d>2(a+1)\). In any proper invariant partition into blocks
+of equal size \(h\le d/2\), a block containing a fixed letter is
+preserved by this local group. It cannot meet the orbit of size
+\(d-b>d/2\). Thus the fixed letters form whole blocks. Applying
+both primes gives \(h\mid a,\ h\mid a+1\), whence \(h=1\).
+The action over \(F\) is primitive.
+
+At one further variable prime \(p\), choose at one place a reduction
+of exact pole order \(d-2\) with simple zeros off \(P\). Lift in
+\(V_{d-2}\) and add \(pf_d\bmod p^2\). At every other place above
+\(p\) impose a reduction of pole order \(d\) with simple zeros.
+The ramified quadratic factor at the first place gives inertia
+acting by one transposition. All other roots lift over unramified
+extensions, so inertia fixes them.
+
+To justify the choices uniformly, let \(t=d-2\) or \(d\) and
+\(t\ge4g+2\). For a uniform random section of \(V_t\) over
+\(\F_p\), failure of exact pole order has probability \(1/p\).
+The map \(x\) bounds the number of degree-\(r\) points by
+\(a_0(p^r+1)\le2a_0p^r\). Double vanishing at any one imposes
+\(2r\) conditions if \(2r\le t-2g+1\), by Riemann--Roch.
+For \(t-2g+1<2r\le t\) the probability is at most
+\(p^{g-2r}\), since \(h^0(D)\le\deg D+1\) for nonnegative
+degree. A nonzero section cannot vanish twice for \(2r>t\).
+In the second range \(r\ge g+1\). Thus the failure probability
+is bounded by
+\[
+ \frac1p+2a_0\sum_{r\ge1}p^{-r}
+       +2a_0\sum_{r\ge g+1}p^{g-r}
+ =\frac1p+\frac{4a_0}{p-1}<1
+\]
+for all sufficiently large \(p\). Finite enumeration finds a
+suitable reduction.
+
+\begin{proposition}\label{prop:group}
+Let \(N_d\) be the absolute normal closure of \(K\) for a section
+satisfying these conditions. For all sufficiently large \(d\) one
+has \(\Gal(N_d/\Q)\simeq S_d^\Delta\rtimes\Delta\) and
+\(K=\Q(j)\), with \(j\) evaluated at the closed point.
+If \(M/\Q\) is finite Galois containing \(F\) and unramified at the
+variable prime \(p\), then \(M\cap N_d=F\).
+\end{proposition}
+\begin{proof}
+Group the \(ed\) embeddings by restriction to \(F\). This gives a
+faithful action inside the indicated semidirect product, with
+quotient \(\Delta\). The group over \(F\) acts primitively on
+each block of \(d\) embeddings by the preceding argument and
+conjugation. Since \(p\) splits in \(F\), its places correspond
+to these blocks. Inertia gives a transposition supported on just
+one block. Conjugating by the group over \(F\) gives edges of a
+graph on the block. The connected components form an invariant
+partition, and an edge exists. Primitivity gives connectedness.
+Transpositions along paths generate every transposition in that
+block. Translating by the absolute group gives every other factor.
+This proves equality in the group assertion.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=.58cm,y=.69cm]
+\foreach \x/\j in {0/1,5/2,10/3,15/4}{
+ \draw[rounded corners=5pt] (\x-.6,-.5) rectangle (\x+3.6,.5);
+ \foreach \i in {0,1,2,3}{\fill (\x+\i,0) circle(1.65pt);}
+ \node[below] at (\x+1.5,-.6){\(\sigma_{\j}\)};
+}
+\draw[<->,thick] (1,.59) to[bend left=67] (2,.59);
+\node at (1.5,1.5){\(I_p\)};
+\end{tikzpicture}
+\caption{Embeddings of \(K\) grouped by their restriction
+\(\sigma_i:F\to\overline{\Q}\), shown for \(e=4,d=4\) as a
+permutation diagram. One inertia element exchanges two embeddings
+and fixes every embedding in the other blocks.}\label{fig:inertia}
+\end{figure}
+
+The kernel of restriction to \(M\cap N_d\) contains this inertia
+and all conjugates, since \(M\) is unramified at \(p\). Their
+generated group is the full group over \(F\). The intersection
+is therefore \(F\). Increase \(d\) beyond the degrees over \(F\)
+of the finitely many excluded points of \(X\), and beyond the
+degree of \(j:X\to\PP^1\). The closed point lies in \(U\).
+Equality of \(j\)-values in any block is an invariant equivalence
+relation. They cannot all coincide by the degree bound, so they
+are pairwise distinct. Equality across blocks is impossible
+since every block can be permuted independently. Thus \(j\) has
+\(ed\) distinct conjugates and generates \(K\).
+\end{proof}
+
+Complete splitting of the local zeros at all places over a rational
+prime makes the decomposition action on all embeddings trivial.
+Faithfulness gives complete splitting in \(N_d\). The same argument
+at the real place gives total reality when \(F=\Q\).
+
+\section{The height bound}
+
+Suppose the variable prime satisfies \(\log p\le3ed\).
+We show that all local conditions can be imposed with one bound
+on the heights, independent of \(d,p\). Constants in this section
+are effective and depend only on the fixed data.
+
+\begin{lemma}\label{lem:height}
+A global section can satisfy all local conditions with
+the heights of \(x,j,a,b\) at its closed point bounded independently
+of \(d\) and \(p\).
+\end{lemma}
+\begin{proof}
+At the fixed finite places of \cref{lem:bound}, clear the denominators
+of the target basis coefficients with a common positive rational
+integer \(R\) supported on the specified primes. The bound \(C^d\)
+allows \(\log R=O(d)\). For example at a rational prime \(l\)
+one may take exponent \(\lceil d\log C/\log l\rceil\) using a
+common \(C\) for all places. For the scaled targets use congruences
+of precision
+\[
+ v_l(R)+\lceil d\log C/\log l\rceil
+\]
+at these primes. At the auxiliary primes the congruences require
+at most two powers. Let \(Q\) be the product of all the resulting
+rational prime powers, taking the greatest precision over each prime.
+Then \(\log Q=O(d)\), including the variable prime.
+
+The Chinese remainder theorem in \(\OO_F\) gives simultaneous
+solutions for each scaled coefficient. Since the modulus ideal
+contains \(Q\OO_F\), reduce the coordinates of each representative
+in a fixed integral basis to \([0,Q)\). All conjugates have
+size at most a constant times \(Q\). Divide by \(R\) if no real
+condition is imposed. Otherwise \(F=\Q\). Replace \(R\) by
+\(RT\) for \(T=1+Q\lceil C^d\rceil\) and scale the target
+congruences accordingly. The precision is unchanged since
+\(\gcd(T,Q)=1\). In each residue class modulo \(Q\) choose the
+integer closest to \(RT\) times the real target. Its error after
+division is at most \(Q/(RT)\le C^{-d}\). In either case the
+common denominator and all conjugates of the numerators are at
+most \(\exp(C_5d)\).
+
+Let \(s\) be the resulting section. Form
+\[
+ G(x)=\operatorname{Norm}_{F(X)/F(x)}(s)
+   =\det\bigl(\text{multiplication by }s
+                   \text{ on }\textstyle\bigoplus_i F[x]y_i\bigr).
+\]
+It is a polynomial of degree \(d\): the pushforward of the divisor
+of \(s\) has its only pole at infinity, of order \(d\), since
+\(P\) is rational and the section has exact pole order \(d\).
+The roots are the \(x\)-values of the \(d\) geometric zeros with
+multiplicity. The multiplication table is fixed and the determinant
+size is \(a_0\). Each entry is a sum of \(O(d)\) translates of
+fixed polynomials times a coefficient of \(s\). Clearing the
+common denominators gives a scalar multiple of \(G\) with integral
+coefficients whose conjugates are at most \(\exp(C_6d)\).
+The product over the \(e\) embeddings of \(F\) therefore gives
+a polynomial \(G_0\in\Z[T]\) of degree \(ed\) with coefficients
+bounded by \(\exp(C_7d)\).
+
+Let \(\xi\) be the value of \(x\) at the closed point.
+The roots of \(G_0\) are its absolute conjugates with equal
+multiplicity. Thus \(G_0\) is an integer times a power of the
+primitive minimal polynomial, by Gauss's lemma. For Mahler measure
+\(M\), the height formula and the coefficient sum bound
+\cite{bg} give
+\[
+ ed\,h(\xi)\le\log M(G_0)\le C_7d+\log(ed+1).
+\]
+This bounds \(h(\xi)\) uniformly.
+
+For each \(y=j,a,b\) fix a polynomial relation
+\(\sum_{i=0}^t A_i(x)y^i=0\) with \(A_i\in F[x]\), \(A_t\ne0\).
+Increase \(d\) beyond the degrees of the zeros of \(A_t(x)\).
+Put \(D=\max_i\deg A_i\). The projective height of
+\([A_0(\xi):\cdots:A_t(\xi)]\) is at most
+\(D h(\xi)+C_8\) by bounding each polynomial at each place by
+the maximum coefficient times \(\max(1,|\xi|)^D\), with the extra
+factor \(D+1\) at infinity. The local root bound is
+\[
+ \max(1,|y|_v)\le 2^{\epsilon_v}
+ \frac{\max_i|A_i(\xi)|_v}{|A_t(\xi)|_v},
+ \quad \epsilon_v=\begin{cases}1&v\mid\infty,\\0&v\nmid\infty.\end{cases}
+\]
+This follows from the geometric sum estimate at infinity and the
+ultrametric inequality elsewhere. Taking weighted logarithms and
+using the product formula proves \(h(y)\le Dh(\xi)+C_8+\log 2\).
+\end{proof}
+
+\section{Independent normal closures}
+
+We first supply enough variable primes to avoid all ramification
+from the earlier choices.
+
+\begin{lemma}\label{lem:primes}
+For all sufficiently large \(d\), effectively in \(m\), there are
+more than \(d^4\) primes \(p\equiv1\bmod m\) with \(\log p\le3ed\).
+\end{lemma}
+\begin{proof}
+Let \(R=2^d\) and \(\Phi_m\) be the cyclotomic polynomial.
+Consider \(B=\prod_{2\le k\le R}|\Phi_m(mk)|\).
+All roots have modulus one, so the last half of the terms give
+\[
+ \log B\ge (R/2)e\log(mR/2-1).
+\]
+A prime divisor \(p\) cannot divide \(m\), by the constant
+coefficient. The factorization of \(T^m-1\) is separable modulo
+\(p\), so a root of \(\Phi_m\) has exact order \(m\).
+Thus \(p\equiv1\bmod m\), and \(p\le(mR+1)^e\), which gives the
+desired size bound for large \(d\). At each power \(p^j\) there
+are at most \(e\) root classes in \(k\) by Hensel lifting.
+The contribution of this prime to \(\log B\) is bounded by
+\[
+ \sum_{1\le j\le e\log(mR+1)/\log p}
+         e(R/p^j+1)\log p
+ \le \frac{eR\log p}{p-1}+e^2\log(mR+1).
+\]
+If there were at most \(d^4\) primes, summing the first terms
+would give \(O_m(R(1+\log^2 d))\). Indeed \(\log t/(t-1)\)
+decreases for \(t>1\), so one may sum over the first \(d^4\)
+integers starting at two and use the integral bound.
+The second terms sum to \(O_m(d^5)\). Their total contradicts
+the lower bound of order \(Rd\). All comparisons involve elementary
+inequalities with computable thresholds.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:main}]
+Choose \(H\) by rounding up the bounds of \cref{lem:height}.
+For a field generated by a number \(\theta\) of degree \(r\)
+and height at most \(H\), the primitive defining polynomial
+\(A_0T^r+\cdots+A_r\) has discriminant of absolute value at most
+\[
+ 2^{r(r-1)}\exp(2r(r-1)H).
+\]
+Indeed bound each root difference by twice the product of the two
+maxima of one and the root moduli. The leading coefficient factor
+then gives the power \(2(r-1)\) of Mahler measure.
+
+The field discriminant divides the polynomial discriminant even
+for \(A_0\ne1\). Use the integral lattice with basis
+\[
+ 1,\qquad A_0\theta^k+A_1\theta^{k-1}+\cdots+A_{k-1}\theta
+ \quad(1\le k<r).
+\]
+At a finite place with \(|\theta|>1\), the equation rewrites each
+sum as \(-A_k-\cdots-A_r\theta^{k-r}\), which is integral.
+At all other finite places integrality is immediate.
+The determinant relative to powers is \(A_0^{r-1}\), so the
+lattice discriminant equals the polynomial discriminant. Its
+index in the ring of integers proves divisibility.
+A prime unramified in a number field is unramified in its normal
+closure, since a compositum of unramified local extensions is
+unramified.
+
+It follows that the number of primes ramified in \(L\) or in
+previously constructed \(N_i\) for \(i<d\), together with the
+fixed exclusions, is at most
+\[
+ C_9+\frac{\log 2+2H}{\log 2}\sum_{i<d}(ei)^2=O(d^3).
+\]
+Choose \(d_0\) so that this is below \(d^4\) and all earlier
+thresholds hold. The sum over all positive \(i<d\) avoids dependence
+on the starting index. At stage \(d\) take a prime from
+\cref{lem:primes} outside the excluded set. It splits in \(F\).
+Apply \cref{lem:height,prop:group} with \(M=L\prod_{i<d}N_i\),
+where the product uses constructed indices. Then \(M\cap N_d=F\);
+both fields are Galois over \(F\), so induction gives joint linear
+disjointness. All prescribed split primes remain split.
+
+For each \(E_d\) and each test choose the embedding of \(K_d\)
+from a root in the required disk. Complete splitting extends this
+embedding to every finite subcompositum of \(N\) containing \(K_d\),
+and to the analogous fields in \(LN\) when the tests split in \(L\).
+The local bounds of Section~2 now give exact torsion throughout
+these unions. The nonintegral invariant excludes CM. This proves
+all assertions.
+\end{proof}
+
+\section{Consequences for Galois fields}
+
+Taking \(L=F\), \(S=\varnothing\), fix any \(d\ge d_0\).
+The degree of \(N_d\) is \(D=e(d!)^e\). Every multiple \(rD\)
+occurs as the degree of a Galois field with the same full torsion.
+Indeed take a prime \(q\) outside the tests and unramified in \(N_d\)
+splitting completely in the splitting fields of \(T^{2r}-1\)
+and of \(T^r-p\) for all test primes \(p\). Chebotarev supplies it.
+In the cyclic group \((\Z/q\Z)^\times\), the subgroup of \(r\)-th
+powers has index \(r\) and contains \(-1\) since \(2r\mid q-1\).
+It also contains every test prime modulo \(q\).
+The associated degree-\(r\) subfield of \(\Q(\zeta_q)\) is
+therefore totally real, split at the tests, and totally ramified
+at \(q\). The last property gives trivial intersection with \(N_d\).
+In the compositum the tests still give exact torsion. When \(m\le2\)
+this compositum is totally real.
+
+Two further bounds follow from the construction. First, at any fixed
+\(d\ge d_0\) the local conditions may be imposed repeatedly, choosing
+the variable prime unramified in any prescribed finite Galois field
+containing \(F\) and in all earlier closures. Such split primes exist
+by Chebotarev. With no upper bound on this prime the approximation
+argument still gives a section, since only the height estimate used
+the bound on \(\log p\). Thus infinitely many independent closures
+in this degree can share the same tests, and every selected curve
+retains its full torsion over their joint compositum.
+
+Second, for the bounded-height choices of \cref{th:main}, let
+\(j_1,\ldots,j_{ed}\) be the conjugates of \(j_d\).
+A nonidentity element of \(\Gal(N_d/\Q)\) fixes
+\(\alpha=\sum c_i j_i\) only if the \(c_i\) satisfy a nonzero linear
+equation, by faithfulness. This excludes at most
+\((D+1)^{ed-1}\) vectors in \(\{0,\ldots,D\}^{ed}\) per element.
+There are \(D-1\) such elements, so some vector yields a primitive
+element of \(N_d\). At finite places the summands have coefficients
+of absolute value at most one. The archimedean triangle inequality
+adds a factor at most \(edD\) to the largest term without coefficients.
+Thus \(h(\alpha)\le edH+\log(edD)\).
+
+
+\newpage
+\begin{theorem}\label{th:universal}
+There is a totally real Galois extension \(\Omega/\Q\) whose
+Galois group is a countable product of finite symmetric groups
+and for which the full torsion subgroups of elliptic curves over
+\(\Omega\) are exactly
+\[
+ C_r,\qquad C_2\oplus C_{2r}\qquad(r\ge1).
+\]
+Every group occurs on a non-CM curve defined at a finite Galois
+stage, with all its torsion already defined there.
+\end{theorem}
+\begin{proof}
+Start with the four rational curves of \cref{tab:small} at the
+stated \(t_0\). Reserve their good primes for complete splitting.
+Enumerate the remaining groups with \(m\le2\). At each step take
+\(L\) to be the preceding finite normal compositum and \(S\)
+the reserved primes. Apply \cref{th:main} with \(F=\Q\) and
+append one \(N_d\) of larger index than all previous choices.
+Reserve its new good test primes as well. They split completely
+in \(L\), in \(N_d\), and in every future extension. Thus the
+torsion of every selected curve stays exact. The fields are
+jointly disjoint over \(\Q\), so their union is totally real with
+Galois group the product of the symmetric factors, by passage
+to the inverse limit.
+
+The prime \(5\) is permanently split. Choosing compatible places
+gives \(\Omega\hookrightarrow\Q_5\). For any elliptic curve over
+\(\Q_5\) the compact group of local points has a torsion-free open
+subgroup by the formal logarithm near the identity \cite{sil}.
+Its index is finite, so torsion injects into a finite quotient.
+Thus every elliptic curve over \(\Omega\) has finite torsion.
+Such a subgroup has at most two invariant factors since geometric
+\(n\)-torsion is \(C_n^2\). The smaller factor divides two by the
+Weil pairing and total reality. This proves the converse.
+
+One can also decide membership in the constructed field. Enumerate
+the monic nonconstant polynomials over \(\Q\). At stage \(i\) enlarge
+the auxiliary \(L\) by the splitting fields of the first \(i\)
+polynomials, while adjoining only the selected \(N_d\) to the tower.
+The marked groups at these stages have \(n\ge4\), so the new tests
+still split in all earlier stages. Let \(M_i\) denote the actual
+tower field after stage \(i\) and \(B_i\) the compositum of the
+first \(i\) splitting fields. Each subsequent step is disjoint
+from the preceding stage composed with \(B_i\) over \(\Q\).
+Consequently \([M_j B_i:M_j]=[M_i B_i:M_i]\) for \(j\ge i\),
+and \(M_j\cap B_i=M_i\cap B_i\) by Galois theory.
+Membership of every root of the \(i\)-th polynomial is therefore
+settled by finite field arithmetic at stage \(i\).
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{bg} E.~Bombieri and W.~Gubler, \emph{Heights in
+Diophantine Geometry}, New Mathematical Monographs 4, Cambridge
+University Press, 2006.
+\bibitem{ds} F.~Diamond and J.~Shurman, \emph{A First Course in
+Modular Forms}, Graduate Texts in Mathematics 228, Springer, 2005.
+\bibitem{km} N.~M.~Katz and B.~Mazur, \emph{Arithmetic Moduli
+of Elliptic Curves}, Annals of Mathematics Studies 108, Princeton
+University Press, 1985.
+\bibitem{mb} L.~Moret-Bailly, Groupes de Picard et probl\`emes de
+Skolem, I, II, \emph{Ann. Sci. \'Ecole Norm. Sup.} (4) \textbf{22}
+(1989), 161--179, 181--194.
+\bibitem{ru} R.~Rumely, The Fekete--Szeg\H{o} theorem with splitting
+conditions, Part I, \emph{Acta Arith.} \textbf{93} (2000), 99--116.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+2nd ed., Research Notes in Mathematics 1, A K Peters, 2008.
+\bibitem{sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Mathematics 106, Springer, 2009.
+\bibitem{adv} J.~H.~Silverman, \emph{Advanced Topics in the Arithmetic
+of Elliptic Curves}, Graduate Texts in Mathematics 151, Springer, 1994.
+\end{thebibliography}
+\end{document}

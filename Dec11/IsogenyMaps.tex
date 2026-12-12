@@ -1,0 +1,764 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Prescribing the Action of All Isogenies on Torsion}
+\newcommand{\PaperShortTitle}{Prescribing the Action of All Isogenies on Torsion}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\IsoG}{Isog}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(L/K\) be a finite Galois extension of number fields.
+We prescribe the full \(L\)-rational torsion groups of a finite family
+of mutually \(K\)-isogenous abelian varieties, with their Galois actions.
+For each ordered pair we also prescribe the set of maps induced on these
+groups by all \(K\)-isogenies. These sets must be additive subgroups of equivariant maps,
+closed under composition and containing the identities. These conditions suffice.
+The same sets of maps arise from all \(K\)-homomorphisms.
+We give a dimension bound and construct the varieties as twists of a
+common power of one elliptic curve without complex multiplication.
+The construction converts conditions on maps to inclusions of finite
+subgroups. Permutation actions on integral lattices impose the inclusions
+and exclude additional torsion.
+\end{abstract}
+\maketitle
+
+\newcommand{\tors}{_{\mathrm{tors}}}
+\newcommand{\Sm}{\mathfrak S_m}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\nin}{\{1,\ldots,q\}}
+\newcommand{\UpsilonG}{\mathcal G}
+\newcommand{\Zmod}[1]{\Z/#1\Z}
+
+\section{The realization problem}
+
+Let \(L/K\) be a finite Galois extension of number fields and
+\(\Gamma=\Gal(L/K)\). For an abelian variety \(B/K\), put
+\(B(L)\tors=\bigcup_{d\ge1}B(L)[d]\), where brackets denote the kernel
+of multiplication by \(d\). We ask which systems of finite
+\(\Gamma\)-modules and maps occur when we restrict every
+\(K\)-homomorphism in a family of abelian varieties to these groups.
+
+Fix \(q\ge1\). For \(i,j\in\nin\), let \(M_i\) be a finite abelian
+group with a left \(\Gamma\)-action by automorphisms, and let
+\(S_{ij}\le\Hom_\Gamma(M_i,M_j)\) be an additive subgroup. Assume
+\begin{equation}\label{eq:rules}
+ \id_{M_i}\in S_{ii},\qquad
+ g\circ f\in S_{ik}\quad(f\in S_{ij},\ g\in S_{jk}).
+\end{equation}
+These conditions hold for restrictions of all homomorphisms, since
+restriction respects addition, composition and identities. The groups
+\(M_i\) can coincide or be zero. Choose integers \(n\ge2\) and \(h\ge1\)
+such that \(nM_i=0\) and \(h\) elements generate each \(M_i\), allowing
+zero entries. Put
+\[
+ N=\operatorname{lcm}(n,5),\quad m=\min\{d\ge3:n\mid d\},\quad
+ t=3+h+q,\quad r=2h(1+(m-1)h).
+\]
+
+\begin{theorem}\label{thm:main}
+There exist abelian varieties \(B_i/K\) and \(\Gamma\)-isomorphisms
+\(\eta_i:M_i\to B_i(L)\tors\) such that, for
+\(\rho_{ij}(u)=\eta_j^{-1}u\eta_i\),
+\begin{equation}\label{eq:real}
+ \rho_{ij}\bigl(\Hom_K(B_i,B_j)\bigr)
+ =\rho_{ij}\bigl(\IsoG_K(B_i,B_j)\bigr)=S_{ij}.
+\end{equation}
+Here \(\IsoG_K\) denotes the set of surjective \(K\)-homomorphisms
+with finite kernel. Over a common finite Galois extension of \(K\),
+all \(B_i\) are isomorphic to \(E^d\) for one elliptic curve \(E/K\)
+with \(\End_{\overline K}(E)=\Z\), where
+\[
+ d\le (m-1)rt\,m!\,[L:K]\,\abs{\GL_2(\Zmod N)}.
+\]
+\end{theorem}
+
+Since \(0\in S_{ij}\), even the zero map on torsion lifts to an
+isogeny for every pair. The equalities in \eqref{eq:real} prescribe
+composites after restriction. They do not require a choice of lifts
+that preserves composition.
+
+\begin{example}\label{ex:graph}
+Take \(L=K\), a prime \(p\), and \(M_i=\F_p^2\) at each vertex of a
+finite directed graph with no loops or multiple edges. Let
+\(J(e_1)=0,\ J(e_2)=e_1\) on the standard basis. Use
+\(S_{ii}=\F_p\id\). For \(i\ne j\) use \(\F_pJ\) on an edge
+\(i\to j\) and \(0\) otherwise. The rules follow from \(J^2=0\)
+and closure under scalar multiplication. Thus an edge between
+distinct vertices is equivalent to the existence of an isogeny
+acting nontrivially on rational torsion.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=3.4em,row sep=2.6em]
+ B_1(K)\tors \arrow[r,"u"] \arrow[d,"\eta_1^{-1}"'] &
+ B_2(K)\tors \arrow[r,"v"] \arrow[d,"\eta_2^{-1}"'] &
+ B_3(K)\tors \arrow[d,"\eta_3^{-1}"]\\
+ \F_p^2 \arrow[r,"J"] \arrow[rr,bend right=20,"0"'] &
+ \F_p^2 \arrow[r,"J"] & \F_p^2
+\end{tikzcd}
+\caption{A path \(1\to2\to3\) in \cref{ex:graph}.
+The restrictions of two isogenies have rank one. The first image is
+the second kernel, so their composite kills all rational torsion.}
+\label{fig:path}
+\end{figure}
+
+Mazur, Rubin and Silverberg describe twists by lattices and their
+rational points \cite{mrs}. Melistas studies restrictions on torsion
+in twists \cite{melistas}. Here the lattice varies with the prescribed
+maps. We first recover \(M_i\) by evaluating maps into \(E[n]\).
+We then impose \eqref{eq:rules} by subgroups of a finite module.
+The last step constructs lattices whose equivariant maps preserve
+these subgroups and lift all the required maps.
+
+\section{An elliptic curve and its evaluation pairing}
+
+We use Hilbert irreducibility over the number field \(K\)
+\cite[Chapter~3, \S\S3.3--3.4]{serre}. For a finite Galois extension
+of a rational function field \(K(\mathbf z)\) we may specialize
+\(\mathbf z\) to a \(K\)-point outside any prescribed proper closed
+subset so that the fiber is a field of full degree. Indeed, pass to
+an open set on which the cover is finite \'etale and Galois, and
+apply irreducibility to a primitive element after excluding the
+denominators and discriminant. The group acts freely on the geometric
+fiber, so all its elements specialize to distinct automorphisms of
+the field. This identifies the two Galois groups, including their
+actions on constant subfields.
+
+\begin{lemma}\label{lem:curve}
+There exists \(E/K\) with \(\End_{\overline K}(E)=\Z\) such that
+the action of \(\Gal(\overline K/L)\) on \(E[N]\) contains, in one
+basis, the two matrices
+\[
+ P=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+ Q=\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+\end{lemma}
+\begin{proof}
+Take the curve \(y^2=4x^3-Ax-B\) over \(K(A,B)\), where \(A,B\)
+are independent variables. Fix an embedding \(\overline K\subset\C\).
+On \(A^3-27B^2\ne0\) the \(N\)-torsion varies in a finite \'etale
+cover. We describe two loops by complex uniformization
+\cite[Chapter~VI]{silverman}.
+
+An ordered period basis \((\omega_1,\omega_2)\) with
+\(\operatorname{Im}(\omega_2/\omega_1)>0\) gives the lattice
+\(\Omega=\Z\omega_1+\Z\omega_2\), the parameters
+\((A,B)=(g_2(\Omega),g_3(\Omega))\), and the point coordinates
+\((\wp_\Omega(z),\wp'_\Omega(z))\) for \(z\notin\Omega\).
+Here \(g_2,g_3\) are the Weierstrass invariants. All vary
+holomorphically with the periods away from poles. Along the paths
+\[
+ (\omega_1,\omega_2+s\omega_1),\qquad
+ (\omega_1+s\omega_2,\omega_2),\qquad 0\le s\le1,
+\]
+the oriented area is unchanged. At the endpoints the lattice is
+the original one. Both parameter paths are therefore loops.
+The two marked points given by the moving periods divided by \(N\)
+end at the bases obtained by right multiplication by \(P,Q\),
+respectively. Analytic continuation of the division coordinates
+preserves all polynomial relations over \(L(A,B)\), after clearing
+denominators. The reverse loops give inverse permutations. Thus
+these permutations define automorphisms of the division field over
+\(L(A,B)\).
+
+Write \(\mathcal E\) for the generic curve above.
+The field \(L(A,B)(\mathcal E[N])\) is Galois over \(K(A,B)\),
+as the compositum of the constant extension and the splitting field
+of the torsion points. Specialize this extension over
+\(K(A,B)\) at full degree, excluding the discriminant locus. The
+torsion sections on the splitting cover stay distinct since the
+torsion scheme is finite \'etale. The specialized group preserves
+the action on the marked basis and the restriction to \(L\).
+This gives the required matrices for the specialized curve \(E/K\).
+
+Put \(R=\End_{\overline K}(E)\). Uniformization embeds \(R\) in
+\(\C\) as scalars taking a period lattice into itself. Evaluation
+at a nonzero period embeds \(R\) additively in the lattice. Hence
+\(1\le\rank R\le2\). The identity is primitive, since multiplication
+by \(1/b\) cannot preserve a lattice for an integer \(b>1\).
+Thus rank one gives \(R=\Z\). At rank two \(R\otimes\Q\) is a
+two-dimensional domain over \(\Q\), hence a quadratic field.
+Its automorphism group has order two. The square of each Galois
+element would therefore act trivially on \(R\) by conjugation.
+
+Reduction \(R/5R\to\End(E[5])\) is injective. Indeed, an
+endomorphism killing \(E[5]\) factors through the quotient
+\([5]:E\to E\), so lies in \(5R\) \cite[Chapter~III]{silverman}.
+Since \(5\mid N\), its image would commute with \(P^2,Q^2\)
+modulo 5. Subtract the identity and divide by 2 to obtain the
+two off-diagonal matrix units. Commuting with both forces a matrix
+to be scalar. This leaves dimension one for a space of dimension
+two, a contradiction.
+\end{proof}
+
+Put \(F_0=L(E[N])\). Choose a Galois extension of \(K\) with group
+\(\Sm\), the symmetric group on \(m\) letters, linearly disjoint from
+\(F_0\). For this, take \(m\) independent roots over \(F_0\) and their
+elementary symmetric functions \(\mathbf z\). Over \(K(\mathbf z)\)
+the rational function field in the roots with constants \(F_0\)
+has group \(\Gal(F_0/K)\times\Sm\). Permutations and constant
+automorphisms attain the degree bound \([F_0:K]m!\).
+Specialization at full degree gives the claimed factor by taking
+the fixed field of \(\Gal(F_0/K)\). Write \(F\) for the compositum,
+and put
+\[
+ G=\Gal(F/K)=\Gal(F_0/K)\times\Sm,\qquad
+ G_L=\Gal(F/L),\qquad T=E[n].
+\]
+Let \(G\) act on \(M_i\) through \(\Gamma\), on \(T\) by restriction,
+and on \(V_i=\Hom_\Z(M_i,T)\) by
+\((g\phi)(x)=g\bigl(\phi(g^{-1}x)\bigr)\).
+
+\begin{lemma}\label{lem:eval}
+Evaluation gives a \(\Gamma\)-isomorphism
+\[
+ M_i\xrightarrow{\ \sim\ }\Hom_{G_L}(V_i,T),\qquad
+ x\longmapsto \ev_x,\quad \ev_x(\phi)=\phi(x).
+\]
+Each \(G\)-map \(a:V_j\to V_i\) has the form
+\(f^*:\phi\mapsto\phi\circ f\) for a unique
+\(f\in\Hom_\Gamma(M_i,M_j)\).
+\end{lemma}
+\begin{proof}
+Since \(G_L\) fixes \(M_i\), each \(\ev_x\) is \(G_L\)-equivariant.
+Also \(g\ev_x=\ev_{gx}\) under the conjugation action. To check
+bijectivity, decompose \(M_i\) into cyclic groups of orders \(b\mid n\).
+A summand \(\Zmod b\) contributes \(T[b]\) to \(V_i\) by evaluation
+at \(1\). Every homomorphism from \(T[b]\) to \(T\) has image in
+\(T[b]\). In the induced basis of \(E[b]\), a \(G_L\)-map commutes
+with \(P,Q\) modulo \(b\), by \cref{lem:curve}. Commutation with
+\(P\) forces the lower left entry to vanish and the diagonal entries
+to agree. Commutation with \(Q\) forces the upper right entry to
+vanish. Every scalar modulo \(b\) occurs as evaluation at that
+element of \(\Zmod b\). Direct sums give the assertion. Finally
+\(\ev_x\circ a=\ev_{f(x)}\) defines a unique additive equivariant
+\(f\). Evaluating at \(\phi\) gives \(a(\phi)(x)=\phi(f(x))\).
+\end{proof}
+
+\section{Subgroups that determine the permitted maps}
+
+Choose a generating tuple \(x_a\in M_a^h\) for every \(a\).
+For a map \(s\), write \(s^h\) for coordinatewise application.
+The subgroups
+\[
+ C_{ai}=\{s^h(x_a):s\in S_{ai}\}\le M_i^h
+\]
+need not be \(\Gamma\)-stable. If \(f\in\Hom_\Gamma(M_i,M_j)\), then
+\begin{equation}\label{eq:test}
+ f\in S_{ij}\quad\Longleftrightarrow\quad
+ f^h(C_{ai})\subseteq C_{aj}\quad\text{for every }a.
+\end{equation}
+Indeed, the forward implication is composition. Conversely,
+\(x_i\in C_{ii}\) by \eqref{eq:rules}, so \(f^h(x_i)=s^h(x_i)\)
+for some \(s\in S_{ij}\). Agreement on the generators gives \(f=s\).
+
+For \(C\le M_i^h\), put
+\[
+ C^\perp=\left\{(\phi_l)_{l=1}^h\in V_i^h:
+ \sum_{l=1}^h\phi_l(y_l)=0\quad\text{for every }y\in C\right\}.
+\]
+The common kernel of these evaluations is \(C\). For \(y\notin C\),
+a cyclic summand of \(M_i^h/C\) has nonzero projection of \(y+C\).
+Its order divides \(n\), so it embeds into \(T\simeq(\Zmod n)^2\).
+The resulting map \(M_i^h\to T\) kills \(C\) and detects \(y\).
+Its restrictions to the \(h\) summands form the desired tuple.
+Since \(\sum_l(f^*\phi_l)(y_l)=\sum_l\phi_l(f(y_l))\),
+\eqref{eq:test} becomes
+\begin{equation}\label{eq:dual}
+ f\in S_{ij}\quad\Longleftrightarrow\quad
+ (f^*)^h(C_{aj}^\perp)\subseteq C_{ai}^\perp
+ \quad\text{for every }a .
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ C_{ai}\arrow[r,hook]\arrow[d,"f^h"'] & M_i^h\arrow[d,"f^h"]
+ & V_i^h & C_{ai}^\perp\arrow[l,hook']\\
+ C_{aj}\arrow[r,hook] & M_j^h
+ & V_j^h\arrow[u,"(f^*)^h"] & C_{aj}^\perp\arrow[l,hook']\arrow[u,"(f^*)^h"']
+\end{tikzcd}
+\caption{Equivalent tests for \(f\in S_{ij}\).
+The outer vertical arrows are the restrictions of the inner ones.
+Evaluation reverses the direction of the inclusion test.}
+\label{fig:dual}
+\end{figure}
+
+For an abelian group \(Y\), let \(\Sm\) permute the positions of
+\(I(Y)=\ker(\sum:Y^m\to Y)\). Write \(\delta y=(y,\ldots,y)\).
+For an \(A\)-module \(X\), where \(A\) is a group, its coinvariants
+are \(X_A=X/\langle ax-x:a\in A,\ x\in X\rangle\). We have
+\begin{equation}\label{eq:coinv}
+ I(Y)_{\Sm}=0,\qquad I(Y)^{\Sm}=\delta(Y[m]).
+\end{equation}
+In fact, tuples \(e_{uv}(y)\) with \(y,-y\) in distinct positions
+\(u,v\) and zeros elsewhere generate \(I(Y)\), using \(v=m\).
+For fixed \(y\) they have a common class \(c\) in the coinvariants.
+Since \(e_{12}(y)+e_{23}(y)=e_{13}(y)\), we get \(2c=c\).
+The invariants are precisely the constant tuples of sum zero.
+
+Put \(U_i=V_i\oplus I(V_i^h)\). The first factor of \(G\) acts on
+the entries, and \(\Sm\) permutes the \(m\) positions in the second
+summand. This summand contributes no maps to \(T\) over \(G_L\)
+by \eqref{eq:coinv}, since \(\Sm\) acts trivially on \(T\).
+Consequently \cref{lem:eval} gives
+\begin{equation}\label{eq:evalu}
+ M_i\simeq\Hom_{G_L}(U_i,T),\qquad
+ x\longmapsto\big((v,z)\mapsto v(x)\big).
+\end{equation}
+On the other hand \(n\mid m\), so \(\delta(V_i^h)\subset I(V_i^h)\).
+We use these fixed tuples to impose \eqref{eq:dual}.
+
+Let \(\iota_l:V_i\to V_i^h\) insert an entry in position \(l\),
+with all other entries zero. Number the following \(t\) subgroups
+of \(U_i\) in the same order for every \(i\), retaining repeated
+subgroups. Denote them by \(N_{bi}\), \(1\le b\le t\).
+\begin{equation}\label{eq:labels}
+\begin{aligned}
+ &0,\quad V_i\oplus0,\quad 0\oplus I(V_i^h),\\
+ &\{(v,\delta\iota_l v):v\in V_i\} &&(1\le l\le h),\\
+ &0\oplus\delta(C_{ai}^\perp) &&(1\le a\le q).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:labels}
+The maps \(M_i\to M_j\) induced in \eqref{eq:evalu} by
+precomposition with \(G\)-maps \(w:U_j\to U_i\) satisfying
+\(w(N_{bj})\subseteq N_{bi}\) for all \(b\) are exactly \(S_{ij}\).
+\end{lemma}
+\begin{proof}
+The two summands in \eqref{eq:labels} force \(w=a\oplus c\).
+By \cref{lem:eval}, \(a=f^*\), where \(f\) is the induced map.
+The graph subgroups give \(c(\delta\iota_l v)=\delta\iota_l f^*v\)
+for each \(l,v\). Adding over \(l\) gives
+\(c(\delta z)=\delta (f^*)^h z\) for every \(z\in V_j^h\).
+The last \(q\) inclusions now give \eqref{eq:dual} since \(\delta\)
+is injective. Conversely, for \(f\in S_{ij}\), the map
+\(f^*\oplus I((f^*)^h)\), acting entrywise in the second summand,
+is \(G\)-equivariant and satisfies each inclusion by \eqref{eq:dual}.
+\end{proof}
+
+\section{A splitting field with no new torsion}
+
+We will impose each subgroup condition with a separate permutation
+group. Include every \(G\)-translate, since the individual subgroups
+need not be stable. Set
+\[
+ \mathcal B=\{1,\ldots,t\}\times G,\qquad
+ H=\prod_{(b,g)\in\mathcal B}\Sm,\qquad \UpsilonG=H\rtimes G,
+\]
+where \(g_0\) carries the factor \((b,g)\) to \((b,g_0g)\).
+
+\begin{lemma}\label{lem:field}
+There is a finite Galois extension \(D/K\) containing \(F\) with
+group \(\UpsilonG\) such that restriction to \(F\) is the projection
+onto \(G\) and \(E(D)\tors=E(F)\tors\).
+\end{lemma}
+\begin{proof}
+Choose two finite places \(v_1,v_2\) of \(F\) of good reduction
+with distinct residue characteristics \(p_1,p_2\). Denote the
+degree-\(e\) extension of the residue field at \(v\) by \(k_{v,e}\)
+and the reduction by \(\widetilde E_v\). Put
+\[
+ C=\prod_{v\in\{v_1,v_2\}}\prod_{e=1}^{\abs H}
+       \abs{\widetilde E_v(k_{v,e})},\qquad F'=F(E[C]).
+\]
+For any extension \(A/F\) of degree at most \(\abs H\), the residue
+degree above each \(v_i\) is at most \(\abs H\). At a place above
+\(v_i\), reduction is injective on prime-to-\(p_i\) torsion
+\cite[Chapter~VII, Proposition~3.1]{silverman}. For each prime
+\(\ell\), choose \(p_i\ne\ell\). The order of any point of
+\(\ell\)-power order in \(E(A)\) then divides \(C\).
+Decomposition into primary parts gives \(CE(A)\tors=0\).
+It therefore suffices to arrange \(D\cap F'=F\).
+
+Put \(G'=\Gal(F'/K)\), with projection \(\sigma\mapsto\bar\sigma\)
+to \(G\). Take independent variables \(X_{bgl}\) over \(F'\) for
+\((b,g)\in\mathcal B,\ 1\le l\le m\). Let \(Y_{bgj}\) be the
+\(j\)-th elementary symmetric function in \(X_{bg1},\ldots,X_{bgm}\).
+Choose a \(K\)-basis \(\beta_1,\ldots,\beta_{\abs G}\) of \(F\).
+For each \(b,j\), make the change of variables
+\[
+ Z_{bjk}=\sum_{g\in G}g(\beta_k)Y_{bgj}
+ \qquad(1\le k\le\abs G).
+\]
+The matrix \((g(\beta_k))_{g,k}\) is invertible since its determinant
+squared is the nonzero discriminant of a separable basis. Thus
+\(F'(\mathbf Z)=F'(\mathbf Y)\). Each \(X_{bgl}\) is algebraic
+over this field as a root of the corresponding monic polynomial.
+The lists \(\mathbf Z\) and \(\mathbf X\) have the same length, so
+the \(Z_{bjk}\) are algebraically independent over \(F'\).
+
+The group \(H\) permutes the roots in each block. Let \(\sigma\in G'\)
+act on constants and send \(X_{bgl}\) to \(X_{b,\bar\sigma g,l}\).
+Reindexing the sum shows that this fixes every \(Z_{bjk}\).
+These actions give \(\abs H[F':K]\) distinct automorphisms over
+\(K(\mathbf Z)\). This is an upper bound on the degree, since
+adjoining \(F'\) recovers the coefficients of all \(t\abs G\)
+polynomials and each splitting field has degree at most \(m!\).
+Thus the extension is Galois with group \(H\rtimes G'\).
+
+Specialize at full degree to a field \(W/K\) containing \(F'\).
+In the second factor \(J=\Gal(F'/F)\) is normal and centralizes
+\(H\), so it is normal in \(H\rtimes G'\). Take \(D=W^J\).
+The quotient is \(H\rtimes G\), with restriction to \(F\) as claimed.
+Since \(W^H=F'\), we obtain
+\(D\cap F'=W^{HJ}=F\) and \([D:F]=\abs H\).
+Every torsion point in \(E(D)\) is killed by \(C\), hence defined
+over \(F'\) and therefore over \(F\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=3.4em,row sep=1.7em]
+ & W \arrow[dl,dash,"J"']\arrow[dr,dash,"H"] & \\
+ D \arrow[dr,dash,"H"'] && F'\arrow[dl,dash,"J"]\\
+ & F \arrow[d,dash,"G"] &\\
+ & K &
+\end{tikzcd}
+\caption{Fields in \cref{lem:field}. Each edge bears its relative
+Galois group. The field \(F'\) contains all torsion points that can
+occur over \(D\). Their coordinates lie in the intersection \(F\).}
+\label{fig:field}
+\end{figure}
+
+\section{Lattices and their equivariant maps}
+
+A lattice is a free abelian group of finite rank. Put \(P_0=\Z^r\).
+The cyclic decomposition in \cref{lem:eval} shows that \(V_i\)
+has at most \(2h\) generators. Projection onto the first \(m-1\)
+positions gives \(I(V_i^h)\simeq(V_i^h)^{m-1}\) as groups.
+Thus \(U_i\) and its quotients have at most \(r\) generators.
+Choose surjections
+\[
+ \pi_{bi}:P_0\twoheadrightarrow U_i/N_{bi},\qquad
+ \pi_{bgi}:P_0\twoheadrightarrow U_i/gN_{bi},\qquad
+ \pi_{bgi}(p)=g\big(\pi_{bi}(p)\big).
+\]
+The second formula uses the isomorphism of quotients induced by \(g\).
+
+Let \(\Lambda=\bigoplus_{(b,g)\in\mathcal B}I(P_0)\).
+The group \(H\) permutes positions inside the blocks, and \(G\)
+permutes the blocks by left translation, leaving the entries in
+\(P_0\) unchanged. These actions define a \(\UpsilonG\)-lattice.
+Define \(\Lambda_i\le\Lambda\) by requiring a common \(u\in U_i\)
+such that
+\begin{equation}\label{eq:lattice}
+ \pi_{bgi}(x_{bgl})=u+gN_{bi}
+ \quad((b,g)\in\mathcal B,\ 1\le l\le m).
+\end{equation}
+The zero subgroup in \eqref{eq:labels} makes \(u\) unique.
+Addition adds the residues. Permutations in \(H\) leave \(u\)
+unchanged, and \(g_0\in G\) replaces it by \(g_0u\).
+Hence \(\Lambda_i\) is stable and \(\lambda_i:x\mapsto u\)
+is equivariant for the action on \(U_i\) through \(G\).
+Since \(nU_i=0\), we have \(n\Lambda\subseteq\Lambda_i\).
+In particular every \(\Lambda_i\) has rank \(d=(m-1)rt\abs G\).
+
+\begin{lemma}\label{lem:block}
+The map \(\lambda_i\) induces \((\Lambda_i)_H\simeq U_i\).
+Under this identification the image of the elements with block
+\((b,g)\) zero is exactly \(gN_{bi}\).
+\end{lemma}
+\begin{proof}
+For prescribed \(u\), lift \(u+gN_{bi}\) to an element \(p\) of
+\(P_0\) in each block. The tuple
+\((p,\ldots,p,-(m-1)p)\) has sum zero and constant image since
+\(n\mid m\). These independent lifts give surjectivity. A zero
+block forces \(u\in gN_{bi}\), and in this case \(p=0\) works
+there. Also
+\[
+ \ker\lambda_i=\bigoplus_{(b,g)\in\mathcal B}I(\ker\pi_{bi}).
+\]
+Each summand is generated by differences under its own permutation
+factor by \eqref{eq:coinv}. Hence the kernel is contained in the
+subgroup of \(H\)-differences of \(\Lambda_i\). The reverse inclusion
+holds because \(H\) acts trivially on \(U_i\).
+\end{proof}
+
+\begin{proposition}\label{prop:lift}
+The maps on \(H\)-coinvariants induced by \(\UpsilonG\)-maps
+\(\Lambda_j\to\Lambda_i\) are exactly the \(G\)-maps
+\(w:U_j\to U_i\) with \(w(N_{bj})\subseteq N_{bi}\) for every \(b\).
+Each such \(w\) has a lift of full rank.
+\end{proposition}
+\begin{proof}
+After tensoring with \(\Q\), both lattices equal \(\Lambda\otimes\Q\).
+The block indexed by \((b,g)\) is the span of the differences
+\(\sigma x-x\) for its factor \(\sigma\in\Sm\). Indeed, differences
+vanish on every other block and span this one by \eqref{eq:coinv}.
+Any equivariant linear map therefore preserves each block.
+In particular a zero block stays zero. Apply \cref{lem:block} with
+\(g=1\) to obtain each required inclusion.
+
+Conversely, write \(w_b:U_j/N_{bj}\to U_i/N_{bi}\) for the induced
+map. Lift \(w_b\pi_{bj}\) along \(\pi_{bi}\) by choosing preimages
+of the values on the standard basis of \(P_0\). If the resulting
+endomorphism is \(A_b\), then \(A_b+kn\id\) is also a lift for
+every \(k\in\Z\). Its determinant as a polynomial in \(k\) has
+leading term \(n^rk^r\), so choose \(k\) making it nonzero.
+Denote the new lift by \(D_b\). Apply \(D_b\) to every entry in
+every block \((b,g)\). The resulting map commutes with \(H\) and
+\(G\) and preserves the zero sums. For \(x\) of residue \(u\)
+we have
+\[
+ \pi_{bgi}(D_bx_{bgl})
+ =g w_b\pi_{bj}(x_{bgl})
+ =g w_b(g^{-1}u+N_{bj})=w(u)+gN_{bi}.
+\]
+Thus it maps \(\Lambda_j\) to \(\Lambda_i\) and induces \(w\).
+It is invertible over \(\Q\) on each block and hence has full rank.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=3em,row sep=2em]
+ P_0\arrow[r,two heads,"\pi_{bj}"]\arrow[d,"D_b"'] &
+ U_j/N_{bj}\arrow[d,"w_b"] &
+ U_j\arrow[l,two heads]\arrow[d,"w"] &
+ \Lambda_j\arrow[l,two heads,"\lambda_j"']\arrow[d,dashed,"\widetilde w"]\\
+ P_0\arrow[r,two heads,"\pi_{bi}"'] &
+ U_i/N_{bi} & U_i\arrow[l,two heads] &
+ \Lambda_i\arrow[l,two heads,"\lambda_i"]
+\end{tikzcd}
+\caption{Lifting \(w\) through the quotients.
+The left square is solved once for each \(b\).
+Applying \(D_b\) in all translates of that block gives the single
+lattice map \(\widetilde w\) on the right.}
+\label{fig:lift}
+\end{figure}
+
+\section{Descent and restriction}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Use the lattice twist of \cite[\S1]{mrs} with the dual lattice
+\(\Hom_\Z(\Lambda_i,\Z)\). Explicitly, over \(D\) take
+\(\Hom_\Z(\Lambda_i,E_D)\), the power \(E_D^d\) whose points over
+a \(D\)-algebra \(A\) are \(\Hom_\Z(\Lambda_i,E(A))\).
+In any lattice basis the descent datum on \(D\)-points is
+\[
+ (\sigma z)(x)=\sigma\big(z(\sigma^{-1}x)\big)
+ \qquad(\sigma\in\UpsilonG,\ x\in\Lambda_i).
+\]
+The matrices acting by precomposition are integral and invertible.
+They give automorphisms of the power and satisfy the cocycle rule
+by the group law on \(\Lambda_i\). The twist is an abelian variety
+\(B_i/K\), since it becomes \(E_D^d\) over \(D\).
+The rank formula and
+\(\abs G=m![F_0:K]\le m![L:K]\abs{\GL_2(\Zmod N)}\)
+give the dimension bound.
+
+Every geometric group homomorphism of the powers is a matrix of
+endomorphisms of \(E\), by restriction to each factor and projection
+to each target factor. By \cref{lem:curve} these are integer
+matrices. Consequently each such homomorphism is precomposition
+by a unique integral map \(A:\Lambda_j\to\Lambda_i\). Conjugation
+by \(\sigma\) changes \(A\) to \(\sigma A\sigma^{-1}\), by the
+displayed action. Descent therefore identifies
+\[
+ \Hom_K(B_i,B_j)\simeq\Hom_{\UpsilonG}(\Lambda_j,\Lambda_i).
+\]
+If \(A\) has full rank, integral changes of bases put it in diagonal
+form with nonzero diagonal entries. Each corresponding multiplication
+map on \(E\) is an isogeny. Their product, and hence the descended
+map, is an isogeny.
+
+Since the lattices have finite rank, a point in the power is
+torsion exactly when the images of all basis elements are torsion.
+Put \(T'=E(D)\tors\). By \cref{lem:field}, \(H\) acts trivially
+on \(T'\). Taking invariants first under \(H\) and then under
+\(\Gal(D/L)/H=G_L\) gives
+\begin{align*}
+ B_i(L)\tors
+ &=\Hom_\Z(\Lambda_i,T')^{\Gal(D/L)}\\
+ &\simeq \Hom_{G_L}((\Lambda_i)_H,T')
+ \simeq \Hom_{G_L}(U_i,T)
+ \simeq M_i.
+\end{align*}
+For the middle step use \cref{lem:block}, \(nU_i=0\), and
+\(T'[n]=E[n]\) since \(F\supseteq K(E[n])\). The last step is
+\eqref{eq:evalu}. All maps respect the action of \(\Gamma\).
+
+Take the inverse composite for \(\eta_i\). A \(K\)-homomorphism
+now acts by precomposition with the induced map on \(H\)-coinvariants.
+By \cref{prop:lift,lem:labels} its action belongs to \(S_{ij}\).
+For any \(f\in S_{ij}\), \cref{lem:labels} supplies a map \(w\)
+inducing \(f\), and \cref{prop:lift} lifts \(w\) to a full-rank
+lattice map. The corresponding isogeny restricts to \(f\), proving
+\eqref{eq:real}.
+\end{proof}
+
+\begin{corollary}
+Every finite associative ring with identity occurs as the image of
+\(\End_K(B)\) on \(B(K)\tors\) for an abelian variety \(B/K\).
+More generally, any category with finitely many objects, finite
+abelian groups of morphisms and bilinear composition can be realized
+on a family indexed by its objects, with homomorphisms identified
+when they agree on all \(K\)-rational torsion.
+\end{corollary}
+\begin{proof}
+For a ring \(R\), take \(L=K\), the additive group of \(R\) and
+the subring of left multiplications. Evaluation at \(1\) recovers
+the multiplier, so the representation is faithful. For a nonempty
+category \(\mathcal C\), set \(M_i=\bigoplus_a\Hom_{\mathcal C}(a,i)\).
+Each arrow \(f:i\to j\) acts by \(x\mapsto f\circ x\) on each
+summand. Bilinearity makes the images additive subgroups and
+associativity gives \eqref{eq:rules} with the identity arrows.
+Evaluation on \(\id_i\) recovers \(f\).
+Apply \cref{thm:main} with \(L=K\). Equality on torsion respects
+addition and composition because homomorphisms carry torsion to
+torsion. The resulting groups of restrictions are precisely the
+faithful images of the given morphism groups. The empty category
+uses the empty family.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{mrs}
+B.~Mazur, K.~Rubin and A.~Silverberg,
+Twisting commutative algebraic groups,
+\emph{J. Algebra} \textbf{314} (2007), no.~1, 419--438.
+\bibitem{melistas}
+M.~Melistas, Torsion and twists of abelian varieties,
+\emph{Bull. Lond. Math. Soc.} \textbf{56} (2024), no.~2, 589--601.
+\bibitem{serre}
+J.-P.~Serre, \emph{Topics in Galois Theory}, 2nd ed.,
+Research Notes in Mathematics, vol.~1, A K Peters, Wellesley, MA, 2008.
+\bibitem{silverman}
+J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed.,
+Graduate Texts in Mathematics, vol.~106, Springer, New York, 2009.
+\end{thebibliography}
+\end{document}

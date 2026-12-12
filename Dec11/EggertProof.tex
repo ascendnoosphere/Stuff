@@ -1,0 +1,1108 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{A Proof of Eggert's Conjecture}
+\newcommand{\PaperShortTitle}{A Proof of Eggert's Conjecture}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For a finite-dimensional commutative associative nilpotent algebra \(A\)
+over a field of characteristic \(p>0\), let \(A^{[q]}\) be the linear span
+of the \(q\)-th powers, where \(q=p^a\), \(a\ge1\).
+We prove \(\dim A\ge q\dim A^{[q]}\), resolving Eggert's conjecture.
+The proof computes one coefficient of a bordered determinant in two ways.
+A truncated geometric series gives a nonzero term of degree
+\((q-1)\dim A^{[q]}\), and the border bounds the degree by
+\(\dim A-\dim A^{[q]}\).
+We determine all successive Frobenius rank sequences and their minimum
+nilpotency indices. Over perfect fields we obtain a subspace inequality
+in terms of the defect \(\dim A-q\dim A^{[q]}\) and a recursive
+isomorphism classification by dual modules of finite polynomial quotients.
+For the linear span of individual powers in the associative case without commutativity, the optimal multiplier is one.
+\end{abstract}
+\maketitle
+
+\section{Frobenius ranks}
+
+Let \(k\) be a field of characteristic \(p>0\). Let \(A\) be a finite-dimensional
+associative nilpotent \(k\)-algebra. We require no identity. Assume
+commutativity until \cref{sec:noncomm}. For subspaces \(H,L\subseteq A\) write
+\(HL=\Span_k\{hl:h\in H,\ l\in L\}\). Define \(A^1=A\),
+\(A^{j+1}=AA^j\). Nilpotence means \(A^N=0\) for some \(N\ge1\).
+The nilpotency index is the least such \(N\).
+Fix \(q=p^a\), \(a\ge1\), and put
+\begin{equation}\label{eq:notation}
+ F_q(v)=v^q,\quad \fr{H}{q}=\Span_k F_q(H),\quad
+ B=\fr{A}{q},\quad n=\dim_k A,\quad r=\dim_k B.
+\end{equation}
+For \(v,w\in A\) and \(c\in k\), the binomial theorem in characteristic
+\(p\), iterated \(a\) times, gives
+\begin{equation}\label{eq:frob}
+ F_q(v+w)=F_q(v)+F_q(w),\qquad
+ F_q(cv)=c^qF_q(v),\qquad F_q(vw)=F_q(v)F_q(w).
+\end{equation}
+Thus \(B\) is a nilpotent subalgebra. If \(k\) is perfect, the scalar map
+\(c\mapsto c^q\) is an automorphism, and \(\fr{H}{q}=F_q(H)\) for every
+subspace \(H\).
+
+Eggert formulated the dimension problem for successive power subalgebras
+in his study of quasi-regular groups \cite{eggert}. He proved the bound
+for two independent powers. For other proofs and extensions to small ranks
+see \cite{stack,amberg}. The known cases include certain graded algebras
+\cite{mclean,mcleangraded}, monomial algebras \cite{kimpark} and algebras
+whose power subalgebra has at most two generators \cite{korbelar}.
+For the scope of Hammoudi's argument \cite{hammoudi}, see
+\cite{correction} and \cite[Section~6]{bergman}. A recent proof for
+\(p=2\) over perfect fields uses an isotropic ideal \cite{octopus}.
+
+Products of different lengths can be linearly dependent
+\cite[Section~2]{bergman}. We distinguish degrees by introducing one
+indeterminate for each independent power. The same determinant then
+admits a lower degree bound from Frobenius and an upper bound from
+its block structure (\cref{fig:bounds}).
+
+\begin{theorem}\label{thm:eggert}
+For every finite-dimensional commutative associative nilpotent
+\(k\)-algebra \(A\) and every \(q=p^a\), \(a\ge1\),
+\[
+ \dim_k A\ge q\dim_k\fr{A}{q}.
+\]
+In particular, \(q=p\) gives Eggert's conjecture over every field of
+characteristic \(p\).
+\end{theorem}
+
+\section{A determinant in a truncated polynomial ring}
+
+Let \(R=k[X_1,\ldots,X_r]\), with each variable of degree one,
+\(X=(X_1,\ldots,X_r)^{\mathsf T}\), and let
+\begin{equation}\label{eq:trunc}
+ \mathfrak a=(X_1^q,\ldots,X_r^q),\quad
+ \overline R=R/\mathfrak a,\quad
+ \omega=\prod_{i=1}^r X_i^{q-1},\quad d=r(q-1).
+\end{equation}
+Division by the monomial generators of \(\mathfrak a\) gives the
+\(k\)-basis \(\{X^\alpha:0\le\alpha_i<q\}\) of \(\overline R\), where
+\(X^\alpha=\prod_i X_i^{\alpha_i}\). Hence \(\overline R_j=0\) for \(j>d\),
+while \(\overline R_d=k\overline\omega\), as illustrated in \cref{fig:lattice}. Here the subscript denotes a
+homogeneous component and a bar denotes reduction modulo \(\mathfrak a\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \displaystyle\bigotimes_{i=1}^r k[X_i]
+ \arrow[r,"\sim"]\arrow[d,two heads]&R\arrow[d,two heads]\\
+ \displaystyle\bigotimes_{i=1}^r\!\bigl(k[X_i]/(X_i^q)\bigr)
+ \arrow[r,"\sim"']&\overline R\\
+ \displaystyle\bigotimes_{i=1}^r k\overline X_i^{\,q-1}
+ \arrow[u,hook]\arrow[r,"\sim"']&k\overline\omega\arrow[u,hook]
+\end{tikzcd}
+\qquad
+\begin{tikzpicture}[baseline=(current bounding box.center),x=6.8mm,y=6.8mm]
+ \fill[black!8] (-.5,-.5) rectangle (2.5,2.5);
+ \foreach \i in {0,1,2,3} {
+   \foreach \j in {0,1,2,3} {
+    \ifnum\i=3 \node[text=black!55] at (\i,\j) {\(\times\)};
+    \else\ifnum\j=3 \node[text=black!55] at (\i,\j) {\(\times\)};
+    \else\fill (\i,\j) circle[radius=1.3pt];\fi\fi
+   }
+ }
+ \draw[thin,black!60] (-.5,2.5)-- (2.5,2.5)--(2.5,-.5);
+ \draw[->] (-.5,-.5)--(3.65,-.5) node[right]{\(\alpha_1\)};
+ \draw[->] (-.5,-.5)--(-.5,3.65) node[above]{\(\alpha_2\)};
+ \foreach \i in {0,1,2,3} {
+   \node[below,font=\scriptsize] at (\i,-.5) {\(\i\)};
+   \node[left,font=\scriptsize] at (-.5,\i) {\(\i\)};
+ }
+ \draw (2,2) circle[radius=3.5pt];
+ \draw[-{Stealth[length=1.4mm]}] (1.2,1.55) node[left]{\(\bar\omega\)} -- (1.80,1.89);
+\end{tikzpicture}
+\caption{The graded quotient and its top component. Multiplication
+gives the horizontal isomorphisms (the bottom one is linear).
+For \(r=2,q=3\), dots represent surviving monomials and crosses
+represent monomials in \(\mathfrak a\). Only \(X_1^2X_2^2\) survives in
+degree four.}
+\label{fig:lattice}
+\end{figure}
+
+The next lemma determines the scalar multiplying the top monomial.
+For the connection between determinants and socles of zero-dimensional
+complete intersections, see \cite{simon}. We give the coefficient argument
+also for singular \(C\).
+
+\begin{lemma}\label{lem:coefficient}
+Let \(M\in M_r(R)\), \(C\in M_r(k)\), and suppose
+\(MX=C(X_1^q,\ldots,X_r^q)^{\mathsf T}\). Then
+\begin{equation}\label{eq:coefficient}
+ \det M\equiv \det(C)\omega\pmod{\mathfrak a}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The case \(r=0\) uses the empty determinant one. For \(r>0\), let
+\(e_i\) be the standard rows of \(R^r\). First,
+\begin{equation}\label{eq:koszul}
+ \ker\big(R^r\xrightarrow{\,u\mapsto uX\,}R\big)
+ =\sum_{i<j}R(X_i e_j-X_j e_i).
+\end{equation}
+For \(r=1\), \(u_1X_1=0\) implies \(u_1=0\) since \(R\) is a domain.
+For \(r>1\), reduce \(\sum_i u_i X_i=0\) modulo \(X_r\). By induction
+the first \(r-1\) entries modulo \(X_r\) are a sum of the relations with
+\(i<j<r\). Subtract their lifts. The remaining entries satisfy
+\(u_i=X_r b_i\) for \(i<r\), and
+\[
+ X_r\Big(u_r+\sum_{i<r}b_iX_i\Big)=0
+ \quad\Longrightarrow\quad
+ u=\sum_{i<r}b_i(X_r e_i-X_i e_r).
+\]
+Each generator on the right of \eqref{eq:koszul} has product zero with
+\(X\), proving both inclusions.
+
+For rows \(v_1,\ldots,v_s\), define the contraction on their exterior
+product by
+\[
+ \partial(v_1\wedge\cdots\wedge v_s)=
+ \sum_{j=1}^s(-1)^{j-1}(v_jX)\,
+ v_1\wedge\cdots\wedge\widehat{v_j}\wedge\cdots\wedge v_s,
+\]
+where the hat omits a row. This is alternating and \(R\)-multilinear,
+so defines a map \(\bigwedge^s R^r\to\bigwedge^{s-1}R^r\).
+Take \(r-1\) rows \(w_j\) with \(w_jX\in\mathfrak a\). The wedge of
+\(e_i,e_j,w_1,\ldots,w_{r-1}\) has degree \(r+1\) and is zero.
+Its contraction, reduced modulo \(\mathfrak a\), is therefore
+\[
+ 0=(X_i e_j-X_j e_i)\wedge w_1\wedge\cdots\wedge w_{r-1}
+ \pmod{\mathfrak a\bigwedge^r R^r}.
+\]
+By \eqref{eq:koszul}, a row in the kernel of \(u\mapsto uX\) can replace
+the first factor without changing this conclusion. Since
+\(\bigwedge^r R^r=R(e_1\wedge\cdots\wedge e_r)\), the determinant
+with that row and the other \(r-1\) rows is zero modulo \(\mathfrak a\).
+
+Set \(M_0=C\operatorname{diag}(X_1^{q-1},\ldots,X_r^{q-1})\).
+Replace the rows of \(M\) by those of \(M_0\) one at a time.
+The difference of the two rows at each step belongs to the kernel in
+\eqref{eq:koszul}. All other rows have product with \(X\) in \(\mathfrak a\).
+Multilinearity and the preceding determinant vanishing give
+\(\det M\equiv\det M_0=\det(C)\omega\pmod{\mathfrak a}\).
+\end{proof}
+
+\section{Complementary minors}\label{sec:minors}
+
+Assume \(r>0\) in \eqref{eq:notation}. Choose \(v_i\in A\) such that
+\(w_i=v_i^q\), \(1\le i\le r\), form a basis of \(B\). Such a basis can
+be extracted from the spanning set of powers. By \eqref{eq:frob},
+\(\sum_i c_iv_i=0\) implies \(\sum_i c_i^qw_i=0\), hence \(c_i=0\).
+Define \(U:k^r\to A\) by \(Ue_i=v_i\) (here \(e_i\) are standard
+columns), and choose \(P:A\to k^r\) with \(Pw_i=e_i\), by extending
+the basis of \(B\) to one of \(A\). Extend all maps to \(R\), set
+\(A_R=A\otimes_k R\), and let
+\begin{equation}\label{eq:operators}
+ x=UX,\qquad T=L_x:A_R\longrightarrow A_R,\qquad Tz=xz.
+\end{equation}
+In a fixed \(k\)-basis of \(A\), \(T\in M_n(R)\) has homogeneous linear
+entries. If \(A^N=0\), then \(T^N=0\), by associativity. Consequently
+\begin{equation}\label{eq:inverse}
+ (I_n-T)^{-1}=\sum_{j=0}^{N-1}T^j,\qquad \det(I_n-T)=1.
+\end{equation}
+Indeed multiplication of the series by \(I_n-T\) gives \(I_n-T^N=I_n\).
+The determinant is thus a unit of \(R\), which must be constant by
+additivity of degree in the domain \(R\). Evaluation at \(X=0\) gives one.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ R^r\arrow[r,"U"]\arrow[dr,"PT^{q-1}U"'] &
+ A_R\arrow[r,"T^{q-1}"] & A_R\arrow[d,"P"]\\
+ &R^r\arrow[r,"\id"'] & R^r
+\end{tikzcd}
+\caption{The matrix \(M=PT^{q-1}U\) sends \(X\) to the column
+of powers \((X_i^q)_i\): the successive images are \(x,x^q,P(x^q)\).}
+\label{fig:composition}
+\end{figure}
+
+The composition in \cref{fig:composition} and \eqref{eq:frob} over \(R\) give
+\begin{equation}\label{eq:power}
+ x^q=\sum_i X_i^qw_i,\qquad
+ (PT^{q-1}U)X=(X_i^q)_{i=1}^r,\qquad \overline T^{\,q}=0.
+\end{equation}
+The last identity follows from \(T^q=L_{x^q}\).
+Write \(G=P(I_n-T)^{-1}U\). Since the inverse remains an inverse
+under reduction, \eqref{eq:power} gives
+\[
+ \overline G=\sum_{j=0}^{q-1}\overline{PT^jU}.
+\]
+Every summand is homogeneous of degree \(j\). In the determinant of
+\(\overline G\), multilinearity in columns expresses each term as a
+product of entries from degrees \(j_1,\ldots,j_r\), with \(0\le j_i<q\).
+To reach degree \(d=r(q-1)\) all \(j_i\) must equal \(q-1\). Thus
+\begin{equation}\label{eq:top}
+ (\det\overline G)_d=\det(\overline{PT^{q-1}U})
+ =\overline\omega\ne0
+\end{equation}
+by \cref{lem:coefficient} with \(C=I_r\).
+
+\begin{proof}[Proof of \cref{thm:eggert}]
+If \(r=0\) the claim is immediate. Otherwise consider
+\(D(X)=\det\begin{psmallmatrix}I_n-T&U\\-P&0\end{psmallmatrix}\).
+Using \eqref{eq:inverse}, block multiplication gives
+\begin{equation}\label{eq:block}
+ \begin{pmatrix} I_n&0\\ P(I_n-T)^{-1}&I_r\end{pmatrix}
+ \begin{pmatrix}I_n-T&U\\-P&0\end{pmatrix}
+ =\begin{pmatrix}I_n-T&U\\0&G\end{pmatrix}.
+\end{equation}
+The first factor has determinant one, and the right side has determinant
+\(\det(I_n-T)\det G=\det G\). Hence \(D=\det G\).
+
+In each nonzero determinant term of \(D\), the last \(r\) columns use
+\(r\) distinct top rows, through \(U\). The bottom \(r\) rows use
+\(r\) distinct first columns, through \(-P\). Exactly \(n-r\) entries
+are therefore taken from \(I_n-T\), each of degree at most one. The
+other entries are constant. Thus
+\begin{equation}\label{eq:degreebound}
+ \deg D\le n-r,\qquad (\overline D)_d=\overline\omega\ne0.
+\end{equation}
+The second assertion is \eqref{eq:top}. The ideal \(\mathfrak a\) is
+homogeneous, so reduction cannot increase the degree. Therefore
+\(r(q-1)=d\le n-r\), or \(qr\le n\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ R_{\le n-r}\arrow[r,hook]\arrow[d,two heads,"\pi"']&
+ R\arrow[d,two heads,"\pi"]\\
+ \overline R_{\le n-r}\arrow[r,hook]\arrow[dr,"\operatorname{pr}_d"']&
+ \overline R\arrow[d,"\operatorname{pr}_d"]\\
+ &k\overline\omega
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=small,row sep=large]
+ D\arrow[d,mapsto]\\
+ \overline D\arrow[d,mapsto]\\
+ \overline\omega\ne0
+\end{tikzcd}
+\caption{The degree comparison as a commutative diagram of vector spaces.
+Here \(R_{\le m}=\bigoplus_{j=0}^m R_j\), with the analogous notation
+for \(\overline R\). Here \(\pi\) is reduction and \(\operatorname{pr}_d\) is
+homogeneous projection. The bordered determinant belongs to \(R_{\le n-r}\).
+Its image under the composite is nonzero, so \(d\le n-r\).}
+\label{fig:bounds}
+\end{figure}
+
+\begin{corollary}\label{cor:certificate}
+Suppose \(n=qr\) for an integer \(r>0\) (not initially assumed to be
+the power rank). For arbitrary \(U:k^r\to A\), \(P:A\to k^r\), let
+\(v_i=Ue_i\) and \(T=L_{UX}\). Then
+\begin{equation}\label{eq:certificate}
+ \coef{\omega}\det\begin{pmatrix}-T&U\\-P&0\end{pmatrix}
+ =\det\big(P(v_1^q),\ldots,P(v_r^q)\big),
+\end{equation}
+where \(\coef{\omega}\) denotes extraction of the monomial coefficient.
+Equality in \cref{thm:eggert} holds with power rank \(r\) if and only if
+this coefficient is nonzero for some \(U,P\). Coordinate inclusions and
+projections in any fixed basis suffice.
+\end{corollary}
+\begin{proof}
+The proof of \eqref{eq:block} requires neither the independence of the
+\(v_i^q\) nor any restriction on \(P\). Its highest possible degree is
+\(n-r=d\). In this component every entry of the block \(I_n-T\) must
+contribute its linear part, giving the determinant in
+\eqref{eq:certificate}. For \(C=(P(v_i^q))_{i=1}^r\) (columns),
+\((PT^{q-1}U)X=C(X_i^q)_i\), and \(\overline T^{\,q}=0\). Repeating
+\eqref{eq:top} with \cref{lem:coefficient} gives
+\((\overline D)_d=\det(C)\overline\omega\).
+Since \(\omega\notin\mathfrak a\) and \(\mathfrak a\) is monomial,
+reduction preserves its coefficient. This proves \eqref{eq:certificate}.
+A nonzero coefficient is equivalent to independence of some \(r\)
+projected powers, hence to \(\dim B\ge r\) for some \(U,P\).
+Theorem~\ref{thm:eggert} gives \(\dim B\le r\).
+Finally, for a basis \((a_j)\) of \(A\), \eqref{eq:frob} implies
+\(B=\Span_k\{a_j^q\}\). The nonzero minors of the matrix with columns
+\(a_j^q\) give precisely the required coordinate choices.
+\end{proof}
+
+\section{Successive ranks and nilpotency indices}
+
+Let \(A_i=\fr{A}{p^i}\), \(r_i=\dim A_i\), \(i\ge0\). In particular
+\(A_0=A\). Each \(A_i\) is a nilpotent subalgebra, and
+\(\fr{A_i}{p}=A_{i+1}\): the inclusion in \(A_{i+1}\) follows by expanding
+\((\sum_j c_jv_j^{p^i})^p\) using \eqref{eq:frob}, and the reverse
+inclusion follows by taking the powers of \(v^{p^i}\in A_i\).
+Thus \(r_i\ge p r_{i+1}\) by \cref{thm:eggert}. Define
+\(m_i=r_i-pr_{i+1}\). For every \(a\ge1\),
+\begin{equation}\label{eq:telescoping}
+ r_0-p^ar_a=\sum_{i=0}^{a-1}p^i m_i.
+\end{equation}
+All \(m_i\ge0\), so equality at \(p^a\) holds precisely when
+\(m_0=\cdots=m_{a-1}=0\).
+
+\begin{theorem}\label{thm:profile}
+The successive rank sequences of commutative associative nilpotent
+algebras over \(k\) are exactly the eventually zero sequences of
+nonnegative integers with \(r_i\ge pr_{i+1}\).
+If \(h\) is the last index with \(r_h>0\), the least nilpotency index
+among algebras with that sequence is \(p^h+1\).
+In particular every pair \((n,r)\) with \(n\ge qr\ge0\) and integer
+\(r\ge0\) occurs as \((\dim A,\dim\fr{A}{q})\).
+\end{theorem}
+\begin{proof}
+Necessity of the rank inequalities was proved above. If \(A^N=0\), then
+\(p^i\ge N\) implies \(A_i=0\). For sufficiency we use Eggert's direct sums
+\cite[Theorem~2.1]{eggert} over the given field. Write
+\(J_l=(t)\subset k[t]/(t^{l+1})\) for \(l\ge1\). Its basis consists of
+\(t,t^2,\ldots,t^l\). The expansion of powers in this basis gives
+\[
+ \fr{J_l}{p^j}=\Span_k\{t^{up^j}:1\le u\le\lfloor l/p^j\rfloor\},\quad
+ \dim\fr{J_l}{p^j}=\lfloor l/p^j\rfloor.
+\]
+Each listed monomial is a power of a basis vector, including over
+imperfect fields. For \(m_i=r_i-pr_{i+1}\) take the finite direct sum
+\[
+ A=\bigoplus_{i\ge0}J_{p^i}^{\oplus m_i},\qquad
+ \dim\fr{A}{p^j}=\sum_{i\ge j}m_i p^{i-j}=r_j.
+\]
+Multiplication in a direct sum is componentwise, so its power spans
+are direct sums of the individual power spans. The last equality
+follows by substituting \(m_i\) and telescoping up to the last nonzero
+term. If \(r_h>0\), some \(p^h\)-th power is nonzero, so \(A^{p^h}\ne0\).
+In the construction \(m_h=r_h>0\) and the largest summand index is
+\(p^h+1\), which is also the index of the direct sum. For the all-zero
+sequence the zero algebra has index one.
+The case \(p=2\), \(r_0=7,r_1=3,r_2=1\) is shown in \cref{fig:profile}.
+For prescribed \(n,r,q\) use \(J_q^{\oplus r}\oplus J_1^{\oplus(n-qr)}\).
+Since \(q\ge2\), the \(q\)-power ranks of \(J_q,J_1\) are one and zero.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ J_4\oplus J_2\oplus J_1
+ \arrow[r,two heads,"f_4\oplus f_2\oplus0"]\arrow[d,"\sim"']&
+ J_2\oplus J_1\arrow[r,two heads,"f_2\oplus0"]\arrow[d,"\sim"']&
+ J_1\arrow[r]\arrow[d,"\sim"']&0\arrow[d,equal]\\
+ A_0\arrow[r,two heads,"F_2"']&A_1\arrow[r,two heads,"F_2"']&
+ A_2\arrow[r]&A_3=0
+\end{tikzcd}
+\caption{The rank sequence \((7,3,1,0,\ldots)\) over \(k=\F_2\).
+For \(l=2,4\), \(f_l:J_l\to J_{l/2}\) is the natural truncation
+\(t^j\mapsto t^j\) for \(j\le l/2\) and zero otherwise. The vertical
+isomorphisms at stage \(i\) send the generator in each surviving summand
+to the \(2^i\)-th power of the corresponding original generator.}
+\label{fig:profile}
+\end{figure}
+
+\section{Subspaces and the rank defect}\label{sec:defect}
+
+Assume \(k\) perfect for this section and the next. Set \(F=F_q\),
+\(K=\ker F\), \(B=F(A)\), \(\delta=n-qr\). The map \(F\) is
+semilinear with respect to the automorphism \(c\mapsto c^q\). On every
+subspace \(H\subseteq A\), its rank is \(\dim H-\dim(H\cap K)\): a basis
+of a complement to \(H\cap K\) has independent images by applying the
+inverse scalar automorphism to any relation among them.
+
+\begin{theorem}\label{thm:subspace}
+For every subspace \(H\subseteq A\),
+\begin{equation}\label{eq:subspace}
+ \dim H-\dim(H\cap B)+\dim F(AH)\le\dim AH+\delta.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For \(r=0\), \(B=F(A)=0\), \(\delta=n\), and \(\dim H\le n\).
+Suppose \(r>0\). Choose \(L\subset AH\) with
+\(AH=(AH\cap K)\oplus L\). Since \(L\cap K=0\), extend its basis to a
+basis of a complement \(V\) to \(K\) in \(A\). Then
+\(\dim V=r\), \(V\cap AH=L\), \(\dim L=\dim F(AH)\). Indeed if
+\(z\in V\cap AH\), write \(z=k_0+l\) in the preceding splitting. Then
+\(k_0=z-l\in V\cap K=0\). For \(H=(H\cap B)\oplus H_0\), extend the
+bases of \(B\) and \(H_0\) to a basis of \(A\), and choose \(P\) zero
+on the additional vectors and on \(H_0\). Choose \(U\) with columns a
+basis of \(V\). Their \(q\)-th powers form a basis of \(B\) since
+\(F|_V\) is a semilinear bijection. Define \(P\) on \(B\) by sending
+this basis to the standard columns as in \cref{sec:minors}. Then \(H\cap\ker P=H_0\).
+
+Let \(s\) be another indeterminate and \(\mathcal Q=\begin{psmallmatrix}-T&U\\-P&0\end{psmallmatrix}\).
+Every nonzero term in
+\(D_s=\det\begin{psmallmatrix}sI_n-T&U\\-P&0\end{psmallmatrix}\)
+is homogeneous of degree \(n-r\) in \((s,X)\), by the entry count in
+\cref{sec:minors}. As \(D_1=D\), the coefficient of \(s^\delta\) equals
+the homogeneous component \(D_{n-r-\delta}=D_d\) of \(D\), since
+\(n-r-\delta=r(q-1)\). By \eqref{eq:degreebound} it is nonzero.
+Multilinearity in the first \(n\) columns, selecting \(\delta\) diagonal
+\(s\)-entries, gives
+\begin{equation}\label{eq:principal}
+ \coef{s^\delta}D_s=
+ \sum_{\substack{J\subseteq\{1,\ldots,n\}\\ |J|=\delta}}
+ \det\mathcal Q_{J^c,J^c}\ne0.
+\end{equation}
+Here \(J^c\) is the complement in \(\{1,\ldots,n+r\}\), and
+\(\mathcal Q_{J^c,J^c}\) keeps those rows and columns. Each sign is
+positive because the selected row and column indices coincide.
+At least one minor has nonzero determinant, so over the fraction field
+\(E_0=k(X_1,\ldots,X_r)\), \(\rank\mathcal Q\ge n+r-\delta\) and
+\(\dim\ker\mathcal Q\le\delta\).
+
+Extend all vector spaces to \(E_0\), without change of dimension.
+For \(z\in H_0\), \(b\in E_0^r\),
+\[
+ \mathcal Q(z,b)=(-xz+Ub,0)\in (AH+V)_{E_0}\oplus0.
+\]
+The restriction in \cref{fig:restrict} to \((H_0)_{E_0}\oplus E_0^r\) has kernel of dimension
+at most \(\delta\), so
+\begin{align*}
+ \dim H_0+r-\delta&\le\dim(AH+V)\\
+ &=\dim AH+r-\dim(V\cap AH)\\
+ &=\dim AH+r-\dim F(AH).
+\end{align*}
+Substitute \(\dim H_0=\dim H-\dim(H\cap B)\) and cancel \(r\).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ (H_0)_{E_0}\oplus E_0^r\arrow[r,hook]\arrow[d,"\mathcal Q|"'] &
+ A_{E_0}\oplus E_0^r\arrow[d,"\mathcal Q"]\\
+ (AH+V)_{E_0}\oplus 0\arrow[r,hook] & A_{E_0}\oplus E_0^r
+\end{tikzcd}
+\caption{Restriction of the bordered matrix to the chosen complement
+of \(H\cap B\) and the column space. The right map has kernel of
+dimension at most \(\delta\). The lower left space has dimension
+\(\dim AH+r-\dim F(AH)\).}\label{fig:restrict}
+\end{figure}
+
+\begin{corollary}\label{cor:defect}
+With \(\Ann(A)=\{z\in A:zA=0\}\),
+\begin{align}
+ \dim\Ann(A)-\dim(\Ann(A)\cap B)&\le\delta,\label{eq:socle}\\
+ \dim A/A^2-\dim B/B^2&\le\delta.\label{eq:generators}
+\end{align}
+In particular, \(\delta=0\) implies \(\Ann(A)\subseteq B\) and \(K\subseteq A^2\).
+\end{corollary}
+\begin{proof}
+Use \(H=\Ann(A)\) and \(AH=0\) in \eqref{eq:subspace} to obtain
+\eqref{eq:socle}. For \(H=A\), \(AH=A^2\). By additivity and
+multiplicativity, \(F(A^2)=B^2\): every sum of products \(\sum_i F(a_i)F(b_i)\)
+is \(F(\sum_i a_i b_i)\). Scalar coefficients can be absorbed in the
+factors since \(B=F(A)\). The reverse inclusion follows by expanding
+\(F(\sum_i a_ib_i)\). Thus \eqref{eq:subspace} gives \eqref{eq:generators}.
+As in \cref{fig:generators}, the induced semilinear surjection \(\widetilde F:A/A^2\to B/B^2\)
+has kernel \((K+A^2)/A^2\): if \(F(z)\in B^2=F(A^2)\), subtract a
+preimage in \(A^2\). Hence at \(\delta=0\), \eqref{eq:generators} makes
+this kernel zero, and \eqref{eq:socle} gives the other inclusion.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ 0\arrow[r]&A^2\arrow[r,hook]\arrow[d,"F"]&A\arrow[r,two heads]\arrow[d,"F"]&
+ A/A^2\arrow[r]\arrow[d,"\widetilde F"]&0\\
+ 0\arrow[r]&B^2\arrow[r,hook]&B\arrow[r,two heads]&B/B^2\arrow[r]&0
+\end{tikzcd}
+\caption{Exact rows of vector spaces with semilinear vertical maps.
+The right map is surjective with kernel \((K+A^2)/A^2\) of dimension
+at most \(\delta\). At equality it is an isomorphism of additive groups
+with scalar action twisted by the field Frobenius.}\label{fig:generators}
+\end{figure}
+
+\section{Isomorphism parameters}\label{sec:classification}
+
+Throughout this section \(k\) is perfect and the nilpotent algebras are
+finite-dimensional, commutative and associative. To recover an algebra
+from its \(q\)-power subalgebra, we first adjoin roots of a minimal set
+of generators. We then describe the quotients in which the prescribed
+power subalgebra embeds.
+
+For a nilpotent algebra \(C\), write \(\unit C=k\oplus C\) for its
+unitization, with product
+\((c,u)(d,v)=(cd,cv+du+uv)\). The elements outside \(C\) in \(\unit C\)
+are units: for \(c\ne0\), the inverse of \(c+u\) is the finite geometric
+series \(c^{-1}\sum_{j\ge0}(-u/c)^j\). Elements in \(C\) are nilpotent.
+Thus \(C\) is the unique maximal ideal. Two such algebras are isomorphic
+if and only if their unitizations are isomorphic as unital \(k\)-algebras,
+since a unital isomorphism preserves their maximal ideals.
+
+Two elementary facts will be used. If \(c_i\) lift a basis of \(C/C^2\),
+let \(G\subseteq C\) be the nonunital subalgebra they generate. Then
+\(C=G+C^2\). Expanding a product of \(j\ge2\) factors gives
+\[
+ C^j=(G+C^2)^j\subseteq G+C^{j+1},\qquad
+ C=G+C^2\subseteq G+C^3\subseteq\cdots\subseteq G+C^N=G.
+\]
+In the first inclusion, the product with all factors in \(G\) belongs to
+\(G\); every other product has at least \(j+1\) factors in \(C\).
+Take \(N\ge2\) with \(C^N=0\). Then \(G\subseteq C\) gives equality.
+Second, every nonzero ideal \(I\subseteq\unit C\) meets
+\(\operatorname{Soc}(\unit C)=\{z\in\unit C:Cz=0\}\) nontrivially.
+Indeed let \(j\ge0\) be largest with \(C^j I\ne0\), where \(C^0=\unit C\).
+Then \(0\ne C^jI\subseteq I\cap\operatorname{Soc}(\unit C)\).
+If \(C\ne0\), no unit can be killed by \(C\), so this socle is \(\Ann(C)\).
+If \(C=0\), it is \(k\).
+
+\subsection{The polynomial quotient}
+Fix integers \(n\ge qr\), \(r\ge0\), and a nilpotent algebra \(B\) of
+dimension \(r\). Put \(\delta=n-qr\), \(e=\dim B/B^2\). Choose lifts
+\(b_1,\ldots,b_e\) of a basis of \(B/B^2\). Fix an integer
+\(0\le d_0\le\delta\). Let \(l=e+d_0\), \(S=k[Y_1,\ldots,Y_l]\),
+\(\mathfrak m=(Y_1,\ldots,Y_l)\), and let
+\(J=\ker(S\to\unit B)\), where \(Y_i\mapsto b_i\) for \(i\le e\),
+\(Y_i\mapsto0\) otherwise. The map is surjective by generation modulo
+\(B^2\), and \(J\subseteq\mathfrak m\) by taking scalar components.
+Define
+\begin{equation}\label{eq:E}
+\begin{aligned}
+ E&=k[X_1,\ldots,X_l]/(f(X_1^q,\ldots,X_l^q):f\in J),\\
+ M&=(X_1,\ldots,X_l)E,\qquad D=k[X_1^q,\ldots,X_l^q]\subseteq E.
+\end{aligned}
+\end{equation}
+Residue classes in \(E\) retain the variable names. Before quotienting,
+uniqueness of division of exponents by \(q\) gives the direct decomposition
+\[
+ k[X_1,\ldots,X_l]=\bigoplus_{0\le\alpha_i<q} X^\alpha k[X_1^q,\ldots,X_l^q].
+\]
+The substitution \(Y_i\mapsto X_i^q\) identifies \(S\) with the indicated
+coefficient ring. Write \(J_q\) for the image of \(J\) in the coefficient ring. Multiplication
+by its elements acts separately on the coefficients, so
+\[
+ J_q\,k[X_1,\ldots,X_l]=\bigoplus_{0\le\alpha_i<q}X^\alpha J_q.
+\]
+Taking the quotient as in \cref{fig:root} gives
+\begin{equation}\label{eq:free}
+ D\cong\unit B,\qquad E=\bigoplus_{0\le\alpha_i<q}X^\alpha D,
+ \qquad \dim E=q^l(r+1).
+\end{equation}
+Identify \(B\subset D\) through this isomorphism. For some \(N\) with
+\(B^N=0\), each \(Y_i^N\in J\), so \(X_i^{qN}=0\) in \(E\).
+A monomial of degree greater than \(l(qN-1)\) is zero. Thus \(M\) is
+nilpotent and \(E=\unit M\) (also for \(l=0\)). Since \(J\subseteq\mathfrak m\)
+and \(q\ge2\), the relations defining \(E\) belong to \((X)^2\), giving
+\(\dim M/M^2=l\).
+
+Perfection gives \(F(M)=B\). In detail, every nonconstant monomial
+in the \(X_i\) has its \(q\)-th power in the ideal of \(D\) generated by
+\(X_i^q\), which is \(B\). Conversely each polynomial in the \(X_i^q\)
+with zero constant term is the \(q\)-th power of a polynomial in the
+\(X_i\) with zero constant term, by taking coefficient roots.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ S\arrow[r,two heads]\arrow[d,hook,"Y_i\mapsto X_i^q"']&
+ \unit B\arrow[d,hook,"\mathrm{im}=D"]\\
+ k[X_1,\ldots,X_l]\arrow[r,two heads]& E
+\end{tikzcd}
+\caption{The upper quotient prescribes the power algebra. In the
+lower quotient, substitution of its relations preserves the free
+coefficient decomposition \eqref{eq:free}, so the copy of \(\unit B\)
+embeds as \(D\).}\label{fig:root}
+\end{figure}
+
+\subsection{Dual modules and quotient laws}
+For a finite-dimensional unital commutative algebra \(E\), define
+\(E^*=\Hom_k(E,k)\) with action \((u\ell)(z)=\ell(uz)\).
+Associativity and commutativity give \(u(v\ell)=(uv)\ell\).
+For a subspace \(W\subseteq E^*\), let
+\(W^\perp=\{z\in E:\ell(z)=0\text{ for every }\ell\in W\}\).
+For an \(E\)-submodule \(W\) and \(I=W^\perp\),
+\[
+ z\in I,\ u\in E,\ \ell\in W
+ \ \Longrightarrow\ \ell(uz)=(u\ell)(z)=0
+ \ \Longrightarrow\ uz\in I.
+\]
+Thus \(I\) is an ideal. Conversely, for any ideal \(I\),
+\(I^\perp=\{\ell\in E^*:\ell(I)=0\}\) is a submodule by the same identity.
+Finite-dimensional duality gives \((W^\perp)^\perp=W\) and
+\(\dim(E/I)=\dim W\) when \(I=W^\perp\). In particular, in a unitization
+\(E=\unit C\), a family of functionals generates \(E^*\) as an
+\(E\)-module if it separates the socle: the annihilator of its translates
+is an ideal, and if nonzero would contain a nonzero socle element
+on which every functional of the family vanishes. Conversely, if the
+translates span \(E^*\), the original family separates the socle because
+\(uz=c z\) on the socle for \(u=c+v\), \(v\in C\).
+
+Choose fixed \(\lambda_1,\ldots,\lambda_s\in D^*\) whose restrictions
+form a basis of \(\operatorname{Soc}(D)^*\), where
+\(s=\dim\operatorname{Soc}(D)\). Thus \(s=\dim\Ann(B)\) for \(r>0\), and
+\(s=1,\lambda_1(1)=1\) for \(r=0\). Allow arbitrary lifts and additional
+functionals
+\begin{equation}\label{eq:lifts}
+ \ell_i|_D=\lambda_i\ (1\le i\le s),\qquad
+ \eta_j|_D=0\ (1\le j\le\delta),
+\end{equation}
+where \(\ell_i,\eta_j\in E^*\). In particular the \(\delta=n\) additional
+functionals remain in the case \(r=0\). Take a fixed basis
+\(u_1,\ldots,u_L\) of \(E\), \(L=q^l(r+1)\), and write \(\theta_i\)
+for the combined list \((\ell_1,\ldots,\ell_s,\eta_1,\ldots,\eta_\delta)\).
+Form the matrix
+\begin{equation}\label{eq:dualmat}
+ \mathcal H=(\theta_i(u_ju_b))_{(i,j),b},\qquad
+ W=\sum_i E\theta_i\subseteq E^*,\qquad I=W^\perp=\ker\mathcal H.
+\end{equation}
+In the last equality use column coordinates in the basis \((u_b)\).
+Thus \(W\) is the row span, and \(I\) an ideal (\cref{fig:dual}). The restrictions of
+\(W\) to \(D\) contain all \(D\lambda_i\), which generate \(D^*\) by
+socle separation. If \(z\in I\cap D\), every functional in \(D^*\)
+vanishes on \(z\), hence \(I\cap D=0\). Since \(1\in D\), \(I\) is proper,
+and every element outside \(M\) is a unit, so \(I\subseteq M\).
+For \(A=M/I\), the quotient identifies \(F(A)\) with \(B\), since
+\(F(M)=B\subseteq D\) and \(I\cap D=0\). Moreover
+\(\dim A=\rank\mathcal H-1\), by \(E/I=\unit A\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ D\arrow[r,hook]\arrow[rr,bend left=27,hook,"\pi|_D"]&
+ E\arrow[r,two heads,"\pi"]& E/I
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=large,row sep=large]
+ D^*&E^*\arrow[l,two heads,"\mathrm{res}"']&
+ W\arrow[l,hook']\arrow[ll,bend left=27,two heads,"\mathrm{res}|_W"']
+\end{tikzcd}
+\caption{The quotient preserves the coefficient algebra. Dually,
+the translates of the chosen functionals span \(W\), and restriction
+\(W\to D^*\) is surjective. The kernel of \(E\to W^*\) is the ideal \(I\).}
+\label{fig:dual}
+\end{figure}
+
+For example, take \(q=2\), \(B=J_2\), with generator \(b\), and \(d_0=0\).
+Then \(D=k[X^2]\cong k[Y]/(Y^3)\), \(E=k[X]/(X^6)\), and the socle
+of \(D\) is spanned by \(X^4\). For the dual basis \(\varepsilon_j(X^i)=\delta_{ij}\)
+(the Kronecker delta) of \(E^*\), choose \(\ell=\varepsilon_4\), a lift of its restriction to \(D\).
+Since \((X^j\ell)(X^i)=\ell(X^{i+j})\),
+\[
+ W=\Span_k(\varepsilon_0,\ldots,\varepsilon_4),\qquad
+ I=kX^5,\qquad M/I\cong J_4.
+\]
+The dimensions are \(\dim W=5\) and \(\dim(M/I)=4=2\dim B\).
+\Cref{fig:dualexample} displays the dual of the quotient sequence and the translates.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large]
+ 0\arrow[r]&W=(E/I)^*\arrow[r,hook,"\pi^*"]&E^*
+ \arrow[r,two heads,"\mathrm{res}"]&(kX^5)^*\arrow[r]&0
+\end{tikzcd}
+\par\smallskip
+\begin{tikzcd}[column sep=large]
+ k\varepsilon_4\arrow[r,"X\cdot","\sim"']&
+ k\varepsilon_3\arrow[r,"X\cdot","\sim"']&
+ k\varepsilon_2\arrow[r,"X\cdot","\sim"']&
+ k\varepsilon_1\arrow[r,"X\cdot","\sim"']&
+ k\varepsilon_0\arrow[r,"X\cdot"]&0
+\end{tikzcd}
+\caption{For \(q=2\), \(B=J_2\), the quotient map
+\(\pi:E=D\oplus XD\to E/(kX^5)\) gives the dual exact sequence above.
+The five source lines below span \(W=E\varepsilon_4\).}
+\label{fig:dualexample}
+\end{figure}
+\FloatBarrier
+
+\begin{theorem}\label{thm:classification}
+Over a perfect field \(k\), all commutative associative nilpotent
+algebras \(A\) of dimension \(n\) with \(\dim\fr{A}{q}=r\) are obtained
+as \(M/I\) in \eqref{eq:E}--\eqref{eq:dualmat}, taking one representative
+of each \(r\)-dimensional algebra \(B\), each \(0\le d_0\le\delta\), and
+all choices \eqref{eq:lifts} satisfying
+\begin{equation}\label{eq:tests}
+ \rank\mathcal H=n+1,\qquad \ker\mathcal H\subseteq M^2.
+\end{equation}
+Outputs for different isomorphism classes of \(B\) or different \(d_0\)
+are not isomorphic. For fixed \(B,d_0\), two outputs are isomorphic
+if and only if their row spans lie in the same \(\Aut_k(E)\)-orbit
+under dual transport \(g\ell=\ell\circ g^{-1}\).
+
+If \(\delta=0\) and \(r>0\), then \(d_0=0\), there are no \(\eta_j\),
+and \eqref{eq:tests} can be replaced by the vanishing of all
+\((qr+2)\)-minors of \(\mathcal H\). The only free functionals are then
+lifts of the \(\dim\Ann(B)\) fixed functionals on \(D\).
+\end{theorem}
+\begin{proof}
+First, a retained output has \(F(A)\cong B\), \(\dim A=n\) by the
+preceding construction. The containment \(I\subseteq M^2\) gives
+\begin{equation}\label{eq:embeddingdim}
+ A/A^2\cong M/(M^2+I)=M/M^2,\qquad \dim A/A^2=e+d_0.
+\end{equation}
+The power algebra and the generator dimension are isomorphism invariants.
+
+Conversely, let \(A\) have the prescribed ranks and identify its power
+algebra with the chosen representative \(B\). The map
+\(\widetilde F:A/A^2\to B/B^2\) in \cref{cor:defect} is surjective.
+Put \(d_0=\dim A/A^2-e\); by \eqref{eq:generators}, \(0\le d_0\le\delta\).
+Choose roots \(v_i\) of \(b_i\) for \(i\le e\). Their classes are
+independent modulo \(A^2\), since their images form a basis of \(B/B^2\)
+under a semilinear map for a field automorphism. Extend the classes by a
+basis of \(\ker\widetilde F=(K+A^2)/A^2\), using lifts
+\(v_{e+1},\ldots,v_l\in K\). Together they generate \(A\) by the generation
+argument at the start of this section. Substitution \(X_i\mapsto v_i\)
+defines a surjective homomorphism \(\pi:E\to\unit A\): for \(f\in J\),
+\[
+ f(v_1^q,\ldots,v_l^q)=f(b_1,\ldots,b_e,0,\ldots,0)=0.
+\]
+Its restriction to \(D\) is the specified isomorphism onto \(\unit B\).
+Let \(I_0=\ker\pi\). Then \(I_0\cap D=0\), \(I_0\subseteq M\), and
+\(I_0\subseteq M^2\) because \(M/M^2\to A/A^2\) sends a basis to a basis.
+
+Extend each \(\lambda_i\) from \(\unit B\) to \(\unit A\) and pull back
+by \(\pi\), obtaining \(\ell_i\). Suppose \(A\ne0\), so \(\operatorname{Soc}(\unit A)=\Ann(A)\).
+For \(r>0\), \(\Ann(A)\cap B\subseteq\Ann(B)\); thus the \(\lambda_i\)
+separate \(\Ann(A)\cap B\). For \(r=0\), the intersection is zero.
+By \eqref{eq:socle}, the image of \(\Ann(A)\) in \((\unit A)/(\unit B)\)
+has dimension at most \(\delta\), because its kernel is
+\(\Ann(A)\cap B\). Extend a dual basis of that image to the quotient
+vector space, and pull back to \(\unit A\), padding the list with zero
+functionals up to \(\delta\). Pullback by \(\pi\) gives the \(\eta_j\)
+vanishing on \(D\). If a socle element is killed by all these functionals
+and the original extensions, it lies first in \(B\), then is zero by
+separation on \(\Ann(A)\cap B\). For \(A=0\), \(\unit A=k\) and the one
+fixed functional with value one at \(1\) separates its socle.
+
+The family on \(\unit A\) therefore generates its full dual under
+translations. Since \(\pi\) is surjective and respects multiplication,
+pullback takes the span of all translates to \(W=\pi^*((\unit A)^*)\).
+Consequently \(W^\perp=\ker\pi=I_0\), and \eqref{eq:tests} holds.
+
+For the orbit criterion, let \(A=M/I\), \(A'=M/I'\) be two retained
+outputs with the same \(B,d_0\) and let \(\varphi:\unit A\to\unit{A'}\)
+be a unital isomorphism. For the quotient maps \(\pi,\pi'\), lift each
+\(\varphi(\pi(X_i))\in A'\) to \(y_i\in M\). By \eqref{eq:embeddingdim}
+for both ideals, the \(y_i\) have independent classes modulo \(M^2\).
+As \(y_i^q\in B\subset D\), every defining relation of \(E\) satisfies
+\[
+ f(y_1^q,\ldots,y_l^q)\in D,\qquad
+ \pi'\big(f(y_1^q,\ldots,y_l^q)\big)=\varphi\big(\pi(f(X^q))\big)=0.
+\]
+The injection of \(D\) into \(E/I'\) makes the relation zero in \(E\).
+Hence substitution gives a unital endomorphism \(g:E\to E\),
+\(g(X_i)=y_i\). Generation modulo \(M^2\) and nilpotence imply that
+\(g(M)=M\), so \(g\) is surjective and, in finite dimension, invertible.
+The identity \(\pi'g=\varphi\pi\) in \cref{fig:orbit} follows on generators and scalars.
+It gives \(g(I)=I'\) by taking kernels, hence \(gW=W'\) by duality.
+Conversely an automorphism with \(gW=W'\) satisfies \(g(I)=I'\), so
+induces an isomorphism of the quotients and their maximal ideals.
+
+Finally suppose \(\delta=0\), \(r>0\). The minors of order \(qr+2\) vanish
+if and only if \(\rank\mathcal H\le qr+1\), including the case of a
+matrix with fewer rows or columns. Every output before retention has
+power rank \(r\), so \cref{thm:eggert} gives \(\rank\mathcal H\ge qr+1\).
+It follows that \(\dim A=qr\). By \cref{cor:defect},
+\(\dim A/A^2=e\), since \(\widetilde F\) is an isomorphism. Here
+\(d_0=0\), so the natural surjection \(M/M^2\to A/A^2\) is an
+isomorphism. Its kernel is \((I+M^2)/M^2\), giving \(I\subseteq M^2\).
+Thus the minors imply both tests, and the converse is immediate.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ E\arrow[r,two heads,"\pi"]\arrow[d,"g"',"\sim"]&
+ \unit A\arrow[d,"\varphi","\sim"']\\
+ E\arrow[r,two heads,"\pi'"']&\unit{A'}
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=large,row sep=large]
+ E^*\arrow[d,"\ell\mapsto\ell\circ g^{-1}"']&W\arrow[l,hook']\arrow[d,"\sim"]\\
+ E^*&W'\arrow[l,hook']
+\end{tikzcd}
+\caption{Lifting a quotient isomorphism and transporting its row span.
+The lift exists because the prescribed relations lie in \(D\) and
+\(D\cap I'=0\).}\label{fig:orbit}
+\end{figure}
+
+For an explicit orbit test, take all tuples \((y_1,\ldots,y_l)\in M^{\times l}\)
+with independent classes in \(M/M^2\) and
+\(f(y_1^q,\ldots,y_l^q)=0\) for the relations \(f\in J\). These give all
+automorphisms of \(E\): the forward implication follows from the same
+surjectivity argument, and every automorphism preserves \(M\), \(M^2\)
+and the defining relations. It suffices to check a finite generating
+set for \(J\): if \(B^N=0\), then \(\mathfrak m^N\subseteq J\). Take all
+monomials of degree \(N\) and lifts in \(J\) of a basis of
+\(J/\mathfrak m^N\), represented by polynomials of degree less than \(N\).
+If \(L_2\) is the matrix of the quotient map \(E\to E/M^2\) in fixed
+bases, the second test in \eqref{eq:tests} is equivalent to
+\[
+ \rank\begin{pmatrix}\mathcal H\\L_2\end{pmatrix}=\rank\mathcal H.
+\]
+Indeed \(\ker\mathcal H\subseteq\ker L_2\) if and only if each row of
+\(L_2\) lies in the row span of \(\mathcal H\), by duality.
+The rank and orbit tests therefore involve only finite matrices and
+polynomial equations and nonvanishing conditions.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ B\arrow[r,hook]\arrow[d,"\sim"']&D\arrow[r,hook]\arrow[d,hook]&E\arrow[d,two heads,"\pi"]\\
+ F(A)\arrow[r,hook]&\unit A\arrow[r,equal]&E/I
+\end{tikzcd}
+\par\medskip
+\begin{tikzcd}[column sep=large,row sep=large]
+ 0\arrow[r]&I\arrow[r,hook]&E\arrow[r,two heads,"\pi"]
+ \arrow[dr,two heads,"\mathrm{ev}_W"']&E/I\arrow[r]\arrow[d,"\sim"]&0\\
+ &&&W^*
+\end{tikzcd}
+\caption{One stage of the recursion, from the embedded power algebra
+\(B\subset D\subset E\) to \(A=M/I\). In the upper diagram the
+horizontal composite at the bottom identifies \(F(A)\) with the image
+of \(B\). In the lower diagram \(\mathrm{ev}_W(z)(\ell)=\ell(z)\).
+The induced isomorphism gives \(\dim A=\dim W-1\). The retention
+conditions are \(\dim W=n+1\) and \(I\subseteq M^2\).}
+\label{fig:recursion}
+\end{figure}
+
+Iterate the construction in \cref{fig:recursion} for fixed \(q\). The zero algebra
+is the unique algebra of dimension zero. In dimension \(n>0\), use each
+\(r\in\{0,\ldots,\lfloor n/q\rfloor\}\). Positive \(r<n\) makes the
+representatives of \(B\) available from smaller dimensions. For \(r=0\)
+take \(B=0\), \(e=0\), \(0\le d_0\le n\). Then \(J=(Y_1,\ldots,Y_{d_0})\),
+\(E=k[X_1,\ldots,X_{d_0}]/(X_1^q,\ldots,X_{d_0}^q)\), \(D=k\).
+The one initial functional and the \(n\) additional functionals of
+\eqref{eq:lifts} give all rank-zero laws by the theorem. This proves
+termination of the recursion in dimension, including over infinite
+fields where the parameter spaces can have infinitely many orbits.
+Over a finite field all tuples and changes of generators range over
+finite sets, giving a finite enumeration of isomorphism classes.
+
+For a prescribed nilpotency index \(N\), retain the additional conditions
+\begin{equation}\label{eq:index}
+ W(M^N)=0,\qquad W(M^{N-1})\ne0,
+\end{equation}
+where \(W(M^j)=0\) means every row functional vanishes on \(M^j\),
+and \(M^0=E\). Indeed \(A^j=(M^j+I)/I\) for \(j\ge1\). The first
+condition is \(M^N\subseteq I\), the second is
+\(M^{N-1}\not\subseteq I\). For \(N=1\), the second condition holds
+because \(I\) is proper, as required for the zero algebra.
+The conditions can be tested on bases of the two powers. Since
+\(\fr{B}{q^j}=\fr{A}{q^{j+1}}\) by iterating \(F\), taking \(q=p\) in
+the recursion also imposes any prescribed successive rank sequence
+from \cref{thm:profile}. For each fixed \(B,d_0\), these are determinantal conditions on
+finite-dimensional spaces of functionals. Over a finite field the
+orbit test is a finite search.
+
+\section{The role of commutativity}\label{sec:noncomm}
+
+For an associative nilpotent algebra \(C\), now possibly noncommutative,
+let \(P_q(C)=\Span_k\{z^q:z\in C\}\). The proof of \cref{thm:eggert}
+uses commutativity in \eqref{eq:power}. Bergman
+\cite[p.~10]{bergman} observed that the conjectured multiplier fails for
+the span of powers in general associative algebras. We compute the optimal
+multiplier for this span.
+
+\begin{proposition}\label{prop:noncomm}
+For fixed \(q=p^a\ge2\), the largest real \(c\) such that
+\(\dim C\ge c\dim P_q(C)\) for every associative nilpotent \(k\)-algebra
+\(C\) is one. For \(C\ne0\), equality at one is impossible.
+\end{proposition}
+\begin{proof}
+The inclusion \(P_q(C)\subseteq C\) gives the bound for \(c=1\).
+If equality holds, \(P_q(C)=C\). As \(q\ge2\), \(P_q(C)\subseteq C^2\),
+so \(C=C^2\). Multiplying by \(C\) gives \(C=C^j\) for all \(j\ge1\),
+contradicting nilpotence unless \(C=0\).
+
+For sharpness, take \(t\ge q\) letters with order \(1<\cdots<t\).
+Let \(C_t\) have basis the nonempty strictly increasing words
+of length at most \(q\). Define the product of basis words to be their
+concatenation if it is an allowed word, and zero otherwise. To see
+associativity, a triple concatenation that is allowed has both partial
+concatenations allowed, giving the same basis word for either grouping.
+If the full concatenation is forbidden, each grouping is zero, since
+a forbidden partial concatenation cannot occur inside an allowed word.
+Bilinearity gives associativity on \(C_t\). Length increases under each
+nonzero product. Thus \(C_t^{q+1}=0\) and \(1\cdots q\) as a word is nonzero
+in \(C_t^q\).
+
+In the expansion of \(z^q\), any nonzero term uses \(q\) words of length
+one, since their lengths must sum to at most \(q\). Hence \(P_q(C_t)\)
+is contained in the span of length-\(q\) words. For every
+\(i_1<\cdots<i_q\), in \((i_1+\cdots+i_q)^q\), with each \(i_j\) denoting
+a letter vector, exactly one ordered selection of letters is strictly
+increasing. Its coefficient is one in every characteristic. Thus this
+power equals the word \(i_1\cdots i_q\), giving the reverse inclusion.
+Consequently
+\begin{equation}\label{eq:ratio}
+ \frac{\dim C_t}{\dim P_q(C_t)}=
+ \frac{\sum_{j=1}^q\binom tj}{\binom tq}
+ =1+\sum_{j=1}^{q-1}\frac{q!}{j!}\frac{(t-q)!}{(t-j)!}
+ \longrightarrow1\quad(t\to\infty).
+\end{equation}
+Each summand with \(j<q\) tends to zero, since the factorial ratio is
+the reciprocal of a product of \(q-j\) consecutive positive integers
+tending to infinity. No multiplier greater than one can hold (\cref{fig:ratio}).
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=small]
+ k^{\binom tq}\arrow[r,"\sim"]\arrow[dr,"\psi"']&
+ C_{t,q}\arrow[d,hook]\\
+ &C_t
+\end{tikzcd}
+\par\smallskip
+\begin{tikzcd}[column sep=large]
+ 0\arrow[r]&P_q(C_t)\arrow[r,hook]&C_t
+ \arrow[r,two heads]&\displaystyle\bigoplus_{j=1}^{q-1}C_{t,j}\arrow[r]&0
+\end{tikzcd}
+\caption{Write \(C_{t,j}\) for the span of increasing words of length
+\(j\). A basis vector indexed by
+\(S=\{i_1<\cdots<i_q\}\) maps to the word \(i_1\cdots i_q\), and
+\(\psi\) sends that vector to \((i_1+\cdots+i_q)^q\).
+Projecting onto shorter words gives the quotient in the lower row.}
+\label{fig:ratio}
+\end{figure}
+
+\FloatBarrier
+\begin{thebibliography}{99}
+\bibitem{eggert} N.~H.~Eggert, Quasi regular groups of finite commutative
+nilpotent algebras, \emph{Pacific J. Math.} \textbf{36} (1971), 631--634.
+\bibitem{stack} C.~Stack, Dimensions of nilpotent algebras over fields
+of prime characteristic, \emph{Pacific J. Math.} \textbf{176} (1996), 263--266.
+\bibitem{amberg} B.~Amberg and L.~Kazarin, Commutative nilpotent
+\(p\)-algebras with small dimension, \emph{Topics in Infinite Groups},
+Quad. Mat., vol.~8, Seconda Univ. Napoli, Caserta, 2001, pp.~1--19.
+\bibitem{hammoudi} L.~Hammoudi, Eggert's conjecture on the dimensions
+of nilpotent algebras, \emph{Pacific J. Math.} \textbf{202} (2002), 93--97.
+\href{https://doi.org/10.2140/pjm.2002.202.93}{DOI}.
+\bibitem{correction} L.~Hammoudi, Correction to: Eggert's conjecture on
+the dimensions of nilpotent algebras, \emph{Pacific J. Math.}
+\textbf{220} (2005), 197.
+\bibitem{mclean} K.~R.~McLean, Eggert's conjecture on nilpotent algebras,
+\emph{Comm. Algebra} \textbf{32} (2004), 997--1006.
+\href{https://doi.org/10.1081/AGB-120027963}{DOI}.
+\bibitem{mcleangraded} K.~R.~McLean, Graded nilpotent algebras and
+Eggert's conjecture, \emph{Comm. Algebra} \textbf{34} (2006), 4427--4439.
+\href{https://doi.org/10.1080/00927870600938415}{DOI}.
+\bibitem{kimpark} S.~Kim and J.-Y.~Park, A solution of Eggert's conjecture
+in special cases, \emph{Honam Math. J.} \textbf{27} (2005), 399--404.
+\bibitem{korbelar} M.~Korbel\'a\v r, 2-generated nilpotent algebras and
+Eggert's conjecture, \emph{J. Algebra} \textbf{324} (2010), 1558--1576.
+\href{https://doi.org/10.1016/j.jalgebra.2010.04.026}{DOI}.
+\bibitem{bergman} G.~M.~Bergman, Thoughts on Eggert's conjecture,
+\emph{Ring Theory and Its Applications}, Contemp. Math., vol.~609,
+Amer. Math. Soc., Providence, RI, 2014, pp.~1--17.
+\href{https://doi.org/10.1090/conm/609/12101}{DOI}.
+\bibitem{octopus} Octopus OS, Eggert's dimension bound in characteristic
+two, 27 November 2026, \href{https://github.com/octopus-sios/math-killer/blob/2888d238cba496c3c6b540aae41ce32b2b961253/results/eggert-nilpotent-algebra-kourovka-17-52/PROOF.md}{online manuscript}.
+\bibitem{simon} A.-M.~Simon and J.~R.~Strooker, Complete intersections of dimension
+zero: variations on a theme of Wiebe, 2007,
+\href{https://arxiv.org/abs/math/0703880}{arXiv:math/0703880}.
+\end{thebibliography}
+\end{document}

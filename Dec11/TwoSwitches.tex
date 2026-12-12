@@ -1,0 +1,609 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Two Sign Choices for Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Two Sign Choices for Hadamard Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\iid}{\mathrm{iid}}
+\newcommand{\tp}{\mathsf T}
+\newcommand{\convp}{\xrightarrow{\ \Prob\ }}
+\newcommand{\convd}{\xrightarrow{\ d\ }}
+\newcommand{\lip}{\operatorname{Lip}}
+\begin{abstract}
+Start with random row signs on a Hadamard matrix. Choose the best
+column signs and then the best row signs. We prove that the excess
+divided by \(n^{3/2}\) converges in probability to approximately \(0.850076\)
+for every sequence of orders tending to infinity.
+The signed row sums divided by \(\sqrt n\), before the last choice,
+have a limiting normal distribution with mean \(\sqrt{2/\pi}\) and
+variance \(1-2/\pi\). This gives the limiting fraction of rows
+that change sign and an exponential lower bound on the number of
+distinct column choices attaining the limiting excess. The same
+limits hold for sign matrices whose condition numbers tend to one.
+After removing the linear part of the sign function, we bound the
+influence of each input in a multilinear approximation and replace
+the inputs by independent normals.
+\end{abstract}
+\maketitle
+
+\section{The two choices}
+
+Let \(A\in\{-1,1\}^{n\times n}\), \(M=A/\sqrt n\).
+The \emph{excess} after multiplying rows and columns by signs
+\(x,v\in\{-1,1\}^n\) is the sum \(x^\tp A v\) of the new entries.
+For fixed \(x\), maximizing this sum over \(v\) gives
+\(\|A^\tp x\|_1\). We repeat this operation on the other side.
+Let \(X\) have independent uniform signs and put
+\begin{equation}\label{eq:choice}
+ V=\sgn(M^\tp X),\qquad Z=MV,\qquad W=\sgn Z,\qquad D_i=X_i Z_i ,
+\end{equation}
+where signs are taken coordinatewise and \(\sgn(0)=1\). Then
+\begin{equation}\label{eq:ex}
+ n^{-3/2} X^\tp A V=\frac1n\sum_i D_i,\qquad
+ n^{-3/2} W^\tp A V=\frac1n\sum_i |D_i| .
+\end{equation}
+
+The first choice occurs in the Gale--Berlekamp switching game
+\cite{bs}. For Hadamard matrices, Best \cite{best} studied the
+maximum excess under sign changes. If \(AA^\tp=nI_n\), then
+\(M\) is orthogonal and
+\(\abs{x^\tp Mv}\le\|x\|_2\|Mv\|_2=n\).
+We determine the value attained by \eqref{eq:choice} on each sequence
+of such matrices. The starting matrix is deterministic.
+
+Let \(G\) be standard normal, with distribution function \(\Phi\).
+Define
+\begin{align}
+ a&=\sqrt{2/\pi},\qquad b=\sqrt{1-a^2},\qquad T=a+bG,\notag\\
+ p&=\Prob(T<0)=\Phi(-a/b)\simeq0.092817,\label{eq:num}\\
+ c&=\E|T|=a(1-2p)+ab\exp(-a^2/(2b^2))\simeq0.850076.\notag
+\end{align}
+For the last identity, write \(\E|T|=\E T-2\E[T\mathbf 1_{T<0}]\)
+and integrate \(x\exp(-x^2/2)\) up to \(-a/b\).
+
+\begin{theorem}\label{thm:limit}
+Suppose \(n\to\infty\) and the ratio of largest to smallest singular
+value of the invertible sign matrix \(A\) tends to one. This includes
+every sequence of Hadamard matrices. For every bounded Lipschitz
+function \(\psi:\R\to\R\),
+\begin{equation}\label{eq:test}
+ \frac1n\sum_{i=1}^n \psi(D_i)\convp\E\psi(T).
+\end{equation}
+In particular, with \(d_H\) the number of unequal coordinates,
+\[
+ \frac{d_H(X,W)}n\convp p,\qquad
+ \frac{X^\tp A V}{n^{3/2}}\convp a,\qquad
+ \frac{W^\tp A V}{n^{3/2}}\convp c .
+\]
+There exist \(\varepsilon_n\downarrow0\) such that at least
+\(2^{(1-h_2(p)-o(1))n}\) distinct \(v\in\{-1,1\}^n\) satisfy
+\[
+ \left|n^{-3/2}\|Av\|_1-c\right|\le\varepsilon_n,\qquad
+ h_2(t)=-t\log_2t-(1-t)\log_2(1-t).
+\]
+Here \(1-h_2(p)\simeq0.554198\).
+\end{theorem}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth,x=2.55cm,y=3.1cm]
+\fill[black!22] (-1.45,0)--plot[domain=-1.45:0,samples=72]
+ (\x,{0.661804*exp(-((\x-0.79788456)^2)/0.72676046)})--(0,0)--cycle;
+\draw[thick] plot[domain=-1.45:3.0,samples=150]
+ (\x,{0.661804*exp(-((\x-0.79788456)^2)/0.72676046)});
+\draw[->] (-1.55,0)--(3.1,0) node[right]{\(t\)};
+\draw[->] (0,0)--(0,.81) node[above]{density};
+\draw[dashed] (.79788456,0)--(.79788456,.661815);
+\foreach \x in {-1,0,1,2}{\draw (\x,0)--++(0,-.024) node[below]{\(\x\)};}
+\node[above] at (.79788456,.661815){\(\E T=a\)};
+\draw[->] (-1.03,.38) node[above]{\(\Prob(T<0)=p\)} --(-.32,.06);
+\draw[->] (-.55,-.22) to[bend right=23] node[below]{\(t\mapsto |t|\)} (.55,-.22);
+\node[align=left,anchor=west] at (1.52,.55){\(\E |T|=c\)\\[3pt]\(c-a=2\E(-T)_+\)};
+\end{tikzpicture}
+\caption{The limiting density of \(D_i\) under uniform sampling of
+the row. The last choice reverses negative terms in \eqref{eq:ex}.
+The shaded area measures how often this happens. The gain weights
+that area by twice the distance from zero, with \(x_+=\max(x,0)\).}
+\label{fig:normal}
+\end{figure}
+
+The shaded region in \cref{fig:normal} determines the gain in
+\eqref{eq:ex}. The challenge is dependence. Each \(X_i\) affects
+the signs in every column. We isolate the linear term in this
+dependence. The remaining polynomial satisfies an invariance
+estimate of the type developed by Mossel, O'Donnell and Oleszkiewicz
+\cite{moo}. Related normal limits for iterative algorithms with
+semirandom matrices appear in Dudeja, Lu and Sen \cite{dls}.
+Here only the initial signs are random, and we prove the required
+replacement estimates directly.
+
+\section{Orthogonal matrices with small entries}
+
+First take a real orthogonal \(n\times n\) matrix \(U\) with
+\(\delta=\max_{i,j}|U_{ij}|\to0\). We prove \eqref{eq:test} with
+\(M=U\). Let \(Y=U^\tp X\). For each fixed \(t\in\R\),
+\[
+ \E e^{itY_j}=\prod_r\cos(tU_{rj})
+   =\exp(-t^2/2+O_t(\delta^2)),\qquad
+ \E e^{tY_j}=\prod_r\cosh(tU_{rj})\le e^{t^2/2}.
+\]
+Indeed \(\log\cos x=-x^2/2+O(x^4)\) near zero,
+\(\sum_r U_{rj}^4\le\delta^2\), and
+\(\cosh x\le e^{x^2/2}\) by the power series.
+The continuity theorem for characteristic functions gives
+\(Y_j\convd G\) along every choice \(j=j(n)\).
+Exponential Markov bounds at \(t=\pm s\) give
+\(\Prob(|Y_j|>s)\le2e^{-s^2/2}\) for \(s>0\).
+Thus all fixed absolute moments are bounded uniformly. For any
+function of polynomial growth continuous except at finitely many
+points, expectations converge to their normal limits uniformly in
+\(j\). Indeed truncation outside a compact interval costs uniformly
+little by a higher moment, and the discontinuities have zero
+normal mass. Failure of uniformity would yield a violating sequence
+of columns.
+
+\subsection{Approximation by odd polynomials}
+
+For each \(\eta>0\) choose an odd polynomial \(f\) with
+\(\|\sgn(G)-f(G)\|_{L^2}<\eta\). To justify this, write \(\gamma\)
+for standard normal measure. If \(q\in L^2(\gamma)\) is orthogonal
+to every polynomial, then
+\(\int e^{itx}q(x)\,d\gamma(x)=0\) by power series expansion,
+dominated by \(|q(x)|e^{|t||x|}\), integrable by Cauchy--Schwarz.
+Uniqueness of Fourier transforms of finite measures gives \(q=0\)
+almost everywhere. Thus polynomials are dense, and taking the odd
+part is an orthogonal projection that fixes the sign function
+almost everywhere.
+
+Use the monic Hermite polynomials \(H_d\) defined by
+\[
+ e^{tx-t^2/2}=\sum_{d\ge0}H_d(x)t^d/d!,\quad
+ f=\sum_{d\ {\rm odd}} f_dH_d,\qquad
+ \alpha=f_1,\qquad \beta^2=\sum_{d\ge3} d! f_d^2,\quad \beta\ge0 .
+\]
+All coefficient sums involving \(f\) are finite, with missing
+coefficients zero. The expectation of the product of the generating
+functions at \(G\), for parameters \(t,s\), is \(e^{ts}\).
+Comparing coefficients gives
+\(\E H_d(G)H_e(G)=d!\mathbf 1_{d=e}\). Hence
+\(\alpha=\E Gf(G)\) and \(\beta^2=\E f(G)^2-\alpha^2\).
+As \(\eta\downarrow0\), Cauchy--Schwarz gives
+\(\alpha\to\E|G|=a\) and \(\beta\to b\).
+
+\subsection{Multilinear terms}
+
+Let \(g\) have independent standard normal entries. For
+\(\xi=X\) or \(g\), write \(Y_j(\xi)=(U^\tp\xi)_j\) and set
+\[
+ Q_{dj}(\xi)=d!\sum_{\substack{S\subseteq\{1,\ldots,n\}\\|S|=d}}
+      \prod_{r\in S} U_{rj}\xi_r,\qquad
+ Q_d=(Q_{dj})_{j=1}^n,\qquad R=U\sum_{d\ge3} f_d Q_d .
+\]
+
+\begin{lemma}\label{lem:approx}
+For each fixed \(f\) and both input distributions,
+\begin{equation}\label{eq:avg}
+ \frac1n\E\left\|U f(U^\tp\xi)-\alpha\xi-R(\xi)\right\|_2^2=o(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Square-free monomials in distinct subsets are orthonormal by
+independence and the first two moments. The inner product of
+\(H_d(Y_j(\xi))\) with \(\prod_{r\in S}\xi_r\), \(|S|=d\), receives
+a contribution only from terms containing every index of \(S\).
+Degree forces each to occur once, so the coefficient is
+\(d!\prod_{r\in S}U_{rj}\). Consequently
+\[
+ \E|H_d(Y_j(\xi))-Q_{dj}(\xi)|^2
+ =\E H_d(Y_j(\xi))^2-\E Q_{dj}(\xi)^2 .
+\]
+The first term tends to \(d!\) uniformly in \(j\) by scalar
+convergence for signs, and equals \(d!\) for normals. The second
+is \(d!\) times the probability of distinct indices in \(d\)
+independent draws with probabilities \(U_{rj}^2\). The collision
+probability is at most
+\(\binom d2\sum_r U_{rj}^4\le\binom d2\delta^2\).
+The difference thus tends to zero uniformly for each fixed \(d\).
+Sum over the finitely many degrees by the triangle inequality in
+\(L^2\), use \(UQ_1=\xi\), and use preservation of the Euclidean
+norm by \(U\) to obtain \eqref{eq:avg}.
+\end{proof}
+
+\section{Replacing inputs after subtracting the linear term}
+
+For a multilinear polynomial \(P\) in independent variables,
+each a uniform sign or a standard normal, put
+\(I_r(P)=\E(\partial_r P)^2\). This is the sum of squares of the
+coefficients of monomials containing \(r\), independent of the
+choice of input laws.
+
+\begin{lemma}\label{lem:influence}
+Fix \(k\in\{1,2\}\), distinct indices \(i_1,\ldots,i_k\) and real
+\(t_1,\ldots,t_k\). For \(P=\sum_{\ell=1}^k t_\ell R_{i_\ell}\),
+uniformly in these indices,
+\[
+ \max_r I_r(P)=O_{f,t}(\delta^2),\qquad
+ \sum_r I_r(P)=O_{f,t}(1).
+\]
+\end{lemma}
+
+\begin{proof}
+For \(d\ge3\) expand the derivative in square-free monomials.
+Order the \(d-1\) remaining indices, then drop the restrictions that
+these indices be distinct and different from \(r\). Since the terms
+are squares, this gives
+\begin{align*}
+ I_r((UQ_d)_i)
+ &\le\frac{(d!)^2}{(d-1)!}
+ \sum_{s_1,\ldots,s_{d-1}}
+ \left(\sum_j U_{ij}U_{rj}\prod_{\nu=1}^{d-1}U_{s_\nu j}\right)^2\\
+ &=\frac{(d!)^2}{(d-1)!}
+ \sum_{j,l}U_{ij}U_{rj}U_{il}U_{rl}
+ \left(\sum_s U_{sj}U_{sl}\right)^{d-1}
+ =\frac{(d!)^2}{(d-1)!}\sum_j U_{ij}^2U_{rj}^2 .
+\end{align*}
+The last sum is at most \(\delta^2\) for each \(r\), and sums
+to one over \(r\). The claim follows by Cauchy--Schwarz over the
+fixed number of degrees and coordinates.
+\end{proof}
+
+\begin{lemma}\label{lem:replace}
+In the notation of \cref{lem:influence}, let \(S_1,\ldots,S_k\)
+be independent uniform signs independent of \(g\). For fixed real
+\(u_1,\ldots,u_k\), uniformly over the indices,
+\[
+ \E\exp\left(iP(X)+i\sum_\ell u_\ell X_{i_\ell}\right)
+ =
+ \E\exp\left(iP(g)+i\sum_\ell u_\ell S_\ell\right)
+ + O_{f,t}(\delta).
+\]
+\end{lemma}
+\begin{proof}
+For any multilinear polynomial \(L\) of degree at most \(D\)
+under any mixture of the two input laws we first show
+\[
+ \|L\|_{L^4}^2\le3^D\|L\|_{L^2}^2 .
+\]
+Write \(L=B+\xi_r C\), with \(B,C\) independent of \(\xi_r\).
+Averaging over \(\xi_r\) gives fourth moment at most
+\(B^4+6B^2C^2+3C^4\le(B^2+3C^2)^2\). Hence
+\(\|L\|_{L^4}^2\le\|B\|_{L^4}^2+3\|C\|_{L^4}^2\).
+Induct on the number of variables, starting with constants.
+The degrees of \(B,C\) are at most \(D,D-1\) when \(D>0\), and
+\(\|B\|_{L^2}^2+\|C\|_{L^2}^2=\|L\|_{L^2}^2\). This proves the bound.
+
+For any such polynomial \(L\), replacing input \(r\) in
+\(\E e^{iL}\) costs at most \(C_D I_r(L)^{3/2}\) for a constant
+\(C_D\) depending only on \(D\). Indeed expand \(e^{i\xi_r C}\)
+through degree two. The expectations match term by term and each
+remainder has magnitude at most \(|\xi_r C|^3/6\).
+The third moments are bounded, and
+\(\E|C|^3\le\|C\|_{L^4}^3\le3^{3D/2} I_r(L)^{3/2}\)
+since \(C=\partial_r L\).
+
+Delete from \(P\) every monomial involving any \(i_\ell\), obtaining
+\(P_0\). Under either law
+\(\|P-P_0\|_{L^2}^2\le\sum_\ell I_{i_\ell}(P)=O_{f,t}(\delta^2)\).
+This deletion makes \(P_0(X)\) independent of the specified signs.
+Replace those signs in the separate phase by independent \(S_\ell\).
+Replacing all inputs of \(P_0\) one at a time now costs at most
+\[
+ C_D\sum_r I_r(P_0)^{3/2}
+ \le C_D\sqrt{\max_r I_r(P)}\sum_r I_r(P)
+ =O_{f,t}(\delta)
+\]
+by \cref{lem:influence}. Restore the deleted terms under normal
+inputs. Each deletion or restoration costs \(O_{f,t}(\delta)\)
+in the characteristic function since \(|e^{ix}-e^{iy}|\le|x-y|\).
+\end{proof}
+
+\section{The limiting distribution}
+
+The estimate \eqref{eq:avg} controls an average over indices.
+We therefore sample rows. Let \(I_1,\ldots,I_k\), \(k=1,2\), be
+uniform ordered distinct indices independent of all inputs.
+Write \([v]_I=(v_{I_\ell})_{\ell=1}^k\), and set
+\(h(x)=f(x)-\alpha x\). The comparisons in
+\cref{fig:comparison} use the same sampled indices in each vector.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[>=Stealth, node distance=1.5cm]
+\node (a) at (0,1.6){\(\big([X]_I,[Uf(U^\tp X)-\alpha X]_I\big)\)};
+\node (b) at (0,0){\(\big([X]_I,[R(X)]_I\big)\)};
+\node (c) at (6.1,0){\(\big(S,[R(g)]_I\big)\)};
+\node (d) at (6.1,1.6){\(\big(S,[Uh(U^\tp g)]_I\big)\)};
+\draw[->] (a)--node[left]{\(\scriptstyle L^2\)} (b);
+\draw[->] (b)--node[below,font=\small]{\cref{lem:replace}} (c);
+\draw[->] (c)--node[right]{\(\scriptstyle L^2\)} (d);
+\draw[densely dashed,->] (a)--node[above,font=\small]{same limit} (d);
+\end{tikzpicture}
+\caption{The vertical comparisons hold in mean square for sampled
+coordinates. The lower comparison uses characteristic functions.
+The upper right vector separates the signs \(S=(S_\ell)_\ell\)
+from the normal inputs.}
+\label{fig:comparison}
+\end{figure}
+
+The entries of \(U^\tp g\) are independent standard normals by
+orthogonal invariance. Hence the entries of \(h(U^\tp g)\) are
+independent, centered by oddness, of variance \(\beta^2\), with
+finite absolute third moment. Conditional on \(I\), the linear
+combination with coefficients \(t_\ell\) of the entries of
+\([Uh(U^\tp g)]_I\) has weights
+\[
+ \lambda_j=\sum_\ell t_\ell U_{I_\ell j},\qquad
+ \sum_j\lambda_j^2=\sum_\ell t_\ell^2,\qquad
+ \max_j|\lambda_j|\le\delta\sum_\ell|t_\ell|.
+\]
+Its characteristic function at one is
+\[
+ \prod_j\left(1-\tfrac12\beta^2\lambda_j^2
+                       +O_f(|\lambda_j|^3)\right)
+ \longrightarrow \exp\left(-\tfrac12\beta^2\sum_\ell t_\ell^2\right)
+\]
+uniformly in \(I\). Indeed the cubic errors sum to at most a constant
+times \(\max_j|\lambda_j|\sum_j\lambda_j^2=o(1)\).
+Taking logarithms for large \(n\) adds an error
+\(O_f(\sum_j\lambda_j^4)=o(1)\).
+
+For either \(\xi=X,g\), each \(I_\ell\) is uniform, so
+\eqref{eq:avg} implies
+\[
+ \E\left\|[U h(U^\tp \xi)-R(\xi)]_I\right\|_2^2=o(1).
+\]
+The characteristic functions on each vertical pair in
+\cref{fig:comparison} thus differ by \(o(1)\) by Cauchy--Schwarz.
+The lower pair has the same property by conditioning on
+\(I\) and applying \cref{lem:replace}. The continuity theorem and
+addition of the linear term now give
+\[
+ \left(X_{I_\ell},(Uf(Y))_{I_\ell}\right)_{\ell=1}^k
+ \convd (S_\ell,\alpha S_\ell+\beta G_\ell)_{\ell=1}^k ,
+\]
+where the normals \(G_\ell\) and signs \(S_\ell\) are all independent.
+Multiplying each pair gives independent copies of
+\(\alpha+\beta G\) in the limit, since a normal and its negative
+have the same law.
+
+For bounded Lipschitz \(\psi\), put
+\(L_f=n^{-1}\sum_i\psi(X_i(Uf(Y))_i)\) and
+\(m_f=\E\psi(\alpha+\beta G)\). For \(k=1\), conditioning on the
+inputs identifies \(\E L_f\) with the expectation at a sampled row,
+hence \(\E L_f\to m_f\). For the second moment, writing
+\(B_i=\psi(X_i(Uf(Y))_i)\) gives
+\[
+ \E L_f^2=\frac1n\E B_{I_1}^2+
+           \frac{n-1}{n}\E B_{I_1}B_{I_2}\longrightarrow m_f^2
+\]
+by boundedness and the \(k=2\) limit. Thus \(L_f\to m_f\) in \(L^2\).
+
+Let \(L_{\sgn}\) use \(\sgn\) in place of \(f\). Cauchy--Schwarz
+and orthogonality give
+\[
+ \E|L_{\sgn}-L_f|
+ \le\lip(\psi)\left(\frac1n\sum_j\E|\sgn(Y_j)-f(Y_j)|^2\right)^{1/2}
+ \le\lip(\psi)(\eta+o(1)).
+\]
+Here \(\lip(\psi)\) is a Lipschitz constant, and the last estimate
+uses scalar convergence for each fixed polynomial. Since
+\((\alpha,\beta)\to(a,b)\) as \(\eta\downarrow0\), we have
+\(m_f\to\E\psi(T)\). Taking \(n\to\infty\) first and then
+\(\eta\downarrow0\) proves \eqref{eq:test} for \(M=U\) in \(L^1\).
+
+\section{Transfer and count of sign choices}
+
+\begin{proof}[Proof of \cref{thm:limit}]
+The mean squared singular value of \(M\) is
+\(n^{-1}\sum_{ij}M_{ij}^2=1\). Its smallest and largest singular
+values bracket one and their ratio tends to one, so both converge
+to one. Replace all singular values by one in a singular value
+decomposition to obtain an orthogonal \(U\). In the operator norm
+induced by \(\|\cdot\|_2\) we have
+\[
+ e_n=\|M-U\|_{\op}=o(1),\qquad
+ \max_{ij}|U_{ij}|\le n^{-1/2}+e_n\longrightarrow0 .
+\]
+Write \(Y=U^\tp X\) and \(V_0=\sgn Y\). A disagreement between
+\(V_j\) and \((V_0)_j\) requires \(|Y_j|\le t\) or
+\(\abs{((M-U)^\tp X)_j}\ge t\) for any \(t>0\). Since
+\(\|(M-U)^\tp X\|_2^2\le ne_n^2\),
+\[
+ \frac1n\E d_H(V,V_0)\le
+ \frac1n\sum_j\Prob(|Y_j|\le t)+e_n^2/t^2
+ \longrightarrow \Prob(|G|\le t)
+\]
+where the limit applies to the right side. Let \(t\downarrow0\).
+Markov's inequality and \(\|V-V_0\|_2^2=4d_H(V,V_0)\) give
+\[
+ \frac{\|MV-UV_0\|_2}{\sqrt n}
+ \le e_n+\frac{\|V-V_0\|_2}{\sqrt n}\convp0.
+\]
+The two empirical averages in \eqref{eq:test} for \(M\) and \(U\)
+therefore differ by \(o(1)\) in probability, by Cauchy--Schwarz
+and the Lipschitz bound.
+
+The empirical second moment is \(n^{-1}\|MV\|_2^2\le\|M\|_{\op}^2\).
+Truncating either \(t\) or \(|t|\) to values in \([-L,L]\) thus
+costs at most \(\|M\|_{\op}^2/L\) in the averages and at most
+\(\E T^2/L=1/L\) in the limit. Apply \eqref{eq:test} to the
+truncations and send \(L\to\infty\) to obtain both excess limits
+from \eqref{eq:ex}. For the distance use
+\[
+ \mathbf 1_{D_i<0}\le\mathbf 1_{X_i\ne W_i}\le\mathbf 1_{D_i\le0}.
+\]
+Bound the first indicator below by a function equal to one on
+\((-\infty,-t]\), linear down to zero at zero, and zero thereafter.
+Bound the last above by the same function shifted right by \(t\).
+Their limiting expectations differ by at most
+\(\Prob(|T|\le t)\to0\), proving the distance limit even with ties.
+
+Finally choose \(\varepsilon_n\downarrow0\) slowly enough that a
+fraction \(1-o(1)\) of all \(2^n\) inputs satisfy both
+\[
+ \left|n^{-3/2}W^\tp A V-c\right|\le\varepsilon_n,\qquad
+ d_H(X,W)\le(p+\varepsilon_n)n .
+\]
+For example use tolerance \(1/k\) starting at successive increasing
+orders beyond which the probability of either failure is below
+\(1/k\). Each \(v\) fixes \(W=\sgn(Mv)\), so its qualifying inputs
+lie in one Hamming ball of radius \(qn\), \(q=p+\varepsilon_n<1/2\)
+for large \(n\). Under independent flips from its center with
+probability \(q\), each point of this ball has probability at least
+\(q^{qn}(1-q)^{(1-q)n}=2^{-nh_2(q)}\). Thus there are at most
+\(2^{nh_2(q)}\) such inputs per \(v\). Dividing the number of
+qualifying inputs by this bound and using \(h_2(q)\to h_2(p)\)
+proves the count.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{best} M.~R.~Best, The excess of a Hadamard matrix,
+\emph{Indag. Math. (Proc.)} \textbf{80} (1977), 357--361.
+\href{https://doi.org/10.1016/1385-7258(77)90049-X}{DOI}.
+\bibitem{bs} T.~A.~Brown and J.~H.~Spencer, Minimization of
+\(\pm1\) matrices under line shifts, \emph{Colloq. Math.}
+\textbf{23} (1971), 165--171.
+\href{https://doi.org/10.4064/cm-23-1-165-171}{DOI}.
+\bibitem{dls} R.~Dudeja, Y.~M.~Lu and S.~Sen, Universality of
+approximate message passing with semirandom matrices,
+\emph{Ann. Probab.} \textbf{51} (2023), 1616--1683.
+\href{https://doi.org/10.1214/23-AOP1628}{DOI}.
+\bibitem{moo} E.~Mossel, R.~O'Donnell and K.~Oleszkiewicz,
+Noise stability of functions with low influences: invariance and
+optimality, \emph{Ann. of Math.} \textbf{171} (2010), 295--341.
+\href{https://arxiv.org/abs/math/0503503}{arXiv:math/0503503}.
+\end{thebibliography}
+\end{document}

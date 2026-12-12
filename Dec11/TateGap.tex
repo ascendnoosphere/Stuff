@@ -1,0 +1,687 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{A Half-Gap for Tate Classes on Powers of a Variety}
+\newcommand{\PaperShortTitle}{A Half-Gap for Tate Classes on Powers of a Variety}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\CH}{\operatorname{CH}}
+\newcommand{\tensorpower}[1]{V^{\otimes #1}}
+\newcommand{\dual}{^{\vee}}
+\newcommand{\str}{\operatorname{str}}
+\newcommand{\alg}{\mathcal A}
+\newcommand{\inv}{\mathcal I}
+\newcommand{\sys}{\mathcal B}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(X\) be nonempty, smooth and projective of pure dimension over a finitely generated field.
+On \(X^n\), let \(\Delta_n\) be the sum of the dimensions of the
+cokernels of the rational \(\ell\)-adic cycle maps to Galois invariants.
+Let \(e_n\) be the rank of intersection on these invariants.
+We prove that either the Tate conjecture holds on every power or
+\(\liminf_{n\to\infty}\Delta_n/e_n\ge 1/2\).
+If the even and odd cohomology projectors are algebraic, a compact
+group realizes all numerical ranks simultaneously. Two algebras of
+matrix coefficients then determine the defect. In the other case
+a sum of endomorphisms in the individual tensor factors gives the
+bound with an exponentially small error.
+\end{abstract}
+\maketitle
+
+\section{The defect on all powers}
+
+Let \(k\) be finitely generated over its prime field,
+\(\ell\ne\operatorname{char}k\) a prime, and \(X/k\) a nonempty
+smooth projective scheme of pure dimension \(d\). Write
+\(\Gamma=\Gal(\bar k/k)\), and write \(H^i(Y)\) for geometric
+\'etale cohomology with coefficients in \(\Q_\ell\). Put
+\begin{align*}
+ I_n&=\bigoplus_{j=0}^{nd}H^{2j}(X^n)(j)^\Gamma,&
+ A_n&=\bigoplus_{j=0}^{nd}\im\bigl(\CH^j(X^n)\otimes\Q_\ell
+             \xrightarrow{\ \mathrm{cl}\ }H^{2j}(X^n)(j)\bigr),\\
+ \Delta_n&=\dim(I_n/A_n),&
+ b&=\sum_{i=0}^{2d}\dim H^i(X).
+\end{align*}
+Pair complementary degrees by cup product and trace and all other
+degrees by zero. Let \(e_n,r_n\) be the ranks of this form on
+\(I_n,A_n\), respectively. Both are positive by pairing the unit
+with a zero-cycle of nonzero degree. The latter rank is the total
+rank of cycles modulo numerical equivalence. Indeed the cycle map
+preserves intersections, and rational matrices have the same rank
+over \(\Q\) and \(\Q_\ell\).
+
+\begin{theorem}\label{thm:gap}
+If \(\Delta_m>0\) for some \(m\ge1\), then
+\begin{equation}\label{eq:gap}
+ \liminf_{n\to\infty}\frac{\Delta_n}{e_n}\ \ge\ \frac12 .
+\end{equation}
+Suppose the operator \(J|_{H^i(X)}=(-1)^i\) is induced by an
+algebraic correspondence over \(k\) with \(\Q_\ell\)-coefficients.
+Then there are \(c>0\), \(h\in\Z_{\ge0}\) and
+\(\delta\in\Z_{\ge0}\cup\{\infty\}\) such that
+\[
+ r_n\sim c b^n n^{-h/2},\qquad
+ \frac{\Delta_n}{r_n}\longrightarrow\delta .
+\]
+If \(\delta<\infty\), then \(e_n/r_n\to t\) for an integer
+\(1\le t\le1+\delta\). If \(J\) is not algebraic, then
+\(\Delta_n/e_n\ge 1/2-O(e^{-\eta n})\) for some \(\eta>0\).
+\end{theorem}
+
+The rational Tate conjecture on all powers is the assertion
+\(\Delta_n=0\) for all \(n\) \cite{Tate,Milne}. When the cohomology
+representations on the powers are semisimple, invariant vectors pair
+perfectly with invariant covectors. In that case \(e_n=\dim I_n\).
+In general one must distinguish the two dimensions.
+Adding \(\Delta_n\) rows and columns to a matrix of the form on \(A_n\)
+gives
+\begin{equation}\label{eq:easy}
+ e_n\le r_n+2\Delta_n.
+\end{equation}
+Thus the difficult case in \eqref{eq:gap} is a bounded ratio of
+missing classes to numerical classes.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.1em,row sep=2em]
+ A_n \arrow[hook,r]\arrow[d,two heads] & I_n \arrow[r,two heads]\arrow[d,two heads] &
+ I_n/A_n\arrow[d,two heads]\\
+ U_n\arrow[hook,r] & I_n/\operatorname{rad} I_n\arrow[r,two heads]&
+ I_n/(A_n+\operatorname{rad} I_n)
+\end{tikzcd}
+\caption{Passing to a perfect pairing. The middle term below has
+dimension \(e_n\). The image \(U_n\) of the cycles has codimension
+at most \(\Delta_n\) in this space. Its own pairing can still have a radical.}
+\label{fig:radical}
+\end{figure}
+
+\section{The parity operator}
+
+Extend scalars to \(\C\) by an abstract embedding of \(\Q_\ell\).
+All ranks and inclusions are unchanged. In particular, membership of \(J\) in the image of the space of correspondences is a linear condition and descends under this extension. Invariance commutes with
+this extension since a finite-dimensional intersection of kernels
+is already an intersection of finitely many of them.
+Let \(\chi_\ell\) be the cyclotomic character. After choosing a basis
+of \(\Q_\ell(1)\), act on \(V=\bigoplus_i H^i(X)_\C\) by
+\[
+ \widetilde\Gamma=\{(\sigma,z):\sigma\in\Gamma,\
+ z\in\C^\times,\ z^2=\chi_\ell(\sigma)\},\qquad
+ (\sigma,z)v=z^i\sigma v\quad(v\in H^i).
+\]
+The sign \((1,-1)\) forces even total degree. The other factors
+supply precisely the twists above. Thus
+\(I_n=(\tensorpower n)^{\widetilde\Gamma}\) by K\"unneth.
+The Poincar\'e form identifies \(V\) with \(V\dual\) equivariantly.
+On a tensor product the cup pairing differs from the ordinary tensor
+pairing by the sign for commuting homogeneous factors.
+This sign is an invertible equivariant operator, so \(e_n\) is also
+the rank of evaluation on invariant tensors and invariant covectors.
+
+\begin{lemma}\label{lem:poly}
+There exist constants \(a,C>0\) such that \(e_n\ge a b^n/n^C\).
+\end{lemma}
+\begin{proof}
+For \(n=2m\), convert \(m\) factors to duals. The permutations of
+\(\tensorpower m\) lie in the equivariant endomorphisms. Trace pairs
+their span nondegenerately with itself since that span is stable under
+Hermitian adjoint. Its commutant consists of the symmetric tensors in
+\(\End(V)^{\otimes m}\), of dimension \(\binom{m+b^2-1}{b^2-1}\).
+If the distinct irreducible constituents of the permutation action
+have dimensions \(d_i\) and multiplicities \(u_i\), the image algebra
+and its commutant have dimensions \(\sum d_i^2,\sum u_i^2\) by
+the decomposition of the complex group algebra. Hence
+\[
+ e_{2m}\ge\sum_i d_i^2\ge
+ \frac{(\sum_i d_i u_i)^2}{\sum_i u_i^2}
+ =\frac{b^{2m}}{\binom{m+b^2-1}{b^2-1}}.
+\]
+Tensoring with the unit and a covector taking value one on it gives
+\(e_{2m+1}\ge e_{2m}\). This proves the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:odd}
+If \(J\) is not algebraic, the exponential estimate in
+\cref{thm:gap} holds.
+\end{proposition}
+\begin{proof}
+Let \(S\) be the degree-preserving equivariant endomorphisms of \(V\)
+and \(R\subset S\) the image of codimension-\(d\) correspondences
+on \(X\times X\). It is a unital algebra by composition.
+Write \(\str(B)=\tr(JB)\). There is a \(D\in S\) with
+\begin{equation}\label{eq:separate}
+ \str(DR)=0,\qquad \tr(D)\ne0.
+\end{equation}
+Indeed, otherwise the linear functional \(D\mapsto\tr(D)\) on \(S\)
+would lie in the span of the functionals \(D\mapsto\str(Dr)\),
+\(r\in R\). For some \(r\in R\) we would have
+\(\str(D(J-r))=0\) for all \(D\). Substituting \(D=J(J-r)^{j-1}\)
+gives \(\tr((J-r)^j)=0\) for all \(j\ge1\). Newton's identities
+imply \((J-r)^b=0\). Since \(r\) respects degrees, a polynomial
+congruent to \(1\) modulo \((T-1)^b\) and to \(-1\) modulo
+\((T+1)^b\) sends \(r\) to \(J\), contrary to \(J\notin R\).
+
+Insert \(D\) in factor \(i\) to obtain \(D_i\). We claim that
+\begin{equation}\label{eq:insert}
+ \int_{X^n}(D_i x)y=0 \qquad(x,y\in A_n).
+\end{equation}
+A geometric permutation brings the chosen slot to the front since
+\(D\) preserves degree. Only complementary total degrees contribute.
+Write \(Y=X^{n-1}\) and expand \(x=\sum a\otimes b'\),
+\(y=\sum c'\otimes d'\) into homogeneous terms. The composite of
+\(y\) from \(X\) to \(Y\) with the transpose of \(x\) from \(Y\)
+to \(X\) lies in \(R\). It sends
+\[
+ v\longmapsto\sum\left(\int_X v c'\right)
+                   \left(\int_Y b'd'\right)a.
+\]
+Indeed push forward \((v\otimes1)y\), then push forward the product
+of \(x\) with the pullback of that output. All four degrees have the
+same parity in each contributing term. The supertrace after applying
+\(D\) consequently has sign \((-1)^{\deg a}=(-1)^{\deg b'\deg c'}\),
+exactly the sign of the cup product in \eqref{eq:insert}.
+Equation \eqref{eq:separate} proves the claim.
+
+Put \(T_n=\sum_iD_i\). Triangularize \(D\). The fraction of zero
+diagonal entries of \(T_n\) is the probability that \(n\) independent
+uniform draws from its \(b\) eigenvalues, with multiplicities, sum to
+zero. Project to a real coordinate \(Z\) of positive mean, possible
+by \(\tr(D)\ne0\). For some \(s>0\),
+\(\theta=\mathbb E e^{-sZ}<1\), by differentiation at zero.
+Markov's inequality gives \(\dim\ker T_n\le b^n\theta^n\).
+
+Both \(T_n\) and its adjoint for cup product preserve \(I_n\).
+Thus \(T_n\) descends to the middle space in \cref{fig:radical}.
+Its nullity cannot increase on this subquotient: restriction decreases
+nullity and passage to a stable quotient decreases the dimension of
+the cokernel. By \eqref{eq:insert}, \(T_n U_n\subset U_n^\perp\).
+It follows that
+\[
+ 2(e_n-\Delta_n)\le 2\dim U_n\le e_n+b^n\theta^n .
+\]
+Apply \cref{lem:poly} and absorb the polynomial into an exponential
+with a smaller decay rate.
+\end{proof}
+
+\section{Lifting a compact group from pairing ranks}
+
+A mixed word \(W\) is an ordered tensor product of copies of \(V\)
+and \(V\dual\), including the empty word \(\C\).
+A system assigns subspaces \(\sys(W)\subset W\) which contain the
+scalars in \(\C\) and the identity in \(V\otimes V\dual\), and are closed under products,
+permutations and evaluation of dual slots. Let \(r(W)\) be the rank
+of evaluation between \(\sys(W)\) and \(\sys(W\dual)\).
+
+\begin{lemma}\label{lem:lift}
+For any such system there exist a Hermitian metric on \(V\) and a
+compact group \(H\subset U(V)\) such that, simultaneously for all words,
+\begin{equation}\label{eq:lift}
+ W^H\subseteq\sys(W),\qquad \dim W^H=r(W).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Initially fix any metric and write \(G=\GL(V)\), \(U=U(V)\).
+A polynomial \(G\)-map from a finite direct sum of words to another
+such sum preserves every system, componentwise. To see this, polarize
+each homogeneous term. Its coefficient tensor is invariant. The scalar
+matrices force equal numbers of vector and dual slots. The first
+fundamental theorem for \(G\) expresses that tensor by permutations
+of identity tensors \cite{KP}. Evaluation now uses only contractions.
+
+\smallskip\noindent\textit{A finite collection of tensors.}
+For \(L\ge1\), put bases of \(\sys(W)\) for \(\operatorname{length}(W)
+\le L\) into one tuple \(x\in E\), a direct sum with a separate copy of
+the word for each basis vector. Choose a closed \(G\)-orbit \(O\)
+in the Zariski closure of \(Gx\). We use the standard orbit theorem
+for linear algebraic groups in characteristic zero \cite{Borel}:
+an orbit is smooth, locally closed and isomorphic to the homogeneous
+space by the stabilizer. Thus a boundary orbit has smaller dimension,
+which gives \(O\) by minimizing dimension. Also \(Gx\) is dense in
+its closure for the ordinary topology, since it is Zariski open
+there and the closure is irreducible.
+
+Choose \(y\in O\) of least norm for the induced metric.
+Set \(M=U_y\). For any Hermitian \(P\) on \(V\), the function
+\(s\mapsto\|\exp(sP)y\|^2\) is a sum of exponentials of real weights
+with nonnegative coefficients, and has derivative zero at \(0\).
+If \(u\exp(P)\in G_y\), with \(u\) unitary, the values at \(0,1\)
+are equal. Convexity forces constancy on this interval. The second
+derivative at zero gives \(P\cdot y=0\), where the dot denotes
+infinitesimal action. Thus \(u\in M\) and \(\exp(itP)\in M\) for
+all real \(t\). In every rational \(G\)-representation, a vector
+fixed by \(M\) is fixed by \(\exp(P)\) by differentiation.
+Consequently \(W^M=W^{G_y}\), also for spaces of linear maps.
+
+For \(w\in W^M\), the regular map \(gy\mapsto gw\) on \(O\simeq G/G_y\)
+extends to a polynomial map \(E\to W\), by closedness. Average
+the extension \(f\) as \(\int_U u^{-1}f(uz)\,du\) with normalized
+Haar measure. The result is polynomial, agrees on \(O\), and is
+\(G\)-equivariant since \(U\) is Zariski dense in \(G\).
+This proves that the values at \(y\) of equivariant polynomial maps
+are exactly \(W^M\).
+
+Pair such maps into opposite words. Their scalar evaluations are
+invariant polynomials, hence have the same value at \(x\) and \(y\).
+At \(x\) all values lie in the system. At \(y\) the pairing on
+invariants is perfect by compact averaging. Conversely for short
+words the coordinate maps give the full original pairing at \(x\).
+We have proved
+\begin{equation}\label{eq:short}
+ \dim W^{M}\le r(W),\qquad
+ \dim W^{M}=r(W)\quad(\operatorname{length}(W)\le L).
+\end{equation}
+
+\smallskip\noindent\textit{One group for all words.}
+Write \(M_L\) for these groups. Extract a Hausdorff-convergent
+subsequence with limit \(H\), using compactness of the space of
+nonempty closed subsets of the compact metric space \(U\).
+Multiplication and inversion pass to the limit. Any weak limit of
+the Haar probabilities is supported on \(H\) and is invariant under
+each \(h\in H\), by approximation with \(h_L\in M_L\).
+Hence the measures converge to Haar probability on \(H\).
+Integration of characters in \eqref{eq:short} gives \(\dim W^H=r(W)\).
+
+For all sufficiently large indices of this subsequence, \(M_L\)
+is conjugate into \(H\). Indeed the \(M_L\)-orbit of the base point
+\(o\in U/H\) lies in a ball about \(o\) of radius tending to zero,
+for an invariant Riemannian metric. The mean squared distance to
+that orbit converges uniformly to distance squared from \(o\).
+All minimizers therefore approach \(o\). In a small convex coordinate
+ball about \(o\), squared distance to any sufficiently nearby point
+is smooth with positive definite coordinate Hessian, by continuity
+from the diagonal. The minimizer is unique, hence fixed by \(M_L\).
+Its stabilizer is conjugate to \(H\). The same argument is immediate
+for a one-point quotient. Thus \(\dim W^{M_L}\ge r(W)\) for every
+word. Fix one such \(L\), writing \(M=M_L\) and \(x,y,E,O\) as above.
+Equation \eqref{eq:short} gives equality in all lengths.
+
+\smallskip\noindent\textit{From a limit to a change of basis.}
+We must put the entries of \(y\) in a transform of the original system.
+Take generators of the ideal of \(O\) in \(\C[E]\), and let \(P\)
+be the \(G\)-span of these generators. It is finite dimensional by
+the degree bound. Evaluation \(F:E\to P\dual\) vanishes on \(O\)
+and \(\ker dF_y=T_yO=:T\) by the tangent-space criterion.
+On \(T^\perp\) the derivative is injective. Invert it on its image
+and set the inverse to zero on an \(M\)-stable complement, obtained
+by averaging a Hermitian metric on \(P\dual\) over \(M\). This gives \(a:P\dual\to E\) with
+\(a\,dF_y=\operatorname{pr}_{T^\perp}\). It is \(M\)-equivariant
+and therefore \(G_y\)-equivariant. As above, extend \(gy\mapsto gag^{-1}\)
+to an equivariant polynomial \(A:E\to\Hom(P\dual,E)\).
+The equivariant polynomial
+\[
+ R(z)=z-A(z)F(z)
+ \quad\text{satisfies}\quad R|_O=\mathrm{id},\qquad
+ dR_y=\operatorname{pr}_T .
+\]
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ T^\perp\arrow[r,hook,"dF_y"]\arrow[d,hook] &
+ P\dual\arrow[d,"a"]\\
+ E\arrow[r,"\mathrm{id}-dR_y"'] & E
+\end{tikzcd}
+\qquad
+\begin{tikzpicture}[baseline=(current bounding box.center),scale=.78]
+ \draw[thick] (-.5,0) .. controls (1,-.15) and (2,0) .. (4,.6)
+ node[right]{\(O\)};
+ \draw[-{Stealth}] (0,2.55) node[above]{\(gx\)} -- (.95,1.28);
+ \draw[-{Stealth}] (.95,1.28) -- (1.44,.65);
+ \draw[-{Stealth}] (1.44,.65) -- (1.7,.34);
+ \draw[densely dashed] (1.7,.34) -- (1.95,.13);
+ \fill (1.95,.13) circle (2pt) node[below=4pt]{\(g'y\)};
+ \node at (1.1,2.1){\(R\)};
+\end{tikzpicture}
+\caption{The derivative correction cancels the normal component.
+Iteration from a nearby point converges to the closed orbit. The
+limit need not be the selected point \(y\).}
+\label{fig:orbit}
+\end{figure}
+
+For completeness take a complex vector-space complement of
+\(\operatorname{Lie}(G_y)\) in \(\operatorname{Lie}(G)\).
+For \(Z\) in that complement and \(v\in T^\perp\), the map
+\((Z,v)\mapsto\exp(Z)(y+v)\) is a local coordinate chart by the
+inverse function theorem. Write \((Z',v')\) for the coordinates
+after applying \(R\). On \(v=0\) the map is the identity.
+The normal derivative in \(v\) vanishes at the origin.
+On a smaller product of balls, integration along the segment from
+\(0\) to \(v\) therefore gives
+\[
+ \|v'\|\le\tfrac12\|v\|,\qquad \|Z'-Z\|\le C\|v\|.
+\]
+Choose \(gx\) so close to \(y\) that the initial \(\|Z\|+2C\|v\|\)
+is below the first radius and \(\|v\|\) below the second.
+The geometric series keeps all iterates in the chart and gives
+a limit \(g'y\), as in \cref{fig:orbit}. Each iterate belongs
+componentwise to \(g\sys\) by the polynomial observation above.
+These subspaces are closed. Thus \(y\) belongs to
+\((g')^{-1}g\sys\), which consequently contains every \(W^M\).
+Transporting \(M\) and the metric back proves \eqref{eq:lift}.
+\end{proof}
+
+\section{From tensor spaces to functions}
+
+Assume \(J\) is algebraic. Regard \(A_n,I_n\) as systems
+\(\alg,\inv\) on mixed words by using the Poincar\'e isomorphism
+\(V\simeq V\dual\) on dual slots. Here are the sign conventions
+which justify this step. The algebraic projectors
+\(P_\pm=(1\pm J)/2\) separate even and odd slots. An ordinary
+interchange of two slots is the geometric interchange composed with
+\(1-2P_-\otimes P_-\). Pairing two adjacent slots is pullback
+by the diagonal followed by integration in that slot. The class of
+the diagonal supplies the inverse pairing tensor: in a homogeneous
+basis and its cup-dual basis its two possible orders differ by the
+odd-slot sign, corrected by \(J\). More explicitly, if
+\(\int e_i f_j=\delta_{ij}\), the tensor
+\(\sum_i f_i\otimes e_i\) induces
+\(v\mapsto\sum_i(\int v f_i)e_i=v\), the action of the diagonal.
+These operations and exterior products preserve algebraic classes.
+They convert either direction of duality, since transposing the form
+amounts to applying \(J\) in one slot. This proves closure under the
+ordinary operations of \cref{lem:lift}. In particular evaluation on
+opposite words of length \(n\) has rank \(r_n\) for \(\alg\) and
+\(e_n\) for \(\inv\).
+
+Apply \cref{lem:lift} to \(\alg\). The group \(H\) fixes a nonzero
+vector since \(r_1>0\). Its representation on \(V\) is self-dual.
+To verify the latter statement, use the proof of the lemma with
+\(L\ge2\). The pairing and its inverse are linear combinations of
+tuple entries. The identities expressing mutual inversion are closed
+polynomial conditions on the tuple, since the identity endomorphism
+is fixed under transport. Thus they still hold at \(y\), giving
+an \(M\)-invariant nonsingular form, which transports to \(H\).
+In particular the character \(\chi\) of \(V\) is real.
+
+For an irreducible complex representation \(U\) of \(H\) occurring
+in a word, let \(m_n(U)=\dim\Hom_H(U,\tensorpower n)\).
+Write \(\mathbf1\) for the trivial representation.
+\begin{lemma}\label{lem:moments}
+For some \(c>0\) and \(h=\dim_{\R}H\),
+\[
+ r_n=m_n(\mathbf1)\sim c b^n n^{-h/2},\qquad
+ \lim_{n\to\infty}m_n(U)/r_n=\dim U .
+\]
+\end{lemma}
+\begin{proof}
+With \(dg\) normalized Haar measure the character integral is
+\(\int_H\overline{\chi_U(g)}\chi(g)^n\,dg\).
+Equality in \(|\chi(g)|\le b\) forces a scalar action by unitarity.
+A fixed vector forces that scalar to be one. Faithfulness gives
+\(g=1\). For a finite group the identity term therefore suffices.
+Otherwise write \(g=\exp Z\) near the identity, for a skew-Hermitian
+matrix \(Z\) in the Lie algebra of \(H\). Reality of the character
+gives \(\tr Z=0\), so
+\[
+ \chi(\exp Z)/b=1-\|Z\|_{\mathrm{HS}}^2/(2b)+O(\|Z\|^3).
+\]
+Here \(\|Z\|_{\mathrm{HS}}^2=\tr(Z^*Z)\).
+The Haar density is smooth and positive in these coordinates.
+On a sufficiently small ball the normalized integrand in absolute
+value is bounded by \((\dim U)\exp(-n\|Z\|^2_{\mathrm{HS}}/(4b))\).
+Off it the integral is exponentially smaller than \(b^n\).
+Substitute \(Z=Y/\sqrt n\). Dominated convergence gives the same
+positive Gaussian integral times \(\dim U\) for each \(U\), including
+\(\mathbf1\). This argument uses the fixed vector to exclude other
+maxima in the compact-group asymptotic method of \cite{ST}.
+\end{proof}
+
+For \(\sys=\alg,\inv\), every \(H\)-equivariant linear map between
+words preserves \(\sys\). Indeed, its representing tensor is fixed by
+\(H\) and so belongs to \(\alg\) by \eqref{eq:lift}. Contract with it.
+Define
+\begin{align*}
+ E_{\sys}(U)&=\sum_{W,\ f\in\Hom_H(W,U)} f(\sys(W))\subseteq U,\\
+ R(\sys)&=\Span_\C\{g\mapsto\lambda(gw):
+             w\in\sys(W),\ \lambda\in W\dual\}.
+\end{align*}
+The latter is a unital algebra stable under left translations:
+multiplication tensors the two inputs, and translation changes
+the covector. There are decompositions
+\begin{equation}\label{eq:coeff}
+ \sys(W)=\bigoplus_U E_{\sys}(U)\otimes\Hom_H(U,W),\qquad
+ R(\sys)=\bigoplus_U U\dual\otimes E_{\sys}(U).
+\end{equation}
+The first uses evaluation. Projection onto a copy of \(U\) gives one
+inclusion. For the other, follow any map \(f\) in the defining sum
+by an inclusion into \(W\). The second follows by applying the first
+to each word and using orthogonality of matrix coefficients.
+In detail, for \(u\in U\), \(\lambda\in U\dual\), the coefficient
+\(g\mapsto\lambda(gu)\) has squared \(L^2\)-norm
+\(\|\lambda\|^2\|u\|^2/\dim U\) in invariant metrics. Polarization
+gives injectivity on the tensor product, and inequivalent types are
+orthogonal by Schur's lemma.
+
+Put \(\PP=R(\alg)\), \(\QQ=R(\inv)\), and
+\(\mu(f)=\int_H f(g)\,dg\). Let \(d_{\sys}(U)\) be the rank of
+evaluation on \(E_{\sys}(U)\times E_{\sys}(U\dual)\).
+The two decompositions in \eqref{eq:coeff} give
+\begin{align}
+ \rank\bigl(\sys(\tensorpower n)\times\sys((\tensorpower n)\dual)\to\C\bigr)
+   &=\sum_U m_n(U)d_{\sys}(U),\label{eq:eval}\\
+ \rank\bigl((f,g)\mapsto\mu(fg)\text{ on }R(\sys)\bigr)
+   &=\sum_U(\dim U)d_{\sys}(U).\label{eq:mean}
+\end{align}
+Indeed dual copies pair through their multiplicity spaces.
+For \eqref{eq:mean} average \(U\otimes U\dual=\End U\) onto the
+scalar matrices by normalized trace. This pairs the full covector
+factors perfectly, with multiplier \(1/\dim U\), and the remaining
+factors by their restricted evaluation. All nondual terms integrate
+to zero. The sums in the function algebras are algebraic direct sums.
+
+For \(\alg\) the trivial type already contributes the entire rank
+\(r_n\) by \eqref{eq:lift}. Every other type appears on some power
+by \cref{lem:moments}. Thus \(d_{\alg}(U)=0\) for \(U\ne\mathbf1\).
+Since constants pair with each other to give rank one, this proves
+\begin{equation}\label{eq:mult}
+ \mu(fg)=\mu(f)\mu(g)\qquad(f,g\in\PP).
+\end{equation}
+
+\section{The finite quotient and the gap}
+\begin{proof}[Proof of \cref{thm:gap}]
+By \cref{prop:odd} it suffices to treat algebraic \(J\).
+Write \(a_U=\dim E_{\inv}(U)-\dim E_{\alg}(U)\ge0\). Then
+\[
+ \Delta_n=\sum_U m_n(U)a_U,\qquad
+ \delta:=\dim_\C(\QQ/\PP)=\sum_U(\dim U)a_U .
+\]
+If \(\delta\) is finite, only finitely many terms contribute.
+If it is infinite, retain arbitrary finite subsums for a lower bound.
+In both cases \cref{lem:moments} gives \(\Delta_n/r_n\to\delta\).
+In particular \(\Delta_m>0\) forces \(\delta\ge1\).
+For \(\delta=\infty\) divide \eqref{eq:easy} by \(\Delta_n\)
+to obtain \eqref{eq:gap}.
+
+Suppose \(\delta<\infty\). By \eqref{eq:mult} the pairing
+\(\mu(fg)\) on \(\QQ\) has rank at most \(1+2\delta\).
+Its radical \(L\) is an \(H\)-stable ideal since multiplication is
+associative and the mean is invariant. Thus \(D=\QQ/L\) is a
+finite-dimensional commutative algebra with perfect mean pairing.
+Averaging any function gives its constant mean. This passes to the
+quotient, because each function lies in a finite-dimensional
+translation space and \(\mu(L)=0\). Consequently \(D^H=\C\).
+The nilradical is invariant and contains no nonzero constant.
+Its mean therefore vanishes. Each product of an element of the
+nilradical with any element of \(D\) is still in the nilradical.
+Perfection forces the nilradical to be zero.
+
+A finite-dimensional reduced commutative complex algebra is a
+product of copies of \(\C\), by the Chinese remainder theorem
+applied to its maximal ideals. Hence \(D=\C^t\) with coordinatewise
+product. The group permutes the primitive idempotents transitively
+since \(D^H=\C\), so the mean is uniform. If a function from \(\PP\)
+had a nonconstant image, polynomial interpolation on its distinct
+values would give a proper nonzero idempotent in the image. Its mean
+would lie strictly between zero and one, contrary to
+\eqref{eq:mult}. Thus \(\PP\) maps onto the constants.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \PP\arrow[r,hook]\arrow[d,two heads,"\mu"']&
+ \QQ\arrow[r,two heads]\arrow[d,two heads]&
+ \QQ/\PP\arrow[d,two heads]\\
+ \C\arrow[r,hook,"\mathrm{const}"']&
+ \C^t\arrow[r,two heads]&\C^t/\C
+\end{tikzcd}
+\caption{A quotient of vector spaces in the right column. The
+surjection gives \(t-1\le\delta\). Only the first two columns use
+algebra maps.}
+\label{fig:quotient}
+\end{figure}
+
+By \cref{fig:quotient}, \(1\le t\le1+\delta\). Equation
+\eqref{eq:mean} gives \(t=\sum_U(\dim U)d_{\inv}(U)\), a finite sum.
+Equation \eqref{eq:eval} and \cref{lem:moments} now give
+\(e_n/r_n\to t\). For \(\delta\ge1\),
+\[
+ \lim_{n\to\infty}\frac{\Delta_n}{e_n}
+ =\frac{\delta}{t}\ge\frac{\delta}{1+\delta}\ge\frac12 .
+\]
+This proves all assertions.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Borel} A.~Borel, \emph{Linear Algebraic Groups}, second ed.,
+Graduate Texts in Mathematics 126, Springer, 1991.
+\bibitem{KP} H.~Kraft and C.~Procesi, \emph{Classical Invariant Theory:
+A Primer}, lecture notes, \url{https://dmi.unibas.ch/fileadmin/user_upload/dmi/Personen/Kraft_Hanspeter/Classical_Invariant_Theory.pdf}.
+\bibitem{Milne} J.~S.~Milne, \emph{The Tate conjecture over finite fields},
+AIM talk, 2007, \url{https://www.jmilne.org/math/xnotes/TateAimv1.pdf}.
+\bibitem{ST} T.~Suzuki and T.~Takakura, Asymptotic dimension of
+invariant subspace in tensor product representation of compact Lie
+group, \emph{J. Math. Soc. Japan} \textbf{61} (2009), 921--969.
+\bibitem{Tate} J.~Tate, Conjectures on algebraic cycles in
+\(\ell\)-adic cohomology, in \emph{Motives} (Seattle, WA, 1991),
+Proc. Sympos. Pure Math. 55, Part 1, Amer. Math. Soc., 1994, 71--83.
+\end{thebibliography}
+\end{document}

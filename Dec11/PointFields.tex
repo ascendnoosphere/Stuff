@@ -1,0 +1,878 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{The Tate--Shafarevich Group from Sums of Points}
+\newcommand{\PaperShortTitle}{The Tate--Shafarevich Group from Sums of Points}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\res}{res}
+\DeclareMathOperator{\Sat}{Sat}
+\newcommand{\Sha}{\mathscr{S}}
+\newcommand{\tor}{\mathrm{tors}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Kb}{\overline K}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For each number field \(K\) we construct a sequence of algebraic extensions
+\(F_i/K\) with linearly disjoint normal closures. For every abelian variety
+\(A/K\) and all sufficiently large distinct \(i,j\), the torsion subgroup
+of \(A(F_iF_j)/(A(F_i)+A(F_j))\) is canonically isomorphic to the full
+Tate--Shafarevich group of \(A/K\). No finiteness assumption is required.
+At finite stages the quotient detects exactly the classes split by both
+fields. With several fields it detects all additive relations among their
+split subgroups. We construct the extensions by specializing simply
+branched covers. Prescribed splitting excludes new torsion, and disjoint
+ramification forces local triviality. Two height determinants recover the
+orders of the finite subgroups and give a limit formula for the product
+of the regulator and the order of the Tate--Shafarevich group.
+\end{abstract}
+\maketitle
+
+\section{Points and locally soluble torsors}
+
+Fix a number field \(K\), an algebraic closure \(\Kb\), and an abelian
+variety \(A/K\). For \(K\subseteq L\subseteq\Kb\) put
+\(\Gamma_L=\Gal(\Kb/L)\). We use continuous cohomology
+\(H^1(L,A)=H^1(\Gamma_L,A(\Kb))\) with discrete coefficients.
+A cocycle satisfies \(z(\sigma\tau)=z(\sigma)+\sigma z(\tau)\).
+Coboundaries have the form \(\delta x(\sigma)=\sigma x-x\).
+Define
+\begin{equation}\label{eq:sha}
+ \Sha=\Sha(A/K)=\ker\!\left(H^1(K,A)\to\prod_v H^1(K_v,A)\right),
+ \qquad
+ \Sha_L=\ker\!\left(\Sha\xrightarrow{\res_L}H^1(L,A)\right),
+\end{equation}
+where \(v\) runs over all places of \(K\). By Galois descent
+\cite{poonen}, \(H^1(K,A)\) classifies torsors under \(A\), varieties
+with an action which over \(\Kb\) is translation on \(A\).
+For a geometric point \(x\) of a torsor \(X\), the unique translations
+\(z(\sigma)\) with \(\sigma x=x+z(\sigma)\) represent its class.
+Changing \(x\) adds a coboundary. Thus \(\Sha\) classifies torsors
+with a point over every \(K_v\), and membership in \(\Sha_L\) means
+that \(X(L)\ne\varnothing\) as well.
+
+For two extensions \(F,G\) in \(\Kb\), let \(FG\) be their compositum and set
+\begin{equation}\label{eq:defD}
+ D(F,G)=\left(\frac{A(FG)}{A(F)+A(G)}\right)_{\tor}.
+\end{equation}
+A point \(P\in A(FG)\) represents an element of \(D(F,G)\) if and only
+if \(qP\in A(F)+A(G)\) for some integer \(q>0\). Such points form the
+\emph{saturation} of the sum. When \(F,G\) are finite over \(K\),
+Mordell--Weil \cite{hs} makes \(D(F,G)\) finite.
+
+\begin{theorem}\label{thm:main}
+There are towers of finite extensions
+\(K=F_{i,0}\subsetneq F_{i,1}\subsetneq\cdots\), with unions \(F_i\),
+\(i\ge1\), depending only on \(K\). Their normal closures are linearly
+disjoint as a family. For each \(A/K\) there exists \(b(A)\) such that
+for any distinct \(i,j\ge b(A)\) there are canonical isomorphisms
+\begin{align}
+ D(F_{i,n},F_{j,m})&\simeq \Sha_{F_{i,n}}\cap\Sha_{F_{j,m}}
+       &&(n,m\ge0),\label{eq:finite}\\
+ D(F_i,F_j)&\simeq\Sha.\label{eq:infinite}
+\end{align}
+Increasing the stages gives inclusions under \eqref{eq:finite}.
+Every finite subgroup of \(\Sha\) occurs inside the image for all
+sufficiently large \(n,m\). Reversing the order of the fields negates
+both isomorphisms.
+\end{theorem}
+
+The construction of the towers involves choices. Once the towers and
+their order are fixed the maps need no choices.
+Agashe and Stein \cite{as} realize individual cohomology classes by
+embedding \(A\) in a larger abelian variety. Here one pair of fields
+realizes every class in \(\Sha\) using points of \(A\) itself.
+\Cref{fig:torsor} explains why two fields enter the formula.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ X(F)\times X(G) \arrow[r,"{(s,t)\mapsto s-t}"]\arrow[d,"{(+a,+b)}"']&
+ A(FG)\arrow[r]\arrow[d,"{+(a-b)}"]& A(FG)/(A(F)+A(G))\arrow[d,equal]\\
+ X(F)\times X(G) \arrow[r,"{(s,t)\mapsto s-t}"]&
+ A(FG)\arrow[r]& A(FG)/(A(F)+A(G))
+\end{tikzcd}
+\caption{For \(a\in A(F)\), \(b\in A(G)\), changing both points leaves
+the difference class fixed. Here \(s-t\) denotes the translation from
+\(t\) to \(s\). The inverse to \eqref{eq:finite} sends \([X]\) to this class.}
+\label{fig:torsor}
+\end{figure}
+
+\section{Relations at finite levels}\label{sec:rel}
+
+We first give conditions on a finite family of extensions. They will
+permit one calculation for two or more fields.
+
+\begin{lemma}\label{lem:local}
+Let \(k\) be a nonarchimedean completion of \(K\) at which \(A\) has good
+reduction. For every finite unramified extension \(l/k\), restriction
+\(H^1(k,A)\to H^1(l,A)\) is injective.
+\end{lemma}
+\begin{proof}
+Write \(C=\Gal(l/k)\), and let \(\kappa\subseteq\lambda\) be the residue
+fields. Unramifiedness identifies \(C\) with \(\Gal(\lambda/\kappa)\).
+By inflation--restriction the kernel is \(H^1(C,A(l))\).
+Let \(\mathcal A\) be an abelian scheme over \(\mathcal O_k\) with
+generic fibre \(A\), and let \(\widetilde A\) be its special fibre.
+Properness and smooth lifting give the exact sequence
+\begin{equation}\label{eq:red}
+ 0\longrightarrow T_1\longrightarrow A(l)=\mathcal A(\mathcal O_l)
+ \longrightarrow\widetilde A(\lambda)\longrightarrow0,
+\end{equation}
+where \(T_r\) is the kernel of reduction modulo \(\pi^r\), with \(\pi\)
+a uniformizer of \(k\). Inflation embeds
+\(H^1(C,\widetilde A(\lambda))\) in \(H^1(\kappa,\widetilde A)\),
+which vanishes by Lang's theorem \cite{lang}.
+
+In smooth parameters at zero defined over \(\mathcal O_k\), the group
+law is addition modulo terms of total degree at least two. Since
+\(2r\ge r+1\), division by \(\pi^r\) and reduction give
+\(T_r/T_{r+1}\simeq\lambda^{\dim A}\) as additive \(C\)-modules.
+The normal basis theorem gives \(\lambda\simeq\kappa[C]\), so
+Shapiro's lemma gives \(H^1(C,T_r/T_{r+1})=0\). Induction in the
+sequences for \(T_1/T_{r+1}\to T_1/T_r\) gives \(H^1(C,T_1/T_r)=0\).
+For \(z\in Z^1(C,T_1)\), the sets
+\[
+ \{x\in T_1:z(\sigma)-\delta x(\sigma)\in T_r\ \text{for all }\sigma\in C\}
+\]
+are nonempty, closed and nested in the compact group \(T_1\).
+Their intersection supplies \(x\) with \(z=\delta x\), since
+\(\bigcap_r T_r=0\). Thus \(H^1(C,T_1)=0\), and \eqref{eq:red} gives
+the assertion.
+\end{proof}
+
+Let \(I\) be a finite nonempty set. For finite extensions \(L_i/K\),
+\(i\in I\), let \(M_i\) be their normal closures. Write \(L=\prod_i L_i\)
+and \(M=\prod_i M_i\), with products of fields in \(\Kb\) denoting
+composita. Set \(U_i=\Gal(M_i/K)\), \(H_i=\Gal(M_i/L_i)\).
+Assume
+\begin{align}
+ \Gal(M/K)&\xrightarrow{\ \sim\ }\prod_{i\in I}U_i
+     &&\text{by restriction},\label{eq:prod}\\
+ A(M)_{\tor}&=A(K)_{\tor},&
+ U_i&=\langle uH_i u^{-1}:u\in U_i\rangle .\label{eq:tors}
+\end{align}
+Assume also that the archimedean places and the places of bad reduction
+split completely in every \(M_i\), and that each finite place ramifies
+in at most one \(M_i\).
+
+\begin{proposition}\label{prop:sum}
+Under these hypotheses there is a canonical isomorphism
+\begin{equation}\label{eq:many}
+ \left(A(L)\Big/\sum_{i\in I} A(L_i)\right)_{\tor}
+ \ \simeq\ \ker\!\left(\bigoplus_{i\in I}\Sha_{L_i}
+          \xrightarrow{\ \sum\ }\Sha\right).
+\end{equation}
+It is natural in \(A\) for homomorphisms between varieties satisfying
+the hypotheses.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:prod} to view each \(U_i\) as a subgroup of \(\Gal(M/K)\).
+Then \(\Gal(M/L)=\prod_i H_i\).
+Suppose \(P\in A(L)\) and \(qP=\sum_i P_i\), with \(q>0\) and
+\(P_i\in A(L_i)\). For \(i\ne j\), \(u\in U_i\), \(v\in U_j\),
+each \(P_k\) is fixed by \(u\) or \(v\). The factors commute. Hence
+\[
+ q(u-1)(v-1)P=0,\qquad d_v(u):=(u-1)(v-1)P\in A(K)_{\tor}.
+\]
+For \(u'\in U_i\) we have \(d_v(uu')=d_v(u)+u d_v(u')=d_v(u)+d_v(u')\).
+Thus \(d_v\) is a homomorphism. Its kernel contains \(H_i\) since
+\(H_i\) fixes \(P\) and commutes with \(v\). By \eqref{eq:tors} the
+kernel is \(U_i\). We obtain
+\begin{equation}\label{eq:mixed}
+ (u-1)(v-1)P=0,\qquad (u-1)P\in A(M_i).
+\end{equation}
+Indeed all factors other than \(U_i\) fix the second point.
+
+Define \(c_i((u_j)_j)=(u_i-1)P\). By \eqref{eq:mixed} the action on
+its values factors through \(U_i\), so the identity
+\(u_i u_i'-1=(u_i-1)+u_i(u_i'-1)\) gives the cocycle law.
+In expanding \((\prod_j u_j-1)P\), every product of two or more
+distinct differences kills \(P\). Thus
+\[
+ \sum_i c_i=\delta P,\qquad c_i|_{\Gamma_{L_i}}=0
+\]
+after inflation to \(\Gamma_K\). At a place split completely in \(M_i\)
+the local class of \(c_i\) vanishes. At all other places of good
+reduction it vanishes whenever \(M_i/K\) is unramified, by
+\cref{lem:local} applied to a completion of \(M_i\). This leaves at most
+one index at each place. Its class vanishes because the sum does.
+Consequently \([c_i]\in\Sha_{L_i}\).
+
+Adding \(Q\in A(L_j)\) changes only \(c_j\), by \(\delta Q\). We have
+therefore defined the homomorphism in \eqref{eq:many}. A \(K\)-homomorphism
+of abelian varieties commutes with each \(u_i-1\), which gives naturality.
+If all \(c_i=\delta Q_i\), then \(Q_i\in A(L_i)\) by restriction to
+\(\Gamma_{L_i}\). Now \(\delta(P-\sum_i Q_i)=0\), so
+\(P-\sum_i Q_i\in A(K)\subseteq\sum_i A(L_i)\). This proves injectivity.
+
+Conversely take \((\xi_i)_i\) in the kernel on the right.
+Subtract a coboundary from each representative \(z_i\) of \(\xi_i\)
+so that \(z_i|_{\Gamma_{L_i}}=0\). For \(h\in\Gamma_{M_i}\),
+\(\sigma\in\Gamma_K\), normality gives
+\[
+ h z_i(\sigma)=z_i(h\sigma)
+ =z_i(\sigma)+\sigma z_i(\sigma^{-1}h\sigma)=z_i(\sigma).
+\]
+Also \(z_i(\sigma h)=z_i(\sigma)\). Thus \(z_i\) descends to \(U_i\)
+with values in \(A(M_i)\). Since \(\sum_i\xi_i=0\), write
+\(\sum_i z_i=\delta P\). Restriction to \(\Gamma_L\) gives \(P\in A(L)\).
+On \(\Gal(M/K)\), restriction to factor \(U_i\) now gives
+\(z_i(u_i)=(u_i-1)P\).
+
+It remains to check that the coset of \(P\) is torsion. Put
+\(q=\#\Gal(M/K)\), \(Q_i=-\sum_{\tau\in\Gal(M/K)}z_i(\tau)\).
+Summing \(z_i(\sigma\tau)=z_i(\sigma)+\sigma z_i(\tau)\) over \(\tau\)
+gives \(\delta Q_i=qz_i\). Hence \(Q_i\in A(L_i)\) and
+\(qP-\sum_i Q_i\in A(K)\), as required.
+\end{proof}
+
+For \(I=\{1,2\}\), \(L_1=F,L_2=G\), projection to the first coordinate
+identifies the kernel with \(\Sha_F\cap\Sha_G\), via
+\((\xi,-\xi)\mapsto\xi\). For \(s=x+a\in X(F)\), \(t=x+b\in X(G)\)
+as in \cref{fig:torsor}, the cocycles \(z+\delta a,-z-\delta b\)
+vanish over \(F,G\), respectively. Their sum is \(\delta(a-b)\), so
+the inverse sends \(\xi\) to the class of \(a-b=s-t\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ D(F,G)\arrow[r,"\sim"]\arrow[d]&
+ \Sha_F\cap\Sha_G\arrow[d,hook]\\
+ D(F',G')\arrow[r,"\sim"]&\Sha_{F'}\cap\Sha_{G'}
+\end{tikzcd}
+\caption{For \(F\subseteq F'\), \(G\subseteq G'\) with both pairs
+satisfying the hypotheses, the same two points can be used after
+extension. In particular the left vertical map is injective.}
+\label{fig:increase}
+\end{figure}
+
+\FloatBarrier
+\section{Closed points with prescribed splitting}\label{sec:point}
+
+Moret-Bailly's theorems \cite{mb} provide points over extensions
+subject to local conditions. We also need the normal generation in
+\eqref{eq:tors}. We give a direct construction using a pencil on a curve.
+The full symmetric group supplies both transitivity and normal generation.
+
+\begin{lemma}\label{lem:point}
+Let \(X/K\) be smooth, projective and geometrically integral with
+\(\dim X\ge1\). Let \(S\) be a finite set of places such that
+\(X(K_v)\ne\varnothing\) for \(v\in S\), and let \(B/K\) be finite
+Galois. There is a closed point of \(X\) of degree \(d\ge3\) with
+residue field \(L\) whose normal closure \(M\) satisfies
+\begin{equation}\label{eq:point}
+ \Gal(M/K)=S_d\ \text{on the embeddings of }L,\quad
+ M\cap B=K,\quad
+ M\otimes_K K_v\simeq K_v^{[M:K]}\quad(v\in S).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{A curve with local points.}
+If \(X\) is a curve put \(C=X\). Otherwise embed \(X\) in projective
+space. At each \(v\in S\), choose \(\dim X-1\) hyperplanes through
+a local point with independent differentials on the tangent space.
+The implicit function theorem preserves a local point of the
+intersection for all sufficiently small changes of these hyperplanes.
+By successive applications of Bertini's theorem in characteristic
+zero, a nonempty Zariski open set of tuples cuts out smooth
+geometrically integral curves. A proper closed subset of the parameter
+space has empty interior over any \(K_v\), as a nonzero polynomial
+cannot vanish on a product of open balls. Weak approximation in
+projective spaces therefore gives a tuple over \(K\) meeting all the
+conditions. If \(S=\varnothing\), use Zariski density of \(K\)-tuples.
+Write \(C\subset X\) for the resulting curve.
+
+\emph{Split divisors in one linear system.}
+Let \(g\) be the genus of \(C\), and take a power \(\mathcal L\) of
+a hyperplane bundle of degree \(m\ge2g+3\). At each \(v\in S\), choose
+a divisor \(D_v\) consisting of \(m\) distinct \(K_v\)-points. There
+are infinitely many such points by smoothness. We claim that a
+neighborhood \(W_v\) of \([D_v]\) in \(\Pic^m(C)(K_v)\) consists of
+classes admitting such representatives. Indeed the dual differential
+of the Abel map at \(D_v=\sum_{j=1}^m x_j\) is
+\begin{equation}\label{eq:abel}
+ H^0(C_{K_v},\Omega^1)\longrightarrow
+ \bigoplus_{j=1}^m \Omega^1|_{x_j},\qquad
+ \omega\longmapsto(\omega(x_j))_j.
+\end{equation}
+To see this, motion of \(x_j\) with tangent coordinate \(a_j\)
+changes a local equation \(t_j\) to \(t_j-\varepsilon a_j\) for
+\(\varepsilon^2=0\). The ratio \(t_j/(t_j-\varepsilon a_j)\)
+gives the principal part \(a_j/t_j\) in \(H^1(C_{K_v},\mathcal O)\).
+Serre duality pairs it with \(\omega\) by the residue of
+\(a_j\omega/t_j\), giving \eqref{eq:abel}. This map is injective:
+a nonzero regular differential has only \(2g-2\) zeros counted with
+multiplicity. Thus the Abel map from ordered tuples is a submersion.
+Apply the implicit function theorem on disjoint neighborhoods of
+the \(x_j\).
+
+For any class in \(W_v\) we can also avoid a prescribed finite set of
+points. In its complete linear system the divisors with distinct
+\(K_v\)-points form a nonempty local open set, by persistence of simple
+roots. The system is basepoint free since for any geometric point \(x\)
+and any degree-\(m\) bundle \(\mathcal D\) one has
+\(H^1(\mathcal D(-x))=0\) after base change to an algebraic
+closure of the field of definition, by Serre duality and \(m-1>2g-2\).
+Thus avoiding each point removes a proper linear subspace, which does
+not exhaust the open set.
+
+Use additive notation for line bundle classes. The group
+\(\prod_{v\in S}\Pic^0(C)(K_v)\) is compact by properness.
+With \(a=([\mathcal L]-[D_v])_v\), choose \(k\ge1\) so that
+\begin{equation}\label{eq:return}
+ [D_v]+k a_v=k[\mathcal L]-(k-1)[D_v]\in W_v\qquad(v\in S).
+\end{equation}
+Indeed cover the compact group by finitely many translates of a
+neighborhood \(V\) of zero with \(V-V\subseteq\prod_v(W_v-[D_v])\).
+Two nonnegative multiples of \(a\) lie in the same translate. Take
+the positive difference of their indices. For \(S=\varnothing\)
+take \(k=1\).
+
+For each \(v\), perturb \(k-1\) copies of \(D_v\) slightly so that
+their supports are pairwise disjoint. By \eqref{eq:return} and
+continuity, subtracting them from \(k[\mathcal L]\) leaves a class
+in \(W_v\). Choose its split representative avoiding all earlier points.
+Their sum is a split simple divisor in \(|\mathcal L^{\otimes k}|\)
+over \(K_v\). Here divisor classes over \(K_v\) agree with line bundle
+classes since \(C(K_v)\ne\varnothing\).
+
+\emph{A pencil with simple branching.}
+Put \(\mathcal D=\mathcal L^{\otimes k}\), \(d=km\),
+\(N=\dim|\mathcal D|\). For an effective geometric divisor \(Z\) of
+degree at most four, \(d-\deg Z>2g-2\) gives \(H^1(\mathcal D(-Z))=0\).
+Hence vanishing on \(Z\) imposes \(\deg Z\) independent linear conditions.
+For the following incidence loci the dimensions are therefore bounded by
+\begin{equation}\label{eq:incidence}
+ \begin{array}{c|c|c|c}
+  Z &\text{conditions}&\text{parameters for }Z&
+   \dim\{D\in|\mathcal D|: D\ge Z\text{ for some such }Z\}\\ \hline
+ 3x&3&1&\le N-2\\
+ 2x+2y,\ x\ne y&4&2&\le N-2
+ \end{array}
+\end{equation}
+when the incidence is nonempty. The closures have the same bounds.
+Lines through any fixed point of \(\PP^N\) have dimension \(N-1\), so
+lines meeting either closure have dimension at most \(2N-3\), below
+the dimension \(2N-2\) of the space of lines. Also a pair of sections
+vanishing at a fixed \(x\) satisfies two conditions. Allowing \(x\)
+to vary adds only one parameter. Thus a nonempty Zariski open set of
+independent pairs \((s_0,s_1)\) has no common zero and spans a line
+missing both closures.
+
+Use weak approximation as for the hyperplanes, requiring \(s_0\)
+to be close at each \(v\in S\) to a section defining the split divisor
+constructed above. The resulting \(K\)-map
+\(f=[s_0:s_1]:C\to\PP^1\) has degree \(d\). Its fibre at \([0:1]\)
+is split and simple at each prescribed place, as are fibres for all
+parameters in sufficiently small local neighborhoods of \([0:1]\).
+Each geometric branch fibre has just one double point and all other
+points simple, by the two exclusions in \eqref{eq:incidence}.
+
+\emph{Monodromy and specialization.}
+Over \(\Kb\) the Galois closure of \(f\) acts transitively on the
+\(d\) sheets since \(C\) is geometrically integral. In characteristic
+zero the inertia generators have cycle lengths equal to the
+ramification indices, hence are transpositions. The quotient by the
+normal subgroup generated by inertia is unramified over \(\PP^1\).
+Riemann--Hurwitz gives \(2g'-2=-2e\) for such a connected degree-\(e\)
+cover of genus \(g'\), forcing \(e=1\). Thus inertia generates the
+geometric group. A transitive group generated by transpositions is
+\(S_d\): the graph of their edges is connected, and conjugating along
+a path produces the transposition between its endpoints.
+
+The arithmetic group lies in \(S_d\) and contains the geometric group,
+so they coincide. Thus the Galois closure \(E/K(t)\) has constant
+field \(K\). Its intersection with \(B(t)\) is \(K(t)\), because
+intermediate fields of \(B(t)/K(t)\) are constant extensions.
+Consequently
+\[
+ \Gal(EB/K(t))=S_d\times\Gal(B/K)=:\mathcal G.
+\]
+Delete the branch values. On the remaining open set the cover
+corresponding to \(EB\) is a connected finite \'etale \(\mathcal G\)-torsor.
+A specialization with image in a proper subgroup of \(\mathcal G\)
+has a rational point in the fibre of a quotient by a maximal proper
+subgroup: the image fixes its coset. There are finitely many such
+quotients, all integral and of degree at least two. Their rational
+images together with the deleted values form a thin set.
+By Hilbert irreducibility with weak approximation
+\cite[Chap.~3, \S\S3.3--3.5]{serre}, choose a \(K\)-parameter outside
+it and in every prescribed neighborhood. Explicitly, the thin set
+fails to be dense at a finite set of auxiliary places disjoint from
+\(S\), by \cite[Thm.~3.5.3]{serre}. Apply weak approximation at these
+places and at \(S\).
+
+The specialization homomorphism \(\Gamma_K\to\mathcal G\) is surjective.
+Its second component is restriction to \(B\), and its first is the
+action on the \(d\) geometric points of the fibre of \(f\).
+Transitivity gives a single closed point of degree \(d\) with residue
+field \(L\). Faithfulness identifies its normal closure \(M\) with
+the fixed field of the first kernel. Surjectivity onto the product
+gives \(M\cap B=K\). At each \(v\in S\) the local action on the fibre
+is trivial, hence the decomposition group in \(M/K\) is trivial.
+This proves \eqref{eq:point}.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ \Gamma_K\arrow[r,two heads]\arrow[dr,two heads,"\res_B"']&
+ S_d\times\Gal(B/K)\arrow[d,two heads]\arrow[r,two heads]&
+ S_d\arrow[d,hook]\\
+ &\Gal(B/K)&\mathrm{Perm}(f^{-1}(t)(\Kb))
+\end{tikzcd}
+\caption{The two projections of specialization. The right action on
+the fibre is faithful. Local splitting kills this action at every
+place in \(S\), while surjectivity keeps \(M\) independent of \(B\).}
+\label{fig:spec}
+\end{figure}
+
+\FloatBarrier
+\section{Towers independent of the abelian variety}
+
+Choose a finite place \(w\), enumerate the finite places
+\(v_1,v_2,\ldots\) of \(K\), and put
+\(S_i=\{w,v_1,\ldots,v_i\}\cup\{v:v\mid\infty\}\).
+List all smooth projective geometrically integral positive-dimensional
+varieties \(X_1,X_2,\ldots\) over \(K\) up to isomorphism. There are
+only countably many finite sets of projective equations over \(K\).
+
+Process \((i,n)\in\Z_{>0}^2\) by increasing \(i+n\), ordering ties by
+\(i\). Each step has finitely many predecessors. Let \(B\) be the
+compositum of their normal closures, initially \(K\), and put
+\[
+ S=S_i\cup\{v\text{ finite}: v\text{ ramifies in }B/K\}.
+\]
+Apply \cref{lem:point} with this \(S,B\) to \(X_n\) if \(X_n(K_v)\ne
+\varnothing\) for every \(v\in S\), and to \(\PP^1\) otherwise.
+Write \(L_{i,n}\) for the resulting residue field in \(\Kb\),
+\(M_{i,n}\) for its normal closure, and set
+\begin{equation}\label{eq:towers}
+ F_{i,0}=K,\qquad F_{i,n}=F_{i,n-1}L_{i,n},\qquad F_i=\bigcup_n F_{i,n}.
+\end{equation}
+At each step the surjectivity in \cref{fig:spec} gives independence
+from the entire preceding compositum. Thus every finite product of
+these Galois groups occurs, and \([F_{i,n}:F_{i,n-1}]=[L_{i,n}:K]\ge3\).
+Distinct \(M_{i,n}\) have disjoint sets of ramified primes. Indeed
+each new field is split at all primes ramified earlier, and composita
+of unramified local extensions are unramified.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=2.1em,row sep=2.3em]
+ K\arrow[r,hook]\arrow[d,equal]&F_{i,1}\arrow[r,hook]\arrow[d,hook]&
+ F_{i,2}\arrow[r,hook]\arrow[d,hook]&\cdots\arrow[r,hook]&F_i\arrow[d,hook]\\
+ K\arrow[r,hook]\arrow[d,equal]& F_{i,1}F_{j,1}\arrow[r,hook]&
+ F_{i,2}F_{j,2}\arrow[r,hook]&\cdots\arrow[r,hook]&F_iF_j\\
+ K\arrow[r,hook]&F_{j,1}\arrow[r,hook]\arrow[u,hook]&
+ F_{j,2}\arrow[r,hook]\arrow[u,hook]&\cdots\arrow[r,hook]&F_j\arrow[u,hook]
+\end{tikzcd}
+\caption{Two towers and their composita. If \(X_n\) has points
+everywhere locally, then every tower acquires a point of \(X_n\)
+by stage \(n\). The top and bottom fields intersect in \(K\).}
+\label{fig:towers}
+\end{figure}
+
+The normal closure of \(F_{i,n}\) is \(\prod_{s\le n}M_{i,s}\),
+since each side contains all conjugates of the generating fields
+and is generated by them. The corresponding subgroup fixing
+\(F_{i,n}\) is the product of the point stabilizers in the symmetric
+factors. Its normal closure as a subgroup is the entire product:
+every transposition in \(S_d\), \(d\ge3\), fixes some letter, and
+we can take identity elements in every other factor. For \(n=0\)
+the group is trivial. Independence passes to the normal closures of
+the unions, since every finite collection of elements lies at finite
+stages.
+
+\begin{lemma}\label{lem:torsion}
+For each \(A/K\) there exists \(b(A)\) such that for every compositum
+\(M\) of finitely many \(M_{i,n}\) with \(i\ge b(A)\) one has
+\(A(M)_{\tor}=A(K)_{\tor}\). Moreover all bad places of \(A\) split
+completely in \(M\).
+\end{lemma}
+\begin{proof}
+The compact group \(A(K_w)\) has a torsion-free open subgroup: on a
+sufficiently small neighborhood of zero the formal logarithm identifies
+the group law with addition on a lattice in \(K_w^{\dim A}\).
+The subgroup has finite index by compactness, so the torsion injects
+into a finite quotient. Put \(e=\#A(K_w)_{\tor}\).
+Since \(w\) splits in every \(M_{i,n}\), an embedding \(M\hookrightarrow K_w\)
+over \(K\) exists for any finite compositum. Thus \(eA(M)_{\tor}=0\).
+All such torsion points have coordinates in the fixed finite Galois
+extension \(B_A=K(A[e])\).
+
+By Chebotarev there is a finite set of primes of \(K\) unramified
+in \(B_A\) whose Frobenius classes cover \(\Gal(B_A/K)\). Choose \(b(A)\) so that \(S_{b(A)}\) contains these primes and
+all places of bad reduction. Every \(M\) as in the statement splits
+completely at these places. The field \(E=M\cap B_A\) is Galois over
+\(K\). Its Galois group is a quotient of \(\Gal(B_A/K)\) in which
+every selected Frobenius has trivial image, because the corresponding
+prime splits completely in \(E\). The kernel therefore meets every
+conjugacy class and is normal. Hence \(E=K\).
+Since \(A(M)_{\tor}\subset A(M)\cap A(B_A)=A(E)\), the claim follows.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Use \eqref{eq:towers} and \cref{lem:torsion}. For each finite collection
+of distinct \(i\ge b(A)\) and one stage in each tower, all hypotheses
+of \cref{prop:sum} hold by construction. The two-field specialization
+gives \eqref{eq:finite} and the sign change. Compatibility follows
+from \cref{fig:increase}.
+
+If \(\dim A=0\) then \(A=0\) and the assertion is immediate.
+Otherwise every torsor \(X\) under \(A\) is smooth, proper and
+geometrically integral by descent. It is projective: over a finite
+Galois splitting extension choose an ample line bundle and tensor
+all its Galois translates. Permutation of the factors gives descent
+data, and the descended bundle is ample since ampleness can be checked
+after field extension. Thus \(X\simeq X_s\) for some \(s\).
+If \([X]\in\Sha\), all required local points exist at every step, so
+\(X(F_{i,s})\ne\varnothing\) for each \(i\) by \cref{fig:towers}.
+Taking the maximum over a finite subgroup proves the assertion about
+finite stages.
+
+For \(P\in A(F_iF_j)\) with \(qP=P_i+P_j\), \(P_i\in A(F_i)\),
+\(P_j\in A(F_j)\), the coordinates of the three points all occur at
+finite stages. The same holds for any relation between representatives.
+Consequently
+\[
+ D(F_i,F_j)=\varinjlim_{n,m}D(F_{i,n},F_{j,m})
+ \simeq \bigcup_{n,m}\bigl(\Sha_{F_{i,n}}\cap\Sha_{F_{j,m}}\bigr)=\Sha .
+\]
+This proves \eqref{eq:infinite}.
+\end{proof}
+
+For any nonempty \(I\subseteq\{i:i\ge b(A)\}\), including infinite
+sets, let \(L\) be the compositum of the \(F_i\), \(i\in I\). Then
+\begin{equation}\label{eq:limitmany}
+ \left(A(L)\Big/\sum_{i\in I} A(F_i)\right)_{\tor}
+ \simeq \left\{(\xi_i)_i\in\bigoplus_{i\in I}\Sha:\ \sum_i\xi_i=0\right\}.
+\end{equation}
+Indeed, in \cref{prop:sum} increasing a stage inflates the respective
+cocycles, since restriction of the larger Galois product to the old
+one is factorwise. Adding a field appends a zero cocycle. Every
+relation on the left uses only finitely many fields and stages, and
+every tuple on the right has finite support. The torsor argument
+above splits all its entries at sufficiently large stages. This proves
+\eqref{eq:limitmany} by passage to the union.
+
+\FloatBarrier
+\section{Height determinants and saturation}
+
+Choose a symmetric ample line bundle on \(A\) over \(K\).
+Use its absolute canonical height \(\widehat h\) over every field and put
+\[
+ \langle P,Q\rangle=\tfrac12\bigl(\widehat h(P+Q)-
+ \widehat h(P)-\widehat h(Q)\bigr),\qquad
+ \Lambda(L)=A(L)/A(L)_{\tor}.
+\]
+For finite \(L/K\) this gives a positive definite pairing on
+\(\Lambda(L)\otimes\R\), invariant under Galois transport \cite{hs}.
+For a sublattice \(W\) let \(R(W)\) be its Gram determinant in a
+\(\Z\)-basis, with \(R(0)=1\), and let \(R_L=R(\Lambda(L))\).
+This is independent of the basis since a unimodular change has
+determinant \(\pm1\).
+
+For distinct \(i,j\ge b(A)\), write \(F=F_{i,n}\), \(G=F_{j,m}\).
+We view all lattices in \(\Lambda(FG)\), as extending fields does
+not change the order of a point. Set
+\[
+ B=\Lambda(F)+\Lambda(G),\qquad
+ C=\Lambda(FG)\cap(B\otimes\Q).
+\]
+
+\begin{theorem}\label{thm:height}
+For these fields one has
+\begin{align}
+ C/B&\simeq D(F,G),&
+ \rank\Lambda(K)&=\rank\Lambda(F)+\rank\Lambda(G)-\rank C,\label{eq:rank}\\
+ R(B)&=\frac{R_F R_G}{R_K},&
+ R(C)&=\frac{R(B)}{\# D(F,G)^2}.\label{eq:height}
+\end{align}
+Consequently
+\begin{equation}\label{eq:qlim}
+ \frac{R_F R_G}{\sqrt{R(B)R(C)}}
+ =R_K\,\#D(F,G)\ \longrightarrow\ R_K\,\#\Sha\qquad(n,m\to\infty),
+\end{equation}
+where the limit is \(+\infty\) if \(\Sha\) is infinite.
+\end{theorem}
+\begin{proof}
+Let \(M,N\) be the normal closures of \(F,G\).
+By \cref{lem:torsion}, torsion over \(MN\) belongs to \(A(K)\).
+Thus factoring out torsion leaves \(A(FG)/(A(F)+A(G))\) unchanged.
+The torsion in \(\Lambda(FG)/B\) is precisely \(C/B\).
+Also \(\Lambda(F)\cap\Lambda(G)=\Lambda(K)\), since representatives
+of a common element differ by \(K\)-rational torsion and \(F\cap G=K\).
+As \(C/B\) is finite, the rank formula follows.
+
+The sublattice \(\Lambda(K)\) is primitive in \(\Lambda(F)\).
+Indeed if \(q[P]\in\Lambda(K)\) for \(P\in A(F)\), \(q>0\), then
+\(qP\in A(K)\). For \(U=\Gal(M/K)\), the map
+\(u\mapsto(u-1)P\) has values in \(A(K)_{\tor}\), so it is a
+homomorphism vanishing on \(\Gal(M/F)\). Normal generation gives
+\(P\in A(K)\). The same proof for \(G\) uses \(\Gal(N/G)\).
+
+Extend a basis of \(\Lambda(K)\) to bases of \(\Lambda(F)\) and
+\(\Lambda(G)\), possible by primitivity and the structure theorem
+for finitely generated abelian groups. Their union, with the base
+basis taken once, is a basis of \(B\) by the intersection formula.
+In \(\Lambda(MN)\otimes\R\), subtract from each extra vector its
+orthogonal projection onto \(V_K=\Lambda(K)\otimes\R\).
+This triangular change has determinant one. The average
+\[
+ \pi_U=\frac1{\#U}\sum_{u\in U}u
+\]
+is self-adjoint since \(u^*=u^{-1}\). It fixes the \(G\)-vectors,
+and it sends the \(F\)-vectors into \(V_K\) since the sum is the
+trace of a point in \(A(M)\). It kills projected \(F\)-vectors:
+their images belong to \(V_K\) and are perpendicular to \(V_K\)
+by self-adjointness. Hence the two projected sets are mutually
+orthogonal. Their Gram determinants are \(R_F/R_K\) and \(R_G/R_K\),
+by the same triangular change in each separate basis. Thus
+\(R(B)=R_K(R_F/R_K)(R_G/R_K)\), as in \cref{fig:gram}.
+A basis of \(B\) expressed in a basis of \(C\) has absolute determinant
+\([C:B]\). Taking Gram determinants gives
+\(R(B)=[C:B]^2R(C)\), proving \eqref{eq:height}.
+
+Substitution gives the equality in \eqref{eq:qlim}.
+For finite \(\Sha\) the images in \eqref{eq:finite} eventually equal
+\(\Sha\). For infinite \(\Sha\), choose arbitrarily many distinct classes.
+All occur together beyond some pair of stages by \eqref{eq:infinite}
+and the inclusions. This proves the asserted limit.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[scale=.83]
+ \foreach \i/\a in {0/K,1/F,2/G}{
+  \fill[black!10] (\i*1.45,-\i*1.1) rectangle ++(1.45,-1.1);
+  \node at (\i*1.45+.725,-\i*1.1-.55) {\(B_{\a}\)};
+ }
+ \foreach \i in {0,1,2,3}{
+  \draw[thin,black!45] (0,-\i*1.1)--++(4.35,0);
+  \draw[thin,black!45] (\i*1.45,0)--++(0,-3.3);
+ }
+ \foreach \i/\j in {0/1,0/2,1/0,1/2,2/0,2/1}
+  \node at (\i*1.45+.725,-\j*1.1-.55) {\(0\)};
+ \draw[thick] (0,0) rectangle (4.35,-3.3);
+ \draw[-{Stealth}] (4.75,-1.65)--(6.2,-1.65) node[midway,above]{\(\det\)};
+ \node[anchor=west] at (6.35,-1.65) {\(\displaystyle R_K\cdot\frac{R_F}{R_K}\cdot\frac{R_G}{R_K}\)};
+\end{tikzpicture}
+\caption{The Gram matrix after orthogonal projection. \(B_K\) is the
+base block and \(B_F,B_G\) are the blocks of added vectors. The cross
+terms vanish because \(\pi_U\) kills one set and fixes the other.}
+\label{fig:gram}
+\end{figure}
+
+\subsection{Prime-power orders}
+Write \(T[p^a]=\ker(p^a:T\to T)\) for an abelian group \(T\).
+For a fixed prime \(p\) and \(a\ge1\), the number of cyclic Smith
+factors of \(C/B\) whose order is divisible by \(p^a\) is eventually
+\begin{equation}\label{eq:smith}
+ h_a=\log_p\#\Sha[p^a]-\log_p\#\Sha[p^{a-1}].
+\end{equation}
+In fact, by Kummer theory and finiteness of the Selmer group
+\cite{milne}, \(\Sha[p^a]\) is finite. It is the last term before zero in
+\[
+ 0\longrightarrow A(K)/p^a A(K)\longrightarrow
+ \operatorname{Sel}_{p^a}(A/K)\longrightarrow\Sha[p^a]\longrightarrow0,
+\]
+where the middle group consists of classes in \(H^1(K,A[p^a])\)
+whose local images in \(H^1(K_v,A)\) vanish. By \cref{thm:main}
+the full subgroup \(\Sha[p^a]\) occurs at sufficiently large stages.
+A cyclic factor of order \(d\) contributes \(\min(a,v_p(d))\) to
+the first logarithm and \(\min(a-1,v_p(d))\) to the second, proving
+\eqref{eq:smith}.
+
+In particular these data include divisible classes. Put
+\(T=\bigcup_a\Sha[p^a]\). Multiplication by \(p\) injects
+\(T[p^{a+1}]/T[p^a]\) into \(T[p^a]/T[p^{a-1}]\): if \(px\)
+is killed by \(p^{a-1}\), then \(p^a x=0\).
+Hence \(h_a\) decreases weakly to an integer \(h\ge0\). We have
+\[
+ T\simeq T'=(\Q_p/\Z_p)^h\ \oplus\
+ \bigoplus_{a\ge1}(\Z/p^a\Z)^{h_a-h_{a+1}} .
+\]
+Indeed the right side has the same successive logarithmic differences
+by telescoping. At each level \(n\) these differences through \(n\)
+determine all cyclic multiplicities of \(T[p^n]\), including the
+\(h_n\) factors of order \(p^n\). Thus the finite sets of isomorphisms
+\(T[p^n]\to T'[p^n]\) are nonempty. Restriction gives edges down
+to the preceding level. Starting at the unique level-zero map, at each
+step choose a child with descendants at arbitrarily high levels, which
+exists by finite branching. The union gives the claimed isomorphism.
+
+\subsection{The leading coefficient for elliptic curves}
+For \(E/\Q\), take the canonical height for \(2[0]\), normalized by
+the absolute logarithmic \(x\)-height, with the half polarization above.
+Write \(\tau=\#E(\Q)_{\tor}\), \(\Omega_E=\int_{E(\R)}|\omega_E|\)
+for a minimal invariant differential \(\omega_E\), and
+\(c_\ell=[E(\Q_\ell):E_0(\Q_\ell)]\), where \(E_0\) denotes points
+with nonsingular reduction on a minimal model. Let
+\(r=\operatorname{ord}_{s=1}L(E,s)\).
+The rank, finiteness and leading coefficient assertions of the
+Birch--Swinnerton-Dyer conjecture \cite{bsd} together are equivalent to
+\begin{equation}\label{eq:bsd}
+ \begin{aligned}
+ \rank\Lambda(F)+\rank\Lambda(G)-\rank C&=r,\\
+ \lim_{n\to\infty}\frac{R_F R_G}{\sqrt{R(B)R(C)}}
+ &=\frac{\tau^2 L^{(r)}(E,1)}{r!\,\Omega_E\prod_\ell c_\ell},
+ \end{aligned}
+\end{equation}
+with \(F=F_{i,n},G=F_{j,n}\) for any fixed distinct \(i,j\ge b(E)\).
+Indeed \eqref{eq:rank} gives the rank assertion. The finite right side
+of the second equality forces \(\Sha\) finite by \eqref{eq:qlim}.
+For finite \(\Sha\), substitution of \(R_\Q\#\Sha\) for the limit
+gives exactly the conjectural leading coefficient formula, in both
+directions.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{as} A.~Agashe and W.~Stein, Visibility of Shafarevich--Tate
+groups of abelian varieties, \emph{J. Number Theory} \textbf{97}
+(2002), 171--185.
+\bibitem{hs} M.~Hindry and J.~H.~Silverman, \emph{Diophantine Geometry:
+An Introduction}, Graduate Texts in Mathematics 201, Springer, 2000.
+\bibitem{lang} S.~Lang, Algebraic groups over finite fields,
+\emph{Amer. J. Math.} \textbf{78} (1956), 555--563.
+\bibitem{milne} J.~S.~Milne, \emph{Arithmetic Duality Theorems},
+second ed., BookSurge, 2006.
+\bibitem{mb} L.~Moret-Bailly, Groupes de Picard et probl\`emes de
+Skolem, I, II, \emph{Ann. Sci. \'Ecole Norm. Sup.} (4) \textbf{22}
+(1989), 161--179, 181--194.
+\bibitem{poonen} B.~Poonen, \emph{Rational Points on Varieties},
+Graduate Studies in Mathematics 186, Amer. Math. Soc., 2017.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+second ed., Research Notes in Mathematics 1, A K Peters, 2008.
+\bibitem{bsd} A.~Wiles, The Birch and Swinnerton-Dyer conjecture,
+\emph{The Millennium Prize Problems}, Clay Mathematics Institute
+and Amer. Math. Soc., 2006, 31--41.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,782 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Prescribing Elliptic Torsion over a Common Galois Extension}
+\newcommand{\PaperShortTitle}{Prescribing Elliptic Torsion over a Common Galois Extension}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\Pic}{Pic}
+\newcommand{\tor}{\mathrm{tors}}
+\newcommand{\qb}{\overline{\Q}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\AAf}{\mathbb A}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ord}{\operatorname{ord}}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(L/\Q\) be finite Galois. We determine which finite lists of
+\(\Gal(L/\Q)\)-modules occur as the full torsion groups \(E_i(KL)_{\tor}\)
+for elliptic curves over one finite Galois field \(K\) disjoint from
+\(L\). Besides the two invariant factors of elliptic torsion, the only
+obstruction is a field intersection computed from the determinants on
+the full division subgroups and the cyclotomic characters. We give a
+second finite test for totally real \(K\). Every finite simplicial
+complex occurs as the family of realizable sublists, even for trivial
+actions and totally real multiquadratic \(L\). The construction uses
+marked Weierstrass equations, local reduction to exclude additional
+torsion, and simultaneous specialization of conjugate covers with
+disjoint branch loci.
+\end{abstract}
+\maketitle
+
+\section{One base field for several torsion groups}
+
+Let \(L\subset\qb\) be finite Galois over \(\Q\), with group
+\(\Gamma\). Let \(A_1,\ldots,A_s\), \(s\ge1\), be finite abelian
+groups with specified \(\Gamma\)-actions. A \emph{realization} consists
+of a finite Galois extension \(K/\Q\), \(K\cap L=\Q\), and elliptic
+curves \(E_i/K\) with isomorphisms
+\begin{equation}\label{eq:req}
+ E_i(KL)_{\tor}\simeq A_i
+ \quad\text{as }\Gamma\text{-modules via }\Gal(KL/K)\simeq\Gamma .
+\end{equation}
+The subscript denotes all points of finite order. For a fixed curve,
+torsion growth under base change depends on the Galois groups of
+division fields \cite{gn}. Here the action and \(L\) are given, and
+one must choose a common field and the curves. The action in
+\eqref{eq:req} determines all groups \(E_i(KL^H)_{\tor}=A_i^H\)
+for subgroups \(H\le\Gamma\), together with inclusions, conjugations
+and traces, since these are restrictions of the group action and
+sums over cosets.
+
+Put \(C_n=\Z/n\Z\), including \(C_1=0\). First require
+\begin{equation}\label{eq:shape}
+ A_i\simeq C_{m_i}\oplus C_{n_i}\quad\text{as groups},\qquad m_i\mid n_i .
+\end{equation}
+Put \(M=\lcm_i m_i\), \(B=L(\zeta_M)\), \(G=\Gal(B/\Q)\), with
+\(\zeta_M\) a primitive \(M\)-th root of unity.
+On \(G\) let \(\chi_m\) be the character of the action on
+\(\mu_m\), the group of \(m\)-th roots of unity, for \(m\mid M\).
+Since \(A_i[m_i]=\ker(m_i:A_i\to A_i)\simeq C_{m_i}^2\), define
+\begin{equation}\label{eq:field}
+ \delta_i(g)=\det(g|_{A_i[m_i]})\,\chi_{m_i}(g)^{-1},\qquad
+ F=B^{\bigcap_i\ker\delta_i},\qquad \Delta=\Gal(F/\Q).
+\end{equation}
+The action on \(A_i\) uses restriction to \(L\). For \(m_i=1\)
+take the character trivial. The extension \(F/\Q\) is abelian
+since the target of each character is abelian.
+
+\begin{theorem}\label{thm:joint}
+The list admits a realization if and only if \eqref{eq:shape} holds and
+\begin{equation}\label{eq:test}
+ F\cap L=\Q.
+\end{equation}
+Every realization has \(F\subseteq K\). For any finite Galois
+\(R/\Q\) containing \(B\), a realization can be chosen with
+\(K\cap R=F\). More precisely, for some integer \(b\ge1\) and every
+sufficiently large multiple \(d\) of \(b\) there is such a realization
+with
+\begin{equation}\label{eq:wreath}
+ \Gal(K/\Q)\simeq S_d^\Delta\rtimes\Delta,\qquad
+ K=\text{normal closure of }k/\Q,\qquad [k:F]=d.
+\end{equation}
+Here \(S_d^\Delta\) is a product indexed by \(\Delta\), which acts
+by left translation on its factors. The curves can be defined over
+\(k\), with \(k=\Q(j(E_i))\) for each \(i\), and without complex
+multiplication. The torsion over \(kL^H\) is already \(A_i^H\)
+for every \(H\le\Gamma\).
+\end{theorem}
+
+\begin{theorem}\label{thm:real}
+A totally real \(K\) is possible if and only if the preceding tests
+hold and the following additional test holds. Let \(c\in\Gamma\)
+be the restriction of complex conjugation. For every \(i\) require
+an injection \(A_i\hookrightarrow C_{n_i}^2\) intertwining \(c\)
+with one of
+\begin{equation}\label{eq:real}
+ C^{(0)}=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ C^{(1)}=\begin{pmatrix}1&1\\0&-1\end{pmatrix}.
+\end{equation}
+Under these conditions all conclusions of \cref{thm:joint}
+hold with totally real \(k,K\).
+\end{theorem}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ &KL&&R\\
+ K\arrow[ur,hook]&&FL\arrow[ul,hook]\arrow[ur,hook]\\
+ k\arrow[u,hook]&&&L\arrow[ul,hook]\\
+ &F\arrow[ul,hook]\arrow[uur,hook]&&\Q\arrow[ll,hook]\arrow[u,hook]
+\end{tikzcd}
+\caption{The determinant field \(F\) lies in every possible base
+field \(K\). We require \(K\cap R=F\), where \(R\) contains \(FL\).
+Restriction then identifies \(\Gal(KL/K)\) with \(\Gamma\).}
+\label{fig:fields}
+\end{figure}
+
+\begin{proof}[Necessity in \cref{thm:joint,thm:real}]
+The \(n\)-torsion over \(\qb\) is \(C_n^2\), giving \eqref{eq:shape}.
+Then \(A_i[m_i]\) has \(m_i^2\) elements, so it is all of
+\(E_i[m_i]\). By the Weil pairing \cite{silv}, its determinant
+on \(\Gal(\qb/K)\) equals \(\chi_{m_i}\). This puts \(F\) in \(K\),
+giving \eqref{eq:test}. If \(K\) is totally real, choose a real
+embedding. A real elliptic curve is uniformized by a complex
+lattice stable under conjugation, using a real invariant differential.
+The real periods are generated by a nonzero primitive period
+\(\omega\), since adding a period with nonzero real part to its
+conjugate gives a nonzero real period. Complete \(\omega\) to a
+basis \(\omega,\tau\). Then \(\bar\tau=u\omega-\tau\) for an integer
+\(u\), and replacing \(\tau\) by \(\tau+a\omega\) changes \(u\)
+by \(2a\). This gives exactly the two actions in \eqref{eq:real}.
+\end{proof}
+
+\section{A variety of marked equations}
+
+Assume \eqref{eq:shape} and \eqref{eq:test}. Regard each \(A_i\)
+as a finite \'etale group over \(F\) via
+\(\Gal(FL/F)=\Gamma\). Fix a perfect alternating pairing on
+\(A_i[m_i]\) with values in \(\mu_{m_i}\). It is defined over \(F\):
+in a basis an alternating pairing transforms by the determinant,
+which equals \(\chi_{m_i}\) on \(\Gal(\qb/F)\) by \eqref{eq:field}.
+
+Let \(U\) be the open set \(4a^3+27b^2\ne0\) in \(\AAf^2_F\)
+and let \(\cE/U\) be \(y^2=x^3+ax+b\).
+For \(A=A_i\) and \(m=m_i,n=n_i\), form the finite \'etale
+cover \(Y_i\to U\) whose points are injections \(A\hookrightarrow\cE[n]\)
+inducing the chosen pairing on \(A[m]\). This is a finite \'etale
+scheme because both groups become constant on a finite \'etale
+cover of \(U\), where the injections with that property are a
+finite set, stable under descent. We retain the equation, including
+its coefficients, so the construction also applies at levels one
+and two.
+
+\begin{lemma}\label{lem:mono}
+Each \(Y_i\) is smooth and geometrically integral.
+In suitable coordinates on \(\cE[N]\simeq(\tfrac1N\Z/\Z)^2\)
+for any multiple \(N\) of \(n\), the marked subgroup is
+\(\{(x,y):nx=my=0\}\).
+The geometric monodromy over \(Y_i\) contains the reductions of
+\begin{equation}\label{eq:shears}
+ u=\begin{pmatrix}1&m\\0&1\end{pmatrix},\qquad
+ v=\begin{pmatrix}1&0\\n&1\end{pmatrix}.
+\end{equation}
+Here geometric monodromy means the permutations obtained by
+continuation of the division points over the complex parameter space.
+\end{lemma}
+\begin{proof}
+For the unmarked equation over \(U\) the geometric image at level
+\(N\) is \(\SL_2(\Z/N\Z)\). We give the argument from complex
+uniformization \cite{km,silvcm}. A lattice with a positively
+oriented basis is given by \(\omega,\omega\tau\) with
+\(\omega\in\C^\times,\ \Im\tau>0\). The short equation with the
+specified differential \(dx/(2y)\) is determined by the lattice
+via the Weierstrass functions. Conversely integrating that
+differential recovers the lattice. Dividing the basis by \(N\)
+gives a torsion basis with fixed primitive pairing.
+Every basis of the same pairing arises this way: the change of
+basis lies in \(\SL_2(\Z/N\Z)\) and lifts to \(\SL_2(\Z)\).
+Indeed over a prime power ring a primitive column has a unit entry.
+Elementary operations reduce it to the first basis vector, using
+the identity
+\[
+ \begin{pmatrix}0&t\\-t^{-1}&0\end{pmatrix}
+ =\begin{pmatrix}1&t\\0&1\end{pmatrix}
+  \begin{pmatrix}1&0\\-t^{-1}&1\end{pmatrix}
+  \begin{pmatrix}1&t\\0&1\end{pmatrix}
+\]
+for unit \(t\) and its product with the inverse at \(t=1\)
+for diagonal scaling. The remaining upper shear is elementary.
+The Chinese remainder theorem lifts the entries of the shears
+simultaneously. Thus the fixed-pairing basis cover is the continuous
+image of a connected space. Its monodromy is transitive on the
+bases, and the action of \(\SL_2(\Z/N\Z)\) there is simply transitive.
+This proves the image claim.
+
+Take the order-\(n\) generator to \((1/n,0)\) by such a basis change.
+The order-\(m\) generator then has coordinates \((a/m,b/m)\) with
+\(b\) a unit modulo \(m\) prescribed by the pairing. A shear removes
+\(a\) modulo \(m\) since \(b\) is a unit. For \(m=1\) there is no
+second generator. This proves transitivity on the chosen markings,
+so \(Y_i\) is geometrically connected and, by smoothness, geometrically
+integral. The subgroup fixing the marking contains \(u,v\), because
+\(my=nx=0\) there. Loops in \(U\) with these actions lift to loops in
+\(Y_i\) by the stabilizer description of a connected covering.
+\end{proof}
+
+Put \(Y=\prod_{i=1}^s Y_i\) over \(F\), with the \(s\) pulled-back
+elliptic curves \(\cE_i\) and invariants \(j_i\).
+It is smooth and geometrically integral, and each \(j_i\) is
+nonconstant. Loops in one factor with the others fixed give the
+actions of \cref{lem:mono} over \(Y\).
+
+If the additional real tests hold, then \(F\) is totally real.
+In fact each \(c\) acts on the full \(m_i\)-division subgroup by
+a determinant \(-1\bmod m_i\) by \eqref{eq:real}, which equals
+the cyclotomic character. Complex conjugation thus fixes \(F\),
+and \(F/\Q\) is Galois. At each real embedding of \(F\), the
+corresponding action on \(A_i\) is conjugate to the tested one.
+Both real structures occur on the lattices with bases
+\(1,\ u/2+it\), \(u=0,1,\ t>0\), which have real Weierstrass
+coefficients. The pairing can be adjusted to the prescribed one.
+Choose an odd integer \(w\) prime to \(n_i\) representing the desired
+unit ratio of pairings modulo \(m_i\), by the Chinese remainder
+theorem. The matrices
+\[
+ \begin{pmatrix}1&0\\0&w\end{pmatrix},\qquad
+ \begin{pmatrix}1&(1-w)/2\\0&w\end{pmatrix}
+\]
+commute with \(C^{(0)},C^{(1)}\), respectively, and have determinant
+\(w\). They therefore adjust the pairing while preserving equivariance.
+This proves \(Y(F_v)\ne\varnothing\) for each real \(v\).
+
+\section{Excluding additional torsion}
+
+Fix \(R\) as in \cref{thm:joint}. Temporarily enlarge \(R\) to a
+finite Galois extension \(R'\) containing the coordinates of one
+geometric point of \(Y\). At a rational prime split in \(R'\),
+every place \(v\) of \(F\) above it has \(F_v=\Q_p\) and
+\(Y(F_v)\ne\varnothing\), by extending the embedding of \(F\) to \(R'\).
+
+\begin{lemma}\label{lem:local}
+For every \(i\) and every prime \(\ell\) there are arbitrarily large
+rational primes \(p\ne\ell\) split completely in \(R'\), a place
+\(v\mid p\) of \(F\), and a nonempty open set in \(Y(F_v)\)
+where \(\cE_i\) has good reduction with
+\begin{equation}\label{eq:local}
+ \#\widetilde{\cE}_i(\F_p)[\ell^\infty]=\# A_i[\ell^\infty].
+\end{equation}
+Here the bracket denotes the subgroup of elements of \(\ell\)-power order.
+\end{lemma}
+\begin{proof}
+Take \(h=1+v_\ell(n_i)\) and use \cref{lem:mono} at
+\(N=\lcm(n_i,\ell^h)\). Multiplication of the two shears gives
+\[
+ uv(x,y)=((1+m_i n_i)x+m_i y,\ n_i x+y).
+\]
+On \(\ell^h\)-torsion its fixed group is exactly the marked
+\(\ell\)-primary subgroup: the second equation gives \(n_i x=0\),
+and the first then gives \(m_i y=0\).
+The Galois extension of \(F(Y)\) obtained by adjoining \(R'\) and
+\(\cE_i[\ell^h]\) therefore has an element acting by \(uv\) and
+fixing \(R'\). Indeed geometric monodromy fixes all constants,
+and analytic continuation on finite \'etale covers agrees with the
+geometric Galois action by the comparison theorem for such covers.
+
+By Noether normalization and restriction to a nonempty open, take
+a finite \'etale map from an open of \(Y\) to an open of affine
+space over \(F\). Also restrict the normalization in the indicated
+Galois extension to a finite \'etale cover there.
+By Hilbert irreducibility \cite[Chap.~3]{serre} choose an \(F\)-point
+of the affine space with connected fibre for the composite cover.
+The intermediate fibre is then a single closed point \(y\).
+Over \(\kappa(y)\) the upper fibre is a field with the full original
+Galois group: its degree is the degree of that cover and the deck
+transformations act freely on its geometric fibre. Their actions
+on the torsion and on \(R'\) are retained by specialization of the
+finite \'etale covers.
+
+Extend the chosen automorphism to the absolute normal closure of the
+specialized field over \(\Q\). Chebotarev supplies arbitrarily large
+unramified primes with this Frobenius at a choice of place upstairs.
+The prime splits in \(R'\), and the induced place of \(\kappa(y)\)
+has degree one, since its elements are fixed by this Frobenius.
+Discard \(\ell\) and primes of bad reduction. Good reduction identifies
+the \(\ell^h\)-torsion with its reduction, compatibly with Frobenius
+\cite[Chap.~VII]{silv}. Thus its rational fixed group has order
+\(\#A_i[\ell^\infty]\) and exponent at most \(\ell^{h-1}\).
+Any additional \(\ell\)-primary torsion in the reduction would
+either enlarge this fixed subgroup or supply an element of order
+\(\ell^h\) in it. Both are impossible. Finally \(y\) gives a local
+point, and the same good equation modulo \(p\) persists on a
+neighborhood, giving \eqref{eq:local}.
+\end{proof}
+
+For each \(i\) take two such tests at different primes, initially
+with \(\ell=2\). Let \(B_i\) be the product of the two reduction
+orders. For each prime \(\ell\mid B_i\) add a test as in
+\cref{lem:local}. Use distinct rational primes for all tests.
+If the final field \(KL\) splits completely at these primes and the
+specialized point has a conjugate in every prescribed open set,
+the torsion is exact. Indeed for each prime divisor \(\ell\) of the
+torsion order, one of the first two residue characteristics differs
+from \(\ell\). Reduction at that place is injective on
+\(\ell\)-primary torsion, hence \(\ell\mid B_i\). Its own test
+then bounds the primary order by \eqref{eq:local}. The marks supply
+the reverse inequalities, as illustrated by \cref{fig:red}.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ A_i[\ell^\infty]\arrow[r,hook]\arrow[dr,hook,"{\text{reduction of marks}}"']&
+ E_i(KL)[\ell^\infty]\arrow[d,hook,"{\text{reduction}}"]\\
+ &\widetilde E_i(\F_p)[\ell^\infty]
+\end{tikzcd}
+\caption{At the test prime for \(\ell\), the source and target of
+the diagonal map have equal order. Both inclusions are equalities.}
+\label{fig:red}
+\end{figure}
+
+To exclude complex multiplication, choose for each factor a fresh
+split prime and an open set with \(|j_i|_p>1\). Here is a direct
+construction. In \(Y_i\) use the finite cover of the Weierstrass
+line \(a=-3,\ b=2+t\), deleting singular equations. On any
+geometric component the map to the \(t\)-line is dominant, since
+the cover is finite \'etale and nonempty. Its smooth projective
+completion has a point above \(t=0\). There \(j_i\) has a pole,
+since \(4a^3+27b^2\) vanishes and \(a\ne0\).
+Enlarge \(R'\) to contain fields of definition of these components
+and points. Choose primes split there. Local points sufficiently
+close to a pole have \(|j_i|_p>1\), and the other factors have local
+points by the initial enlargement. Singular moduli are algebraic
+integers \cite{silvcm}, so each resulting curve is non-CM.
+
+\section{One point over a common field}
+
+Let \(S\) be the set of all rational primes used above.
+At each place \(v\mid p\), \(p\in S\), prescribe the chosen open
+set of \(Y(F_v)\) if a test was specified there, and any nonempty
+open set otherwise. In the totally real case do the same at each
+real place. Following the local approach of \cite{mb}, we construct a closed point with all conjugates over
+each prescribed embedding in the given set.
+
+\begin{lemma}\label{lem:curve}
+There is a smooth projective geometrically integral curve \(X/F\)
+with a nonempty open \(X^0\subseteq X\) mapping to \(Y\), such that
+each \(j_i\) is nonconstant on \(X\) and each prescribed open set
+has nonempty open inverse image on \(X^0(F_v)\).
+\end{lemma}
+\begin{proof}
+Embed \(Y\) as a locally closed subvariety of projective space.
+The map to \(U^s\) is \'etale, and each \(j_i\) has nonzero differential
+on a dense open of \(Y\). At each prescribed place choose a point
+in the local open with all these differentials nonzero.
+This is possible since a proper algebraic subset has empty interior
+in the smooth local manifold, by local coordinates and the identity
+principle for convergent power series. In its tangent space choose
+a line on which none of the differentials vanishes. Hyperplanes
+through the point can cut out this line transversely. The implicit
+function theorem preserves such a local intersection point in the
+chosen open, with all \(j_i\) still having nonzero differential
+on the section, for nearby tuples of hyperplanes.
+
+Successive Bertini theorems in characteristic zero give a nonempty
+Zariski open set of tuples cutting a smooth geometrically integral
+curve on \(Y\). Apply weak approximation in the hyperplane spaces,
+avoiding the proper closed complement as above. Take the smooth
+projective completion \(X\) of this curve \(X^0\).
+The local differentials give the required nonconstancy.
+\end{proof}
+
+Choose a very ample \(F\)-line bundle \(\mathcal L\) on \(X\)
+of degree \(a\ge2g+3\), where \(g\) is the genus.
+
+\begin{lemma}\label{lem:split}
+There is a positive integer \(q\) so that for each \(h\) divisible
+by \(q\), \(h>0\), the system \(|\mathcal L^{\otimes h}|\) has
+at every prescribed place a divisor of \(ah\) distinct \(F_v\)-points
+in the chosen inverse image.
+\end{lemma}
+\begin{proof}
+At one place let \(W\subset X^0(F_v)\) be the chosen open.
+For \(a\) distinct points in \(W\), consider the map
+\[
+ W^a\longrightarrow \Pic^0(X)(F_v),\qquad
+ (P_j)_j\longmapsto[\textstyle\sum_j P_j]-[\mathcal L].
+\]
+Its differential is surjective. Indeed the dual map evaluates
+regular differentials at the \(P_j\): in a parameter \(z\) at a
+point, first-order motion by \(t\) gives principal part \(t/z\),
+whose Serre dual pairing with \(\omega\) is the residue of
+\(t\omega/z\). The evaluation is injective since a nonzero
+differential has only \(2g-2<a\) zeros counted with multiplicity.
+The local image of tuples of distinct points therefore contains
+\(y+V\) for a symmetric neighborhood \(V\) of zero in the local
+Jacobian, with all tuples in the neighborhood regular for this map.
+
+This Jacobian is compact by properness, so some multiple \(r y\),
+\(r\ge3\), belongs to \(V\). Indeed two multiples of \(3y\)
+lie in the same translate of an open set whose differences lie in
+\(V\), by a finite covering. Use \(r-1\) tuples of value \(y\)
+and one of value \(y-r y\). Their sum is zero, and repeating the
+construction gives value zero for every number \(h\) of tuples
+divisible by \(r\). In the solution manifold every coincidence of
+two entries has empty interior. One may vary one of the entries
+and compensate for its change in a third tuple disjoint from both
+entries, using the submersion property. Removing these finitely
+many closed sets gives \(ah\) distinct points in \(W\).
+Their sum represents the class of \(\mathcal L^{\otimes h}\).
+Linear equivalence holds over \(F_v\): the space of sections of
+the degree-zero difference bundle has dimension one geometrically,
+and taking global sections commutes with field extension.
+Take \(q\) to be a common multiple of the integers \(r\) from
+all places.
+\end{proof}
+
+\begin{proposition}\label{prop:point}
+For every sufficiently large multiple \(d\) of \(a q\) there is
+a closed point of \(X^0\) with residue field \(k/F\) of degree \(d\)
+whose absolute normal closure \(K\) satisfies \eqref{eq:wreath}
+and \(K\cap R=F\). Every rational prime in \(S\) splits completely
+in \(K\), and the point meets the prescribed local conditions.
+In the totally real case \(K\) is totally real.
+\end{proposition}
+\begin{proof}
+Set \(h=d/a\), \(\mathcal D=\mathcal L^{\otimes h}\).
+We first choose a basepoint-free pencil of \(\mathcal D\)
+with simple branching. For a geometric effective divisor \(Z\)
+of degree at most four, \(H^1(\mathcal D(-Z))=0\) by Serre duality,
+since \(d-4>2g-2\). Thus vanishing on \(Z\) imposes \(\deg Z\)
+independent conditions. Vanishing at \(3P\) costs three conditions
+with one parameter, and vanishing at \(2P+2Q\) for \(P\ne Q\)
+costs four with two parameters. Both exceptional loci in
+\(|\mathcal D|=\PP^N\) have closures of dimension at most \(N-2\).
+A general line avoids both: the lines through one point have
+dimension \(N-1\) and all lines have dimension \(2N-2\).
+A general pair of sections also has no common zero, since at a fixed
+point this imposes two conditions and the point varies in a curve.
+
+Use weak approximation to choose such a pair \(s_0,s_1\) over \(F\)
+with \(s_0\) close at each required place to a section defining the
+divisor of \cref{lem:split}. Simple roots persist in disjoint local
+neighborhoods. The map \(f=s_0/s_1:X\to\PP^1_F\) has degree \(d\).
+Its fibres near zero at every specified place consist of distinct
+local points in the required set. Each geometric branch fibre has
+one double point and otherwise simple points, by the excluded loci.
+
+The geometric Galois closure of \(f\) acts transitively on the sheets
+because \(X\) is geometrically integral. In characteristic zero the
+inertia at each branch value is generated by a transposition by the
+ramification indices. The normal subgroup generated by all inertia
+groups is the whole group: its quotient gives a connected unramified
+cover of \(\PP^1_{\qb}\), of degree one by Riemann--Hurwitz.
+Transitivity implies that the graph of the generating transpositions
+is connected. Conjugation along a path gives every transposition
+between its endpoints, so the group is \(S_d\).
+
+We next separate the conjugate covers. First change the target
+coordinate over \(F\), fixing zero and taking any nonzero unbranched
+value to infinity. Write \(B_\sigma\) for the finite branch set of
+\(f^\sigma\) for \(\sigma\in\Delta\). Translating \(f\) by
+\(\lambda\in F\) changes this set to \(B_\sigma+\sigma(\lambda)\).
+A coincidence between the translated sets requires
+\[
+ \sigma(\lambda)-\tau(\lambda)=b_\tau-b_\sigma,\quad
+ b_\sigma\in B_\sigma,\quad b_\tau\in B_\tau,\quad \sigma\ne\tau .
+\]
+Each condition is a proper affine linear equation over \(\qb\) in
+the rational coordinates of \(\lambda\) in a \(\Q\)-basis of \(F\).
+A finite union of their solution sets cannot fill the prescribed
+neighborhoods, by weak approximation in these coordinates.
+Choose \(\lambda\) avoiding all these equations and sufficiently small
+at each prescribed place. This gives pairwise disjoint branch sets
+and preserves the required split fibres near zero.
+
+Over \(\qb(t)\) the Galois closures of the conjugate maps are
+linearly disjoint as a family. The intersection of any one with the
+compositum of the others can ramify only in both branch sets, hence
+nowhere. Riemann--Hurwitz makes the intersection trivial, and induction
+gives the product group \(S_d^\Delta\).
+
+Let \(P/\Q(t)\) be the splitting field of all the conjugate fibres
+with \(R\) adjoined. Over \(R(t)\) its group embeds in
+\(S_d^\Delta\) and contains the geometric group just obtained.
+Thus this embedding is an equality. The restriction to \(\Gal(R/\Q)\)
+is onto, since \(P/\Q(t)\) is Galois and contains \(R(t)\).
+After labeling the \(d\) points in each block, the full group embeds in
+\begin{equation}\label{eq:prod}
+ S_d^\Delta\rtimes\Gal(R/\Q),
+\end{equation}
+where the right factor acts on the indices by restriction to \(F\).
+Indeed a field automorphism permutes the blocks as it permutes the
+embeddings of \(F\), and fixing \(R\) and every point fixes \(P\).
+The kernel and quotient orders prove equality.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=1.4em,row sep=large]
+ 1\arrow[r]& S_d^\Delta\arrow[r,hook]\arrow[d,equal]&
+ S_d^\Delta\rtimes\Gal(R/\Q)\arrow[r,two heads]\arrow[d,two heads]&
+ \Gal(R/\Q)\arrow[d,two heads]\arrow[r]&1\\
+ 1\arrow[r]& S_d^\Delta\arrow[r,hook]&
+ S_d^\Delta\rtimes\Delta\arrow[r,two heads]&\Delta\arrow[r]&1
+\end{tikzcd}
+\caption{The group after specialization. The lower row is the action
+on the \(d[\!F:\Q]\) conjugates of the chosen point. Its kernel in
+the upper middle group is the copy of \(\Gal(R/F)\) acting trivially
+on all sheets.}
+\label{fig:group}
+\end{figure}
+
+Apply Hilbert irreducibility with weak approximation over \(\Q\)
+to \(P/\Q(t)\), retaining the full group and taking \(t\in\Q\)
+sufficiently close to zero at every rational test place and at the
+real place if required. Explicitly, after deleting all branch values,
+a specialization with smaller group has a rational point on a quotient
+by a maximal proper subgroup, since the image fixes a coset.
+The finitely many quotient images form a thin set. The complement
+meets the required neighborhoods by \cite[Chap.~3, \S3.5]{serre}:
+the thin set is not dense at some auxiliary places disjoint from the
+prescribed ones, and weak approximation applies to all places together.
+We also omit the finitely many images of points outside \(X^0\)
+and their conjugates.
+
+The specialized group acts on the labelled blocks and on \(R\)
+as in \eqref{eq:prod}. The first block is transitive over \(F\),
+hence gives one degree-\(d\) closed point. The embeddings of its
+residue field \(k\) are the labelled points with their embeddings
+of \(F\). Their permutation group is the lower middle group in
+\cref{fig:group}, whose fixed kernel defines \(K\).
+The kernel of the action on the labels projects onto
+\(\Gal(R/F)\) in \(\Gal(R/\Q)\), giving \(K\cap R=F\).
+At a test prime the embeddings of \(F\) are all local and each
+block splits completely, by construction. The decomposition group
+therefore acts trivially on all labels, and the prime splits in \(K\).
+The same argument at infinity proves total reality when required.
+\end{proof}
+
+\begin{proof}[Sufficiency in \cref{thm:joint,thm:real}]
+Use \cref{prop:point} with \(d\) also larger than every degree
+of \(j_i:X\to\PP^1\). On one block equality of \(j_i\)-values defines
+a partition preserved by \(S_d\). If two distinct labels have equal
+values, double transitivity forces all values in the block to agree,
+contradicting the degree bound. No equality between distinct blocks
+is possible, since one block can be permuted while fixing the other
+pointwise. Thus \(j_i\) has \([F:\Q]d\) distinct conjugates, giving
+\(k=\Q(j_i)\).
+
+The intersection \(K\cap R=F\) gives
+\(K\cap L\subseteq F\cap L=\Q\), as in \cref{fig:fields}.
+Each marked group specializes over \(k\) with its given action,
+and all its points are defined over \(kL\). At every test prime
+both \(K\) and \(L\) split completely. An embedding of \(k\)
+corresponding to a point in the required open set extends to an
+embedding of \(KL\) in \(\Q_p\). The reduction argument of
+\cref{fig:red} gives \eqref{eq:req}, and the poles exclude complex
+multiplication. Since \(kL\) already contains all the torsion of
+\(KL\), taking \(H\)-invariants gives the assertions over both
+\(kL^H\) and \(KL^H\).
+\end{proof}
+
+\FloatBarrier
+\section{Joint obstructions}
+
+Even when every action is trivial, tests on short sublists need
+not detect a joint obstruction. A simplicial complex on a finite
+index set \(I\) means here a collection of subsets containing the
+empty set and closed under passage to subsets. We allow missing
+singletons.
+
+\begin{proposition}\label{prop:complex}
+Every such complex is the family of realizable sublists of some
+list with trivial actions on \(A_i=C_{m_i}^2\) and with \(L\)
+totally real and multiquadratic.
+\end{proposition}
+\begin{proof}
+Let \(\mathcal T\) be the minimal subsets absent from the complex.
+For each \(T\in\mathcal T,\ i\in T\) choose distinct primes
+\(p_{T,i}\equiv1\bmod4\), and choose fresh such primes \(q_i\).
+Define
+\[
+ m_i=q_i\prod_{T\ni i}p_{T,i},\qquad
+ a_T=\prod_{i\in T}p_{T,i},\qquad
+ L=\Q(\sqrt{a_T}:T\in\mathcal T).
+\]
+The positive square classes \(a_T\) are independent by their disjoint
+prime supports. With trivial actions the field in \eqref{eq:field}
+for a sublist \(J\) is \(F_J=\Q(\zeta_{\prod_{i\in J}m_i})\),
+since the \(m_i\) are pairwise coprime. If \(T\subseteq J\), the
+prime cyclotomic fields contain \(\sqrt{p_{T,i}}\) for \(i\in T\)
+by the quadratic Gauss sum. Thus \(\sqrt{a_T}\in F_J\cap L\).
+
+Conversely, a nontrivial intersection has a quadratic subfield,
+since its group is elementary abelian of exponent two. That field
+is generated by the square root of a nonempty product of the \(a_T\).
+Indeed the index-two subgroups are the kernels of nontrivial
+products of the independent sign characters. Every prime in this
+squarefree product ramifies in the quadratic field, so divides the
+cyclotomic level \(\prod_{i\in J}m_i\). Each prime \(p_{T,i}\)
+appears only in \(m_i\). Hence every contributing \(T\) lies in
+\(J\). By \cref{thm:joint}, exactly the sublists containing no
+minimal absent subset are realizable.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[scale=.92]
+ \coordinate (a) at (0,0);
+ \coordinate (b) at (3.5,0);
+ \coordinate (c) at (1.75,2.45);
+ \draw[thick] (a)--(b)--(c)--cycle;
+ \fill (a) circle (2pt) node[below]{\(C_5^2\)};
+ \fill (b) circle (2pt) node[below]{\(C_{13}^2\)};
+ \fill (c) circle (2pt) node[above]{\(C_{17}^2\)};
+ 
+ \node[anchor=west] at (4.45,1.25)
+ {\(\begin{aligned}
+ L&=\Q(\sqrt{5\cdot13\cdot17}),\\
+ F_{\{i,j\}}\cap L&=\Q\quad (i\ne j),\\
+ F_{\{1,2,3\}}\cap L&=L .
+ \end{aligned}\)};
+\end{tikzpicture}
+\caption{The boundary of a triangle. With trivial actions each
+vertex and each edge is realizable. The interior is absent because
+the full cyclotomic field contains \(L\).}
+\label{fig:triangle}
+\end{figure}
+
+For instance, the three prime levels in \cref{fig:triangle}
+give a failure undetected by pairs. More generally taking all proper
+subsets of a set of size \(s\) in \cref{prop:complex} shows that no
+fixed bound on the sizes of tested sublists suffices.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{gn} E.~Gonz\'alez-Jim\'enez and F.~Najman, Growth of torsion
+groups of elliptic curves upon base change, \emph{Math. Comp.}
+\textbf{89} (2020), 1457--1485.
+\bibitem{km} N.~M.~Katz and B.~Mazur, \emph{Arithmetic Moduli of
+Elliptic Curves}, Annals of Mathematics Studies 108, Princeton
+University Press, 1985.
+\bibitem{mb} L.~Moret-Bailly, Groupes de Picard et probl\`emes
+de Skolem, I, II, \emph{Ann. Sci. \'Ecole Norm. Sup.} (4)
+\textbf{22} (1989), 161--179, 181--194.
+\bibitem{serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+second ed., Research Notes in Mathematics 1, A K Peters, 2008.
+\bibitem{silv} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, second ed., Graduate Texts in Mathematics 106, Springer, 2009.
+\bibitem{silvcm} J.~H.~Silverman, \emph{Advanced Topics in the
+Arithmetic of Elliptic Curves}, Graduate Texts in Mathematics 151,
+Springer, 1994.
+\end{thebibliography}
+\end{document}

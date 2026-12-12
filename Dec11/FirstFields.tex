@@ -1,0 +1,865 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{The First Fields of Elliptic Congruence}
+\newcommand{\PaperShortTitle}{The First Fields of Elliptic Congruence}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\PSL}{PSL}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\qb}{\overline{\Q}}
+\newcommand{\fp}{\F_p}
+\newcommand{\fq}{\F_{p^2}}
+\newcommand{\GG}{G_{\Q}}
+\newcommand{\RR}{\mathcal R_p}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\OO}{\mathcal O}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(p>17\) be prime. For elliptic curves over \(\Q\) with complex
+multiplication we determine the least degree \(D(p)\) of a number
+field over which two curves have isomorphic \(p\)-torsion but are
+not isogenous. It is the minimum of explicit orders obtained from
+the norm-one groups of the nine imaginary quadratic fields of class
+number one, omitting fields ramified at \(p\). For arbitrary rational
+elliptic curves the least degree is \(1\) if the rational Frey--Mazur
+assertion fails at \(p\), and \(D(p)\) otherwise. In the latter case
+every equivariant map on \(p^a\)-torsion lifts to a homomorphism
+below degree \(D(p)\). If one residual representation is surjective,
+every congruence below degree \(p(p-1)\) descends to \(\Q\) after
+a unique quadratic twist. This last bound is sharp.
+\end{abstract}
+\maketitle
+
+\section{The least extension degree}
+
+Fix a prime \(p>17\), an algebraic closure \(\qb\), and a number
+field \(K\subset\qb\). Put \(G_K=\Gal(\qb/K)\) and \(d=[K:\Q]\).
+We allow nonnormal extensions. All elliptic curves \(E,F\) are
+defined over \(\Q\). Write \(E[n]=E[n](\qb)\) for the kernel of
+multiplication by \(n\), and
+\(\rho_E:\GG\to\GL(E[p])\) for the residual representation.
+A congruence over \(K\) is an invertible \(\fp\)-linear map
+\(X:E[p]\to F[p]\) with
+\[
+ X\rho_E(g)=\rho_F(g)X\qquad(g\in G_K).
+\]
+Let \(\RR\) denote the assertion that a congruence over \(\Q\)
+implies a \(\Q\)-isogeny. The Frey--Mazur conjecture predicts
+\(\RR\) for all sufficiently large \(p\). We compare \(\RR\) at
+a fixed prime with the corresponding statements over extensions.
+
+A curve has complex multiplication (CM) if its geometric endomorphism
+algebra is an imaginary quadratic field. The class number one theorem
+for orders gives the fields and conductors in \cref{tab:cm}
+\cite{cox,silvcm}. In fact the degree of a CM \(j\)-invariant is
+the class number of its order. Write \(\MM\) for the nine fields in
+the table and \(\Delta_M\) for a field discriminant.
+\begin{table}[!htbp]\centering
+\caption{CM orders with rational \(j\). The unit count
+\(w_M=\#\OO_M^\times\) always refers to the maximal order.}
+\label{tab:cm}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\(\Delta_M\)&\(-3\)&\(-4\)&\(-7\)&\(-8\)&\(-11\)&\(-19\)&\(-43\)&\(-67\)&\(-163\)\\
+\midrule
+\(w_M\)&6&4&2&2&2&2&2&2&2\\
+Conductors&\(1,2,3\)&\(1,2\)&\(1,2\)&1&1&1&1&1&1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(M\in\MM\) unramified at \(p\), use the Legendre symbol to define
+\begin{equation}\label{eq:degree}
+ n_M=p-\left(\frac{\Delta_M}{p}\right),\qquad
+ h_M=\prod_{\substack{\ell^a\parallel n_M\\ \ell^a\mid w_M}}\ell^a,
+ \qquad D(p)=\min_{\substack{M\in\MM\\p\nmid\Delta_M}}\frac{n_M}{h_M}.
+\end{equation}
+Here \(\ell^a\parallel n_M\) means \(a=v_\ell(n_M)>0\) for a prime
+\(\ell\). In particular \(h_M\) contains either the full \(\ell\)-part
+or none of it. For \(p=37\), \(M=\Q(\sqrt{-3})\) gives \(n_M=36\)
+and \(h_M=1\), whereas \(M=\Q(i)\) gives \(36/4=9\).
+All other quotients are at least \(36/2\), so \(D(37)=9\).
+
+\begin{theorem}\label{thm:first}
+Among pairs of rational CM curves congruent over \(K\) but not
+\(K\)-isogenous, the minimum of \(d\) is \(D(p)\). Among all pairs
+of rational elliptic curves the minimum is
+\begin{equation}\label{eq:dichotomy}
+ \begin{cases}
+ 1&\text{if }\RR\text{ is false},\\
+ D(p)&\text{if }\RR\text{ is true}.
+ \end{cases}
+\end{equation}
+The following statements are equivalent.
+\begin{enumerate}
+ \item[\rm(i)] \(\RR\) holds.
+ \item[\rm(ii)] For \(d<D(p)\), every congruence implies a \(K\)-isogeny.
+ \item[\rm(iii)] For \(d<D(p)\), every \(a\ge1\), and every pair
+ \(E,F\), restriction is an isomorphism
+ \begin{equation}\label{eq:lift}
+ \Hom_K(E,F)/p^a\Hom_K(E,F)
+ \ \xrightarrow{\ \sim\ }\Hom_{G_K}(E[p^a],F[p^a]).
+ \end{equation}
+\end{enumerate}
+In \textrm{(iii)} one can also use finite products of rational elliptic
+curves. For CM pairs \eqref{eq:lift} in this degree range is unconditional.
+\end{theorem}
+
+The Weil pairing gives \(\det\rho_E=\det\rho_F=\chi_p\), the
+mod-\(p\) cyclotomic character. The multiplier of \(X\) is the unique
+\(r\in\fp^\times\) with \(e_{F,p}(XP,XQ)=e_{E,p}(P,Q)^r\).
+Its square class is unchanged on scaling \(X\). For the symplectic
+type and congruences between twists see \cite{cf,frengley}.
+
+\begin{theorem}\label{thm:full}
+Suppose \(\rho_E\) is surjective and \(d<p(p-1)\).
+For every congruence \(X\) over \(K\), \(\rho_F\) is surjective and
+there is a unique character \(\varepsilon:\GG\to\{\pm1\}\), trivial
+on \(G_K\), such that
+\begin{equation}\label{eq:twist}
+ \rho_F(g)X=\varepsilon(g)X\rho_E(g)\qquad(g\in\GG).
+\end{equation}
+Thus \(X\) descends to a rational congruence with the quadratic twist
+of \(F\) by \(\varepsilon\), with its multiplier unchanged.
+For each such \(E\) there is a quadratic twist congruent to \(E\)
+over a field of degree \(p(p-1)\) but not isogenous to \(E\) there.
+\end{theorem}
+
+\section{Descent for a surjective representation}
+
+For any normal subgroup \(U\) of \(\GG\),
+\begin{equation}\label{eq:index}
+ [U:U\cap G_K]=[UG_K:G_K]\mid d.
+\end{equation}
+If \(U\) acts trivially on one module and a congruence exists,
+its image order on the other divides this index. The conclusion
+still holds for a nonzero map of either rank if every nonidentity
+image on the other module has no eigenvalue \(1\). Indeed, for
+\(u\in U\cap G_K\), equivariance then gives a zero product of
+the map with \(\rho(u)-1\) on the appropriate side. Invertibility
+of this difference would force the map to be zero.
+
+\begin{proof}[Proof of \cref{thm:full}]
+Choose bases and put \(G=\GL_2(\fp)\).
+The normal subgroup \(\rho_E(\ker\rho_F)\) has order dividing
+\(d\) by \eqref{eq:index}. A normal subgroup of \(G\) of order
+less than \(p(p-1)\) consists of scalars. Indeed, its projective
+image meets the simple group \(\PSL_2(\fp)\) trivially by the
+order \(p(p^2-1)/2\) of the latter. The commutator of the two
+normal subgroups lies in their intersection. The projective
+centralizer of \(\PSL_2(\fp)\) is trivial: a matrix conjugating
+an elementary unipotent to a scalar multiple preserves its nonzero
+trace \(2\), forcing that scalar to be \(1\). The upper and lower
+elementary unipotents have only scalars in their common centralizer.
+
+The induced surjection \(\im\rho_F\to G/\rho_E(\ker\rho_F)\)
+gives \([G:\im\rho_F]\le p-1\). Each element of order \(p\) acts
+trivially on fewer than \(p\) cosets. Hence \(\im\rho_F\) contains
+the elementary unipotents, which generate \(\SL_2(\fp)\).
+Its determinant is onto by the Weil pairing, so \(\im\rho_F=G\).
+
+The projective representation of \(E\) factors through \(\rho_F\),
+and the center of \(G\) maps into the trivial center of
+\(\PGL_2(\fp)\). We obtain an automorphism comparing the two
+projective representations. Every such automorphism is inner.
+Indeed the Sylow \(p\)-subgroups correspond to the points of
+\(\mathbb P^1(\fp)\). The translations fixing infinity have order
+\(p\), their unique fixed point is infinity, and their conjugates
+give all Sylow subgroups, one at each point since the stabilizer
+of infinity normalizes translations. The induced permutation
+\(\sigma\) of the line satisfies \(\sigma g\sigma^{-1}=\phi(g)\)
+for the automorphism \(\phi\), by the faithful action on this set.
+After composition with a projective map it fixes \(\infty,0,1\).
+Normalizing translations and fixing zero gives
+\(\sigma(x+a)=\sigma(x)+\sigma(a)\). Since \(\fp\) is prime and
+\(\sigma(1)=1\), this permutation is the identity.
+
+Lift the conjugating element, in the direction from \(E\) to \(F\),
+to \(T\in G\). Comparison now gives
+\[
+ \rho_F(g)=\varepsilon(g)T\rho_E(g)T^{-1}.
+\]
+The scalar is multiplicative and its square is one by determinants.
+Put \(Y=T^{-1}X\). Then \(G_K\) fixes \(Y\) in the action
+\[
+ g\cdot Y=\varepsilon(g)\rho_E(g)Y\rho_E(g)^{-1}.
+\]
+If \(Y\) is nonscalar, choose \(v\) with \(v,Yv\) independent.
+Such \(v\) exists since a map preserving every line is scalar.
+A commuting endomorphism is determined by its value on \(v\),
+so the centralizer algebra is \(\fp[Y]\) and its group of units has
+at most \(p^2-1\) elements. The ordinary orbit therefore has size
+at least \(\#G/(p^2-1)=p(p-1)\).
+
+The signed orbit has at least this size. For nonzero trace,
+the sign can be recovered from the trace of an orbit element,
+so forgetting it maps onto the ordinary orbit. For trace zero,
+\(Y\) is invertible with distinct eigenvalues over \(\overline{\fp}\).
+Its centralizer has surjective determinant, the product on
+\((\fp^\times)^2\) or the norm on \(\fq^\times\).
+If \(\varepsilon\) is nontrivial it takes both signs on the preimage
+of the centralizer. This holds directly if it is nontrivial on
+\(\ker\rho_E\). Otherwise it descends to \(G\) and factors through
+determinant since the elementary unipotents have odd order.
+Thus every ordinary conjugate occurs also in the signed orbit.
+For trivial \(\varepsilon\) the orbits agree. Since the signed orbit
+size divides \(d\), this proves that \(Y\) is scalar. It follows
+that \(\varepsilon|_{G_K}=1\) and that \(X\) itself satisfies
+\eqref{eq:twist}. Invertibility determines the sign uniquely.
+The geometric twist isomorphism preserves the origin and hence
+the principal polarization and Weil pairing.
+
+For sharpness take a quadratic character \(\varepsilon\) whose field
+is disjoint from \(\Q(E[p])\), by ramifying at a new odd prime.
+Identify the torsion of the corresponding twist \(F\) with that
+of \(E\) over \(\qb\). On the plane \(\fq\), take \(Y\) to be
+multiplication by a nonzero element \(a\) with \(a^p=-a\).
+Its centralizer is \(\fq^\times\), and the field involution \(J\)
+conjugates \(Y\) to \(-Y\). Thus the signed orbit is the ordinary
+orbit of size \(p(p-1)\). Take \(K\) fixed by the signed stabilizer.
+The joint image is \(G\times\{\pm1\}\) by disjointness, so
+\((J,-1)\) occurs and \(\varepsilon|_{G_K}\ne1\).
+The curve \(E\) has no CM: over the quadratic CM field its image
+would be abelian, whereas an index-at-most-two subgroup of \(G\)
+contains \(\SL_2(\fp)\) by the coset argument.
+Hence \(\End_{\qb}(E)=\Z\), and every geometric map to \(F\) is
+an integer multiple of the twisting isomorphism. The nontrivial
+sign action leaves no nonzero \(K\)-map.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ E[p]\arrow[r,"X"]\arrow[d,"\rho_E(g)"']&
+ F[p]\arrow[d,"\varepsilon(g)\rho_F(g)"]\\
+ E[p]\arrow[r,"X"']&F[p]
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=large,row sep=large]
+ G_K\arrow[r,hook]\arrow[d,hook]&\ker\varepsilon\arrow[d,hook]\\
+ \GG\arrow[r,equal]&\GG
+\end{tikzcd}
+\caption{Below the bound of \cref{thm:full}, the left square commutes
+for all \(g\in\GG\). Over \(K\) the sign disappears.}
+\label{fig:twist}
+\end{figure}
+
+\FloatBarrier
+\section{The CM representation}
+
+Identify each CM field \(M\) by its action on invariant differentials.
+This action is faithful in characteristic zero, so Galois conjugation
+on endomorphisms acts through its ordinary action on \(M\).
+Write
+\[
+ C_M=\OO_M/p\OO_M,\qquad
+ \mu_M=\OO_M^\times,\qquad
+ T_M=\{x\in C_M^\times:x\bar x=1\},
+\]
+where the bar denotes quadratic conjugation. Reduction embeds
+\(\mu_M\) in \(T_M\), since roots of unity of order prime to \(p\)
+retain their orders at primes over \(p\).
+\begin{lemma}\label{lem:cm}
+For a rational CM curve \(E\) with field \(M\), \(E[p]\) is free
+of rank one over \(C_M\). For two curves with the same field,
+restriction identifies
+\begin{equation}\label{eq:cmhom}
+ \Hom_{\qb}(E,F)/p\Hom_{\qb}(E,F)
+ \simeq\Hom_{C_M}(E[p],F[p]).
+\end{equation}
+Any \(G_K\)-equivariant map on the right lifts to a \(K\)-homomorphism.
+\end{lemma}
+\begin{proof}
+In a complex embedding, scale the period lattices to full lattices
+\(\Lambda_E,\Lambda_F\) in \(M\), possible since their rational spans
+have dimension one over \(M\). The homomorphisms are multipliers
+\(t\in M\) with \(t\Lambda_E\subseteq\Lambda_F\), by complex
+uniformization and invariance of geometric homomorphisms under
+algebraically closed field extension \cite{silvcm}.
+The conductors in \cref{tab:cm} are prime to \(p\). Thus the
+completed lattices are rank-one fractional ideals over
+\(\OO_M\otimes\Z_p\), a discrete valuation ring or a product of two,
+and are free. The multiplier conditions commute with completion:
+they require the entries of the multiplication matrix in the two
+lattice bases to be integral. Equivalently one intersects the
+rational subspace of multipliers with the integral matrix lattice,
+and this intersection commutes with tensoring by the flat module
+\(\Z_p\). Thus the completed Hom lattice is the module of all
+linear maps between these rank-one modules. Reduce modulo \(p\)
+and use \(\tfrac1p\Lambda_E/\Lambda_E\simeq\Lambda_E/p\Lambda_E\).
+This gives both assertions and a geometric isogeny of degree prime
+to \(p\) by lifting a generator, since the lift has no kernel on
+\(p\)-torsion.
+
+On \(\Hom_{\qb}(E,F)\otimes\Q\) the subgroup \(G_M\) acts linearly
+over \(M\). Its scalar character has finite image since a lattice
+basis is defined over a finite extension. It takes values in \(\mu_M\).
+The action of \(G_K\) on the lattice thus has finite image of order
+\(r\mid 2w_M\). For an invariant residue class represented by \(f\),
+sum all \(r\) translates of \(f\) and multiply by an integer inverse
+of \(r\) modulo \(p\). This produces an invariant lift, which descends
+to \(K\).
+\end{proof}
+
+Choose a rational curve \(B\) with endomorphism ring \(\OO_M\).
+For \(M=\Q(i),\Q(\sqrt{-3})\) use \(y^2=x^3+x,\ y^2=x^3+1\),
+respectively. Write \(b:G_M\to C_M^\times\) for its action on
+\(B[p]\). Use a prime-to-\(p\) isogeny \(f:B\to E\) from
+\cref{lem:cm} to identify \(E[p]\) with \(B[p]\). Since
+\(g(f)=\alpha_E(g) f\) on the rational Hom space for \(g\in G_M\),
+we have
+\begin{equation}\label{eq:rho}
+ \rho_E(g)=b(g)\alpha_E(g),\qquad
+ \alpha_E:G_M\to\mu_M,\qquad
+ r_M(g)=\overline{b(g)}/b(g).
+\end{equation}
+Outside \(G_M\) the operators are semilinear for the bar involution.
+Thus conjugating a multiplier by such an operator replaces it by its bar.
+
+\begin{lemma}\label{lem:r}
+If \(p\nmid\Delta_M\), then \(T_M\) is cyclic of order \(n_M\) and
+\(r_M(G_M)=T_M\). If \(M,N\) are distinct and both unramified at
+\(p\), then \(r_M(G_{MN})=T_M\). When \(p\mid\Delta_M\), the image
+\(r_M(G_M)\) has order \(p\).
+\end{lemma}
+\begin{proof}
+At an unramified prime \(C_M\) is \(\fp\times\fp\) with exchange
+of factors, or \(\fq\) with the field involution. In the first case
+\(T_M=\{(a,a^{-1}):a\in\fp^\times\}\) has order \(p-1\).
+In the second it is the kernel of the surjective norm, of order
+\(p+1\). In both cases \(x\mapsto\bar x/x\) has kernel \(\fp^\times\),
+so its image is all of \(T_M\). In the ramified case
+\(C_M=\fp[t]/(t^2)\) with \(\bar t=-t\), and
+\(\overline{a+bt}/(a+bt)=1-2(b/a)t\) has image of order \(p\).
+
+Suppose \(w_M=2\). The CM theorem for Weber functions
+\cite[Chap.~II]{silvcm} identifies the field generated over \(M\)
+by the values on \(B[p]\) of the quotient by \(\mu_M\) with the
+ray class field of modulus \(p\OO_M\). Here the Hilbert class field
+is \(M\), and the ray class exact sequence gives Galois group
+\(C_M^\times/\mu_M\). The kernel of the multiplier action on these
+values is exactly the scalar units: fixing the value of a module
+generator requires sending it to a unit multiple of itself.
+Hence \(b(G_M)\mu_M=C_M^\times\). The ratio kills \(\mu_M\), so its
+image is as computed above and its field lies in the ray class field.
+For \(N\) unramified at \(p\), the intersection of the ray class
+field with \(MN\) is unramified at \(p\) by the latter extension
+and elsewhere by the former. It is abelian over \(M\), so class
+number one makes it \(M\). This proves the restriction assertion.
+
+For \(w_M>2\) the chosen \(B\) has good reduction at \(p\).
+The CM reduction criterion \cite{silvcm} gives ordinary reduction
+at split primes and supersingular reduction at inert primes.
+In the split case the two idempotents of \(\OO_M\otimes\Z_p\)
+split the \(p\)-divisible group at a prime above \(p\) into two
+height-one summands, as seen on the generic fibre. Their dimensions
+sum to one, so one is \'etale. Inertia acts trivially on this factor
+and by \(\chi_p\) on the other by determinant. This character is
+surjective on inertia since the local field is \(\Q_p\) and
+\(\Q_p(\mu_p)/\Q_p\) is totally ramified of degree \(p-1\).
+Thus the ratio on inertia has order \(p-1\).
+
+At an inert prime the completion is unramified over \(\Q_p\).
+All nonzero \(p\)-torsion reduces to zero and has a formal parameter
+\(z\) of valuation \(s>0\), normalized by \(v(p)=1\).
+The height-two formal group has
+\([p](Z)=pZ+\sum_{j\ge2}a_jZ^j\), with integral coefficients,
+\(p\mid a_j\) for \(j<p^2\) and \(a_{p^2}\) a unit
+\cite[Chaps.~IV--V]{silv}.
+In \([p](z)=0\) the two possible lowest valuations are \(1+s\)
+and \(p^2s\), since the intermediate terms have valuation \(>1+s\)
+and the higher terms have valuation \(>p^2s\). They coincide,
+so \(s=1/(p^2-1)\). Over the maximal unramified extension the value
+group is still \(\Z\), hence adjoining \(z\) has ramification index
+and degree at least \(p^2-1\). Inertia therefore acts transitively
+on all \(p^2-1\) nonzero points and its image is \(C_M^\times\).
+In either case the ratio is onto on inertia. For \(N\) unramified
+at \(p\), this inertia subgroup lies in \(G_{MN}\).
+\end{proof}
+
+\section{Lower bounds for CM curves}
+
+\begin{proposition}\label{prop:cm}
+Suppose \(E,F\) have CM and \(d<D(p)\). If their CM fields
+differ, every \(G_K\)-map \(E[p]\to F[p]\) is zero. If they agree,
+every such map is \(C_M\)-linear and lifts to a \(K\)-homomorphism.
+\end{proposition}
+\begin{proof}
+Assume a nonzero map exists.
+First let \(M,N\) be distinct CM fields of \(E,F\), respectively,
+both unramified at \(p\). Take \(s\in G_{MN}\) and choose
+\(\tau\in G_N\smallsetminus G_M\). The commutator
+\([\tau,s]=\tau s\tau^{-1}s^{-1}\) acts trivially on \(F[p]\)
+since \(\rho_F(G_N)\) is abelian. On \(E[p]\) it acts by
+\begin{equation}\label{eq:comm}
+ \frac{\overline{b(s)\alpha_E(s)}}{b(s)\alpha_E(s)}
+ =r_M(s)\alpha_E(s)^{-2}.
+\end{equation}
+Thus \([\tau,s]\in U=G_M\cap\ker\rho_F\), a normal subgroup of
+\(\GG\). The image \(\rho_E(U)\) is contained in \(T_M\) since
+the determinant of multiplication is the norm and both determinants
+agree. A nonidentity element of \(T_M\) has no eigenvalue \(1\):
+its two eigenvalues are reciprocals, and the algebra is \'etale.
+Hence \(\#\rho_E(U)\mid d\) by \eqref{eq:index}.
+By \cref{lem:r} the elements in \eqref{eq:comm} map onto
+\(T_M/\mu_M^2\), so \(n_M/(w_M/2)\mid d\).
+Interchanging \(M,N\) gives \(n_N/(w_N/2)\mid d\).
+
+If either unit count equals two we get \(d\ge D(p)\). Otherwise
+the counts are four and six. Equal orders \(n_M=n_N=n\) imply
+\(\lcm(n/2,n/3)=n\mid d\). For distinct orders the two divisors
+of \(d\) have greatest common divisor at most
+\(\gcd(p-1,p+1)=2\). Hence \(d\ge(p^2-1)/12>p+1\ge D(p)\).
+All cases contradict the hypothesis.
+
+If one field is ramified, call it \(M\). The other is unramified,
+since \(p>17\) ramifies in at most one field in \cref{tab:cm}.
+In fact \(p\in\{19,43,67,163\}\), all \(3\bmod 8\).
+For \(\Q(i)\), \(n=p+1\) has exact \(2\)-part \(4\), so
+\(D(p)\le(p+1)/4\). On the ramified module, the line \((t)\) in
+the dual numbers is preserved by all multipliers and semilinear
+operators. The image is triangular, so every commutator has both
+eigenvalues \(1\). On the unramified side take \(s\in G_N\)
+such that \(r_N(s)\alpha_F(s)^{-2}\) generates the image of this
+character. Its order is at least \(n_N/(w_N/2)\ge(p-1)/3\)
+by \cref{lem:r} and reduction modulo \(\mu_N^2\).
+For \(\tau\notin G_N\), \([\tau,s]\) acts by this multiplier
+on the unramified side. Some power \([\tau,s]^j\), \(1\le j\le d\),
+belongs to \(G_K\), by the orbit of its identity coset.
+Since \(j<(p+1)/4<(p-1)/3\), this power has no eigenvalue \(1\)
+there. On the ramified side it remains unipotent. Subtracting the
+identity and squaring annihilates one operator and is invertible
+on the other, excluding nonzero maps in either direction.
+
+Now let the fields coincide and \(p\nmid\Delta_M\).
+Each \(\fp\)-linear map has a unique expression
+\(X(x)=ux+v\bar x\), \(u,v\in C_M\). Indeed evaluation at \(1\)
+and at a trace-zero unit \(z\) determines \(u+v\) and \(u-v\),
+since \(\bar z=-z\) and \(1,z\) form a basis.
+For \(g\in G_{KM}\), comparison of the conjugate-linear terms gives
+\[
+ v\,\overline{b(g)\alpha_E(g)}=v\,b(g)\alpha_F(g).
+\]
+If \(v\ne0\) this implies \(r_M(g)=\alpha_E(g)\alpha_F(g)\).
+In the split algebra equality in just one component suffices, as
+the two elements have norm one. Set
+\(\theta=r_M/(\alpha_E\alpha_F)\) on \(G_M\), and put
+\(m=\#\theta(G_M)\). Then
+\begin{equation}\label{eq:lcm}
+ m\mid n_M,\qquad n_M\mid\lcm(m,w_M),\qquad
+ m\le[KM:M]\le d.
+\end{equation}
+The first relation follows from \(\theta(G_M)\subseteq T_M\).
+The second follows by raising \(r_M=\theta\alpha_E\alpha_F\) to
+the indicated exponent and using surjectivity. The last holds
+since \(G_{KM}\subseteq\ker\theta\). Every prime power exactly
+dividing \(n_M\) which does not divide \(w_M\) must therefore divide
+\(m\). Thus \(n_M/h_M\mid m\), a contradiction. We have \(v=0\).
+
+Finally, for a common ramified field \(M\) the image of \(r_M\)
+retains order \(p\) on \(G_{KM}\), since its index is at most
+\(d<(p+1)/4<p\). Choose \(g\) there with \(r_M(g)\ne1\).
+Squaring kills both sign characters and leaves \(r_M(g^2)\ne1\).
+The two actions of \(g^2\) are now multiplication by the same
+nonscalar \(b(g^2)\). Together with \(1\) it spans \(C_M\).
+An intertwiner commutes with all these multiplications, hence is
+\(C_M\)-linear. Apply \cref{lem:cm} in both common-field cases.
+\end{proof}
+
+\section{Attaining the degree}
+
+Fix any \(M\in\MM\) unramified at \(p\), and retain \(B,b\) from
+\eqref{eq:rho}. Write \(n=n_M,\ h=h_M,\ m=n/h,\ r=r_M\).
+Since \(\gcd(h,m)=1\), the cyclic group \(T_M\) is the product of
+its subgroups \(T_h,T_m\) of these orders. Also \(T_h\subseteq\mu_M\)
+because \(h\mid w_M\). Fix a complex conjugation \(c\in\GG\).
+It acts by the involution on \(C_M\), in the sense that
+\(b(cgc^{-1})=\overline{b(g)}\) for \(g\in G_M\). Hence conjugation
+by \(c\) inverts \(r\).
+
+Choose a character \(\alpha:G_M\to\mu_M\) as follows.
+For \(h>1\) let \(\alpha=\operatorname{pr}_{T_h}r\).
+For \(h=1\) take the restriction of a quadratic character of
+\(\GG\) whose field is disjoint from \(M(B[p])\), by ramifying
+at a fresh prime. In either case
+\begin{equation}\label{eq:theta}
+ \alpha(cgc^{-1})=\alpha(g)^{-1},\qquad
+ \theta=r/\alpha,\qquad \#\im\theta=m,\qquad
+ \alpha|_{H}\ne1,\quad H=\ker\theta .
+\end{equation}
+Indeed for \(h>1\), \(\theta\) is the projection to \(T_m\)
+and \(r(H)=T_h\). For \(h=1\), independence gives the full image
+\(T_M\times\{\pm1\}\) of \((r,\alpha)\). Then \(\theta\) maps onto
+\(T_M\), since \(-1\in T_M\), and \((-1,-1)\) is attained on \(H\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ H\arrow[r,hook]\arrow[d,two heads,"r"']&
+ G_M\arrow[r,two heads,"\theta"]\arrow[d,two heads,"r"]&
+ T_m\arrow[d,equal]\\
+ T_h\arrow[r,hook]&T_M\arrow[r,two heads,"\operatorname{pr}_{T_m}"']&T_m
+\end{tikzcd}
+\caption{The case \(h>1\). The quotient of order \(m\) determines
+the extension degree. The nontrivial character on \(H\) acts on the
+geometric Hom space and excludes an isogeny.}
+\label{fig:split}
+\end{figure}
+
+The group \(\GG=G_M\rtimes\langle c\rangle\) acts on
+\(\Aut_{\qb}(B)=\mu_M\) through inversion by \(c\).
+Extend \(\alpha\) by \(\alpha(gc^e)=\alpha(g)\) for \(e=0,1\).
+The first identity in \eqref{eq:theta} gives the cocycle rule
+\(\alpha(st)=\alpha(s)s(\alpha(t))\) by multiplication in the
+semidirect product. Twist \(B\) by this cocycle. Explicitly the
+descent action on \(B_{\qb}\) is \(x\mapsto\alpha(g)g(x)\).
+It factors as descent data over a finite Galois extension since
+the cocycle is continuous with finite image and all automorphisms
+are defined over \(M\). It fixes the origin and yields a rational
+elliptic curve \(F\) with \(\rho_F(g)=\alpha(g)\rho_B(g)\) in the
+geometric identification \cite[Chap.~X]{silv}.
+
+The subgroup \(H\) is stable under \(c\), since conjugation inverts
+\(\theta\). Let \(K=\qb^{H\rtimes\langle c\rangle}\). Its degree is
+\([G_M:H]=m\), as shown for \(h>1\) in \cref{fig:split}.
+Put \(X=\rho_B(c)\) in the chosen identification.
+For \(g\in H\),
+\[
+ X b(g) X^{-1}=\overline{b(g)}=r(g)b(g)=\alpha(g)b(g).
+\]
+For \(c\) itself the intertwining identity holds since \(\alpha(c)=1\).
+Thus \(X\) is a congruence over \(K\). The subgroup \(H\) acts on
+\(\Hom_{\qb}(B,F)\otimes\Q=M\) through the nontrivial scalar
+character \(\alpha|_H\). Its fixed space is zero, so no \(K\)-isogeny
+exists. This construction and \cref{prop:cm} prove the asserted
+minimum for CM curves.
+
+The congruence has multiplier \(\chi_p(c)=-1\), since the twist
+identification preserves the Weil pairing. For \(M=\Q(\sqrt{-3})\)
+and \(p\equiv7\bmod36\), we have \(n=p-1,\ h=6\), and \(-1\) is
+nonsquare. For \(p\equiv5\bmod36\), \(n=p+1,\ h=6\), and \(-1\)
+is square. Every other field in \eqref{eq:degree} gives at least
+\((p-1)/4>(p+1)/6\). Both progressions contain infinitely many
+primes by Dirichlet's theorem. In particular the uniform lower bound
+\(D(p)\ge(p-1)/6\) is attained infinitely often, even with both
+\(j\)-invariants zero.
+
+\FloatBarrier
+\section{The rational assertion and all torsion levels}
+
+Assume \(\RR\) and \(d<D(p)\). We first prove \eqref{eq:lift}
+at \(a=1\). The goal is to lift all maps, including maps of rank one.
+
+\subsection{Reduction to the prime 37}
+By \cite[Prop.~2.1 and its proof]{zywina}, a rational non-CM curve
+at \(p>17\) has full residual image or image in the normalizer
+of a nonsplit Cartan, apart from
+\begin{equation}\label{eq:jexception}
+ p=37,\qquad j_1=-7\cdot11^3,\qquad j_2=-7\cdot137^3\cdot2083^3 .
+\end{equation}
+In the normalizer case, identify the plane with \(\fq\).
+The Cartan consists of nonzero multiplications, and its other
+normalizer coset consists of \(x\mapsto ux^p\), \(u\in\fq^\times\).
+Complex conjugation has eigenvalues \(1,-1\), by its order and
+determinant. It cannot act by multiplication, so the quotient sign
+\(\varepsilon\) is nontrivial. Multiplication by any \(a\ne0\)
+with \(a^p=-a\) commutes with the Cartan and anticommutes with
+the other coset. Thus it gives a rational congruence to the twist
+by \(\varepsilon\). Since the curve has geometric endomorphism
+ring \(\Z\), the sign leaves no nonzero rational homomorphism
+to the twist. This contradicts \(\RR\).
+
+If one module has full image over \(\Q\), it is irreducible over
+\(K\): an invariant line would require index at least \(p+1\)
+in \(\GL_2(\fp)\), and \(d<D(p)\le p+1\).
+Its centralizer over \(K\) is scalar by the ordinary orbit bound
+in the proof of \cref{thm:full}. Any nonzero map involving it is
+invertible, by considering the kernel or image. By \cref{thm:full}
+and \cref{fig:twist} there is a rational congruence after a twist
+trivial over \(K\). Thus \(\RR\) gives a \(K\)-isogeny.
+Choose one of least degree in the direction of the given map,
+using the dual isogeny if needed. It cannot kill the full source
+\(p\)-torsion, since it would then factor through multiplication
+by \(p\) over \(K\), decreasing the degree by \(p^2\).
+Its reduction is therefore an isomorphism. All intertwiners are
+scalar multiples of it by the centralizer result, so they lift.
+
+\subsection{The exceptional modules}
+The rational points on \(X_0(37)\) recalled in
+\cite[proof of Prop.~2.1]{zywina} give two noncuspidal non-CM
+points, one for each \(j\) in \eqref{eq:jexception}.
+Thus each exceptional curve has a unique rational cyclic kernel
+of order \(37\). Indeed its geometric automorphisms \(\{\pm1\}\)
+fix each line, so distinct kernels give distinct modular points,
+and quadratic twisting preserves the stable lines.
+The quotient has the other \(j\)-invariant by duality: the same
+\(j\) would give a geometric endomorphism of degree \(37\), whereas
+all nonzero endomorphism degrees are squares.
+
+The triangular residual image has order divisible by \(37\),
+since otherwise averaging a projection onto the invariant line
+would give an invariant complement. Its subgroup of order \(37\)
+consists of unipotents. It persists on restriction to \(G_K\)
+by the coset argument, since \(d<D(37)=9\). A nontrivial
+unipotent has just one invariant line, so this line is still unique.
+
+Write \(\lambda,\nu\) for the characters on the line and the
+quotient, respectively. Their ratio has order \(36\). To verify this,
+take the model
+\[
+ y^2=x^3-3tx-2t,\qquad t=\frac{j}{j-1728}.
+\]
+Its \(j\)-invariant is \(1728t/(t-1)=j\). Quadratic twists do not
+change the ratio. Both \(j\)'s are \(7\bmod37\) and \(1728\equiv26\),
+giving reduction \(y^2=x^3+5x+28\). The discriminant is nonzero
+since \(t\equiv23\notin\{0,1\}\). To count points, the cubic
+vanishes at \(15\) and is a nonzero square for exactly the residues
+\[
+ 0,1,2,3,4,5,7,8,9,12,13,14,18,19,20,21,23,25,26,31,32,35
+ \pmod {37},
+\]
+by comparison with \(1^2,\ldots,18^2\) modulo \(37\).
+Including infinity gives \(2\cdot22+1+1=46\) points.
+The trace \(-8\) gives ordinary reduction. The connected and
+\'etale factors of the \(37\)-torsion give inertia characters
+\(\chi_{37}\) and \(1\) by the determinant, as in \cref{lem:r}.
+The ratio on inertia therefore has order \(36\), which is also
+the maximum possible order. On \(G_K\) the order is at least
+\(36/d>2\).
+
+There is no nonzero intertwiner with a CM module. Indeed \(37\)
+is unramified in all fields in \cref{tab:cm}. As in
+\eqref{eq:comm}, a commutator acts on the CM side by a multiplier
+of order at least \(n_M/(w_M/2)\ge12\), taking \(s\in G_M\)
+whose ratio generates the image and \(\tau\notin G_M\).
+On the triangular side it is unipotent. A power with exponent
+between \(1\) and \(d\le8\) lies in \(G_K\) and keeps the two
+spectra disjoint, as in \cref{prop:cm}.
+
+For two exceptional modules write \(\varepsilon\) for the character
+of the twist of the source or of its isogenous quotient that yields
+the target. The possibilities are summarized in \cref{tab:lines}.
+If \(j_E\ne j_F\), the \(37\)-isogeny kills the unique line and
+maps the quotient to the target line. Equality of determinants
+before twisting gives the remaining character.
+\begin{table}[!htbp]\centering
+\caption{Characters of the target line and quotient. Necessary
+conditions on the right are restricted to \(G_K\). An isomorphism
+preserves the line. A map of rank one sends the quotient to the line.}
+\label{tab:lines}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+&Line&Quotient&Rank two&Rank one\\
+\midrule
+\(j_E=j_F\)&\(\lambda\varepsilon\)&\(\nu\varepsilon\)&
+ \(\varepsilon=1\)&\(\nu=\lambda\varepsilon\)\\
+\(j_E\ne j_F\)&\(\nu\varepsilon\)&\(\lambda\varepsilon\)&
+ \(\lambda=\nu\varepsilon\)&\(\varepsilon=1\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since the ratio has order greater than two, the equations involving
+both \(\lambda,\nu\) are impossible. For equal \(j\) the remaining
+maps are scalars under the \(K\)-twist identification: centralizing
+a nontrivial unipotent forces the form
+\(\left(\begin{smallmatrix}a&b\\0&a\end{smallmatrix}\right)\),
+and commuting with a triangular element with distinct diagonal
+entries forces \(b=0\). For different \(j\), a nonzero map has
+the prescribed kernel and image lines, hence is a scalar multiple
+of the actual \(37\)-isogeny after the \(K\)-twist identification.
+Thus all such maps lift.
+
+\subsection{Passage to prime powers}
+Together with \cref{prop:cm}, these cases prove surjectivity in
+\eqref{eq:lift} for \(a=1\). For every \(a\) the kernel of restriction
+is \(p^a\Hom_K(E,F)\): a map killing \(E[p^a]\) factors uniquely
+through its quotient \([p^a]:E\to E\), and uniqueness descends the
+factor to \(K\).
+
+For \(a>1\), let \(X:E[p^a]\to F[p^a]\) be equivariant.
+Lift its restriction on \(E[p]\) to \(f:E\to F\) and put
+\(Y=X-f|_{E[p^a]}\). Then \(Y(E[p])=0\), and
+\(p^{a-1}Y(P)=Y(p^{a-1}P)=0\). The two facts give the unique
+equivariant factor \(Z\) in \cref{fig:lift}.
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[row sep=large,column sep=large]
+ 0\arrow[r]& E[p]\arrow[r,hook]\arrow[d,"0"']&
+ E[p^a]\arrow[r,two heads,"{[p]}"]\arrow[d,"Y"]&
+ E[p^{a-1}]\arrow[r]\arrow[d,dashed,"Z"]&0\\
+ &0\arrow[r]&F[p^a]&F[p^{a-1}]\arrow[l,hook']
+\end{tikzcd}
+\caption{The top row is exact. After subtraction of a lift at
+level one, the difference factors through the quotient on the
+right and lands in the smaller torsion subgroup.}
+\label{fig:lift}
+\end{figure}
+Lift \(Z\) by induction to \(g:E\to F\). Then
+\(Y(P)=g(pP)\), so \(f+pg\) lifts \(X\).
+For products use the inclusions and projections of each factor
+to apply the result entrywise.
+
+This proves \(\mathrm{(i)}\Rightarrow\mathrm{(iii)}\) in
+\cref{thm:first}, and the CM case uses only \cref{prop:cm}
+and the same induction. A lift of a congruence is a nonzero
+homomorphism of elliptic curves, hence an isogeny, giving
+\(\mathrm{(iii)}\Rightarrow\mathrm{(ii)}\).
+Since \(D(p)\ge(p-1)/6>1\), taking \(K=\Q\) gives
+\(\mathrm{(ii)}\Rightarrow\mathrm{(i)}\).
+If \(\RR\) fails the minimum degree is one by definition.
+If it holds, the lower bound just proved and the CM construction
+give \eqref{eq:dichotomy}.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{cox} D.~A.~Cox, \emph{Primes of the Form \(x^2+ny^2\):
+Fermat, Class Field Theory, and Complex Multiplication},
+second ed., Wiley, 2013.
+\bibitem{cf} J.~E.~Cremona and N.~Freitas, Global methods for the
+symplectic type of congruences between elliptic curves,
+\emph{Rev. Mat. Iberoam.} \textbf{38} (2022), 1--32.
+\bibitem{frengley} S.~Frengley, Congruences of elliptic curves
+arising from nonsurjective mod \(N\) Galois representations,
+\emph{Math. Comp.} \textbf{92} (2023), 409--450.
+\bibitem{silv} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, second ed., Graduate Texts in Mathematics 106, Springer, 2009.
+\bibitem{silvcm} J.~H.~Silverman, \emph{Advanced Topics in the
+Arithmetic of Elliptic Curves}, Graduate Texts in Mathematics 151,
+Springer, 1994.
+\bibitem{zywina} D.~Zywina, On the surjectivity of mod \(\ell\)
+representations associated to elliptic curves, \emph{Bull. Lond.
+Math. Soc.} \textbf{54} (2022), 2404--2417.
+\end{thebibliography}
+\end{document}

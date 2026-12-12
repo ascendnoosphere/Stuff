@@ -1,0 +1,627 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Recovering Frobenius Blocks from Finite Torsion}
+\newcommand{\PaperShortTitle}{Recovering Frobenius Blocks from Finite Torsion}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\DeclareMathOperator{\Br}{Br}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\corank}{corank}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\ord}{ord}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For a surface over a finite field or an abelian variety over a global
+function field, we recover the Jordan blocks at eigenvalue one on
+the rational Tate module of the geometric Brauer or
+Tate--Shafarevich group. We count kernels on finite torsion over
+explicit extensions of the constant field. For each prime \(\ell\)
+different from the characteristic, the slopes of these counts give
+all block sizes and their multiplicities. Their limiting slope in
+the kernel exponent is the difference between the zeta pole order
+and the divisor rank, or between the analytic and Mordell--Weil
+ranks. Outside finitely many primes the counts also give the
+positive valuations of the nonzero Smith factors at every precision.
+The proof uses uniform bounds for restriction from the arithmetic
+group to geometric invariants.
+\end{abstract}
+\maketitle
+
+\newcommand{\Sha}{\mathop{\mathrm{Sha}}\nolimits}
+\newcommand{\bk}{\bar k}
+\newcommand{\bG}{\overline G}
+\newcommand{\Dl}{\Q_\ell/\Z_\ell}
+\newcommand{\et}{\mathrm{\acute et}}
+
+\section{Two rank differences}
+
+Let \(k=\F_q\), \(k_s=\F_{q^s}\subset\bk\), and let \(F\) be
+geometric Frobenius, the inverse of \(x\mapsto x^q\) on \(\bk\).
+Fix a prime \(\ell\nmid q\). We use one of the following two settings.
+
+\smallskip\noindent\emph{Surfaces.}
+Let \(S/k\) be a smooth projective geometrically integral surface.
+Put \(\bar S=S_{\bk}\), \(G_s=\Br(S_{k_s})\) and
+\(\bG=\Br(\bar S)\), where \(\Br\) denotes the torsion in
+\(H^2_{\et}(-,\mathbf G_m)\). With \(\NS\) the N\'eron--Severi
+group of divisor classes modulo algebraic equivalence, set
+\[
+ d_m=\text{pole order of }\zeta(S_{k_m},T)\text{ at }T=q^{-m}
+       -\rank\NS(\bar S)^{F^m}.
+\]
+Here \(\zeta(Y,T)=\prod_x(1-T^{\deg x})^{-1}\) over closed points
+uses degrees over the field of definition.
+
+\smallskip\noindent\emph{Abelian varieties.}
+Let \(C/k\) be a smooth projective geometrically integral curve,
+\(K=k(C)\), \(K_s=k_s(C)\), and \(A/K\) an abelian variety.
+Write \(G_s=\Sha(A/K_s)\), \(\bG=\Sha(A/\bk(C))\), where
+\[
+ \Sha(A/L)=\ker\left(H^1(L,A)\to
+ \prod_v H^1(L_v,A)\right),\quad
+ d_m=\ord_{s=1} L(A/K_m,s)-\rank A(K_m).
+\]
+The product is over the closed points of the corresponding curve,
+and \(L_v\) is the completion. We use the Hasse--Weil \(L\)-function
+with local polynomials on inertia invariants of \(H^1\), evaluated
+at \((\#\kappa(v))^{-s}\).
+
+The divisor Tate conjecture and the rank assertion of Birch and
+Swinnerton-Dyer predict \(d_m=0\) in the respective settings.
+The interpretation of \(d_m\) by generalized eigenspaces is
+classical \cite{tate,kahn}. Our purpose is to recover each block
+size from arithmetic groups at finite levels.
+
+\section{The finite counts}
+
+Write \(M[\ell^n]=\ker(\ell^n:M\to M)\),
+\(T_\ell M=\varprojlim_n M[\ell^n]\) with transition
+multiplication by \(\ell\), and \(\corank_\ell M=\rank_{\Z_\ell}T_\ell M\).
+Put
+\[
+ T=T_\ell\bG,\quad V=T\otimes_{\Z_\ell}\Q_\ell,\quad
+ D_m=F^m-1,\quad w_j(m)=\dim_{\Q_\ell}\ker(D_m^j\mid V).
+\]
+In particular \(w_0(m)=0\).
+For positive \(m,n,j\), choose \(c\ge0\) with \(\ell^{c+1}\ge j\)
+and put \(s=m\ell^{n+c}\). Let \(\tau\) be the automorphism of
+\(G_s\) induced by \(F^m\) on the constants. Define
+\begin{equation}\label{eq:count}
+ b_j(n,m;c)=\log_\ell\#\ker\big((\tau-1)^j:G_s[\ell^n]\to G_s[\ell^n]\big).
+\end{equation}
+Inverting \(\tau\) leaves this kernel unchanged, since
+\((\tau^{-1}-1)^j=(-\tau^{-1})^j(\tau-1)^j\).
+
+\begin{theorem}\label{thm:count}
+The groups counted in \eqref{eq:count} are finite and \(T\)
+is free of finite rank. For each \(m,j\) let \(v_i\) be the
+valuations of the nonzero Smith factors of \(D_m^j\) on \(T\),
+including multiplicities. Then
+\begin{equation}\label{eq:smith}
+ b_j(n,m;c)= n w_j(m)+\sum_i\min(n,v_i)+\epsilon,\qquad
+ \abs{\epsilon}\le C_\ell .
+\end{equation}
+The constant depends only on the original surface or abelian
+variety and \(\ell\). For all but finitely many primes one can
+take \(C_\ell=0\) simultaneously for all \(m,j,n,c\) as above.
+Moreover,
+\begin{equation}\label{eq:ends}
+ w_1(m)=\corank_\ell G_m,\qquad
+ w_j(m)=d_m\quad\text{for }j\ge\max(1,\dim V).
+\end{equation}
+\end{theorem}
+
+For fixed \(m,j\), division of \eqref{eq:smith} by \(n\) and
+passage to the limit gives \(w_j(m)\). Write \(w_j=w_j(m)\).
+A Jordan block of size \(u\) at one for \(F^m\) contributes
+\(\min(j,u)\) to \(w_j\). Every other block contributes zero.
+Consequently
+\begin{align}
+ \#\{\text{blocks at one of size at least }j\}&=w_j-w_{j-1},\nonumber\\
+ \#\{\text{blocks at one of size }j\}&=2w_j-w_{j-1}-w_{j+1}.
+ \label{eq:blocks}
+\end{align}
+This is the column count in \cref{fig:blocks}.
+If \(C_\ell=0\), fix an admissible \(c\) and abbreviate
+\(b_n=b_j(n,m;c)\), \(b_0=0\). Taking differences in the other
+variable gives
+\begin{equation}\label{eq:vals}
+ b_n-b_{n-1}=w_j+\#\{i:v_i\ge n\},\qquad
+ 2b_n-b_{n-1}-b_{n+1}=\#\{i:v_i=n\}.
+\end{equation}
+Thus the two difference formulas measure distinct invariants.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=8mm,y=6mm]
+\foreach \r/\u in {0/5,1/3,2/2,3/2,4/1}{
+ \node[anchor=east] at (-.15,-\r-.5) {\(\u\)};
+ \foreach \i in {1,...,\u}{
+ \pgfmathtruncatemacro{\g}{ifthenelse(\i<=2,18,ifthenelse(\i==3,48,0))}
+ \filldraw[fill=black!\g,draw=black!70] (\i-1,-\r) rectangle (\i,-\r-1);
+ }}
+\foreach \i/\z in {1/5,2/4,3/2,4/1,5/1}{
+ \node at (\i-.5,.6) {\(\i\)};
+ \node at (\i-.5,-5.7) {\(\z\)};}
+\node[anchor=east] at (-.15,.6) {\(j\)};
+\node[anchor=east] at (-.15,-5.7) {\(\Delta w_j\)};
+\draw[-{Stealth},thick] (5.6,-2.5)--(7.3,-2.5);
+\node[anchor=west] at (7.65,-2.5) {\(\begin{array}{rl}
+ w_2 &=5+4=9\\
+ w_3 &=9+2=11\\
+ w_4 &=11+1=12\\[3pt]
+ 2w_3-w_2-w_4&=1
+\end{array}\)};
+\end{tikzpicture}
+\caption{A linear algebra example with block sizes \(5,3,2,2,1\).
+The light cells contribute to \(w_2\). The dark cells add
+\(\Delta w_3=w_3-w_2\). Only one row ends in column three.}
+\label{fig:blocks}
+\end{figure}
+
+\section{Uniform bounds for restriction}
+
+We first establish the arithmetic input to \eqref{eq:smith}.
+The maps under consideration are the restrictions
+\begin{equation}\label{eq:res}
+ r_{s,n}:G_s[\ell^n]\longrightarrow\bG[\ell^n]^{F^s}.
+\end{equation}
+
+\begin{proposition}\label{prop:control}
+The group \(\bG[\ell^\infty]=\bigcup_n\bG[\ell^n]\) is a direct
+sum of finitely many copies of \(\Dl\) and a finite group.
+The kernels and cokernels in \eqref{eq:res} have bounded orders
+independent of \(s,n\). Outside a finite set of primes all the
+maps \eqref{eq:res} are isomorphisms and \(\bG[\ell^\infty]\)
+is divisible.
+\end{proposition}
+
+We use two elementary facts. If an \(\ell\)-primary torsion group
+\(M\) has finite \(M[\ell]\), its compact dual
+\(M^*=\Hom(M,\Dl)\) is finitely generated over \(\Z_\ell\).
+Indeed \(M^*/\ell M^*\) is dual to \(M[\ell]\), by exactness of
+Pontryagin duality. Lifts of generators span a closed submodule
+by compactness. The quotient has zero reduction, so its discrete
+dual has no \(\ell\)-torsion and is zero. The structure theorem
+over \(\Z_\ell\) and duality now give
+\[
+ M\simeq(\Dl)^h\oplus M_{\mathrm{fin}},\qquad
+ T_\ell M\simeq\Z_\ell^h,\qquad \#M_{\mathrm{fin}}<\infty .
+\]
+Second, in this case all subquotients of \(M[\ell^n]\) have
+uniformly bounded numbers of generators. For a subgroup, the
+number equals the dimension of its subgroup killed by \(\ell\),
+bounded by \(\dim_{\F_\ell}M[\ell]\). Taking a quotient cannot
+increase the number. In particular a fixed nonzero integer
+annihilating such a subquotient bounds its order.
+
+\begin{proof}[Proof of \cref{prop:control} for surfaces]
+Put \(P=\NS(\bar S)\), \(\Lambda=P/P_{\mathrm{tors}}\),
+and \(H_n=H^2_{\et}(\bar S,\mu_{\ell^n})\). The Kummer sequence gives
+\begin{equation}\label{eq:kummer}
+ 0\longrightarrow P/\ell^nP\xrightarrow{\iota}H_n
+ \xrightarrow{\pi}\bG[\ell^n]\longrightarrow0 .
+\end{equation}
+Indeed \(\Pic^0(\bar S)\) is \(\ell\)-divisible.
+\'Etale finiteness gives finite \(H_n\), hence finite \(\bG[\ell]\).
+Inverse limits of these finite systems are exact, giving
+\begin{equation}\label{eq:coh}
+ 0\longrightarrow P\otimes\Z_\ell\longrightarrow
+ H^2_{\et}(\bar S,\Z_\ell(1))\longrightarrow T\longrightarrow0 .
+\end{equation}
+
+\smallskip\noindent\emph{Kernel.}
+Hochschild--Serre and \(\Br(k_s)=0\) embed the kernel of
+restriction in \(H^1(k_s,\Pic\bar S)\). Lang's theorem for the
+reduced connected Picard variety embeds this last group in
+\(H^1(k_s,P)\). The contribution of \(P_{\mathrm{tors}}\)
+has order at most \(\#P_{\mathrm{tors}}\), since a continuous
+cocycle is determined by its value on a topological generator.
+The action on the finitely generated lattice \(\Lambda\)
+factors through a finite cyclic group \(B\).
+For a subgroup acting trivially there is no nonzero continuous
+homomorphism from that profinite group to \(\Lambda\).
+Inflation--restriction therefore identifies \(H^1(k_s,\Lambda)\)
+with \(H^1(B_s,\Lambda)\) for a subgroup \(B_s\subseteq B\).
+These finitely many groups are finite, being finitely generated
+and killed by \(\#B\). In particular the kernel in
+\eqref{eq:res} vanishes for \(\ell\nmid\#P_{\mathrm{tors}}\#B\).
+
+\smallskip\noindent\emph{Cokernel.}
+Let \(e=\#P_{\mathrm{tors}}\). The rule \(u(\lambda)=e\tilde\lambda\)
+for any lift of \(\lambda\) defines an equivariant map
+\(u:\Lambda\to P\). Let \(M:\Lambda\to\Lambda^\vee\) be the
+intersection form. Its determinant \(\delta\) in an integral basis
+is nonzero by the Hodge index theorem. The map
+\(\delta M^{-1}\) is integral by the adjugate formula, and
+equivariant by invariance of the form. Define \(R_n\) by the
+composite
+\[
+ H_n\xrightarrow{\,x\mapsto[\lambda\mapsto
+      \tr(x\smile\iota u(\lambda))]\,}\Lambda^\vee/\ell^n
+ \xrightarrow{\delta M^{-1}}\Lambda/\ell^n
+ \xrightarrow{u}P/\ell^n .
+\]
+The trace is in degree four with twist two. Cup product of
+divisors gives their intersection number. For \(y\in P\) with
+image \(\bar y\in\Lambda\) the first arrow sends \(\iota y\)
+to \(eM\bar y\). Thus \(R_n\iota y=u(e\delta\bar y)=e^2\delta y\).
+Set \(a=e^2\delta\). Then \(a\,\id-\iota R_n\) vanishes on
+\(\im\iota\), so it factors through an equivariant map
+\(s_n:\bG[\ell^n]\to H_n\) with \(\pi s_n=a\,\id\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ H^2_{\et}(S_{k_s},\mu_{\ell^n})\arrow[r,two heads]\arrow[d,two heads]&
+ H_n^{F^s}\arrow[d,"\pi"]&
+ \bG[\ell^n]^{F^s}\arrow[l,"s_n"']\arrow[dl,"a"]\\
+ G_s[\ell^n]\arrow[r,"r_{s,n}"']&\bG[\ell^n]^{F^s}&
+\end{tikzcd}
+\caption{An invariant class lifts after multiplication by \(a\).
+The right triangle uses the intersection form. The upper left
+surjection uses cohomological dimension one.}
+\label{fig:lift}
+\end{figure}
+
+Since \(k_s\) has \(\ell\)-cohomological dimension one,
+Hochschild--Serre gives the top left surjection of \cref{fig:lift}.
+Apply it to \(s_n(x)\) for \(x\) fixed by \(F^s\). The arithmetic
+Kummer map sends the lift to a class restricting to \(ax\).
+This kills the cokernel by \(a\). Its order is uniformly bounded
+by the subquotient bound, and it vanishes if \(\ell\nmid a\).
+
+\smallskip\noindent\emph{Divisibility.}
+Suppose \(\ell\nmid e\). Kummer in degree one identifies
+\(H^1_{\et}(\bar S,\mu_{\ell^n})\) with
+\(\Pic^0(\bar S)[\ell^n]\). Here the units are divisible and
+\(P[\ell^n]=0\). If the reduced Picard variety has dimension \(g\),
+this group is free of rank \(2g\) over \(\Z/\ell^n\).
+The natural map to level \(n+1\) induced by the inclusion of
+roots of unity is the inclusion of torsion subgroups, by
+functoriality of Kummer. Poincar\'e duality pairs this group
+perfectly with \(H^3_{\et}(\bar S,\mu_{\ell^n})\).
+The maps on degree three under reduction are dual to those
+inclusions, with values in \(\Dl\) via \(x\mapsto x/\ell^n\).
+Consequently \(H^3_{\et}(\bar S,\Z_\ell(1))\) is the compact dual
+of \(\Pic^0(\bar S)[\ell^\infty]\), hence free.
+The coefficient sequence for multiplication by \(\ell^n\)
+now gives
+\[
+ H_n=H^2_{\et}(\bar S,\Z_\ell(1))/\ell^n,\qquad
+ \bG[\ell^n]\simeq T/\ell^nT
+\]
+by \eqref{eq:kummer} and \eqref{eq:coh}. The last map from
+\(T\) to \(\bG[\ell^n]\) is projection from the inverse limit.
+Every element therefore has successive \(\ell\)-division points,
+as required.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:control} for abelian varieties]
+First suppose \(A=J\) is the Jacobian of a smooth projective
+geometrically integral curve over \(K\) with a \(K\)-point.
+Take a regular projective surface model over \(C\), by resolving
+a projective model \cite{lipman}. It is smooth over the perfect
+field \(k\) and geometrically integral by geometric integrality
+of the base and generic fiber. The map to \(C\) is flat, since
+over the local discrete valuation rings its structure sheaf
+is torsion free. The geometric fibers are connected. Indeed the
+finite curve in the Stein factorization after extending constants
+to the algebraic closure is birational to the base by geometric
+integrality of the generic fiber. Normality of the base makes the
+finite map an isomorphism. The point extends to a section by properness.
+The Artin--Grothendieck theorem in the presence of a section
+\cite[Theorem~3.1]{tate}, \cite[\S4]{grothendieck} gives
+\[
+ \Br(S_{k'})[\ell^\infty]\simeq
+ \Sha(J/k'(C))[\ell^\infty],\qquad k'=k_s\ \text{or}\ \bk .
+\]
+Here the Brauer group of the base curve is zero. The identification
+by restriction to the generic fiber and the relative Picard group
+commutes with extension of constants and its automorphisms.
+The surface result therefore applies to \(J\).
+
+For a general \(A\) of positive dimension, choose such a \(J\)
+and homomorphisms \(i:A\to J\), \(p:J\to A\) with \(pi=[a]\),
+\(a>0\). We recall their construction. For dimension one take
+\(J=A\). Otherwise intersect \(A\) with sufficiently ample general
+divisors through the origin until a curve remains. Over the infinite
+field \(K\), Bertini gives smoothness away from the origin, and
+independent differentials there give smoothness at the origin.
+High powers of a very ample bundle separate first jets at the
+origin and give an embedding away from that imposed point.
+Ample complete intersection connectedness over an algebraic
+closure gives geometric integrality of the smooth curve.
+The induced map of its Jacobian to \(A\) is surjective.
+Indeed any nonzero quotient killing the curve would pull an ample
+divisor back to degree zero there, whereas the intersection of
+a nonzero effective pullback divisor with these ample powers
+is positive. Poincar\'e complete reducibility \cite{milne}
+splits the surjection up to isogeny, giving \(i,p\).
+
+To control the primes dividing \(a\) we need a uniform bound
+on \(G_s[\ell]\). Take an open \(U\subset C\) of good reduction.
+For \(k'=k_s\) or \(\bk\), the Kummer sequence maps the subgroup
+of \(H^1(k'(C),A[\ell])\) satisfying the local Kummer conditions
+onto \(\Sha(A/k'(C))[\ell]\). At a point of \(U_{k'}\) these
+conditions give unramified classes. Indeed a local point extends
+by properness, and its inverse image under multiplication by
+\(\ell\) is a finite \'etale torsor over the local ring of the
+completion. Hence a class satisfying the conditions comes from
+\(H^1_{\et}(U_{k'},A[\ell])\), by extension of unramified finite
+\'etale covers on a regular curve. This latter group is finite
+for \(k'=\bk\). For \(k'=k_s\), Hochschild--Serre bounds its
+order by
+\[
+ \#H^0_{\et}(U_{\bk},A[\ell])\cdot\#H^1_{\et}(U_{\bk},A[\ell]),
+\]
+since the constant field Galois group is procyclic. Thus
+\(\bG[\ell]\) is finite and \(\#G_s[\ell]\) is bounded uniformly.
+The elementary facts preceding the surface proof apply.
+
+The maps \(i,p\) act on both rows of \cref{fig:factor}, since
+local triviality is preserved by homomorphisms.
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ G_s^A[\ell^n]\arrow[r,"i"]\arrow[d,"r^A"']&
+ G_s^J[\ell^n]\arrow[r,"p"]\arrow[d,"r^J"]&
+ G_s^A[\ell^n]\arrow[d,"r^A"]\\
+ \bG^A[\ell^n]^{F^s}\arrow[r,"i"']&
+ \bG^J[\ell^n]^{F^s}\arrow[r,"p"']&
+ \bG^A[\ell^n]^{F^s}
+\end{tikzcd}
+\caption{Restriction for a factor of a Jacobian. Superscripts
+specify the abelian variety. Both rows compose to multiplication
+by \(a\).}\label{fig:factor}
+\end{figure}
+If \(r^A(x)=0\), then \(i(x)\in\ker r^J\). The kernel of \(i\)
+is killed by \(a\), so its order is uniformly bounded by the
+bound on \(\#G_s[\ell]\). Thus \(\#\ker r^A\) is uniformly
+bounded. If \(b\) annihilates \(\coker r^J\) for all \(s,n\),
+then \(ab\) annihilates \(\coker r^A\), by lifting \(bi(y)\)
+and applying \(p\). The geometric subquotient bound applies
+again. When \(\ell\nmid a\), multiplication by \(a\) is invertible
+on these primary groups, so \(r^A\) is an isomorphism whenever
+\(r^J\) is. The geometric primary group for \(A\) is then a direct
+summand of that for \(J\), hence divisible whenever the latter
+is divisible. This leaves only finitely many excluded primes.
+The zero abelian variety gives zero groups.
+\end{proof}
+
+\section{The two finite differences}
+
+\begin{proof}[Proof of \cref{thm:count}]
+By \cref{prop:control} and the elementary structure theorem,
+\(T\) is free of finite rank and all groups in \eqref{eq:res}
+are finite. Suppose a map \(f:P\to Q\) of finite abelian groups
+commutes with endomorphisms denoted by \(D\) on both sides.
+Then
+\begin{equation}\label{eq:compare}
+ \frac{1}{\#\ker f\,\#\coker f}
+ \le\frac{\#\ker(D\mid P)}{\#\ker(D\mid Q)}
+ \le\#\ker f .
+\end{equation}
+The upper bound follows by restriction of \(f\). For the lower
+bound, intersect the target kernel with \(\im f\), at a cost
+in index of at most \(\#\coker f\). For a member \(f(x)\) of
+this intersection the remaining obstruction is \(Dx\) modulo
+\(D(\ker f)\) in \(\ker f\). Its vanishing permits adjustment
+of \(x\) by a member of \(\ker f\) to make \(Dx=0\).
+This proves \eqref{eq:compare}.
+
+Apply \eqref{eq:compare} to \eqref{eq:res} with the powers
+of the differences in \eqref{eq:count}. On \(\bG[\ell^n]\)
+every \(x\) killed by \(D_m^j\) already satisfies \(F^s x=x\).
+Indeed for \(L=\ell^{n+c}\),
+\[
+ (F^s-1)x=\sum_{i=1}^{j-1}\binom Li D_m^i x,\qquad
+ v_\ell\binom Li\ \ge\ n+c-v_\ell(i)\ \ge\ n .
+\]
+Here \(1\le i<j\le\ell^{c+1}\le L\), and the first bound uses
+\(i\binom Li=L\binom{L-1}{i-1}\). Thus we can remove the
+condition of \(F^s\)-invariance on this kernel.
+
+Let \(M\) be the maximal divisible subgroup of
+\(\bG[\ell^\infty]\). It is characteristic with finite quotient.
+Apply \eqref{eq:compare} again to \(M[\ell^n]\subseteq\bG[\ell^n]\).
+The index is at most the order of that fixed quotient. Projection
+gives \(T/\ell^nT\simeq M[\ell^n]\) equivariantly, since the finite
+summand has zero Tate module and the assertion holds on each
+copy of \(\Dl\). Both comparisons are equalities outside the finite
+exceptional set of \cref{prop:control}.
+
+On the free lattice \(T\), invertible row and column operations
+diagonalize \(D_m^j\) over the discrete valuation ring \(\Z_\ell\).
+They remain invertible after reduction. A nonzero Smith entry
+\(\ell^{v_i}\) up to units has kernel of order
+\(\ell^{\min(n,v_i)}\) modulo \(\ell^n\). There are \(w_j(m)\)
+zero entries, each contributing \(\ell^n\). Taking logarithms
+gives \eqref{eq:smith} with the asserted uniform error.
+
+For \(j=1\) one can also use \(s=m\) directly, since
+\(\ker D_m\) is the fixed subgroup. The same argument gives
+\[
+ \log_\ell\#G_m[\ell^n]=n w_1(m)+O_{m,\ell}(1).
+\]
+Since \(G_m[\ell]\) is finite, the structure theorem identifies
+this slope with \(\corank_\ell G_m\).
+
+For \(j\ge\max(1,\dim V)\), \(w_j(m)\) is the algebraic multiplicity
+of one on \(V\) for \(F^m\). In the surface case the trace formula
+and purity \cite{weil} identify the pole order with that
+multiplicity on \(H^2_{\et}(\bar S,\Q_\ell(1))\). In fact only
+degree two has eigenvalues of absolute value \(q^m\) before the
+twist. In \eqref{eq:coh} the divisor term has finite order action
+and hence is semisimple over \(\Q_\ell\). It contributes exactly
+\(\rank P^{F^m}\), where \(P=\NS(\bar S)\).
+Multiplicativity of characteristic polynomials in the rational
+exact sequence gives the desired difference.
+
+For abelian varieties apply Kahn's rank formula
+\cite[Corollary~2(a)]{kahn} over \(K_m\). Its hypotheses are an
+abelian variety over the function field of a smooth projective
+curve over a finite field, as here. It gives the analytic rank
+minus the Mordell--Weil rank as the generalized fixed dimension
+on the rational Tate module of the geometric Tate--Shafarevich
+group of the dual abelian variety. A polarization over \(K_m\)
+is an isogeny to the dual and induces an isomorphism on rational
+Tate modules of these groups, since an inverse up to a nonzero
+integer acts on the same local kernels. The arithmetic Frobenius
+in that formula is \(F^{-m}\), with the same generalized fixed
+space as \(F^m\). This proves \eqref{eq:ends} in both cases.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{weil} P.~Deligne, La conjecture de Weil I,
+\emph{Publ. Math. IH\'ES} \textbf{43} (1974), 273--307.
+\bibitem{grothendieck} A.~Grothendieck, Le groupe de Brauer III,
+Exemples et compl\'ements, in \emph{Dix expos\'es sur la cohomologie
+des sch\'emas}, Masson and North-Holland, 1968, pp.~88--188.
+\bibitem{kahn} B.~Kahn, A motivic formula for the \(L\)-function
+of an abelian variety over a function field,
+\href{https://arxiv.org/abs/1401.6847}{arXiv:1401.6847} (2014).
+\bibitem{lipman} J.~Lipman, Desingularization of two-dimensional
+schemes, \emph{Ann. of Math.} (2) \textbf{107} (1978), 151--207.
+\bibitem{milne} J.~S.~Milne, Abelian varieties, in \emph{Arithmetic
+Geometry} (G.~Cornell and J.~H.~Silverman, eds.), Springer, New York,
+1986, pp.~103--150.
+\bibitem{tate} J.~Tate, On the conjectures of Birch and Swinnerton-Dyer
+and a geometric analog, \emph{S\'eminaire Bourbaki} \textbf{9}
+(1966), Exp.~306, 415--440.
+\end{thebibliography}
+\end{document}

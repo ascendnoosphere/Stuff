@@ -1,0 +1,643 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Torsion Orders and Cyclic Gaps in an Isogeny Class}
+\newcommand{\PaperShortTitle}{Torsion Orders and Cyclic Gaps in an Isogeny Class}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\DeclareMathOperator{\Ann}{Ann}
+\newcommand{\fr}[2]{#1^{[#2]}}
+\newcommand{\unit}[1]{#1^+}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\coef}[1]{\left[#1\right]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(E\) be an elliptic curve without complex multiplication over
+a number field \(K\). We determine both invariant factors of the
+rational torsion group throughout its \(K\)-isogeny class by
+distances to two subtrees of the local lattice tree. The smallest
+order is attained by a cyclic group. All multiples of the smallest
+order dividing the largest order occur. Cyclic groups can omit
+arbitrarily many intermediate orders. For each \(s\ge1\),
+\(B\ge2s\) and all sufficiently large primes \(p\), we construct
+a number field and an isogeny class in which the full cyclic
+torsion groups have exactly the orders \(p^{B+2j}\),
+\(0\le j\le s\). Every missing intermediate order occurs with
+two generators.
+\end{abstract}
+\maketitle
+
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\Zp}{\Z_p}
+\newcommand{\Qp}{\Q_p}
+\newcommand{\TorK}{\mathrm{tors}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\val}{v_p}
+\newcommand{\Cls}{\mathcal I}
+\newcommand{\Ball}{\mathcal B}
+
+\section{The orders of rational torsion groups}
+
+Let \(E/K\) be an elliptic curve over a number field with
+\(\End_{\bar K}(E)=\Z\). Let \(\Cls(E/K)\) consist of elliptic
+curves \(E'/K\) admitting a \(K\)-isogeny from \(E\). Put
+\(T(E')=E'(K)_{\TorK}\) and \(C_n=\Z/n\Z\), including \(C_1=0\).
+We ask for the possible groups \(T(E')\) when \(K\) stays fixed.
+
+Katz \cite{katz} relates the largest torsion order to the
+orders of reductions. Ross \cite{ross} studies minimal torsion
+in isogeny classes. Fujita \cite[Chapter~3]{fujita} gives criteria
+for maximal primary torsion. We study the two invariant factors
+simultaneously. This distinguishes the order of a group from the
+order of its largest cyclic subgroup.
+
+\begin{theorem}\label{thm:interval}
+Let \(m,M\) be the least and greatest orders of \(T(E')\) in
+\(\Cls(E/K)\). Then \(C_m\) occurs and
+\[
+ \{\abs{T(E')}:E'\in\Cls(E/K)\}
+   =\{n\in\Z_{>0}:m\mid n,\ n\mid M\}.
+\]
+The formulas in \cref{thm:distance,prop:minimum} determine
+\(m,M\) and both invariant factors at every prime.
+\end{theorem}
+
+\begin{theorem}\label{thm:gaps}
+For integers \(s\ge1\), \(B\ge2s\) and all sufficiently large
+primes \(p\), there is a number field \(K\) of degree
+\(\abs{\GL_2(\F_p)}p^{4B-4+3s}\) and a non-CM elliptic curve
+\(E/K\) such that
+\[
+ \{T(E'):E'\in\Cls(E/K),\ T(E')\text{ cyclic}\}
+  =\{C_{p^{B+2j}}:0\le j\le s\}
+\]
+up to isomorphism. Here \(m=p^B\) and \(M=p^{2B}\).
+In particular \(p^{B+2j+1}\) occurs only with two generators
+for \(0\le j<s\).
+\end{theorem}
+
+\section{The dual lattice}
+
+Fix a prime \(p\). Let \(T_pE=\varprojlim_n E[p^n](\bar K)\)
+under multiplication by \(p\), and \(V_pE=T_pE\otimes\Qp\).
+On \(V=(V_pE)^\vee\), let \(G\) be the image of
+\(\Gal(\bar K/K)\) under the dual action \(g\mapsto(g^{-1})^{\mathsf T}\).
+Use the \(\Zp\)-module
+\begin{equation}\label{eq:A}
+ A=\sum_{g\in G}\Zp(g-I)\subseteq\End_{\Qp}(V).
+\end{equation}
+It preserves \((T_pE)^\vee\) and is finitely generated since it lies
+in the endomorphism ring of this lattice. Moreover \(A^2\subseteq A\)
+by \((g-I)(h-I)=(gh-I)-(g-I)-(h-I)\).
+Serre's open image theorem \cite{serre} implies that \(G\) contains
+a principal congruence subgroup in this basis. Thus \(A\) contains
+a scalar multiple of the full integral matrix ring.
+A lattice means a free \(\Zp\)-module of rank two spanning \(V\).
+
+\begin{lemma}\label{lem:dictionary}
+The \(p\)-primary groups \(T(E')[p^\infty]\) in the class are,
+up to isomorphism, precisely
+\[
+ L/AL,\qquad AL\subseteq L,\qquad
+ AL=\sum_{X\in A}XL .
+\]
+Here \(L\) ranges over lattices in \(V\).
+Choices at distinct primes are independent, and all but finitely
+many primes give only the trivial group.
+\end{lemma}
+\begin{proof}
+An isogeny identifies rational Tate modules. Let \(U\subset V_pE\)
+be the corresponding integral lattice for \(E'\) and \(L=U^\vee\).
+Then \(E'[p^\infty](\bar K)\simeq V_pE/U\).
+The perfect evaluation pairing identifies this quotient with
+\(\Hom_{\Zp}(L,\Qp/\Zp)\). A functional is fixed precisely when
+it vanishes on every \((g-I)L\). Hence the fixed subgroup is
+the dual of \(L/AL\), a finite group since \(A\) contains a
+nonzero scalar. A finite abelian \(p\)-group and its dual have
+the same invariant factors. This is the top row of
+\cref{fig:dual}.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ (V_pE/U)^{\Gal(\bar K/K)}\arrow[r,"\sim"]\arrow[d,hook]&
+ \Hom(L/AL,\Qp/\Zp)\arrow[d,hook]\\
+ V_pE/U\arrow[r,"\sim"']&\Hom(L,\Qp/\Zp)
+\end{tikzcd}
+\caption{Evaluation on the dual lattice. The right inclusion
+is pullback along \(L\to L/AL\).}\label{fig:dual}
+\end{figure}
+
+Conversely \(AL\subseteq L\) implies \(G\)-stability of \(L\)
+and of its dual lattice \(U\). Scaling \(L\) preserves \(L/AL\)
+up to isomorphism, so we may arrange \(T_pE\subseteq U\).
+Then \(U/T_pE\) is a finite Galois-stable subgroup of
+\(E[p^\infty](\bar K)\). Its quotient isogeny is defined over
+\(K\) \cite{silverman}. Under the identification on rational Tate
+modules the new lattice is \(U\), because the kernel on
+\(V_pE/T_pE\) is precisely \(U/T_pE\). For finitely many primes
+use the direct sum of these subgroups as kernel. The other
+primary groups do not change.
+
+Finally the adelic open image theorem gives full \(\GL_2(\Zp)\)
+at all sufficiently large primes. Then \(2I\in G\), hence
+\(I\in A\), and \(AL=L\) for every stable lattice.
+\end{proof}
+
+\section{Two distances in the lattice tree}
+
+Use the tree \(\mathcal T\) of homothety classes \(x=[L]\) of
+lattices, adjacent when representatives differ by index \(p\)
+\cite{trees}. We recall the coordinates. Relative to a root
+\([L_0]\), each class has a unique representative contained in
+\(L_0\) and not in \(pL_0\). By elementary divisors this is
+\[
+ L_i=\Zp e_1+\Zp p^i e_2,\qquad i\ge0,
+\]
+in a suitable basis of \(L_0\). Index-\(p\) sublattices of \(L_i\)
+correspond to the \(p+1\) lines in \(L_i/pL_i\). For \(i>0\)
+exactly one lies in \(pL_0\), namely \(pL_{i-1}\).
+The others are normalized of index \(p^{i+1}\) in \(L_0\).
+At the root all neighbors have index \(p\). Every vertex thus
+has a unique descending path to the root and there are no
+cycles, since a highest vertex of a cycle would have two
+descending neighbors. Distance from the root is \(i\), and any
+segment has the displayed coordinates with one common basis.
+Write \(d(x,D)=\min_{y\in D}d(x,y)\) for nonempty \(D\).
+
+For \(\val(p)=1\), \(\val(0)=+\infty\), put
+\begin{align}
+ \delta&=\min_{X\in A}\val(\det X),&
+ \tau&=\min_{X\in A}\val(\tr X),&
+ B&=\min(\tau,\lfloor\delta/2\rfloor).
+ \label{eq:invariants}
+\end{align}
+These are finite nonnegative integers since \(A\) contains a
+nonzero scalar and preserves a lattice. Trace is linear and
+determinant is quadratic. Thus generators and pairwise sums
+suffice for these minima, by expansion of the quadratic form.
+Choose \(P\in A\) attaining \(\delta\). For any matrix module
+\(H\), put \(\Fix(H)=\{[L]:HL\subseteq L\}\). Define
+\begin{equation}\label{eq:centers}
+ \mathcal C=\Fix(P^{-1}A),\qquad
+ \mathcal L=\Fix(p^{-B}A),\qquad
+ \mathcal S=\Fix(A).
+\end{equation}
+For arbitrary \(x=[L]\) let \(b(x)\le a(x)\) be the elementary
+exponents of \(AL\) relative to \(L\). Thus in a suitable basis
+\(u,v\) of \(L\) one has \(AL=\Zp p^{b(x)}u+\Zp p^{a(x)}v\),
+allowing negative exponents. Write \(h(x)=a(x)+b(x)\).
+
+\begin{theorem}\label{thm:distance}
+The sets in \eqref{eq:centers} are finite nonempty subtrees,
+with \(\mathcal C\cap\mathcal L\ne\varnothing\). For every \(x\)
+\begin{equation}\label{eq:distance}
+ h(x)=\delta-d(x,\mathcal C),\qquad
+ b(x)=B-d(x,\mathcal L),\qquad
+ \mathcal S=\{x:d(x,\mathcal L)\le B\}.
+\end{equation}
+For \(x\in\mathcal S\) the corresponding torsion group is
+\(C_{p^{b(x)}}\oplus C_{p^{h(x)-b(x)}}\).
+\end{theorem}
+\begin{proof}
+On a segment \(L_i\) as above a generator \(X\in A\) has matrix
+\[
+ \begin{pmatrix}x_{11}&p^ix_{12}\\p^{-i}x_{21}&x_{22}\end{pmatrix}.
+\]
+Thus \(b\) is the least valuation of all these entries.
+The sum \(h\) is the least valuation of a two-column minor of the
+matrix obtained by adjoining all generator matrices horizontally,
+by elementary divisors. Two first columns give a determinant
+scaled by \(p^{-i}\), two second columns by \(p^i\), and a mixed
+pair has constant determinant. Ignoring zero entries or minors,
+both functions are minima of affine functions of slopes
+\(-1,0,1\). Hence they are concave along segments and change by
+at most one on an edge.
+
+\smallskip\noindent\emph{Maximum of \(h\).}
+The inclusion \(PL\subseteq AL\) gives \(h\le\delta\), with
+equality precisely for \(PL=AL\), or \(x\in\mathcal C\).
+If \(h<\delta\), consider the induced maps
+\(L/pL\to AL/pAL\) from \(A\). Each is singular because
+the determinant in these source and target bases has valuation
+at least \(\delta-h>0\). Their images span the target.
+Two rank-one maps with independent images must have the same
+kernel, since otherwise their sum is invertible. Every other
+nonzero map has image independent of one of those two.
+Thus there is a common kernel line. Its inverse image \(L'\)
+in \(L\) satisfies
+\[
+ [L:L']=p,\qquad pAL\subseteq AL'\subseteq pAL .
+\]
+It follows that \(h([L'])=h([L])+2-1=h([L])+1\).
+Also \(AL'=pAL\subseteq p^{b([L])}pL\subseteq p^{b([L])}L'\).
+This step reaches \(\mathcal C\) after finitely many repetitions
+without decreasing \(b\).
+
+\smallskip\noindent\emph{Maximum of \(b\).}
+If \(AL\subseteq p^iL\), then \(\tau\ge i\), \(\delta\ge2i\),
+so \(b\le B\). Conversely \(H=p^{-B}A\) consists of endomorphisms
+with integral trace and determinant. For any \(X,Y\in H\) put
+\(q(X,Y)=\det(X+Y)-\det X-\det Y\).
+Cayley--Hamilton and its polarization give
+\[
+ X^2=(\tr X)X-(\det X)I,\qquad
+ YX=-XY+(\tr X)Y+(\tr Y)X-q(X,Y)I .
+\]
+These relations reduce every word in an ordered generating list
+for \(H\) to an integral linear combination of increasing words
+without repetitions. Indeed swap adjacent inversions, reducing
+their number, and replace adjacent equal letters by shorter
+words. The extra terms are shorter, so induction first on length
+and then on inversion number applies.
+The unital algebra generated by \(H\) is therefore finite as a
+\(\Zp\)-module. Applying this algebra to one lattice gives a
+lattice preserved by \(H\), hence a vertex of \(\mathcal L\) with
+\(b=B\). The preceding ascent reaches \(\mathcal C\) with \(b=B\).
+
+\smallskip\noindent\emph{Distance and finiteness.}
+Concavity makes each maximum set convex. On a shortest path from
+the maximum set to a point outside, the first step loses one
+by integrality and the edge bound. Concavity and the same bound
+force every later step to lose one. This proves \eqref{eq:distance},
+including the description of \(\mathcal S\) by \(b\ge0\).
+Further, \(PA\subseteq A\) implies \(A\subseteq P^{-1}A\), so
+\(\mathcal C\subseteq\mathcal S\).
+For the original dual lattice \(L_0\), choose \(t\ge0\) with
+\(p^t\End_{\Zp}(L_0)\subseteq A\), possible by openness.
+In segment coordinates the matrix sending \(e_1\) to \(p^te_2\)
+and \(e_2\) to zero forces \(i\le t\) at each stable lattice.
+The radius-\(t\) ball is finite. The group formula follows by
+elementary divisors and \cref{lem:dictionary}.
+\end{proof}
+
+\section{The minimum and the intervening orders}
+
+The two subtrees give the following local formula. Write
+\(\mathcal C^c=\mathcal T\setminus\mathcal C\).
+When \(\mathcal L\subseteq\mathcal C\) define
+\[
+ r=\min_{y\in\mathcal L}d(y,\mathcal C^c)-1 .
+\]
+This is the greatest radius whose neighborhood of \(\mathcal L\)
+lies in \(\mathcal C\).
+
+\begin{proposition}\label{prop:minimum}
+Let \(e=\min_{x\in\mathcal S} h(x)\). If
+\(\delta>2B\) and \(\tau=B\), then \(e=B\).
+In every other case \(\mathcal L\subseteq\mathcal C\) and
+\[
+ e=\delta-\max(0,B-r).
+\]
+Some vertex attaining \(e\) has \(b=0\). The set of \(h\)-values
+on \(\mathcal S\) is \([e,\delta]\cap\Z\).
+\end{proposition}
+\begin{proof}
+At \(y\in\mathcal L\) we have \(h(y)\ge2b(y)=2B\). At distance
+\(u\) from \(\mathcal L\) the edge bound gives \(h\ge2B-u\).
+Since \(b=B-u\), it follows that \(a=h-b\ge B\) everywhere.
+In particular \(e\ge B\).
+
+Suppose \(\delta>2B\) and \(\tau=B\).
+As before write \(H=p^{-B}A\). Choose \(X\in H\) of unit trace.
+Every determinant in \(H\) is divisible by \(p\). The distinct
+roots \(0,\tr X\) of the reduced characteristic polynomial lift
+by Hensel's lemma. Thus \(X\) is diagonal with eigenvalues
+\(u,v\in\Zp\), \(u\) a unit and \(v\in p\Zp\).
+Start at a lattice in \(\mathcal L\). It splits along the two
+eigenlines because \((X-vI)/(u-v)\) and its complement preserve
+it. In a corresponding basis, let \(i\) be the least valuation
+of the lower left entries of elements of \(H\).
+This is finite by the full matrix inclusion for \(A\), and
+\(i\ge0\). Replace the second basis vector by \(p^i\) times
+itself. All matrices remain integral, and one has a unit lower
+left entry. The image of the first vector under this matrix and
+under \(X\) spans modulo \(p\). Thus \(HL=L\) for the new lattice,
+and \(x=[L]\) has \(b=B,\ h=2B<\delta\).
+
+From \(x\) take \(B\) steps directly away from \(\mathcal C\).
+Such a path exists since a point outside a convex subtree has
+one edge toward it and \(p\) edges away. The final vertex is in
+\(\mathcal S\) since \(x\in\mathcal L\). Its \(h\)-value is
+\(2B-B=B\), which also forces \(b=0\) by \(a\ge B\).
+
+In the remaining cases either \(\delta=2B\) or
+\(\delta=2B+1\) with \(\tau>B\), by \eqref{eq:invariants}.
+In the first case \(h\ge2B\) on \(\mathcal L\) gives
+\(\mathcal L\subseteq\mathcal C\). In the second case take
+\([L]\in\mathcal L\). The reductions of \(H\) on \(L/pL\) have
+zero trace and determinant. Some reduction is nonzero since
+the least determinant valuation in \(H\) is one. It is nilpotent
+and can be put in the form \(E_{12}\), the elementary matrix.
+For every reduced matrix \(Y\), the two equations
+\(\det Y=\det(Y+E_{12})=0\) imply \(Y_{21}=0\).
+Trace and determinant then force both diagonal entries to vanish.
+Hence \(HL\) has index at least \(p\) in \(L\), so
+\(h\ge2B+1=\delta\). Again \(\mathcal L\subseteq\mathcal C\).
+
+If \(B\le r\), all of \(\mathcal S\) lies in \(\mathcal C\).
+A vertex at distance \(B\) from \(\mathcal L\) exists by finiteness
+of this subtree and has \(b=0\). If \(B>r\), every stable vertex
+has distance at most \(B-r\) from \(\mathcal C\).
+A shortest path from \(\mathcal L\) to \(\mathcal C^c\) has length
+\(r+1\). Extend it without retracing to length \(B\).
+Since both subtrees are convex, the terminal distances to
+\(\mathcal L,\mathcal C\) are respectively \(B,B-r\).
+This proves the formula and cyclic attainment.
+Finally \(\mathcal S\) is connected, contains \(\mathcal C\),
+and \(h\) changes by at most one at each step. Thus all integers
+from \(e\) to \(\delta\) occur.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:interval}]
+Use subscripts \(p\) for the local data. By \cref{lem:dictionary}
+the primary choices can be made independently. Hence
+\(m=\prod_p p^{e_p}\) and \(M=\prod_p p^{\delta_p}\), with finite
+support. For \(m\mid n\mid M\), \cref{prop:minimum} supplies a
+vertex of value \(\val(n)\) at each prime. The same proposition
+supplies a cyclic group at every minimum. Their product is cyclic
+by coprimality. No other orders can occur by the local bounds.
+\end{proof}
+
+\section{A family with gaps in the cyclic orders}
+
+\begin{proof}[Proof of \cref{thm:gaps}]
+We first prescribe an open subgroup on a dual Tate module.
+Let \(L_0=\Zp^2\), \(o=[L_0]\), and choose
+\(L_z=\Zp e_1+\Zp p^s e_2\) with \(z=[L_z]\) at distance \(s\)
+from \(o\). Write \(R_x=\End_{\Zp}(L_x)\) in the common rational
+space. Choose \(J\in\GL_2(\Zp)\) with irreducible characteristic
+polynomial modulo \(p\), for instance the companion matrix of
+a lift of a monic irreducible quadratic.
+Define
+\begin{equation}\label{eq:example}
+ R=\Zp I+p^sR_z,\qquad A=p^B JR,\qquad G=I+A.
+\end{equation}
+Here \(R\) is a unital algebra inside \(R_o\), since
+\(p^sR_z\subseteq R_o\). Conversely \(p^s R_o\subseteq R_z\)
+by the same change of basis. Thus \(p^B J\in p^sR_z\subseteq R\)
+because \(B\ge2s\). It follows that
+\[
+ A^2=p^B JR\,p^B JR\subseteq p^B JR=A,\qquad A\subseteq pR_o .
+\]
+The inverse of \(I+X\) for \(X\in A\) belongs to \(I+A\) by the
+convergent geometric series and closedness of the lattice \(A\).
+Hence \(G\) is an open subgroup of \(\GL_2(\Zp)\) whose module
+\eqref{eq:A} is exactly \(A\).
+
+The determinant minimum is \(2B\), attained by \(P=p^B J\).
+The trace minimum is at least \(B\), so \eqref{eq:invariants}
+returns the prescribed \(B\). The two subtrees are
+\begin{equation}\label{eq:balls}
+ \mathcal C=\Fix(R)=\Ball(z,s),\qquad
+ \mathcal L=\Fix(JR)=\{o\},\qquad
+ \mathcal S=\Ball(o,B),
+\end{equation}
+where \(\Ball(y,t)\) denotes the closed ball of radius \(t\).
+Indeed in segment coordinates from \(z\) the inclusion
+\(p^s R_z L_i\subseteq L_i\) is equivalent to \(i\le s\).
+The module \(JR\) preserves \(L_0\) and contains \(J\).
+If \(J\) preserved another lattice, its normalized representative
+inside \(L_0\) would reduce to an invariant line modulo \(pL_0\),
+contrary to irreducibility. This proves the first two identities,
+and the third follows by \cref{thm:distance}.
+
+A cyclic group occurs precisely on the sphere \(d(o,x)=B\).
+Let \(j\) be the length of the common initial segment of the
+paths from \(o\) to \(x\) and \(z\), as in \cref{fig:gap}.
+Then
+\[
+ d(x,z)=B+s-2j,\qquad
+ d(x,\mathcal C)=B-2j,\qquad h(x)=B+2j .
+\]
+The second identity uses \(B\ge2s\). Every \(0\le j\le s\)
+occurs. For \(j<s\) follow the path to \(z\) for \(j\) steps and
+turn into a different branch. For \(j=s\) continue beyond \(z\).
+The tree has \(p+1\ge3\) neighbors at every vertex. The least
+order exponent is therefore \(B\), and the greatest is \(2B\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.14cm,y=.72cm,>=Stealth]
+\draw[thick] (0,0)--(8,0);
+\foreach \i in {0,...,8}{\fill (\i,0) circle(1.6pt);}
+\draw[thick] (2,0)--(2,3);
+\foreach \i in {1,2,3}{\fill (2,\i) circle(1.6pt);}
+\draw[line width=2pt,black!45] (2,2)--(2,0)--(4,0);
+\foreach \i in {2,...,4}{\fill (\i,0) circle(1.6pt);}
+\fill (2,1) circle(1.6pt);
+\foreach \x/\y/\t in {0/0/o,2/0/y,2/2/z,8/0/x,4/0/u}{
+ \fill[white] (\x,\y) circle(3pt);\draw (\x,\y) circle(3pt);}
+\node[below] at (0,-.05){\(o\)};
+\node[below] at (2,-.05){\(y\)};
+\node[right] at (2.08,2){\(z\)};
+\node[below] at (8,-.05){\(x\)};
+\node[below] at (4,-.05){\(u\)};
+\draw[<->] (0,-1)--node[below]{\(j=2\)}(2,-1);
+\draw[<->] (4,-1)--node[below]{\(B-2j=4\)}(8,-1);
+\node[anchor=west] at (3.1,2.05){\(\displaystyle d(o,x)=B=8\)};
+\node[anchor=west] at (3.1,1.17){\(\displaystyle d(o,z)=s=4\)};
+\end{tikzpicture}
+\caption{The path to \(z\) leaves the path to \(x\) at \(y\).
+The gray segment has length \(s\) from \(z\) to \(u\), the nearest
+vertex of \(\mathcal C\) to \(x\). Here \(h(x)=12\).}
+\label{fig:gap}
+\end{figure}
+
+\smallskip\noindent\emph{Field of realization.}
+Take \(E_0/\Q\) given by \(y^2+y=x^3-x\).
+Its discriminant is \(37\) and \(j(E_0)=48^3/37\), which is
+not integral. Hence \(E_0\) has no complex multiplication, by
+integrality of singular moduli \cite{silvermanii}.
+Use the dual adelic representation on the product of dual Tate
+modules. Its image is open by Serre's theorem, so it contains a
+principal congruence kernel of some level \(m_0\).
+For all primes \(p\nmid m_0\) it contains the whole \(p\)-factor
+with every other component equal to the identity.
+Thus the image is a direct product of that factor with its
+projection away from \(p\).
+
+Take \(K\) to be the fixed field of the preimage of \(G\) in
+the \(p\)-factor, leaving all other components unrestricted.
+Then \(E=(E_0)_K\) has precisely the prescribed dual image at \(p\).
+To compute the degree, the index of \(R\) in \(R_z\) is \(p^{3s}\),
+since \(R_z/p^sR_z\) has order \(p^{4s}\) and its scalar image
+has order \(p^s\). The lattices \(R_z,R_o\) have equal covolume,
+since conjugation scales the two off-diagonal entries by
+\(p^s,p^{-s}\). Left multiplication by \(J\) preserves covolume.
+Thus \([R_o:A]=p^{4B+3s}\). Reducing \(I+pR_o\) and \(I+A\)
+modulo a common \(p^tR_o\subseteq A\), their cardinality ratio
+is the additive index \([pR_o:A]\). It follows that
+\[
+ [K:\Q]=[\GL_2(\Zp):G]
+  =\abs{\GL_2(\F_p)}[pR_o:A]
+  =\abs{\GL_2(\F_p)}p^{4B-4+3s}.
+\]
+
+At each prime \(\ell\ne p\) the image is unchanged.
+The curve \(E_0\) has good reduction at \(2,3\), with respectively
+\(5,7\) points. Indeed \(x^3-x=0\) for every \(x\) in either field,
+and \(y^2+y=0\) has two roots. Include the point at infinity.
+For any \(\ell\), choose \(r\in\{2,3\}\) with \(r\ne\ell\) and
+\(\ell\nmid\#E_0(\F_r)\). The determinant of Frobenius minus
+identity on \(T_\ell E_0\) is \(\#E_0(\F_r)\), by the Frobenius
+polynomial. Passing to the dual multiplies the determinant by
+a unit. Hence the image at \(\ell\ne p\) contains an element
+\(g\) with \(g-I\) invertible on every stable lattice, since the
+determinant is a unit in every basis. By \cref{lem:dictionary}
+no such prime contributes rational torsion anywhere in the class.
+This proves the assertions about the full groups.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{fujita} Y.~Fujita, \emph{Torsion of Elliptic Curves over
+Number Fields}, Tohoku Mathematical Publications \textbf{27},
+Tohoku University, Sendai, 2003.
+\bibitem{katz} N.~M.~Katz, Galois properties of torsion points
+on abelian varieties, \emph{Invent. Math.} \textbf{62}
+(1981), 481--502.
+\bibitem{ross} R.~Ross, Minimal torsion in isogeny classes of
+elliptic curves, \emph{Trans. Amer. Math. Soc.} \textbf{344}
+(1994), 203--215.
+\bibitem{serre} J.-P.~Serre, Propri\'et\'es galoisiennes des
+points d'ordre fini des courbes elliptiques, \emph{Invent. Math.}
+\textbf{15} (1972), 259--331.
+\bibitem{trees} J.-P.~Serre, \emph{Trees}, Springer, Berlin, 1980.
+\bibitem{silverman} J.~H.~Silverman, \emph{The Arithmetic of Elliptic
+Curves}, 2nd ed., Graduate Texts in Math. \textbf{106}, Springer,
+New York, 2009.
+\bibitem{silvermanii} J.~H.~Silverman, \emph{Advanced Topics in the
+Arithmetic of Elliptic Curves}, Graduate Texts in Math. \textbf{151},
+Springer, New York, 1994.
+\end{thebibliography}
+\end{document}

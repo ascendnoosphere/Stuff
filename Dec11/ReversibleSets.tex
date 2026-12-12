@@ -1,0 +1,611 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{The Power of Two in Reversible Difference Sets}
+\newcommand{\PaperShortTitle}{The Power of Two in Reversible Difference Sets}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Sgn}{\{\pm1\}}
+\newcommand{\kap}{\kappa}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(D\) be a nontrivial reversible difference set in a finite
+abelian group of order \(v\), with parameters \((v,k,\lambda)\).
+Write \(k-\lambda=s^2\) and let \(M\) and \(R\) be the largest
+powers of two dividing \(v\) and \(s\), respectively.
+We prove \(M\ge4R^2\), with equality precisely for the Menon
+parameters. Equality holds whenever \(s\) is even. Otherwise,
+outside the Menon family, \(M\ge32\). At \(M=32\) the only
+parameters are \((4000,775,150)\) and its complement. These results
+verify McFarland's conjecture for even \(k-\lambda\) and for
+\(M\le32\). The proof compares the Fourier transforms of a
+restriction and a sum over cosets, then bounds the prime powers
+in solutions of Pell equations.
+\end{abstract}
+\maketitle
+
+\section{The parameter problem}
+
+Let \(G\) be a finite abelian group of order \(v\), written additively.
+A \emph{reversible difference set} is a set \(D=-D\subset G\)
+of size \(k\) such that
+\[
+ \#\{(a,b)\in D^2:a-b=g\}=\lambda\qquad (0\ne g\in G).
+\]
+Assume \(1<k<v-1\). The complement has parameters
+\((v,v-k,v-2k+\lambda)\), by excluding the two translates of \(D\)
+from the count. Thus the order \(k-\lambda\) of the difference set
+is invariant under complementation.
+
+McFarland's conjecture \cite[Conjecture 4.4]{xiang} predicts just
+two possibilities up to complementation. They are the Menon family
+\begin{equation}\label{eq:men}
+ (v,k,\lambda)=(4s^2,2s^2\pm s,s^2\pm s)
+\end{equation}
+and the parameters \((4000,775,150)\) of a construction of
+McFarland \cite{mc}. Ma \cite{ma} reduced the conjecture to two
+Diophantine statements. Le and Xiang \cite{le} proved the first.
+Here we compare two functions on a direct factor of \(G\). Their
+second moments constrain the power of two in \(v\) from opposite
+directions.
+
+For a prime \(p\) write \(n_p=p^{\nu_p(n)}\) for the \(p\)-part
+of a positive integer \(n\).
+\begin{theorem}\label{thm:main}
+The order \(k-\lambda\) is \(s^2\) for an integer \(s>1\).
+For \(M=v_2\) and \(R=s_2\),
+\[
+ M\ge4R^2,\qquad
+ M=4R^2\ \Longleftrightarrow\ v=4s^2
+ \ \Longleftrightarrow\ \text{\eqref{eq:men} holds}.
+\]
+If \(2\mid s\), equality holds. Outside \eqref{eq:men},
+\(32\mid v\) and the odd part of \(v\) is a proper divisor of \(s^2\).
+When \(M=32\) the parameter triples are exactly
+\((4000,775,150)\) and \((4000,3225,2600)\).
+\end{theorem}
+
+\section{Arithmetic of the character sums}
+
+For \(f=\mathbf1_D\), let \(F(\chi)=\sum_{g\in G}f(g)\chi(g)\)
+for a complex character \(\chi\) of \(G\). We use the orthogonality
+relations \(\sum_{\chi\in\widehat G}\chi(g)=v\mathbf1_{g=0}\)
+and \(\sum_{g\in G}\chi(g)=v\mathbf1_{\chi=1}\). Counting nonzero
+differences and taking their character sums gives
+\begin{equation}\label{eq:normal}
+ k(k-1)=\lambda(v-1),\quad
+ s^2:=k-\lambda=\frac{k(v-k)}{v-1},\quad
+ \abs{F(\chi)}^2=s^2\quad(\chi\ne1).
+\end{equation}
+Take \(s>0\). Since \(D=-D\), conjugation fixes \(F(\chi)\), so
+\(F(\chi)=\pm s\) for \(\chi\ne1\). The integer
+\(vf(0)-k=\sum_{\chi\ne1}F(\chi)\) is nonzero, whence \(s\) is
+rational. Its square is integral, so \(s\) is integral. Further,
+\(s^2-1=(k-1)(v-k-1)/(v-1)>0\), and \(s<\min(k,v-k)\)
+by \eqref{eq:normal}.
+
+\begin{lemma}\label{lem:support}
+We have \(s\mid v\), \(s\mid k\), \(2\mid v\), and
+\[
+ p\mid s\ \Longrightarrow\ s_p<v_p,\qquad
+ p\mid v,\ p\ne2\ \Longrightarrow\ p\mid s .
+\]
+\end{lemma}
+\begin{proof}
+For \(a\in D\), \(b\notin D\), Fourier inversion gives
+\[
+ v/s=\sum_{\chi\ne1}(F(\chi)/s)(\chi(-a)-\chi(-b)).
+\]
+The right side is an algebraic integer since roots of unity are
+algebraic integers. A rational algebraic integer is integral, so
+\(s\mid v\). The sum at zero now gives \(s\mid k\).
+In the integral group ring, reversibility gives
+\[
+ \left(\sum_{a\in D}[a]\right)^2=s^2[0]+\lambda\sum_{g\in G}[g].
+\]
+Modulo two the left side becomes \(\sum_{a\in D}[2a]\). For odd
+\(v\) doubling is bijective, so \(\mathbf1_{2D}\) would be constant
+away from zero, contrary to \(1<k<v-1\).
+
+For \(p\mid v\) split \(G=P\times B\) with \(\abs P=v_p\) and
+\(p\nmid\abs B\). If \(s_p=v_p\), the function
+\(y\mapsto\sum_{a\in P}f(a,y)\) has all Fourier coefficients
+\(F(1,\psi)\) divisible by \(v_p\), including \(k\). By inversion,
+\((\abs B/v_p)\sum_{a\in P}f(a,y)\) is a rational algebraic
+integer. Thus each count is divisible by \(v_p\), hence is \(0\)
+or \(v_p\). Full or empty fibers imply \(F(\chi,1)=0\) for
+\(\chi\ne1\) on \(P\), a contradiction.
+
+If \(p\) is odd and \(p\nmid s\), reduce character values modulo
+a maximal ideal over \(p\) in \(\Z[\exp(2\pi i/v)]\). Such an
+ideal exists since \(1/p\) is not an algebraic integer. In the
+residue field \(X^{v_p}-1=(X-1)^{v_p}\), so all \(P\)-character
+values reduce to \(1\). Consequently \(F(\chi,\psi)\) reduces to
+\(F(1,\psi)\). The two signs of \(s\) remain distinct. For each
+\(\psi\ne1\) the value is therefore independent of \(\chi\), and
+for \(\psi=1\) all \(\chi\ne1\) give a common value \(c=\pm s\).
+At \(a\ne0\) in \(P\) the first contributions vanish by orthogonality,
+leaving \(vf(a,y)=k-c\). This lies strictly between \(0\) and \(v\),
+a contradiction.
+\end{proof}
+
+Put
+\[
+ s=RS,\quad v=MSu,\quad q=M/R,\quad t=v/s=qu,\quad x=k/s.
+\]
+Here \(S,u\) are odd with identical prime supports, and \(q\)
+is even by \cref{lem:support}. Since \(k^2=s^2+\lambda v\),
+\begin{equation}\label{eq:quad}
+ x^2-1=t(x-s),\qquad x(t-x)=st-1,\qquad 1<x<t-1 .
+\end{equation}
+In particular \(x\) is odd. Replacing \(D\) by its complement
+replaces \(x\) by \(t-x\), so assume \(x\le t/2\).
+Then \(xt/2\le x(t-x)=st-1\), hence \(x<2s\).
+
+\section{Two functions on a direct factor}
+
+Take \(G=A\times B\) with \(\gcd(\abs A,\abs B)=1\) and \(M\mid\abs A\).
+For \(C=A,B\), let \(s_C=\prod_{p\mid\abs C}s_p\) and
+\(t_C=\abs C/s_C\). In particular \(s_As_B=s\), and \(t_B\) is odd.
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ f(a,0) \arrow[d,"\mathcal F_A"'] &
+ f(a,b)\arrow[l,"{b=0}"']\arrow[r,"{s_B^{-1}\sum_b}"]
+ \arrow[d,"\mathcal F_G"]&
+ Z(a)\arrow[d,"\mathcal F_A"]\\
+ {\abs B^{-1}\sum_\psi F(\chi,\psi)}&
+ F(\chi,\psi)\arrow[l,"{\mathrm{average}}"']
+ \arrow[r,"{\psi=1,\ /\!s_B}" ]&
+ {F(\chi,1)/s_B}
+\end{tikzcd}
+\caption{Restriction and summation over \(B\) in physical and
+character coordinates. The vertical maps are Fourier transforms.}
+\label{fig:two}
+\end{figure}
+
+\begin{lemma}\label{lem:bounds}
+Let \(L=\sum_a f(a,0)\), \(Z(a)=s_B^{-1}\sum_b f(a,b)\), and
+let \(j\) be the least nonnegative residue of \(x\bmod t_A\).
+Then \(Z\) is integral and
+\begin{align}
+ (\abs A-1)s_A^2&\le L(\abs A-L)\le\abs A^2/4,
+ &L/s_A&\le x/t_B+s_B, \label{eq:slice}\\
+ s_A t_A&\ge j(t_A-j)+1 . \label{eq:proj}
+\end{align}
+\end{lemma}
+\begin{proof}
+The left square of \cref{fig:two} follows by summing \(\psi(b)\)
+over all \(\psi\). At \(\chi\ne1\) the transform of the restriction is
+\[
+ \sum_a f(a,0)\chi(a)=\frac{s_A}{t_B}\sum_{\psi\in\widehat B}\pm1.
+\]
+The sum of signs is odd. The left side is an algebraic integer,
+the right rational, and \(\gcd(s_A,t_B)=1\). Thus this is a nonzero
+integer multiple of \(s_A\). Parseval gives
+\(\abs A L-L^2\ge(\abs A-1)s_A^2\).
+At the principal character,
+\(\abs B L=k+\sum_{\psi\ne1}F(1,\psi)\le k+(\abs B-1)s\),
+which implies the upper bound on \(L/s_A\).
+
+Direct summation gives \(\widehat Z(\chi)=F(\chi,1)/s_B\), equal
+to \(s_Ax\) for \(\chi=1\) and \(\pm s_A\) otherwise.
+Thus \(\abs A Z(a)\) is a rational algebraic integer by inversion.
+As \(s_B Z(a)\) is integral and \(\gcd(s_B,\abs A)=1\), \(Z(a)\)
+is integral. With \(\mu=x/t_A\), its mean, Parseval gives
+\[
+ \frac1{\abs A}\sum_a(Z(a)-\mu)^2
+ =\frac{(\abs A-1)s_A^2}{\abs A^2}=\frac{\abs A-1}{t_A^2}.
+\]
+For \(d=\lfloor\mu\rfloor\), each product
+\((Z(a)-d)(Z(a)-d-1)\) is nonnegative. Averaging shows that the
+variance is at least \((\mu-d)(1-\mu+d)=j(t_A-j)/t_A^2\).
+This proves \eqref{eq:proj}.
+\end{proof}
+
+Take \(\abs A=M\). By \eqref{eq:slice},
+\(4R^2\le M+M/(M-1)\). For \(M\ge4\) both \(4R^2\) and \(M\)
+are multiples of four, so \(M\ge4R^2\). For \(M=2\) we have \(R=1\).
+If \(R\ge2\), then \(q\ge4R\ge8\), and \(x-s\) is odd. By
+\eqref{eq:quad} the \(2\)-part of \((x-1)(x+1)\) is exactly \(q\).
+One neighbor has \(2\)-part \(2\) and the other \(q/2\). Thus
+\(j=q/2\pm1\) for \(t_A=q\), so \eqref{eq:proj} gives
+\(M\ge q^2/4=M^2/(4R^2)\). Hence \(M=4R^2\) for even \(s\).
+
+\section{The equality case}
+
+We give the elementary Pell equation facts needed below. For a
+positive nonsquare \(d\), suppose \(a+b\sqrt d>1\) is the least
+unit of norm one above \(1\) in \(\Z[\sqrt d]\). All such units
+are powers of it. Indeed division by the largest power at most the
+given unit leaves a unit in \([1,a+b\sqrt d)\), necessarily \(1\).
+A unit above one has positive coordinates because its conjugate is
+its reciprocal. Thus the least unit is found by taking the least
+positive \(b\) for which \(1+db^2\) is square. In particular for
+\(d=a^2-1\), \(a\ge2\), one takes \(b=1\).
+
+Write \(Y_j+Z_j\sqrt d=(a+b\sqrt d)^j\). Multiplying by the unit
+and its inverse gives \(Z_{j+1}=2aZ_j-Z_{j-1}\), so
+\begin{equation}\label{eq:growth}
+ Z_j\ge b(2a-1)^{j-1}\quad(j\ge1)
+\end{equation}
+by induction from \(Z_0=0,Z_1=b\). For \(j,h\ge1\) expansion gives
+\begin{equation}\label{eq:val}
+ \frac{Z_{jh}}{Z_j}=
+ \sum_{2i+1\le h,\ i\ge0}\binom h{2i+1}
+ Y_j^{h-2i-1}(dZ_j^2)^i .
+\end{equation}
+If \(p\) is odd and \(p\mid dZ_j^2\), then \(p\nmid Y_j\) by
+the norm equation. For \(p\nmid h\) only the first term survives
+modulo \(p\). For \(h=p\) the first term has valuation one, and all
+terms with \(1<2i+1<p\) have valuation at least two. The last term
+has valuation at least two if \(p\ge5\) or \(p^2\mid dZ_j^2\).
+Under either condition, iterating gives
+\begin{equation}\label{eq:lift}
+ \nu_p(Z_{jh})=\nu_p(Z_j)+\nu_p(h).
+\end{equation}
+
+\subsection{The smallest even case}
+Suppose \(M=2\). Then \(s=S>1\). At each odd \(p\mid v\) take
+\(\abs A=2S_pu_p\) in \eqref{eq:slice}. Then
+\(4S_p^2\le2S_pu_p+\abs A/(\abs A-1)<2S_pu_p+2\).
+Evenness gives \(u_p\ge2S_p\), so \(W=u/S\) is an odd integer
+divisible by every prime of \(u\). In particular \(W\ge3\).
+With \(t=2sW\), \eqref{eq:quad} yields
+\[
+ Y^2-W(W-2)s^2=1,\qquad Y=sW-x\ge0 .
+\]
+Use \(a=W-1\), \(d=a^2-1\), \(b=1\). Then \(Y=Y_n\), \(s=Z_n\)
+for some \(n\ge1\). Multiplication by \(a+\sqrt d\) interchanges
+the two coordinates modulo two because \(a\) is even and \(d\)
+odd. Thus \(n\) is odd. For \(p\mid u\), \(p\mid W\) implies
+\(Y_n\equiv a^n\equiv-1\pmod p\). Hence \(x\equiv1\pmod p\).
+Since \(u_p\mid x^2-1\) and \(p\nmid x+1\), \(u_p\mid x-1\).
+Together with odd \(x\) this gives \(2u\mid x-1\), contradicting
+\(1<x<t-1=2u-1\).
+
+\subsection{The Menon parameters}
+Suppose \(M=4R^2\). At each odd \(p\mid v\) take
+\(\abs A=4R^2 S_p u_p\).
+By \eqref{eq:slice}, \(4R^2 S_p^2\le4R^2 S_pu_p+\abs A/(\abs A-1)\),
+so \(S_p\le u_p\). Thus \(W=u/S\) is an odd integer, \(v=4s^2 W\).
+If \(W>1\), \eqref{eq:quad} gives
+\[
+ Y^2-4W(W-1)s^2=1,\qquad Y=2sW-x\ge0 .
+\]
+Take \(a=2W-1\), \(d=a^2-1\), \(b=1\). Then \(s=Z_n\) with
+\(n\ge2\). Let \(B\) contain precisely the Sylow subgroups at
+\(p\mid W\), with \(A\) the complementary factor. We have
+\(t_B=Ws_B\), \(\abs A=4s_A^2\).
+
+We show \(s_A>s_B\). For \(p\ge5\) dividing \(W\), \eqref{eq:lift}
+at \(j=1\) gives \(\nu_p(s)=\nu_p(n)\). If \(3\mid W\) but
+\(3\nmid n\), \eqref{eq:val} at \(j=1\) gives \(3\nmid s\).
+If \(3\mid W,n\), use
+\(Z_3=4a^2-1=(4W-3)(4W-1)\). Only the first factor is divisible
+by \(3\), and \eqref{eq:lift} applies with \(j=3\). Consequently
+\[
+ s_B\le
+ \begin{cases}
+ n,&3\nmid\gcd(W,n),\\
+ (n/3)(4W-3),&3\mid\gcd(W,n).
+ \end{cases}
+\]
+For \(n=2,4\), all primes of \(W\) are odd and \(s_B=1\).
+For \(n=3\), \(s_B\le4W-3\) and \(s=(4W-3)(4W-1)>s_B^2\).
+For \(n\ge5\), \(4W-3\ge9\) implies
+\((4W-3)^{n-3}>(n/3)^2\), first at \(n=5\) and then by induction
+since \((1+1/n)^2<9\). Thus \eqref{eq:growth} gives
+\(s>s_B^2\) in every case.
+
+Now \eqref{eq:slice} with \(\abs A=4s_A^2\) implies
+\((L-2s_A^2)^2\le s_A^2\). As \(x<2s\), the other bound gives
+\[
+ 2s_A-1\le L/s_A\le x/t_B+s_B
+ <2s_A/W+s_B\le 2s_A/3+s_A-1 ,
+\]
+a contradiction. Hence \(W=1\). When \(v=4s^2\),
+\eqref{eq:normal} gives \((k-2s^2)^2=s^2\), so
+\(\lambda=k-s^2=s^2\pm s\). Conversely \eqref{eq:men} gives
+\(M=4R^2\).
+
+\section{Divisibility outside the Menon family}
+
+Assume henceforth that \eqref{eq:men} fails. Then \(s=S\) is odd
+and \(M=4m\) with \(m\) a power of two at least two. Thus
+\(v=4msu\) and \(t=4mu\). We prove
+\begin{equation}\label{eq:C}
+ u\mid s,\qquad 3\le C:=s/u<m.
+\end{equation}
+
+First use the function \(Z\) of \cref{lem:bounds} for \(\abs A=M\).
+Since \(s_A=1\), inversion gives
+\[
+ \abs{Z(a)-Z(b)}\le 2(M-1)/M<2.
+\]
+The values are integral and nonconstant because the nonprincipal
+Fourier coefficients are \(\pm1\). Thus there are two adjacent
+values. If the upper occurs \(h\) times, the variance is
+\(h(M-h)/M^2=(M-1)/M^2\) by Parseval. Hence \(h=1\) or \(M-1\).
+Denote the repeated value by \(z\) and the exceptional value by
+\(z+\varepsilon\), \(\varepsilon\in\{\pm1\}\).
+Summing gives \(x=4mz+\varepsilon\). Since \(1<x\le2mu\) and
+\(u\) is odd, \(1\le z\le(u-1)/2\).
+
+Factor \(u=UV\) into coprime integers by putting \(u_p\) in \(U\)
+if \(x\equiv\varepsilon\pmod{u_p}\) and in \(V\) if
+\(x\equiv-\varepsilon\pmod{u_p}\). These are the only choices,
+since \(u\mid(x-1)(x+1)\) and \(u\) is odd. Now \(U\mid z\).
+Write \(z=Uw\), so \(0<2w<V\). Substitute \(x=4mUw+\varepsilon\)
+in \eqref{eq:quad} and divide by \(4mU\) to get
+\begin{equation}\label{eq:UV}
+ sV=4mUw(V-w)+\varepsilon(V-2w).
+\end{equation}
+
+If \(p\mid V\), let \(j\) be the least nonnegative residue of \(x\)
+modulo \(4mu_p\). Since \(j\) is odd and
+\(j\equiv-\varepsilon\pmod{u_p}\), write \(j=2a u_p-\varepsilon\).
+Then \(a u_p\equiv\varepsilon\pmod{2m}\), so \(a\) is odd and
+\(1\le a\le2m-1\). In \eqref{eq:proj} take
+\(\abs A=4m S_p u_p\), so \(t_A=4m u_p\). Substitution gives
+\begin{align*}
+ \frac{S_p}{u_p}
+ &\ge\frac{a(2m-a)}m-\frac{\varepsilon(m-a)}{m u_p}\\
+ &\ge 2-\frac1m-\frac{m-1}{m u_p}
+ =1+(1-1/m)(1-1/u_p)>1 .
+\end{align*}
+The second line uses \(a(2m-a)=m^2-(m-a)^2\ge2m-1\).
+Thus \(S_p/u_p\) is a positive power of \(p\) at every \(p\mid V\).
+
+Suppose \(S_p<u_p\) at some prime. Put in \(B\) all Sylow
+subgroups at exactly these primes. They all divide \(U\) in the
+sense that their corresponding \(u_p\) divide \(U\).
+Hence \(t_B\ge3s_B\), \(s_B\mid U\), and \eqref{eq:UV} gives
+\(s_B\mid V-2w\). Thus \(s_B<V\). The complementary factor \(A\)
+contains the Sylow subgroups for \(p\mid V\), so \(s_A\ge3V\)
+since \(V>1\). From \eqref{eq:slice}, \(s_A^2<\abs A\) and
+\(L\ge(1-1/\abs A)s_A^2>s_A^2-1\). Integrality gives
+\[
+ s_A\le L/s_A\le x/t_B+s_B<2s_A/3+s_B<s_A ,
+\]
+a contradiction. Therefore \(u\mid s\) with \(s/u\ge3\) because
+\(V>1\). Applying \eqref{eq:slice} to \(G\) gives
+\(4s^2\le4msu+v/(v-1)\), hence \(s/u\le m\), with equality
+excluded by parity. This proves \eqref{eq:C}. It also gives
+\(su\mid s^2\), \(su<s^2\), and \(U\mid V-2w\) by \eqref{eq:UV}.
+In particular \(U<V\).
+
+\section{The first possible power of two}
+
+Completing the square in \eqref{eq:quad} gives
+\begin{equation}\label{eq:final}
+ Y^2-4m(m-C)u^2=1,\qquad Y=2mu-x\ge0 .
+\end{equation}
+Since \(3\le C<m\), \(m\ge4\). If \(m=4\), then \(C=3\) and
+\((Y-4u)(Y+4u)=1\), impossible for positive \(u\). Thus \(32\mid v\).
+
+Suppose \(M=32\), so \(m=8\) and \(C\in\{3,5,7\}\) is prime.
+Every prime of \(V\) divides \(C\) by the bound at \(p\mid V\).
+Since \(U,V\) are coprime, \(V\) is exactly the \(C\)-part of \(u\).
+We have proved
+\begin{equation}\label{eq:V}
+ u=UV<V^2 .
+\end{equation}
+For \(d=32(8-C)\), the least unit \(a+b\sqrt d>1\) of norm one
+has the coordinates in \cref{tab:units}.
+
+\begin{table}[ht]
+\centering
+\caption{Pell equations when \(M=32\). The final column bounds the
+\(C\)-part of the second coordinate of the \(n\)-th power when \(C\mid u\).}
+\label{tab:units}
+\begin{tabular}{rrrrrc}
+\toprule
+\(C\)&\(d\)&\(a\)&\(b\)&\(2a-1\)&Upper bound on \(V\)\\
+\midrule
+3&160&721&57&1441&\(3n\)\\
+5&96&49&5&97&\(5n\)\\
+7&32&17&3&33&\(7n/3\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(d=96\) the values \(1+dj^2\), \(1\le j<5\), are
+\(97,385,865,1537\), all nonsquares. For \(d=32\) they are
+\(33,129\) for \(j=1,2\). For \(d=160\), write
+\(Y+u\sqrt{160}=Y+4u\sqrt{10}\). The first five candidates at
+\(d=10\) are \(11,41,91,161,251\), so \(19+6\sqrt{10}\) is least.
+Its second coordinate is not divisible by four, while its square
+is \(721+228\sqrt{10}=721+57\sqrt{160}\). This proves minimality
+in the remaining case.
+
+Write \(Y+u\sqrt d=(a+b\sqrt d)^n\), \(n\ge1\).
+By \eqref{eq:growth}, \(u\ge b(2a-1)^{n-1}\).
+For \(C=3,5\), \(b\) is divisible by \(C\) exactly once.
+Taking \(j=1\) in \eqref{eq:lift} gives \(V\le Cn\).
+For \(C=7\), the two maps \(\sqrt{32}\mapsto\pm2\bmod7\)
+send \(17+3\sqrt{32}\) to \(2,4\), respectively. Since \(7\mid u\),
+the images of the \(n\)-th power coincide, so \(2^n=4^n\bmod7\).
+The order of \(2\bmod7\) is three. Thus \(3\mid n\) and
+\(Z_3=3(4\cdot17^2-1)=3465\) is divisible by \(7\) exactly once.
+Apply \eqref{eq:lift} with \(j=3\) to obtain \(V\le7n/3\).
+
+Comparing the lower bound on \(u\) with \eqref{eq:V} excludes the
+following ranges.
+\[
+\begin{array}{ccl}
+ C&\text{range}&\text{comparison}\\ \hline
+ 3& n\ge1&57\cdot1441^{n-1}>9n^2\\
+ 5& n\ge2&5\cdot97^{n-1}>25n^2\\
+ 7& n\ge3&3\cdot33^{n-1}>(7n/3)^2
+\end{array}
+\]
+Each inequality holds at the initial index and persists since the
+right side grows by a factor at most four at each step. The remaining
+case \(C=5,n=1\) gives \(u=5\), \(s=25\), \(Y=49\), \(x=31\), and
+\((v,k,\lambda)=(4000,775,150)\).
+
+\subsection{Realization}
+For completeness, take the McFarland construction \cite{mc} with
+\(G=P\times H\), \(P=\F_2^5\), \(H=\F_5^3\) under addition.
+The dual vector space of \(H\) has \((5^3-1)/(5-1)=31\) lines.
+Choose a bijection from the nonzero elements \(a\) of \(P\) to
+these lines, and let \(K_a\) be the kernel of a nonzero form on the
+corresponding line. Define
+\[
+ D=\bigcup_{a\in P\setminus\{0\}}\{a\}\times K_a .
+\]
+Then \(D=-D\) and \(\abs D=31\cdot25=775\). Every nonprincipal
+character of \(H\) is \(y\mapsto\exp(2\pi i\ell(y)/5)\) for a
+nonzero linear form \(\ell\), and is trivial on exactly one \(K_a\).
+Its sum over any other \(K_a\) is zero. Thus a product character
+with this \(H\)-component sums to \(\pm25\) on \(D\). With trivial
+\(H\)-component and nonprincipal \(P\)-component the sum is
+\(25(0-1)=-25\). The Fourier transform of the difference counts
+is \(\abs{F}^2\), so at each nonzero group element inversion gives
+\((775^2-25^2)/4000=150\). Complementation gives \((4000,3225,2600)\).
+This completes the proof of \cref{thm:main}.
+
+\begin{thebibliography}{9}
+\bibitem{le} M.-H.~Le and Q.~Xiang, A result on Ma's conjecture,
+\emph{J. Combin. Theory Ser. A} \textbf{73} (1996), 181--184.
+\bibitem{ma} S.~L.~Ma, McFarland's conjecture on abelian difference
+sets with multiplier \(-1\), \emph{Des. Codes Cryptogr.}
+\textbf{1} (1991), 321--332.
+\bibitem{mc} R.~L.~McFarland, A family of difference sets in
+non-cyclic groups, \emph{J. Combin. Theory Ser. A}
+\textbf{15} (1973), 1--10.
+\bibitem{xiang} Q.~Xiang, Recent progress in algebraic design theory,
+\emph{Finite Fields Appl.} \textbf{11} (2005), 622--653.
+\end{thebibliography}
+\end{document}

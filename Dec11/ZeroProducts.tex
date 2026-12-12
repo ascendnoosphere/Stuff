@@ -1,0 +1,764 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Computably Enumerable Sets and Cycles of Zero Products}
+\newcommand{\PaperShortTitle}{Computably Enumerable Sets and Cycles of Zero Products}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\DeclareMathOperator{\Ann}{Ann}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\ev}{ev}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\vnu}{\nu_d}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For a commutative local algebra with radical \(J\) and \(J^3=0\), join
+two distinct lines in \(J/J^2\) when their product is zero. We prove
+that the cycle loci of rational affine families of such algebras,
+on rational parameters, are exactly the computably enumerable sets.
+One family for each set gives the same locus over every field of
+characteristic zero. All vertices on cycles are rational, and the
+annihilator of a nonzero vector in \(J/J^2\) has dimension at most three
+in that space. Cycle membership on a marked projective variety in a
+single algebra has the same expressive power. We represent integers
+by paths of an elliptic translation and realize the required partial
+isomorphisms by bilinear equations in Veronese coordinates.
+\end{abstract}
+\maketitle
+
+\section{Cycles in the first radical quotient}
+
+Let \(K\) have characteristic zero. All algebras are finite-dimensional,
+commutative, associative and unital. Let \(A\) be local with radical
+\(J\), residue field \(K\) and \(J^3=0\). Write
+\[
+ V=J/J^2,\qquad Z=J^2,\qquad
+ \mu\colon V\times V\longrightarrow Z,\quad
+ (u,v)\longmapsto \widetilde u\,\widetilde v .
+\]
+Changing either lift adds terms in \(J^3\), so \(\mu\) is well defined.
+Write \(\PP(V)(K)\) for the lines in \(V\). Define the simple graph
+\(\G(A,K)\) on these lines by
+\begin{equation}\label{eq:edge}
+ [u]\sim[v]\quad\Longleftrightarrow\quad
+ [u]\ne[v]\quad\text{and}\quad\mu(u,v)=0 .
+\end{equation}
+A cycle is a finite simple undirected cycle of length at least three.
+We count it up to cyclic permutation and reversal.
+
+The usual zero-divisor graph has individual nonzero zero divisors as
+vertices \cite{anderson}. Arunkumar, Cameron, Kavaskar and Tamizh Chelvam
+realize arbitrary finite graphs as induced subgraphs, even for local
+rings \cite{arunkumar}. Here the question concerns the existence of a
+cycle in the entire graph \eqref{eq:edge}. Passing to \(J/J^2\) removes
+the automatic annihilations by \(J^2\). Passing to lines removes scalar
+copies. It remains necessary to control all other linear combinations.
+
+A set is \emph{computably enumerable} if an algorithm lists its elements,
+with repetitions allowed. Encode a rational by its reduced numerator and
+positive denominator. For \(t\in K^m\), an affine family over \(\Q\)
+has, in a fixed basis, structure constants
+\(c_{ij}^k(t)=c_{ij,0}^k+\sum_{a=1}^m t_a c_{ij,a}^k\) with rational
+coefficients. We require the radical and its square to be fixed rational
+subspaces after extension of scalars.
+
+\begin{theorem}\label{thm:main}
+Let \(m\ge1\). The following classes of subsets of \(\Q^m\) coincide.
+\begin{enumerate}
+\item The computably enumerable sets.
+\item The sets \(\{t\in\Q^m:\G(A_t,\Q)\text{ contains a cycle}\}\)
+for affine families as above.
+\item The analogous sets for \(\G(A_t\otimes_{\Q}\C,\C)\).
+\end{enumerate}
+For each set \(S\) in this class, a single family satisfies, for every
+\(K\) and \(t\in K^m\),
+\begin{equation}\label{eq:uniform}
+ \G(A_t,K)\text{ contains a cycle}\quad\Longleftrightarrow\quad
+ t\in S\subset\Q^m\subset K^m.
+\end{equation}
+Every vertex on a cycle is rational. For all \(0\ne u\in V\),
+\[
+ \mu_t(u,u)\ne0,\qquad
+ \dim_K\ker\mu_t(u,-)\le3 .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:fixed}
+For each such \(S\) there exist a single algebra \(A/\Q\) satisfying
+the same square and dimension conditions and a closed embedding
+\(\iota\colon (\PP^1)^m\hookrightarrow\PP(V)\) over \(\Q\) such that
+\[
+ \iota(t)\text{ lies on a cycle in }\G(A\otimes_\Q K,K)
+ \quad\Longleftrightarrow\quad t\in S
+ \qquad(t\in(\PP^1(K))^m).
+\]
+For every computably enumerable equivalence relation \(R\) on \(\Z\),
+one can likewise choose \(A\) and \(\iota\colon\PP^1\hookrightarrow\PP(V)\)
+so that \(\iota(a),\iota(b)\) are connected precisely when \(aRb\),
+for all \(a,b\in\Z\) and all \(K\).
+\end{theorem}
+
+The construction has two parts. First, an algebra realizes a graph
+of partial isomorphisms without introducing new cycles. Second, a
+translation on a projective variety gives an infinite path with one
+vertex for each integer. A cycle will require finitely many such paths
+to meet prescribed polynomial conditions.
+
+\section{Bilinear equations for the graph of an isomorphism}
+
+Use the spaces \(S_x=\Q[x_0,\ldots,x_a]\),
+\(S_y=\Q[y_0,\ldots,y_b]\) and
+\[
+ U=(S_x)_d^*,\qquad W=(S_y)_d^*,\qquad
+ \vnu(x)=[\ev_x],\qquad \ev_x(h)=h(x).
+\]
+Here \((S_x)_d\) is the space of degree-\(d\) forms. We use the same
+letters for scalar extensions. The line of evaluation is unchanged by
+rescaling homogeneous coordinates. The map \(\vnu\) is the degree-\(d\)
+Veronese embedding. Indeed, on \(x_j\ne0\) its coordinates recover
+\(x_i/x_j\) from \(x_i x_j^{d-1}/x_j^d\). These charts give the inverse
+on the image, which is closed by projectivity. We use the same convention
+for \(y\).
+
+\begin{lemma}\label{lem:bil}
+Let \(D\subseteq\PP^a\), \(R\subseteq\PP^b\) be reduced closed
+subvarieties over \(\Q\), and let \(f\colon D\to R\) be an isomorphism
+over \(\Q\). For all sufficiently large \(d\) there is a rational
+bilinear map \(B\colon U\times W\to Z_0\) such that for \(u,v\ne0\),
+\[
+ B(u,v)=0\quad\Longleftrightarrow\quad
+ ([u],[v])=(\vnu(x),\vnu(f(x)))\quad\text{for some }x\in D(K).
+\]
+In particular, a nonzero vector on either side has a kernel of
+dimension at most one on the other side.
+\end{lemma}
+
+\begin{proof}
+For \(D=\varnothing\) use \((u,v)\mapsto u\otimes v\).
+Otherwise represent \(f^{-1}\) by finitely many tuples
+\(F=(F_0,\ldots,F_a)\) of forms in \(y\), each tuple homogeneous of
+one degree \(e_F\). Each tuple represents \(f^{-1}\) on the locus
+where the tuple is nonzero, and these loci cover \(R\).
+
+To construct the tuples, work on a chart \(y_l\ne0\) of \(R\).
+Cover the inverse image under \(f^{-1}\) of a target chart
+\(x_j\ne0\) by principal opens \(g\ne0\) of this affine chart.
+The pullbacks of \(x_i/x_j\) lie in the coordinate ring localized at
+\(g\). Clear a common denominator \(g^N\), with \(N\) increased by one
+so that every entry vanishes at \(g=0\). The \(j\)-th entry is
+\(g^N\). Homogenize representatives to the same degree and multiply
+all entries by \(y_l\). Now the tuple also vanishes outside the source
+chart. The charts and localizations are over \(\Q\), and
+quasi-compactness gives a finite cover. Construct tuples \(G\) for
+\(f\) in the same way.
+
+Let \(I_D,I_R\) denote the homogeneous ideals. For all sufficiently
+large \(d\),
+\begin{equation}\label{eq:generate}
+ (S_y)_d=(I_R)_d+\sum_{F,i}F_i(S_y)_{d-e_F},
+ \qquad
+ (S_x)_d=(I_D)_d+\sum_{G,i}G_i(S_x)_{d-e_G}.
+\end{equation}
+Indeed the affine zeros of \(I_R+(F_i:F,i)\) over \(\overline\Q\)
+are contained in the origin. By the Nullstellensatz
+\cite{cox}, some power \(y_i^{n_i}\) of each variable lies in this
+ideal over \(\overline\Q\). Each monomial of degree
+\(d>\sum_i(n_i-1)\) is divisible by one of these powers.
+The resulting linear span equality descends to \(\Q\) by invariance
+of matrix rank. The argument for \(x\) is identical. Choose \(d\ge1\)
+also at least the degrees of all tuples and of finite homogeneous
+generating sets of \(I_D,I_R\).
+
+Define \(B\) by the following coordinates, using bases for the indicated
+spaces of forms. Take \(Z_0\) to be the span of the values.
+\begin{align}
+ &u(h)v(k) &&h\in(I_D)_d,\ k\in(S_y)_d,\nonumber\\
+ &u(h)v(k) &&h\in(S_x)_d,\ k\in(I_R)_d,\nonumber\\
+ &u(x_i h)v(F_j k)-u(x_j h)v(F_i k)
+ &&h\in(S_x)_{d-1},\ k\in(S_y)_{d-e_F},\label{eq:rankone}\\
+ &v(y_i k)u(G_j h)-v(y_j k)u(G_i h)
+ &&k\in(S_y)_{d-1},\ h\in(S_x)_{d-e_G}.\nonumber
+\end{align}
+Use all valid pairs of indices and all tuples. Evaluations at
+\((x,f(x))\) make each coordinate zero by proportionality.
+
+Conversely, if \(B(u,v)=0\) and \(u,v\ne0\), the first two rows
+force \(u((I_D)_d)=v((I_R)_d)=0\). By \eqref{eq:generate}, some
+\(F,k\) give \(c=(v(F_i k))_{i=0}^a\ne0\).
+Choose \(j\) with \(c_j\ne0\). Equation \eqref{eq:rankone} gives
+\[
+ u(x_i h)=\frac{c_i}{c_j}u(x_jh)
+ \quad\Longrightarrow\quad
+ u(x^\alpha)=\frac{c^\alpha}{c_j^d}u(x_j^d)\qquad(|\alpha|=d).
+\]
+The implication follows by replacing one factor at a time.
+Since \(u\ne0\), the last factor \(u(x_j^d)\) is nonzero.
+Thus \([u]=\vnu([c])\). Interchanging the two sides gives
+\([v]=\vnu(y)\). Multiply each ideal generator by a power of a
+coordinate nonzero at the respective point to see that
+\(x=[c]\in D(K)\) and \(y\in R(K)\).
+Choose \(G\) nonzero at \(x\), and \(h,k\) nonzero at \(x,y\)
+in the last row. It follows that \(y=f(x)\). Uniqueness of either
+projective point given the other proves the kernel bound.
+\end{proof}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ D \arrow[r,"{(1,f)}"] \arrow[d,"\vnu"'] &
+ \Gamma_f\subset \PP^a\times\PP^b
+ \arrow[d,"\vnu\times\vnu"] \arrow[r,"{\mathrm{pr}_2}"] &
+ R \arrow[d,"\vnu"] \\
+ \vnu(D) \arrow[r,"{(1,\vnu f\vnu^{-1})}"'] &
+ \{B=0\}\subset \PP(U)\times\PP(W)
+ \arrow[r,"{\mathrm{pr}_2}"'] & \vnu(R)
+\end{tikzcd}
+\caption{The two projections of the bilinear zero set on field-valued
+points are injective. The middle vertical map is onto by
+\cref{lem:bil}.}\label{fig:zero}
+\end{figure}
+\FloatBarrier
+
+\section{Realizing a graph by multiplication}\label{sec:graph}
+
+Let \(\T\) be a finite simple graph with maximum degree three and
+no cycle of length four. Assign a projective variety \(X_i\) to
+each vertex \(i\), called a \emph{type}. On each edge choose an
+isomorphism between closed subvarieties of its endpoints. Use
+rational data throughout. Write \(H_K\) for the graph on
+\(\coprod_i X_i(K)\) whose edges are precisely the matched pairs.
+
+\begin{proposition}\label{prop:embed}
+There is an algebra \(A/\Q\) as in \cref{thm:main} with an embedding
+of \(H_K\) as an induced subgraph of \(\G(A\otimes K,K)\).
+Every vertex outside this subgraph has degree at most one.
+The embeddings on types are closed immersions.
+\end{proposition}
+
+\begin{proof}
+Fix projective embeddings of the \(X_i\). Choose one \(d\) for all
+edges by \cref{lem:bil}. Write \(U_i\) for the dual of the degree-\(d\)
+forms on the ambient projective space at \(i\). For \(i<j\) use the
+map \(B_{ij}\) from that lemma on edges and
+\(B_{ij}(u,v)=u\otimes v\) otherwise. Let \(Z_{ij}\) be the span of
+its values. Define
+\begin{align*}
+ V&=\bigoplus_i U_i,\quad
+ Z=\bigoplus_i\Sym^2 U_i\oplus\bigoplus_{i<j}Z_{ij},\\
+ \mu(u,v)&=\Big((u_iv_i)_i, \big(B_{ij}(u_i,v_j)+B_{ij}(v_i,u_j)\big)_{i<j}\Big).
+\end{align*}
+The first products are in the symmetric algebra. Put
+\[
+ A=\Q 1\oplus V\oplus Z,\qquad uv=\mu(u,v)\ (u,v\in V),
+ \qquad (V\oplus Z)Z=0 .
+\]
+This defines a commutative multiplication with identity. All triple
+products in \(J=V\oplus Z\) vanish, which proves associativity by
+trilinearity. Products with both inputs in one summand \(U_i\) span
+\(\Sym^2 U_i\). Inputs in two distinct summands span the corresponding
+\(Z_{ij}\). Thus \(J^2=Z\). Every element with nonzero scalar part
+is a unit since \((1+j)^{-1}=1-j+j^2\) for \(j\in J\). Hence
+\(J\) is the unique maximal ideal. These assertions persist over \(K\).
+
+The polynomial ring \(\Sym U_i\) is a domain. Consequently
+\(u\ne0\) implies \(\mu(u,u)\ne0\), and
+\[
+ \mu(u,v)=0\quad\Longrightarrow\quad
+ \supp u\cap\supp v=\varnothing,\qquad
+ B_{ij}(u_i,v_j)=0\quad(i\in\supp u,\ j\in\supp v),
+\]
+where for \(i>j\) we transpose the arguments of \(B_{ji}\).
+In particular every pair across these supports is an edge of \(\T\).
+When \(\supp u=\{i\}\), the kernel is the direct sum of at most
+three spaces of dimension at most one by \cref{lem:bil}. On two
+single types the same lemma identifies the edges exactly as in
+\cref{fig:zero}. A line on a single type outside \(\vnu(X_i)\) is isolated.
+
+If \(\abs{\supp u}\ge2\), two different common neighbors of its types
+would give a quadrilateral. Hence \(v\) can be supported at only
+one possible type. Any one nonzero \(u_i\) restricts \(v\) to a
+space of dimension at most one there. Thus every mixed line has
+degree at most one. The embeddings are the Veronese maps followed
+by the linear inclusions \(\PP(U_i)\hookrightarrow\PP(V)\).
+\end{proof}
+
+It follows that all cycles and all simple paths between distinct
+embedded points lie in \(H_K\). This conclusion also holds for the
+following parameter-dependent edge.
+
+\begin{lemma}\label{lem:moving}
+On an edge between two copies of \(X\), restrict the identity to the
+common zero set of finitely many homogeneous forms with coefficients
+affine in \(t\). The conclusion of \cref{prop:embed} holds for the
+resulting graphs, with a single affine family of algebras and fixed
+radical and radical square.
+\end{lemma}
+\begin{proof}
+Choose the same ambient coordinates at both ends and raise \(d\)
+above the degrees of the equations if necessary. Multiply each form
+by all monomials that bring it to degree \(d\). Evaluating a functional
+\(u\in U\) on the resulting list defines a map \(L_t\colon U\to W\)
+to a fixed coordinate space. On an evaluation line,
+\(L_t(\ev_x)=0\) holds precisely when all the given forms vanish,
+since at least one coordinate of \(x\) is nonzero.
+
+At both ends replace \(U\) by \(U'=U\oplus W\) and embed
+\(\ev_x\) as \((\ev_x,0)\). On the chosen edge use
+\begin{equation}\label{eq:shear}
+ T_t(u,h)=(u,h+L_tu),\qquad
+ B_t(z,w)=T_t(z)\wedge w\in\bigwedge^2 U'.
+\end{equation}
+The inverse shear subtracts \(L_tu\). Hence the values span the fixed
+exterior square and the projective zero relation is
+\([w]=[T_tz]\). On two embedded points it says exactly that
+\(x=y\) and \(L_t(\ev_x)=0\).
+
+On every other incident edge retain the old tests and append the
+tensor products of the new component with the entire vector on the
+opposite end. This forces a nonzero matched line to lie in the old
+space. Use full tensor products on nonedges. All added spaces have
+fixed spans and \eqref{eq:shear} is affine in \(t\).
+A single-type line outside the embedded variety can have a neighbor
+only across the chosen edge, where it has at most one. The support
+argument in \cref{prop:embed} applies without change because every
+edge still matches at most one line in either direction.
+\end{proof}
+
+\section{An integer coordinate on a projective variety}
+
+We require an automorphism with no periodic geometric points, and
+an orbit on which a projective coordinate records the integer time.
+Use the smooth projective curve
+\[
+ E\colon y^2=x^3-2x,\quad P=(2,2),\quad O=[0:1:0] .
+\]
+The discriminant is \(512\). The tangent formula on \(E\) gives
+\[
+ x(2Q)=\frac{(x(Q)^2+2)^2}{4x(Q)(x(Q)^2-2)},\qquad x(2P)=9/4 .
+\]
+Indeed, subtracting \(2x\) from the square of the slope
+\((3x^2-2)/(2y)\) gives the indicated fraction.
+If \(v_2(x(Q))=s<0\), then \(v_2(x(Q)^2\pm2)=2s\).
+Thus \(2Q\) is finite with \(v_2(x(2Q))=s-2\).
+The doubles of \(2P\) are all distinct. Hence \(P\) has infinite
+order over \(\Q\) and remains of infinite order over \(K\).
+
+Define
+\begin{equation}\label{eq:tau}
+ C=E\times\PP^1,\quad
+ \tau(R,[u:v])=(R+P,[u+v:v]),\quad
+ c_z=([z]P,[z:1]),\quad c=c_0 .
+\end{equation}
+Translations on \(E\) are automorphisms by the elliptic curve group
+law \cite{silverman}. The projection to \(\PP^1\) intertwines
+\(\tau\) with translation by one. The latter fixes infinity, as in \cref{fig:infty}.
+Nevertheless \(\tau^z(R,w)=(R,w)\) implies \([z]P=O\), hence \(z=0\).
+Each orbit is therefore a doubly infinite path when adjacent iterates
+are joined. The orbit of \(c\) consists precisely of the \(c_z\).
+
+\begin{figure}[!htbp]\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ E\times\PP^1\arrow[r,"\tau"]\arrow[d,"\mathrm{pr}_2"']&
+ E\times\PP^1\arrow[d,"\mathrm{pr}_2"]&
+ (R,\infty)\arrow[r,mapsto]\arrow[d,mapsto]&
+ (R+P,\infty)\arrow[d,mapsto]\\
+ \PP^1\arrow[r,"w\mapsto w+1"']&\PP^1&
+ \infty\arrow[r,mapsto]&\infty
+\end{tikzcd}
+\caption{The projective coordinate supplies the integer equations.
+The elliptic coordinate prevents a closed orbit even over infinity.}
+\label{fig:infty}
+\end{figure}
+
+\subsection*{Polynomial conditions}
+For a computably enumerable \(S\subseteq\Q^m\) the set
+\[
+ \big\{(a_1,b_1,\ldots,a_m,b_m)\in\Z^{2m}:
+ b_i>0\ (1\le i\le m),\ (a_i/b_i)_i\in S\big\}
+\]
+is computably enumerable. Enumerate positive multiples of every
+reduced representation in parallel. By the
+Davis--Putnam--Robinson--Matiyasevich theorem
+\cite{davis,matiyasevich}, this set is the projection of the integer
+zeros of a polynomial \(F\in\Z[z_1,\ldots,z_r]\), where
+\(r\ge2m\), \(z_{2i-1}=a_i\) and \(z_{2i}=b_i\). To pass from the
+nonnegative version of the theorem to this version, encode each
+signed input by a difference of nonnegative integers and express
+each nonnegative variable as a sum of four integer squares.
+Combine simultaneous equations by the sum of their squares over
+\(\Z\).
+
+Write \(X=C^r\), and let the second coordinate of
+\(x_j\in C\) be \([u_j:v_j]\). On \(X\) impose
+\begin{equation}\label{eq:poly}
+ F^{\mathrm{hom}}(u,v)=0,\qquad
+ u_{2i-1}v_{2i}-t_i v_{2i-1}u_{2i}=0\quad(1\le i\le m).
+\end{equation}
+Here \(F^{\mathrm{hom}}=F((u_j/v_j)_j)\prod_jv_j^{\deg_{z_j} F}\)
+after clearing factors, and the zero polynomial homogenizes to zero.
+Take the product embedding from the plane cubic and the projective
+lines by the Segre map. A multihomogeneous equation becomes a list
+of homogeneous equations in its coordinates. Indeed multiply by all
+monomials in the deficient factors to make the multidegrees equal.
+At each point some multiplier is nonzero. Each resulting monomial
+groups into factors containing one coordinate from each space, hence
+into Segre coordinates. This procedure preserves affine dependence
+on \(t\). For \(x_j=c_{z_j}\), equations \eqref{eq:poly} are equivalent
+to \(F(z)=0\) and \(a_i=t_i b_i\).
+
+\section{An affine family with a prescribed cycle locus}
+
+\begin{proof}[Proof of \cref{thm:main}]
+For each \(j=1,\ldots,r\) take five types \(0,1,2,3,4\), distinct
+for different \(j\), carrying \(X\times C\). Within that stage use
+the matches
+\[
+ (x,w)_i\longleftrightarrow(x,w)_{i+1}\quad(0\le i<4),
+ \qquad (x,w)_4\longleftrightarrow(x,\tau w)_0 .
+\]
+The entry is \((x,c)_0\) and the exit is \((x,x_j)_1\). Each describes
+a closed copy of \(X\), the second by the graph of the projection.
+For fixed \(x\), the component of the entry has the integer numbering
+\begin{equation}\label{eq:length}
+ (x,c_z)_i\longleftrightarrow 5z+i,\quad
+ 0\le i\le4,\quad z\in\Z .
+\end{equation}
+Thus the exit is connected to the entry precisely when
+\(x_j=c_{z_j}\). The unique path has length \(\abs{5z_j+1}\).
+All other components are also doubly infinite paths by \eqref{eq:tau}.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.64cm,y=0.72cm,>=Stealth,thick]
+\foreach \i in {0,...,4}{
+ \node[circle,draw,inner sep=1.7pt,font=\small] (n\i)
+ at ({90-72*\i}:1.75) {\i};}
+\draw (n0)--(n1)--(n2)--(n3)--(n4);
+\draw[->] (n4)--node[above left] {\(\tau\)} (n0);
+\draw[->] (2.5,0)--(3.9,0);
+\draw[thin] (4.8,0)--(14.7,0);
+\foreach \i in {-5,...,6}{
+  \fill ({9.3+0.76*\i},0) circle (1.9pt);}
+\foreach \i/\j in {-5/{c_{-1}},0/{c_0},5/{c_1}}{
+ \draw ({9.3+0.76*\i},0) circle (3.9pt);
+ \node[above=4pt] at ({9.3+0.76*\i},0) {\((\j)_0\)};}
+\foreach \i/\j in {-4/{c_{-1}},1/{c_0},6/{c_1}}{
+ \node[below=3pt] at ({9.3+0.76*\i},0) {\((\j)_1\)};}
+\end{tikzpicture}
+\caption{The five types at left give a path over each orbit at right.
+The common coordinate \(x\) is suppressed. From the entry
+\((c_0)_0\), the exits at \(z=-1,0,1\) have distances \(4,1,6\).}
+\label{fig:stage}
+\end{figure}
+
+Join the exit at \(j\) to the entry at \(j+1\) cyclically, with
+\(r+1=1\) as an index. Use a path of five edges with four new
+intermediate types carrying \(X\) for each join. Use the two
+identifications with \(X\) at the ends and the identity inside.
+Restrict one interior edge of the final join by \eqref{eq:poly}.
+Every type has degree at most three. A cycle of types either stays
+in a pentagon or traverses an entire join. Hence there is no
+quadrilateral. Apply \cref{lem:moving}.
+
+Every matched edge preserves \(x\). For fixed \(x\) there is at most
+one complete copy of each join. A broken join cannot belong to a
+cycle, since its two pieces end in leaves. A cycle must use some
+join because each stage is a union of paths. At the next stage
+it must leave through the other attachment since returning along
+the same join would repeat an edge. Continuing around the circuit
+forces all joins and all entry-to-exit paths. Conversely, when
+these paths exist and \eqref{eq:poly} holds, their concatenation
+with the joins is a simple cycle. Distinct stages and join interiors
+use disjoint types.
+
+By \eqref{eq:length}, the cycles are therefore indexed bijectively by
+\[
+ \{z\in\Z^r:F(z)=0,\ z_{2i-1}=t_i z_{2i}\ (1\le i\le m)\},
+ \qquad
+ \text{length}=5r+\sum_{j=1}^r\abs{5z_j+1}.
+\]
+All vertices of these cycles are rational, and each \(b_i>0\).
+This proves \eqref{eq:uniform}, even for parameters in extensions
+of positive transcendence degree.
+
+For the converse, enumerate rational parameters, lengths and tuples
+of rational lines in parallel and test \eqref{eq:edge}. Over \(\C\),
+existence at a fixed length amounts to finitely many systems of
+polynomial equations over \(\Q\). Use affine projective charts,
+impose zero products along the cycle and for each pair of vertices
+select a nonzero two-row minor of the two representative columns.
+Impose nonvanishing of a minor \(g\) by \(sg=1\) with a new variable.
+Enumerate all choices. By the Nullstellensatz and a Gr\"obner basis
+test for the unit ideal \cite{cox}, each system is decidable. Running
+these tests over all parameters and lengths enumerates the locus.
+\end{proof}
+
+\section{Cycle membership in one algebra}
+
+\begin{proof}[Proof of \cref{thm:fixed}]
+Put \(T=(\PP^1)^m\). In \eqref{eq:poly} replace \(t_i\) by a projective
+coordinate \([p_i:q_i]\). The equations on \(T\times C^r\) now read
+\begin{equation}\label{eq:terminal}
+ F^{\mathrm{hom}}=0,\qquad
+ q_i u_{2i-1}v_{2i}-p_i v_{2i-1}u_{2i}=0\quad(1\le i\le m).
+\end{equation}
+These are fixed equations.
+
+Begin with a root type carrying \(T\). At depth \(j\) the five types
+of \cref{fig:stage} carry \((T\times C^{j-1})\times C\).
+For each prefix \(b=(t,x_1,\ldots,x_{j-1})\), the entry is
+\((b,c)_0\). At type \(1\) every \((b,w)_1\) may serve as an exit,
+and the next prefix is \((b,w)\). Join each root to its first entry
+and each exit to the next entry. Use paths of five edges with four
+private types carrying the prefix space, with identity matches
+inside. At the ends use the identity on the prefix and the map
+\(b\mapsto(b,c)\) onto its closed image.
+
+Each stage adds disjoint paths, each attached to the preceding
+graph at most once. Indeed the prefix determines the preceding
+exit, and only the path containing \(c\) receives the attachment.
+Consequently the graph on one side is a forest. By induction
+on \(j\), the terminal exits reachable from \(t\) are exactly
+\((t,c_{z_1},\ldots,c_{z_r})\) with \(z\in\Z^r\). At each step this
+follows from \eqref{eq:length}, and every prefix has its own copy
+of the next path.
+
+Use two disjoint copies of this forest. Join their roots by a
+five-edge path of identities on \(T\). Join the terminal exits by a
+five-edge path restricted to the closed set \eqref{eq:terminal}.
+For the latter use four copies of the closed set, with its reduced
+structure, and the inclusions at the ends. Omit this join if the set
+is empty. These are all partial isomorphisms over \(\Q\).
+Every type has degree at most three. Every cycle of types outside
+a pentagon uses an entire subdivided path, so \cref{prop:embed}
+applies.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.87cm,>=Stealth]
+\node (l) at (0,0) {\(t\)};
+\node (r) at (8,0) {\(t\)};
+\node (m) at (4,0) {\(\iota(t)\)};
+\draw[thick] (l)--(m)--(r);
+\foreach \x/\a in {0/l,8/r}{
+ \node (\a a) at (\x,-1.2) {\((t,c_{z_1})\)};
+ \node (\a b) at (\x,-2.8) {\((t,c_{z_1},\dots,c_{z_r})\)};
+ \draw[thick] (\a)--(\a a);
+ \draw[thick,densely dotted] (\a a)--(\a b);
+}
+\draw[thick] (lb)--node[above,align=center,font=\small]
+ {terminal match\\\eqref{eq:terminal}}(rb);
+\end{tikzpicture}
+\caption{A cycle through the marked line. The two descents retain
+the same tuple. Each vertical step represents a join and the path
+to the chosen exit. All drawing edges are undirected.}\label{fig:fixed}
+\end{figure}
+
+Choose an interior type on the root join for \(\iota\).
+Its Segre embedding followed by \(\vnu\) and the linear inclusion
+is a closed embedding. A simple cycle through \(\iota(t)\) must
+traverse the root join and at least one terminal join.
+Before the first terminal crossing the descent gives integer
+coordinates. Thus \eqref{eq:terminal} holds with \(F(z)=0\), hence
+\(b_i>0\). If \(q_i=0\), then \(p_i b_i=0\) with \(p_i\ne0\),
+a contradiction. Otherwise \(t_i=a_i/b_i\), so \(t\in S\).
+Conversely, an integer witness for \(t\in S\) gives one path on
+each side with the same terminal tuple. The joins close a simple
+cycle as in \cref{fig:fixed}.
+
+For the connectivity assertion take a polynomial presentation
+\(F(z)=0\) of \(R\) with first coordinates \(z_1,z_2\).
+Use two such forests with a common root type \(\PP^1\), omitting
+the root join. Put \(Y=\{x\in C^r:F^{\mathrm{hom}}(x)=0\}\) and
+write \(\pi_i(x)=[u_i:v_i]\). At the terminal ends match
+\[
+ (\pi_1(x),x)\quad\longleftrightarrow\quad(\pi_2(x),x)
+ \qquad(x\in Y).
+\]
+Both loci are closed graphs over \(Y\), so this is an isomorphism.
+Subdivide as before. The common root has degree two, and the
+degree and cycle restrictions on types still hold. A witness for
+\(aRb\) gives a path from the root \(a\) to the root \(b\).
+
+Conversely, a path between distinct roots can be made simple by
+erasing repetitions. By \cref{prop:embed} it remains in the matched
+graph. Starting at an integer root, each new last coordinate starts
+at \(c\), changes only by \(\tau^{\pm1}\) or the identity, and is
+retained when a new coordinate is appended. Moving up one stage
+only deletes a coordinate. Every terminal crossing retains the
+entire integral tuple and changes the root by \(R\) or \(R^{-1}\).
+All other edges preserve the root. Transitivity and symmetry now
+give \(aRb\). Reflexivity covers \(a=b\).
+\end{proof}
+
+\begin{corollary}
+There exists a fixed rational affine family in one parameter
+for which the shortest cycle length at positive instances has
+no computable upper bound in the bit length of the input.
+The same holds for cycle membership on one marked projective line
+in a fixed algebra.
+\end{corollary}
+\begin{proof}
+Take \(S\subseteq\Z_{\ge0}\) to be a computably enumerable
+undecidable set, for example the halting set. A computable bound
+would reduce membership to the finitely many complex tests from
+the proof of \cref{thm:main}, with one vertex prescribed in the
+second case. By the two theorems the complex tests give exactly
+membership in \(S\), a contradiction.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{anderson} D.~F.~Anderson and P.~S.~Livingston,
+The zero-divisor graph of a commutative ring,
+\emph{J. Algebra} \textbf{217} (1999), 434--447.
+\href{https://doi.org/10.1006/jabr.1998.7840}{DOI}.
+\bibitem{arunkumar} G.~Arunkumar, P.~J.~Cameron, T.~Kavaskar and
+T.~Tamizh Chelvam, Induced subgraphs of zero-divisor graphs,
+\emph{Discrete Math.} \textbf{346} (2023), no.~10, 113580.
+\href{https://doi.org/10.1016/j.disc.2023.113580}{DOI}.
+\bibitem{cox} D.~A.~Cox, J.~Little and D.~O'Shea,
+\emph{Ideals, Varieties, and Algorithms}, 4th ed.,
+Undergraduate Texts in Mathematics, Springer, Cham, 2015.
+\href{https://doi.org/10.1007/978-3-319-16721-3}{DOI}.
+\bibitem{davis} M.~Davis, Hilbert's tenth problem is unsolvable,
+\emph{Amer. Math. Monthly} \textbf{80} (1973), 233--269.
+\href{https://doi.org/10.1080/00029890.1973.11993265}{DOI}.
+\bibitem{matiyasevich} Yu.~V.~Matiyasevich, Enumerable sets are
+Diophantine, \emph{Soviet Math. Dokl.} \textbf{11} (1970), 354--358.
+\bibitem{silverman} J.~H.~Silverman, \emph{The Arithmetic of
+Elliptic Curves}, 2nd ed., Graduate Texts in Mathematics, vol.~106,
+Springer, New York, 2009.
+\href{https://doi.org/10.1007/978-0-387-09494-6}{DOI}.
+\end{thebibliography}
+\end{document}

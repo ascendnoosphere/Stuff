@@ -1,0 +1,582 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Bush Partitions of Translation Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Bush Partitions of Translation Hadamard Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Sgn}{\{\pm1\}}
+\newcommand{\kap}{\kappa}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For odd \(m\), a symmetric translation Hadamard matrix of order
+\(4m^2\) on some abelian group admits a Bush partition if and only
+if \(m\) is a square. The necessity holds for arbitrary partitions.
+The sufficiency is the construction theorem of Muzychuk and Xiang.
+We give a proof using four Fourier coordinates and a bilinear product
+that preserves prescribed subgroups. For coprime odd factors, the
+existence problem with a prescribed subgroup separates into the
+two corresponding problems. On any group with a quotient of order
+four, a character sum excludes Bush partitions when
+\(m\equiv3\pmod4\).
+\end{abstract}
+\maketitle
+
+\section{Positive principal blocks}
+
+Let \(G\) be a group of order \(4m^2\). A symmetric translation
+Hadamard matrix with positive diagonal is a matrix of the form
+\begin{equation}\label{eq:H}
+ H(x,y)=f(x^{-1}y),\qquad
+ f:G\to\Sgn,\quad f(1)=1,\quad f(g^{-1})=f(g),\quad H^2=4m^2I .
+\end{equation}
+A \emph{Bush partition} consists of \(2m\) parts of size \(2m\)
+such that every principal block is all ones and every other block
+has zero row and column sums. Equivalently, for each part \(C\),
+\begin{equation}\label{eq:eigen}
+ H\mathbf1_C=2m\mathbf1_C .
+\end{equation}
+Indeed the equation forces every sign within \(C\) to be positive.
+Conversely, positivity alone on \(C\times C\) gives
+\(\mathbf1_C\T(2mI-H)\mathbf1_C=0\). As \(H\) is real symmetric
+with eigenvalues in \(\{\pm2m\}\), \(2mI-H\) is positive semidefinite,
+so \eqref{eq:eigen} follows. Symmetry gives the column sums.
+In particular left cosets of \(L\le G\), \(\abs L=2m\), work
+precisely when \(f|_L=1\).
+
+The set \(D=\{g:f(g)=-1\}\) is reversible, meaning \(D=D^{-1}\).
+The row sum is \(\epsilon\,2m\), \(\epsilon=\pm1\), by \eqref{eq:H}
+on constant vectors. Thus \(k=\abs D=2m^2-\epsilon m\). For \(x\ne1\)
+row orthogonality gives
+\[
+ 0=4m^2-4k+4\abs{D\cap xD},
+ \qquad \abs{D\cap xD}=m^2-\epsilon m.
+\]
+These are the parameters of a reversible Hadamard difference set.
+McFarland \cite{mc} gave prime restrictions for such sets in abelian
+groups. The existence criterion without a partition is that the
+square-free part of \(m\) divide six \cite[Corollary 4.9]{nc}.
+Muzychuk and Xiang \cite{mx} constructed symmetric Bush-type
+Hadamard matrices of order \(4s^4\) for every odd \(s\) using
+reversible difference sets and subgroup cosets. We determine when
+the additional partition can exist for odd \(m\) under
+\eqref{eq:H}.
+
+\begin{theorem}\label{thm:main}
+For odd \(m\) the following are equivalent.
+\begin{enumerate}
+\item Some abelian group of order \(4m^2\) admits \eqref{eq:H}
+with a Bush partition.
+\item \(m\) is a square.
+\item Some such group admits \eqref{eq:H} with a Bush partition
+by subgroup cosets.
+\end{enumerate}
+If \(m\equiv3\pmod4\), a Bush partition is impossible on every
+group having a quotient of order four.
+\end{theorem}
+
+\section{Obstructions}
+
+\begin{proof}[The quotient obstruction]
+Suppose \(m\equiv3\pmod4\), and let \(\pi:G\to T\) be onto a group
+of order four. The group \(T\) is abelian. For each of its four
+characters \(\chi\), substitution of \(y=xg\) gives
+\[
+ H(\chi\circ\pi)=2m\epsilon_\chi(\chi\circ\pi),\qquad
+ 2m\epsilon_\chi=\sum_{g\in G} f(g)\chi(\pi(g)),
+ \qquad \epsilon_\chi=\pm1 .
+\]
+By character orthogonality,
+\[
+ \frac m2\sum_\chi\epsilon_\chi=\sum_{g\in\ker\pi}f(g)
+ \equiv 1+2\cdot\frac{m^2-1}{2}=m^2\equiv1\pmod4 .
+\]
+Indeed the kernel has odd order \(m^2\), so each nonidentity
+element pairs with its distinct inverse and contributes with it
+\(2\bmod4\). The only odd possibilities on the left are \(m,-m\).
+Thus the value is \(-m\), and precisely one \(\epsilon_\chi\)
+is positive.
+
+If a Bush partition exists, \eqref{eq:eigen} summed over its parts
+gives row sum \(2m\). Thus the positive sign belongs to the
+principal character. For any part \(C\), \(\mathbf1_C\) is
+orthogonal to the other three eigenvectors. Hence the function
+\(n(t)=\abs{C\cap\pi^{-1}(t)}\) has vanishing nonprincipal Fourier
+coefficients. Fourier inversion gives \(n(t)=2m/4\) for each \(t\),
+impossible for odd \(m\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ \mathbf1_C\arrow[r,"{\pi_*}"] \arrow[d,"H"']&
+ n\arrow[r,"{\mathcal F_T}"]\arrow[d,"{H_T}"]&
+ \widehat n\arrow[d,"{2m\,\mathrm{diag}(\epsilon_\chi)}"]\\
+ 2m\mathbf1_C\arrow[r,"{\pi_*}"']&
+ 2mn\arrow[r,"{\mathcal F_T}"']&2m\widehat n
+\end{tikzcd}
+\caption{The part counts in the four fibers. Here \(\pi_*\) sums
+over fibers, \(H_T(t,u)=(\pi_* f)(t^{-1}u)\), and \(\mathcal F_T\)
+is the character transform. Only one coefficient can survive.}
+\label{fig:quot}
+\end{figure}
+
+We give an elementary version of the prime restriction for odd
+\(m\), to make the role of the quotient in \cref{fig:quot} explicit.
+Use additive notation on abelian groups. For a function \(z\) on
+a finite abelian group \(K\) put
+\(\widehat z(\eta)=\sum_{x\in K}z(x)\eta(x)\). Then
+\(\sum_\eta\abs{\widehat z(\eta)}^2=\abs K\sum_x\abs{z(x)}^2\)
+by orthogonality. As above, the transform of \(f\) consists of
+the eigenvalues of \(H\).
+
+\begin{lemma}\label{lem:descent}
+Let \(G=A\times B\) be abelian, with \(\abs A=4a^2\),
+\(\abs B=b^2\), \(b\) odd and \(\gcd(a,b)=1\).
+If \(f\) satisfies \eqref{eq:H} on \(G\), then \(f(\cdot,0)\)
+satisfies \eqref{eq:H} on \(A\) with parameter \(a\).
+\end{lemma}
+\begin{proof}
+At \(\eta\in\widehat A\), the transform of the restriction equals
+\[
+ \frac1{b^2}\sum_{\theta\in\widehat B}\widehat f(\eta,\theta)
+ =\frac{2a}{b}\sum_{\theta\in\widehat B}\epsilon_{\eta,\theta},
+ \qquad\epsilon_{\eta,\theta}\in\Sgn .
+\]
+This rational sum of roots of unity with integral coefficients is
+an algebraic integer, hence an integer. Since \(\gcd(2a,b)=1\),
+the sum of signs is divisible by \(b\). Its length is odd, so each
+transform has magnitude at least \(2a\). Parseval gives total
+square \(\abs A^2=4a^2\abs A\), the sum of these lower bounds
+squared. Thus all magnitudes are \(2a\). Symmetry and positivity
+at zero are inherited.
+\end{proof}
+
+\begin{proof}[Proof of necessity in \cref{thm:main}]
+Fix \(p^r\parallel m\), \(p\) odd.
+Restrict by \cref{lem:descent} to \(T\times P\) where \(T\) is
+the Sylow \(2\)-subgroup of order four and \(P\) the Sylow
+\(p\)-subgroup of order \(p^{2r}\). Denote the restriction by \(f_p\).
+By a second restriction its sum on \(T\times\{0\}\) is \(\pm2\).
+
+For each integer \(d\) coprime to \(4p\) the function \(f_p\)
+is invariant under multiplication by \(d\). Indeed the cyclotomic
+automorphism \(\zeta\mapsto\zeta^d\) on roots of order \(4p^{2r}\)
+sends \(\widehat f_p(\chi)\) to \(\widehat f_p(\chi^d)\), and all
+values are rational. Fourier inversion gives the invariance.
+Choosing \(d\equiv1\bmod4\) by the Chinese remainder theorem, we
+see that \(f_p(t,x)\) is constant on generators of each cyclic
+subgroup of \(P\), for fixed \(t\). A nontrivial such subgroup has
+\(p^{j-1}(p-1)\) generators for some \(j\ge1\).
+
+Define \(F(x)=\tfrac12\sum_{t\in T}f_p(t,x)\). This is integral,
+\(F(0)=\pm1\), and \(\widehat F(\eta)=\pm p^r\) at each character
+of \(P\). Thus \(F*F=p^{2r}\mathbf1_{\{0\}}\), where
+\((u*v)(x)=\sum_y u(y)v(x-y)\). In \((F*F)(2x)\) the summands
+pair modulo two except for \(F(x)^2\), since doubling on \(P\)
+is bijective. Hence \(F(x)\) is even for \(x\ne0\).
+Summing over the generators of cyclic subgroups gives
+\[
+ \pm p^r=\widehat F(1)\equiv F(0)=\pm1\pmod{2(p-1)} .
+\]
+For \(p>3\), reduction modulo \(p-1\) forces \(p^r\equiv1\pmod{2(p-1)}\).
+Thus \(1+p+\cdots+p^{r-1}\) is even and \(r\) is even.
+Consequently \(m=s^2\) or \(3s^2\) for odd \(s\).
+The latter is \(3\bmod4\) and the projection to \(T\) supplies the
+forbidden quotient. This proves the necessity.
+\end{proof}
+
+\section{A product preserving prescribed subgroups}
+
+Let \(E=\F_2^2\) and \(\tau\in E\setminus\{0\}\).
+For \(A\) abelian of odd order \(a^2\) and \(U\le A\) of order \(a\),
+write \(\mathcal B(A,U)\) for existence of \eqref{eq:H} on
+\(E\times A\) with \(f=1\) on \(\langle\tau\rangle\times U\).
+The choice of \(\tau\) is immaterial by automorphisms of \(E\).
+
+\begin{theorem}\label{thm:factor}
+Let \(\abs A=a^2,\abs B=b^2\) be odd, with \(A,B\) abelian and
+\(U\le A,V\le B\) of orders \(a,b\). Then
+\[
+ \mathcal B(A,U)\ \text{and}\ \mathcal B(B,V)
+ \quad\Longrightarrow\quad
+ \mathcal B(A\times B,U\times V).
+\]
+For \(\gcd(a,b)=1\) the converse holds.
+\end{theorem}
+
+The converse follows by restricting to each factor together with
+\(E\) in \cref{lem:descent}. For the forward direction we use a
+bilinear product in four coordinates. Turyn's composition theorem
+\cite{turyn} and its use for Bush partitions in \cite{mx} provide
+the background for this construction.
+
+\subsection{Four coordinates}
+Index the characters of \(E\) by \(i\in E\), with \(\chi_0=1\).
+Let \(K\) be abelian of odd order \(m^2\). Write \(e_i\) for
+the standard basis of \(\R^4\), \(\mathbf u=\sum_i e_i\),
+\(d_i=\mathbf u-2e_i\), and \(\sigma_m=(-1)^{(m-1)/2}\).
+
+\begin{lemma}\label{lem:coord}
+Let \(\chi_0,\chi_h\) be the two characters trivial on \(\tau\).
+For \(L\le K\) of order \(m\), \(\mathcal B(K,L)\) holds if and
+only if there is an even function \(R:K\to\R^4\) satisfying
+\begin{align}
+ R(0)&=\mathbf u,& R(x)&\in\{\pm2e_i:i\in E\} &&(x\ne0),\label{eq:phys}\\
+ \widehat R(1)&=m\sigma_m\mathbf u,&
+ \widehat R(\eta)&\in\{\pm m d_i:i\in E\} &&(\eta\ne1),\label{eq:dual}\\
+ &&R(x)&\in\{2e_0,2e_h\} &&(0\ne x\in L).\label{eq:sub}
+\end{align}
+\end{lemma}
+\begin{proof}
+Given \(f\), set \(F_i(x)=\frac12\sum_{t\in E}\chi_i(t)f(t,x)\).
+Then \(\widehat F_i(\eta)=\pm m\). As for \(F\) in the preceding
+proof, \(F_i*F_i=m^2\mathbf1_{\{0\}}\), so \(F_i(x)\) is odd
+precisely at \(x=0\). By character orthogonality on \(E\),
+\(\sum_i F_i(x)^2=4\). Hence \(a_i=F_i(0)\) are signs and at
+\(x\ne0\) there is a single nonzero coordinate of magnitude two.
+As \(\sum_i a_i=2f(0,0)=2\), exactly one \(a_i\) is negative.
+Set \(R_i=a_i F_i\). This gives \eqref{eq:phys}. Pairing \(x,-x\)
+shows \(\widehat R_i(1)\equiv1\pmod4\), whence
+\(\widehat R_i(1)=m\sigma_m\).
+
+At \(\eta\ne1\),
+\[
+ \frac12\sum_i\widehat F_i(\eta)
+ =\sum_x(f(0,x)-1)\eta(x).
+\]
+The right side is twice an algebraic integer, and the left is
+rational. Thus \(\sum_i\widehat F_i(\eta)\) is divisible by four.
+The four signs \(\widehat F_i(\eta)/m\) therefore have positive
+product, since \(m\) is odd. Multiplying by \(a_i\) makes the
+product negative. This proves \eqref{eq:dual}.
+
+The inverse formula is
+\begin{equation}\label{eq:inv}
+ f(t,x)=\tfrac12\sum_i\chi_i(t)a_iR_i(x).
+\end{equation}
+At \((\tau,0)\) positivity puts the unique negative \(a_i\)
+outside \(\{0,h\}\). At nonzero \(x\in L\), positivity at both
+\((0,x)\) and \((\tau,x)\) then gives \eqref{eq:sub}.
+Conversely, choose the unique negative \(a_i\) outside \(\{0,h\}\).
+Formula \eqref{eq:inv} yields signs for \(x\ne0\) by
+\eqref{eq:phys}. For \(x=0\) the four summands have product
+\(-1\), so their half sum is a sign. The same formula gives
+positivity on the prescribed subgroup and invariance under
+inversion. The eigenvalues are \(2a_i\widehat R_i(\eta)=\pm2m\).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:factor}]
+Choose \(k\in E\setminus\{0,h\}\). Define \(\circ\) bilinearly by
+the first data row of \cref{tab:product}.
+\begin{table}[t]
+\centering
+\caption{Products of the possible nonzero-position values and
+of the normalized nonprincipal Fourier values.}
+\label{tab:product}
+\begin{tabular}{ccccc}
+\toprule
+\(j\)&\(i\)&\(i+h\)&\(i+k\)&\(i+h+k\)\\
+\midrule
+\((2e_i)\circ(2e_j)\)&\(2e_i\)&\(2e_{i+h}\)&\(2e_i\)&\(-2e_{i+h}\)\\
+\(d_i\circ d_j\)&\(d_i\)&\(d_i\)&\(d_j\)&\(-d_{i+k}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+Summing the first row over \(j\) gives \(4e_i\). Summing over
+\(i\) at fixed \(j\) gives \(2e_j+2e_j+2e_{j+k}-2e_{j+k}=4e_j\).
+Thus \(\mathbf u\) is a two-sided identity. The second row follows
+by expanding
+\(d_i\circ d_j=\mathbf u-2e_i-2e_j+(2e_i)\circ(2e_j)\).
+In particular the pair \(\{2e_0,2e_h\}\) is closed under the product.
+
+Take \(R,S\) from \cref{lem:coord} for \(A,U\) and \(B,V\).
+Define \(W(x,y)=R(x)\circ S(y)\). The identity and the first row
+give \eqref{eq:phys} and \eqref{eq:sub} on the product.
+By bilinearity, extending scalars to \(\C\),
+\(\widehat W(\eta,\theta)=\widehat R(\eta)\circ\widehat S(\theta)\).
+The second row and \(\sigma_{ab}=\sigma_a\sigma_b\) give
+\eqref{eq:dual}. Evenness is inherited. This proves the implication,
+and restriction proved the converse.
+\end{proof}
+
+\section{The square parameters}
+
+For a self-contained construction we produce the functions of
+\cref{lem:coord} when \(m=q^2\), \(q\) an odd prime. The product
+then gives every odd square. Write \(L=\F_{q^2}\), \(K=L^2\).
+Let \(\lambda\) be the quadratic character of \(L\), extended by
+zero. Every nonzero element of \(\F_q\) is a square in \(L\),
+since \(q-1\mid(q^2-1)/2\). On \(\mathcal D=L\cup\{\infty\}\) put
+\[
+ Q(x,v)=\lambda(v-x)\quad(x,v\in L),\qquad
+ Q(x,\infty)=Q(\infty,x)=1,\quad Q(\infty,\infty)=0 .
+\]
+
+\subsection{Two pairs of eigenvectors}
+View \(L\) as an affine plane over \(\F_q\). Each direction has
+constant quadratic sign on its nonzero vectors. These signs sum to
+zero because each occurs \(q-1\) times in \(\sum_{t\ne0}\lambda(t)\).
+Take a positive and a negative direction. Label the lines of each
+parallel class by the same set of \(q\) labels. A point now has
+two labels \((x,y)\), and each pair occurs once.
+
+Choose a sign word \(s\) on these labels with sum \(1\), and obtain
+\(s'\) by interchanging one plus and one minus. Put
+\[
+ P(x,y)=s(x),\quad N(x,y)=s(y),\quad P(\infty)=1,\quad
+ N(\infty)=-1,
+\]
+and define \(P',N'\) by \(s'\). Then \(QP=qP\), \(QN=-qN\),
+and the same holds for the primed vectors. Indeed for the chosen
+direction of sign \(\delta\) the line through a given finite point
+contributes the character sum \(\delta(q-1)\). Each other parallel
+line meets each other direction from the given point once, hence
+contributes \(-\delta\). Weighting by the word, whose sum is one,
+and adding \(\delta\) at infinity gives \(\delta q\) times the
+word entry. At infinity the sum on the finite points is \(q\),
+as required.
+
+Form the four columns of a matrix \(g\) by
+\[
+ g=\tfrac12(P+N,\ P-N,\ P'+N',\ P'-N').
+\]
+Thus \(Qg/q\) interchanges the two columns in each consecutive pair.
+At a row \(v\), \(g(v)\) has two active positions \(i,j\), one per
+pair, with signs \(P,P'\) respectively. Within each pair the signs
+\(\alpha=PN,\ \beta=P'N'\) select first or second according as
+they are positive or negative. Write \(w=PP'\), evaluating all
+four words at \(v\).
+
+Choose signs \(r_v\) and put \(c_i(v)=r_v\), \(c_j(v)=-wr_v\),
+with other coordinates zero. We require column sums one in \(c\).
+For each fixed ordered pair \((\alpha,\beta)\) choose the sums
+of \(r_v\) as in \cref{tab:counts}, where \(l=(q-1)/2\).
+\begin{table}[ht]
+\centering
+\caption{The counts and sign sums apply separately to each
+ordered pair \((\alpha,\beta)\) satisfying the indicated relation.}
+\label{tab:counts}
+\begin{tabular}{cccc}
+\toprule
+Relation & \(w\) & Number of rows & \(\sum r_v\)\\
+\midrule
+\(\alpha=\beta\)& \(1\)& \(l^2+(l-1)^2\)& \(1\)\\
+\(\alpha=\beta\)& \(-1\)& \(2\)& \(0\)\\
+\(\alpha\ne\beta\)& \(1\)& \(q-2\)& \(-1\)\\
+\(\alpha\ne\beta\)& \(-1\)& \(q-2\)& \(1\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The unchanged labels in \(s,s'\) have \(l\) plus and \(l-1\)
+minus signs. The changed labels have one of each. When
+\(\alpha=\beta\), either both labels are unchanged or both change.
+In the first case the \(++\) count is \(l^2+(l-1)^2\), and the
+\(--\) count is \(2l(l-1)+1\), including infinity. In the second
+case each count is two. For unequal signs, \(w\) fixes which of
+the two labels changes. Each of the \(q-2\) unchanged choices
+determines one changed label of the required sign.
+Thus the counts have the size and parity required for the displayed
+sums. At fixed \(\alpha\), column \(i\) has sum \(1+0-1+1=1\).
+At fixed \(\beta\), column \(j\) has sum \(-1+0+1+1=1\) after
+multiplication by \(-w\).
+
+\subsection{The transform on the plane}
+Use the lines in \(L^2\) with vectors \(z_v(t)=(t,tv)\) for finite
+\(v\) and \(z_\infty(t)=(0,t)\). Set
+\[
+ R(0)=\mathbf u,\qquad R(z_v(t))=c(v)+\lambda(t)g(v)\quad(t\ne0).
+\]
+Each nonzero vector occurs once. The active signs of \(c(v)\)
+have product \(-w\) and those of \(g(v)\) have product \(w\).
+Thus exactly one coordinate survives, equal to \(\pm2\).
+The function is even since \(\lambda(-1)=1\). Its sum is
+\(\mathbf u+(q^2-1)\sum_v c(v)=q^2\mathbf u\).
+
+Fix a nontrivial additive character \(\psi\) of \(L\). All
+nonprincipal characters of \(L^2\) have the form
+\(\psi(b(z_2-xz_1))\) for \(x\in L\), or \(\psi(bz_1)\) for
+\(x=\infty\), where \(b\ne0\). Indeed \(b\mapsto\psi(b\,\cdot)\)
+is injective by surjectivity of multiplication by a nonzero scalar,
+hence gives all characters of \(L\). For the character indexed by
+\((x,b)\) the constant terms, including zero, contribute
+\[
+ \mathbf u+(q^2-1)c(x)-\sum_{v\ne x}c(v)=q^2c(x).
+\]
+The remaining terms give
+\(\lambda(b)G(Qg)(x)\), where \(G=\sum_t\lambda(t)\psi(t)\).
+Indeed \(\sum_t\lambda(t)\psi(at)=\lambda(a)G\) by substitution
+for \(a\ne0\), and both sides vanish for \(a=0\).
+The sum \(G\) is real by \(t\mapsto-t\), and writing \(t=zs\)
+in the product with its conjugate gives
+\[
+ G^2=\sum_z\lambda(z)\sum_{s\ne0}\psi((z-1)s)
+ =q^2-1-\sum_{z\ne1}\lambda(z)=q^2 .
+\]
+Hence the normalized Fourier coefficient is \(c(x)\pm(Qg)(x)/q\).
+Its two terms occupy complementary pairs, with sign products
+\(-w,w\). The resulting four signs have product \(-1\), proving
+\eqref{eq:dual} since \(\sigma_{q^2}=1\).
+
+Choose a row from the last line of \cref{tab:counts} with \(r_v=1\),
+which exists by the sum there. Both active entries of \(c(v)\)
+are positive. On the punctured line \(z_v(L)\) only the two
+corresponding positive coordinate vectors times two occur.
+Label those coordinates \(0,h\), and the other two arbitrarily.
+Then \eqref{eq:sub} holds for \(z_v(L)\) of order \(q^2\).
+
+\begin{proof}[Completion of \cref{thm:main}]
+For \(m=s^2>1\), apply the construction once per prime factor of
+\(s\), counting multiplicities, and combine the resulting groups
+and subgroups by \cref{thm:factor}. At \(s=1\) use \(K=\{0\}\)
+and \(R(0)=\mathbf u\) in \cref{lem:coord}. Thus (2) implies (3),
+which implies (1). Necessity and the quotient assertion were proved
+in Section 2.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{mc} R.~L.~McFarland, Sub-difference sets of Hadamard
+difference sets, \emph{J. Combin. Theory Ser. A} \textbf{54} (1990),
+112--122.
+\bibitem{mx} M.~Muzychuk and Q.~Xiang, Symmetric Bush-type Hadamard
+matrices of order \(4m^4\) exist for all odd \(m\),
+arXiv:math/0501026 (2005).
+\bibitem{nc} T.~Nilson and P.~J.~Cameron, Triple arrays from difference
+sets, \emph{J. Combin. Des.} \textbf{25} (2017), no.~11,
+doi:10.1002/jcd.21569.
+\bibitem{turyn} R.~J.~Turyn, A special class of Williamson matrices
+and difference sets, \emph{J. Combin. Theory Ser. A} \textbf{36}
+(1984), 111--115.
+\end{thebibliography}
+\end{document}

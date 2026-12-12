@@ -1,0 +1,527 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Finite Tests for Orbits of Elliptic Division Points}
+\newcommand{\PaperShortTitle}{Finite Tests for Orbits of Elliptic Division Points}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GG}{\Gamma}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+Let \(P_1,\ldots,P_r\) be points on an elliptic curve over a number
+field. The simultaneous choices of \(p^a\)-division points form one
+Galois orbit for every \(a\ge1\) if and only if they do so at level
+one for \(p\ge5\), level two for \(p=3\), or level six for \(p=2\).
+The bounds are independent of \(r\) and of the linear Galois image.
+For \(p\ge5\) the test reduces to single torsors of size \(p^2\)
+after a prime-to-\(p\) extension. For \(p=3,2\), respectively, it
+suffices to test at most ten or forty-two outputs at a time.
+Elliptic examples show why scalar combinations can miss a joint
+obstruction and why the second level is needed at three.
+\end{abstract}
+\maketitle
+
+\section{Joint division}
+Fix an elliptic curve \(E/F\) over a number field and
+\(P_1,\ldots,P_r\in E(F)\), \(r\ge1\). Write
+\(\GG=\Gal(\overline F/F)\) and, for a prime \(p\), put
+\[
+ V_a=E[p^a](\overline F),\qquad
+ X_i(a)=\{Q\in E(\overline F):[p^a]Q=P_i\},\qquad
+ X(a)=\prod_{i=1}^r X_i(a).
+\]
+Each factor is a torsor under \(V_a\simeq(\Z/p^a\Z)^2\), meaning
+translations act freely and transitively, with
+\(\sigma(x+v)=\sigma x+\sigma v\).
+The same \(\sigma\) acts on every factor. Each orbit has size equal
+to the degree of the field of definition of the tuple over \(F\).
+The maximum possible size is \(p^{2ar}\).
+
+The affine Galois action is central to the study of iterated
+endomorphisms and Kummer extensions \cite{JR,LT}. Our question is
+transitivity on division points. We allow arbitrary linear image
+and do not require that the affine image contain every translation.
+
+\begin{theorem}\label{thm:depth}
+Let \(k(p)=1\) for \(p\ge5\), \(k(3)=2\), \(k(2)=6\). For every
+\(a\ge1\), \(X(a)\) is transitive under \(\GG\) if and only if
+\(X(\min\{a,k(p)\})\) is transitive. At \(p=3\), level one can
+fail to detect nontransitivity at level two even for \(r=1\).
+\end{theorem}
+
+We prove the level bound in \cref{sec:lift}, give lower-dimensional
+tests in \cref{sec:rows}, and construct the examples in
+\cref{sec:examples}. The key point is that the linear action on \(r\)
+copies has the same order as on one copy. The translation parts
+can still be dependent.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ V_a^r \arrow[d,"{[p^{a-j}]}"'] \arrow[r, "{v\mapsto x+v}","\sim"'] &
+ X(a) \arrow[d,"{[p^{a-j}]}"] \arrow[r,"{\sum_i m_i Q_i}"]&
+ {[p^a]^{-1}(\sum_i m_iP_i)}\arrow[d,"{[p^{a-j}]}"]\\
+ V_j^r \arrow[r,"{v\mapsto x_j+v}"',"\sim"] &
+ X(j)\arrow[r,"{\sum_i m_i Q_i}"'] & {[p^j]^{-1}(\sum_i m_iP_i)}
+\end{tikzcd}
+\caption{Level reduction for \(j\le a\). Choosing \(x\in X(a)\)
+gives the left bijections of sets, with \(x_j=[p^{a-j}]x\).
+The right square is equivariant for every integral row \((m_i)\).}
+\label{fig:levels}
+\end{figure}
+
+\section{Lifting an orbit}\label{sec:lift}
+Let a finite group \(H\) act affinely on a finite abelian \(p\)-group
+\(M\), so \(g(x)=A_gx+b_g\), \(A_g\in\Aut(M)\). We use the same letters
+for the induced actions on \(M/p^jM\). A Sylow \(p\)-subgroup \(P\)
+is transitive if \(H\) is. Indeed, choose a Sylow subgroup of the
+stabilizer of zero and embed it in a Sylow subgroup of \(H\).
+The latter orbit size is the \(p\)-part of \([H:H_0]\), hence the
+entire size under transitivity. Conjugacy proves the assertion for
+any \(P\). Thus restriction to a subgroup of index prime to \(p\)
+preserves transitivity in both directions.
+
+\begin{lemma}\label{lem:levels}
+Set \(s=1\) for odd \(p\), \(s=2\) for \(p=2\), and put
+\[
+ N=\{g\in P:(A_g-I)M\subseteq p^sM\},\quad p^c=[P:N].
+\]
+Transitivity modulo \(p^{c+1}M\) implies transitivity on \(M\).
+\end{lemma}
+\begin{proof}
+For \(j\ge0\), define
+\[
+ N_j=\{g\in N:b_g\in p^jM\},\quad
+ L_j=p^jM/p^{j+1}M,\quad
+ W_j=\{b_g\bmod p^{j+1}M:g\in N_j\}\subset L_j.
+\]
+By \(b_{gh}=b_g+A_gb_h\), \(N_j\) is a stabilizer modulo \(p^jM\).
+Since \(N\) acts linearly as the identity on each \(L_j\), the
+displacement map \(N_j\to L_j\) is a homomorphism with kernel
+\(N_{j+1}\). Thus \(W_j\) is an \(\F_p\)-subspace. For \(g\in N_j\)
+put \(U=A_g-I\). Binomial expansion and summation give
+\begin{equation}\label{eq:bin}
+ b_{g^p}=\sum_{i=0}^{p-1}A_g^i b_g
+ =\sum_{h=0}^{p-1}\binom p{h+1}U^h b_g
+ \equiv p b_g\pmod {p^{j+2}M}.
+\end{equation}
+For \(1\le h\le p-2\), the binomial contributes \(p\) and \(U^h\)
+at least one more factor of \(p\). For \(h=p-1\) use \(s(p-1)\ge2\).
+Thus \(pW_j\subset W_{j+1}\) under the surjection \(L_j\to L_{j+1}\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ N_j/N_{j+1}\arrow[r,"\sim"]\arrow[d,"{g\mapsto g^p}"']&
+ W_j\arrow[r,hook]\arrow[d,"p"]&L_j\arrow[d,two heads,"p"]\\
+ N_{j+1}/N_{j+2}\arrow[r,"\sim"']&W_{j+1}\arrow[r,hook]&L_{j+1}
+\end{tikzcd}
+\caption{The displacement isomorphisms make the left vertical map
+well defined by \cref{eq:bin}. Once \(W_j=L_j\), the same equality
+holds at every later level.}\label{fig:layers}
+\end{figure}
+
+If \(W_c\ne L_c\), then \(W_j\ne L_j\) for all \(0\le j\le c\)
+by \cref{fig:layers}. The orbit of zero under \(N\) modulo \(p^{c+1}M\)
+has size
+\[
+ [N:N_{c+1}]=\prod_{j=0}^c|W_j|
+ \le p^{-(c+1)}|M/p^{c+1}M|.
+\]
+The \(P\)-orbit is a union of at most \(p^c\) translates of this
+orbit, contradicting transitivity. Hence \(W_j=L_j\) for \(j\ge c\).
+If \(P\) is transitive modulo \(p^jM\) and \(W_j=L_j\), the orbit
+modulo \(p^{j+1}M\) contains the full fibre over zero by \(N_j\).
+Transport by \(P\) gives every fibre. Induct until \(p^jM=0\).
+\end{proof}
+
+\begin{lemma}\label{lem:large}
+If \(M=V^r\) with common diagonal linear action, \(d=\dim_{\F_p}V/pV\ge1\)
+and \(p\ge2d+1\), transitivity modulo \(pM\) suffices.
+\end{lemma}
+\begin{proof}
+Choose a basis of \(V/pV\) in which the linear image of \(P\) is
+upper unitriangular. Such a basis exists because the number of fixed
+vectors is congruent to the size of the vector space modulo \(p\).
+This gives a nonzero fixed vector and induction on the quotient
+gives a flag. Repeat the basis on the \(r\) copies. For each \(g\in P\),
+\(U=A_g-I\) satisfies \(U^d M\subseteq pM\). Hence
+\(U^{p-1}M\subseteq p^2M\), and \(A_g^p=I\) modulo \(p\).
+The expansion in \cref{eq:bin} now gives
+\[
+ b_{g^p}\equiv p\left(I+\sum_{h=1}^{p-2}
+      \frac{\binom p{h+1}}p U^h\right)b_g\pmod{p^2M}.
+\]
+For each successive basis vector \(e_i\) of \(M/pM\), choose \(g_i\)
+with displacement \(e_i\) modulo \(p\). The parenthesized operator
+for \(g_i\) sends \(e_i\) to \(e_i\) plus earlier basis vectors.
+These images form a basis even though the operators differ.
+Their multiples by \(p\) span \(L_1\). As \(g_i^p\in N_1\), this
+gives \(W_1=L_1\). Lift as in \cref{lem:levels}.
+\end{proof}
+
+\begin{proof}[Proof of the level bound in \cref{thm:depth}]
+Choose origins as in \cref{fig:levels}. Then \(M=V_a^r\) and
+\(M/p^jM\simeq V_j^r\) for \(j\le a\). For \(p\ge5\) use
+\cref{lem:large} with \(d=2\). At three the linear image of \(P\)
+modulo three has order at most three, since
+\(|\GL_2(\F_p)|=(p^2-1)(p^2-p)\). Hence \(c\le1\). At two the
+image modulo two has order at most two and the kernel of reduction
+from level two to level one has at most \(2^4\) elements
+\(I+2B\), \(B\in M_2(\F_2)\). Thus \(c\le5\). Apply
+\cref{lem:levels} and use surjectivity of the transition maps for
+the converse and for smaller levels.
+\end{proof}
+
+\section{Tests with fewer outputs}\label{sec:rows}
+For a torsor \(X\) under \(M\) and an equivariant homomorphism
+\(L:M\to V\) write
+\[
+ L_!X=(X\times V)/\big((x+m,v)\sim(x,v+Lm)\big).
+\]
+Choosing \(x_0\) identifies \([x_0+m,v]\) with \(v+Lm\). In these
+coordinates the Galois action has displacement \(Lb_g\) and the
+given linear action on \(V\). Changing origin changes \(Lb_g\)
+by the corresponding coboundary. A surjection \(L\) gives an
+equivariant surjection \(X\to L_!X\). In particular it preserves
+transitivity in the forward direction.
+
+\begin{theorem}\label{thm:width}
+For \(p\ge5\), restrict at level one to the inverse image in
+\(\GG\) of a Sylow \(p\)-subgroup of the linear image. Put
+\(V=V_1\). The joint orbit is full at all levels precisely when
+\(L_!X(1)\) is transitive for every surjective equivariant row
+\(L:V^r\to V\) for this subgroup.
+
+For \(p=3,2\) take \(k\le k(p)\), \(k\ge1\), \(R=\Z/p^k\Z\).
+Transitivity on \(X(k)\) is equivalent to transitivity on
+\(L_!X(k)\) for all surjective scalar matrices \(L:R^r\to R^h\)
+acting on the copies of \(V_k\), where \(1\le h\le10\) at three
+and \(1\le h\le42\) at two.
+\end{theorem}
+\begin{proof}
+At level one the restricted affine group \(H\) is a \(p\)-group
+since the kernel of its linear projection consists of translations.
+The restriction has prime-to-\(p\) index. Let \(W\subseteq V^r\)
+be its pure translations. Conjugation makes \(W\) stable under the
+linear image. With trivial linear image a proper \(W\) is killed by
+a nonzero functional. Adjoin an independent functional to get a
+surjection to \(V\) with nontransitive translation image.
+
+Otherwise the linear image has order \(p\), with generator \(U\).
+Then \(\eps=U-I\) has rank one and \(\eps^2=0\). Put
+\(D=\F_p[\eps]\simeq\F_p[t]/(t^2)\). Any \(v\) with \(\eps v\ne0\)
+identifies \(V\) with the free rank-one \(D\)-module. A commuting
+endomorphism is determined by the image of \(v\), so the equivariant
+rows are the \(D\)-rows. Such a row is surjective exactly when one
+coefficient is a unit.
+
+On \(Q=D^r/W\) the affine action factors through a cyclic group
+of order \(p\). Transitivity there suffices because \(W\) supplies
+every fibre translation. Suppose it fails. If \(\eps Q\ne0\), the
+Jordan decomposition of the square-zero operator \(\eps\) gives
+a block of size two, hence a summand \(D\). Projection to this
+summand gives a surjective row killing \(W\), with image group of
+order at most \(p\) acting on \(p^2\) elements. If \(\eps Q=0\),
+a generator acts on \(Q\) by a translation \(q\). Nontransitivity
+means \(\F_p q\ne Q\). Pull a nonzero functional killing \(q\) back
+to \(D^r/\eps D^r\) and lift its coefficients to \(D\). This
+surjective row has trivial displacement modulo \(\eps\), so its
+output cannot be transitive. This proves the first assertion using
+\cref{thm:depth}. The level-one argument itself works at every prime.
+
+For the second assertion restrict to a Sylow \(p\)-subgroup \(P\)
+of the affine image at level \(k\). Its linear image has order at
+most \(p^b\), \(b=1+4(k-1)\), by successive reductions. If
+transitivity fails modulo \(p\), apply the preceding argument to the
+reduction of \(P\). In the nontrivial case a detecting row is a
+scalar row plus \(\eps\) times a scalar row. In the trivial case use
+the single annihilating functional, which is the sum of scalar rows
+on the two coordinates of \(V\). A basis of the span of these at
+most two rows lifts to a surjective scalar matrix over \(R\) by a
+unit minor. Its output still maps onto the failed test modulo \(p\).
+
+Otherwise let \(W\) denote the translations in \(P\) at level \(k\)
+and \(Q=V_k^r/W\). On \(Q/pQ\) the linear image acts affinely and
+transitively, so \(|Q/pQ|\le p^b\). The finite module \(Q\) has at
+most \(b\) cyclic summands. Express the quotient map in these
+coordinates, lifting each coefficient to \(R\) and separating the
+two input coordinates. This gives at most \(2b\) scalar rows.
+Smith reduction puts their span inside the span of \(h\le2b\)
+members of a basis of \(R^r\). Take these as the rows of \(L\).
+Then \(\ker(L:V_k^r\to V_k^h)\subseteq W\).
+If \(h=0\), all translations are present. Otherwise transitivity
+of the output under \(P\) lifts to the input by these kernel
+translations. The Sylow criterion applies to each output since
+the image of a Sylow subgroup under a surjection is Sylow.
+Finally \(2b\le10\) for \(k\le2\), and \(2b\le42\) for \(k\le6\).
+\end{proof}
+
+\section{Elliptic examples}\label{sec:examples}
+\begin{lemma}\label{lem:realize}
+Let \(E/\Q\) be an elliptic curve, \(m\ge2\), and \(K=\Q(E[m])\).
+Every subgroup of \(E[m]^r\rtimes\Gal(K/\Q)\) with the diagonal
+linear action occurs as the affine action on the simultaneous
+\(m\)-division points of \(r\) points over a number field.
+\end{lemma}
+\begin{proof}
+Use the finite morphism \(E_K^r\to(\mathbb P^1_\Q)^r\) defined
+by \(t_i=x([m]Q_i)\) in Weierstrass coordinates, regarding the
+domain as a \(\Q\)-scheme. It is integral of generic degree
+\([K:\Q](2m^2)^r\). Hilbert irreducibility \cite{Serre} applied on
+an affine open gives a rational specialization off the branch locus
+with field fibre of that degree. Set
+\(P_i=[m]Q_i,\ F_0=\Q(P_1,\ldots,P_r),\ L=K(Q_1,\ldots,Q_r)\).
+Each \(P_i\) has rational abscissa, so \([F_0:\Q]\le2^r\).
+Over \(F_0\) the field \(L\) contains all the division points,
+and the torsion coordinates are stable under conjugation. Thus
+\(L/F_0\) is Galois. The map
+\[
+ \sigma\longmapsto ((\sigma Q_i-Q_i)_i,\sigma|_K)
+\]
+is an injective homomorphism to the stated semidirect product,
+so \([L:F_0]\le m^{2r}[K:\Q]\). The product of the upper bounds
+is \([L:\Q]\), forcing equality in each. Passing to the fixed field
+of the prescribed subgroup proves the assertion.
+\end{proof}
+
+\begin{proposition}\label{prop:blind}
+For every \(p\ge5\) there exist \(E/F\) and \(P_1,P_2\in E(F)\)
+such that \(X(1)\) is not transitive, although every
+\(aP_1+bP_2\) with \(a,b\in\Z\) not both divisible by \(p\)
+has transitive division sets at all \(p\)-power levels.
+\end{proposition}
+\begin{proof}
+Use \(E:y^2=x(x-1)(x-q)\) with \(q=5\) if \(p\ne5\), and
+\(q=13\) otherwise. Its discriminant \(16q^2(q-1)^2\) has valuation
+two at \(q\) and \(c_4=16(q^2-q+1)\) is a unit. The nodal reduction
+has tangents \(y^2=-x^2\) at the origin and \(-1\) is a square modulo
+\(q\). Thus the model is minimal with split multiplicative reduction.
+By Tate uniformization \cite[Chap.~V]{Sil}, a basis of \(E[p]\)
+comes from a primitive \(p\)-th root of unity and a \(p\)-th root
+of a parameter of valuation two. The former is unramified and the
+latter has ramification index \(p\) over the maximal unramified
+extension by its valuation. Hence inertia supplies a nontrivial
+transvection \(U\).
+
+Use \(D\) and \(\eps=U-I\) as in \cref{thm:width}. On \(D^2\) take
+the group generated by translations by \(W=\{(z,\eps z):z\in D\}\)
+and \(g(x,y)=(Ux,Uy+1)\). The group preserves the translation
+subgroup since \(U\eps=\eps U\). Also \(g^p=1\), as
+\(\sum_{i=0}^{p-1}(1+\eps)^i=p+\binom p2\eps=0\).
+Thus the group has order \(p^3\) and cannot be transitive on \(p^4\)
+points. The row \((-\eps,1)\) kills \(W\).
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ D\arrow[r,hook,"{z\mapsto(z,\eps z)}"]
+  \arrow[dr,"{a+b\eps}"']\arrow[rr,bend left=22,"0"]&
+ D^2\arrow[r,two heads,"{(-\eps,1)}"]\arrow[d,two heads,"{(a,b)}"]&
+ D\\
+ &D&
+\end{tikzcd}
+\caption{The graph of multiplication by \(\eps\) is invisible
+to the upper quotient. A scalar row with \(a\ne0\) maps the graph
+onto the entire lower copy of \(D\).}\label{fig:graph}
+\end{figure}
+
+Reduce \(a,b\) modulo \(p\). If \(a\ne0\), the translations project
+onto \(D\) by \cref{fig:graph}. If \(a=0,\ b\ne0\), their image is
+\(\eps D\) and \(g\) translates by \(b\) on \(D/\eps D\), again
+giving transitivity. Apply \cref{lem:realize} at \(m=p\).
+The row map on division sets is surjective since its linear part
+is surjective. The level bound in \cref{thm:depth} now applies to
+each individual combination.
+\end{proof}
+
+\begin{proof}[Proof of sharpness at three in \cref{thm:depth}]
+Take \(E:y^2=x(x-1)(x-5)\). The preceding inertia argument at five
+gives a transvection of order nine on \(E[9]\) since \(\gcd(2,9)=1\).
+At 37 the trace of Frobenius is six. Indeed, the nonzero square
+values of \(x(x-1)(x-5)\) modulo 37 occur at the fourteen residues
+\[
+ \mathcal R=\{3,4,6,7,12,13,14,15,22,25,26,29,32,36\}.
+\]
+This follows by comparing with the squares of \(1,\ldots,18\).
+There are three zeros, so the trace is \(37-3-2|\mathcal R|=6\).
+The discriminant \(6^2-4\cdot37\equiv2\pmod3\) of the characteristic
+polynomial is a nonsquare. Frobenius therefore moves the fixed line
+of the transvection modulo three. Its conjugate transvection has
+independent fixed direction. In a basis of these two primitive
+directions, the cyclic groups are all upper and lower elementary
+matrices \(U(t),V(t)\) with off-diagonal entry \(t\in\Z/9\Z\).
+Indeed their respective generating entries are units since their
+orders are nine. They generate \(\SL_2(\Z/9\Z)\) by row elimination.
+A unimodular column has a unit entry, and swaps with a sign and
+diagonal scalings of determinant one are supplied by
+\[
+ U(t)V(-t^{-1})U(t)=
+ \begin{pmatrix}0&t\\-t^{-1}&0\end{pmatrix}\qquad(t\text{ a unit})
+\]
+and its product with the inverse at \(t=1\). The Weil pairing gives
+surjectivity of the determinant over \(\Q\), hence the linear image
+is \(\GL_2(\Z/9\Z)\).
+
+By \cref{lem:realize} we may take the affine subgroup generated by
+\[
+ g(x,y)=(x+y,1-3x-2y),\qquad h(x,y)=(x+1,-2y).
+\]
+The linear determinants are \(1,-2\), both units. Modulo three,
+\(g\) advances \(y\) and \(h\) freely adjusts \(x\).
+Write \(y=y_0+3z\) with \(0\le y_0\le2\). The following set contains
+the origin and has 27 elements:
+\[
+ z\equiv-xy_0+\mathbf1_{\{y_0=2\}}\pmod3.
+\]
+Under \(h\) both sides decrease by \(y_0\) modulo three. Under \(g\)
+the new digit \(y_0'\) is \(y_0+1\bmod3\), and \(z\) changes by
+\(-x-y_0+\mathbf1_{\{y_0=2\}}\). Substituting \(x'=x+y_0\bmod3\)
+and \(y_0'\) on the right gives changes \(-x,-x-1,-x-1\)
+for \(y_0=0,1,2\), respectively. Thus the set is invariant and
+the orbit cannot have 81 elements.
+\end{proof}
+\begin{thebibliography}{9}
+\bibitem{JR} R.~Jones and J.~Rouse, Galois theory of iterated
+endomorphisms, \emph{Proc. Lond. Math. Soc.} (3) \textbf{100}
+(2010), 763--794.
+\bibitem{LT} D.~Lombardo and S.~Tronto, Effective Kummer theory for
+elliptic curves, \emph{Int. Math. Res. Not. IMRN} \textbf{2022}
+(2022), 17662--17712.
+\bibitem{Serre} J.-P.~Serre, \emph{Topics in Galois Theory},
+second ed., Research Notes in Mathematics 1, A K Peters, 2008.
+\bibitem{Sil} J.~H.~Silverman, \emph{Advanced Topics in the Arithmetic
+of Elliptic Curves}, Graduate Texts in Mathematics 151, Springer, 1994.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,971 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Orders of Modular Hadamard Matrices}
+\newcommand{\PaperShortTitle}{Orders of Modular Hadamard Matrices}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 11, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Sgn}{\{\pm1\}}
+\newcommand{\kap}{\kappa}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+We construct sign matrices \(H\) of order \(N\) with
+\(HH\T\equiv NI_N\pmod m\) for every sufficiently large multiple of
+four \(N\) if \(8\nmid m\) or if \(m\) has at most nine distinct odd
+prime divisors. The threshold is computable. For \(m=56\) we obtain
+every positive multiple of four. We enlarge a square submatrix and
+repeat the adjacent rows and columns. Two coprime increments in each
+arithmetic progression suffice for eventual existence. Projective
+incidence matrices supply the submatrices when \(8\nmid m\). For
+higher powers of two we separate the order of the submatrix from
+the weight of a weighing matrix and use a finite covering argument
+to find the initial orders.
+\end{abstract}
+\maketitle
+
+\section{The existence problem}
+
+Write \(H\in\mathcal H_m(N)\) if \(H\in\Sgn^{N\times N}\) and
+\(HH\T\equiv NI_N\pmod m\), with \(m,N\) positive integers.
+Call \(H\) \emph{exact} if \(HH\T=NI_N\).
+The Hadamard conjecture asks for an exact matrix at each order
+\(4n\), \(n\ge1\). For a fixed \(m\), the modular version asks whether
+\(\mathcal H_m(4n)\ne\varnothing\) for every \(n\).
+The survey of Eliahou and Kervaire \cite{ek} gives constructions
+for \(m=32\) at all these orders. Eliahou \cite{el} gives families
+of orders for \(m=64\).
+
+Let \(\omega_o(m)\) count the distinct odd primes dividing \(m\).
+We consider two ways of varying the modulus.
+
+\begin{theorem}\label{thm:main}
+Let \(8\nmid m\) or \(\omega_o(m)\le9\). There is a computable
+\(B(m)\) such that
+\[
+ 4\mid N,\quad N\ge B(m)\quad\Longrightarrow\quad
+ \mathcal H_m(N)\ne\varnothing.
+\]
+For \(m=56\) one may take \(B(56)=4\).
+\end{theorem}
+
+Thus on this domain the question for all \(4n\) reduces to a finite
+search. The threshold depends on \(m\). Throughout, \(\one_s\) is a
+column of \(s\) ones, \(J_s=\one_s\one_s\T\), and \(\otimes\) denotes
+the Kronecker product. Put
+\[
+ H_1=[1],\qquad H_2=\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\]
+Since \((A\otimes B)(A\otimes B)\T=AA\T\otimes BB\T\), the tensor
+product preserves both exact and modular orthogonality. In particular
+\(H_2\otimes H\) doubles the order. To fill an arithmetic progression
+we need an additive change of order.
+
+\section{Enlarging a submatrix}
+
+Move any \(r\) rows and \(r\) columns to the end by permutations.
+We call their intersection a corner. Write \(X=I_r\otimes\one_s\).
+\begin{lemma}\label{lem:exp}
+Let \(H=\bigl(\begin{smallmatrix}U&B\\ D&A\end{smallmatrix}\bigr)
+\in\mathcal H_c(N)\), with corner \(A\) of order \(r\). Suppose
+\(c\mid r(s-1)\), \((s-1)BB\T\equiv0\pmod c\), and a sign matrix
+\(K\) of order \(rs\) satisfies, modulo \(c\),
+\begin{equation}\label{eq:condition}
+ KX\equiv XA,\qquad KK\T\equiv NI_{rs}+X(AA\T-NI_r)X\T .
+\end{equation}
+Then \(\bigl(\begin{smallmatrix}U&BX\T\\ XD&K\end{smallmatrix}\bigr)
+\in\mathcal H_c(N+r(s-1))\).
+\end{lemma}
+\begin{proof}
+The upper Gram block changes by \(B(X\T X-I_r)B\T=(s-1)BB\T\).
+The lower left block is congruent to \(X(DU\T+AB\T)\equiv0\).
+The lower diagonal block is congruent to
+\[
+ XDD\T X\T+NI_{rs}+X(AA\T-NI_r)X\T
+ =NI_{rs}+X(DD\T+AA\T-NI_r)X\T\equiv NI_{rs}.
+\]
+The new order is congruent to \(N\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth, font=\small]
+\foreach \u/\v in {0/0.72,5.7/1.92}{
+ \begin{scope}[shift={(\u,0)}]
+ \fill[black!6] (1.5,0) rectangle (1.5+\v,-1.5);
+ \fill[black!6] (0,-1.5) rectangle (1.5,-1.5-\v);
+ \fill[black!15] (1.5,-1.5) rectangle (1.5+\v,-1.5-\v);
+ \draw (0,0) rectangle (1.5+\v,-1.5-\v)
+ (1.5,0)--(1.5,-1.5-\v) (0,-1.5)--(1.5+\v,-1.5);
+ \node at (.75,-.75) {\(U\)};
+ \end{scope}
+}
+\foreach \k in {1,2}{
+ \draw[black!38,thin] (7.2+.64*\k,0)--(7.2+.64*\k,-3.42)
+ (5.7,-1.5-.64*\k)--(9.12,-1.5-.64*\k);
+}
+\node at (1.86,-.75) {\(B\)};
+\node at (.75,-1.86) {\(D\)};
+\node at (1.86,-1.86) {\(A\)};
+\node[fill=black!6] at (8.16,-.75) {\(BX\T\)};
+\node[fill=black!6] at (6.45,-2.46) {\(XD\)};
+\node[fill=black!15] at (8.16,-2.46) {\(K\)};
+\draw[->] (2.55,-1.11)--(5.35,-1.11)
+ node[midway,above] {\(r\mapsto rs\)}
+ node[midway,below] {\(N\mapsto N+r(s-1)\)};
+\end{tikzpicture}
+\caption{Only the dark corner needs new signs. The light strips
+repeat its adjacent columns and rows. The first identity in
+\eqref{eq:condition} specifies the row sums in each small block.}
+\label{fig:corner}
+\end{figure}
+
+\subsection{Quadratic characters}
+For an odd prime power \(q\) let \(C_q(x,y)=\chi_q(y-x)\) on
+\(\F_q\), where \(\chi_q\) is \(1\) on nonzero squares, \(-1\) on
+nonsquares and zero at zero. Then \(C_q\T=\chi_q(-1)C_q\),
+with \(\chi_q(-1)=(-1)^{(q-1)/2}\) by cyclicity of \(\F_q^\times\).
+Its row and column sums vanish. For \(a\ne0\),
+\[
+ \sum_x\chi_q(x)\chi_q(x+a)
+ =\sum_{x\ne-a}\chi_q(x/(x+a))
+ =\sum_{z\ne1}\chi_q(z)=-1
+\]
+by the inverse substitution \(x=az/(1-z)\). Hence
+\(C_q C_q\T=C_q\T C_q=qI_q-J_q\).
+For \(q\equiv3\pmod4\) the Paley matrix \cite{paley}
+\(\bigl(\begin{smallmatrix}1&\one_q\T\\-\one_q&I_q+C_q\end{smallmatrix}\bigr)\)
+is exact. The bottom Gram block equals
+\(J_q+I_q+qI_q-J_q\), and each lower row sums to zero.
+
+For odd prime powers \(g,h\) write \(s=gh\) and put
+\[
+ C=C_g\otimes J_h+I_g\otimes C_h .
+\]
+The first term supplies signs between distinct groups of \(h\)
+indices, the second within each group off the diagonal. Both sums
+of \(C\) vanish. The mixed Gram terms vanish since \(C_hJ_h=J_h C_h=0\).
+Thus
+\begin{align}
+ CC\T=C\T C
+ &= (gI_g-J_g)\otimes hJ_h+I_g\otimes(hI_h-J_h) \notag\\
+ &=hI_s+(s-1)I_g\otimes J_h-hJ_s . \label{eq:gram}
+\end{align}
+When \(4\mid s-1\), \(g\equiv h\pmod4\), so \(C\T=\chi_h(-1)C\).
+
+\subsection{One or two rows}
+Write \(P_\pm=I_s\pm C\). Define
+\[
+ K_1=P_+\quad(g\equiv h\equiv3\!\!\pmod4),\qquad
+ K_2=\begin{pmatrix}P_+&P_-\\ P_-\T&-P_+\T\end{pmatrix}
+ \quad\text{for all \(g,h\)}.
+\]
+Each \(s\times s\) block of \(K_\rho\) has constant row and column
+sums given by the corresponding entry of \(H_\rho\).
+For \(K_1\) skew symmetry of \(C\) cancels the mixed terms.
+For \(K_2\) the off-diagonal Gram block is
+\(P_+P_--P_-P_+=0\), and normality of \(C\) gives
+\begin{equation}\label{eq:k}
+ K_\rho K_\rho\T=\rho I_\rho\otimes(I_s+CC\T).
+\end{equation}
+In both cases the block diagonals reproduce \(H_\rho\), in the
+sense that choosing the same coordinate in each row and column
+group recovers \(H_\rho\).
+
+\subsection{Two increments}
+We use Dirichlet's theorem \cite{dav} for reduced progressions.
+\begin{lemma}\label{lem:increment}
+Let \(L\) be even, \(h>1\) coprime to \(L\), and \(v\ge1\).
+There are primes \(g\) with \(hg\equiv1\pmod L\) such that
+\(Q=(hg-1)/L\) is coprime to \(v\).
+\end{lemma}
+\begin{proof}
+For \(\ell\mid v\) with \(\ell^e\parallel L\), \(e>0\), lift
+\(h^{-1}\bmod\ell^e\) to any class modulo \(\ell^{e+1}\) other
+than the inverse there. All lifts are units and this makes
+\(\ell\nmid Q\). For \(\ell\mid v\), \(\ell\nmid L\), choose a
+nonzero class with \(hg\not\equiv1\pmod\ell\). There is at most
+one excluded unit and \(\ell\) is odd. Together with
+\(g\equiv h^{-1}\pmod L\), these conditions give a reduced
+progression by the Chinese remainder theorem.
+\end{proof}
+
+If positive coprime integers \(a,b\) give repeatable order increments
+\(Da,Db\) starting at \(N_0\), then all \(N_0+Du\) with
+\(u\ge(a-1)b\) occur. Indeed choose \(0\le j<a\) with
+\(jb\equiv u\pmod a\). Then \(u-jb\ge0\) is divisible by \(a\).
+
+\section{Any number of odd prime divisors}
+
+Write \(b\) for an odd positive integer. We prove eventual existence
+modulo \(4b\). This implies the case \(8\nmid m\) by taking \(b\)
+to be the odd part of \(m\). First we control the orders of two
+corners separately at each prime dividing \(b\).
+
+\begin{lemma}\label{lem:aux}
+Let \(W\) be odd and coprime to \(b\). For each \(p^e\parallel b\)
+choose \(d_p\in\{1,4\}\), with \(d_3=1\) if \(3\mid b\).
+There is an odd \(v\) with
+\[
+ \mathcal H_b(v)\ne\varnothing,\qquad
+ v\equiv d_p\pmod{p^e}\quad(p^e\parallel b),\qquad
+ v\equiv1\pmod W .
+\]
+\end{lemma}
+\begin{proof}
+First fix a prime \(P\ge5\) dividing \(b\) and prescribe \(4\) at
+\(p\ge P\) and \(1\) elsewhere. Choose an even \(d\ge2\) and an odd
+prime \(q\) subject to
+\[
+\begin{array}{c|ccc}
+ & W & p^e\parallel b,\ p<P & p^e\parallel b,\ p\ge P\\ \hline
+ d & 0 & 0\pmod{p^e(p-1)} &3\pmod{p^e}\\
+ q & 1 & 4\pmod{p^e} &1\pmod{p^e}
+\end{array}
+\]
+where the first column gives residues modulo \(W\).
+Each factor of \(p^e(p-1)\) for \(p<P\) has prime divisors below
+\(P\), and \(W\) is coprime to \(b\). Thus the zero conditions on
+\(d\) are compatible with the other conditions. The progression
+for \(q\) is reduced.
+
+Take the point versus hyperplane incidence matrix \(D\) in
+\(\mathbb P^d(\F_q)\). There are \(v=\sum_{i=0}^d q^i\) points
+and as many hyperplanes, by counting nonzero vectors and linear
+forms up to scaling. Vanishing at one point imposes one linear
+condition on a form and vanishing at two distinct points imposes
+two. Thus the row size is \(k=\sum_{i=0}^{d-1}q^i\) and pairwise
+intersection size is \(k-q^{d-1}\). Consequently \(F=2D-J_v\)
+satisfies
+\[
+ FF\T=4q^{d-1}I_v+(v-4q^{d-1})J_v .
+\]
+Here \(v\) is odd, \(v\equiv d+1\equiv1\pmod W\), and for \(p\ge P\)
+we have \(v\equiv d+1\equiv4\equiv4q^{d-1}\pmod{p^e}\).
+
+For \(p<P\), Euler's theorem gives \(q^d\equiv1\pmod{p^e}\), hence
+\(4q^{d-1}\equiv1\). To evaluate \(k\), put \(z=q^{p-1}\equiv1\pmod p\).
+Then
+\[
+ \sum_{j=0}^{p^e-1}z^j
+ =\prod_{i=0}^{e-1}\left(\sum_{j=0}^{p-1}z^{jp^i}\right)
+ \equiv0\pmod{p^e}
+\]
+since every factor vanishes modulo \(p\). Each group of \(p^e(p-1)\)
+successive powers of \(q\) in \(k\) is a multiple of this sum.
+Thus \(v=1+qk\equiv1\pmod{p^e}\).
+
+To prescribe \(4\) at \(P\) alone, multiply the order just obtained
+by the inverse, modulo \(bW\), of the order for the next larger
+prime of \(b\). Use order \(1\) if \(P\) is last. These orders are
+units modulo \(bW\), so an inverse is a nonnegative power modulo
+\(bW\). Tensor powers realize such powers of orders, and tensor
+products combine the single-prime choices. The empty product is
+\(H_1\).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main} when \(8\nmid m\)]
+Fix \(R\bmod4b\) with \(4\mid R\). Put \(\rho=2\) if \(3\mid b\)
+and \(R\equiv1\pmod3\), and \(\rho=1\) otherwise.
+At \(p\ge5\) choose \(d_p\) so that \(\rho d_p\not\equiv R\pmod p\).
+This holds at \(3\) by the choice of \(\rho\). Apply \cref{lem:aux}
+with \(W=1\), then with \(W=v_1\) where \(v_1\) is the first order.
+We obtain \(F_i\in\mathcal H_b(v_i)\), \(i=1,2\), satisfying
+\[
+ r_i=\rho v_i,\qquad \gcd(v_1,v_2)=1,\qquad
+ \gcd(r_i(R-r_i),b)=1 .
+\]
+
+\emph{Initial order.}
+Take \(a\) large. If \(3\mid b\) and \(3\nmid R\), choose its parity
+so that \(T=R2^{-a}\bmod b\) is \(1\bmod3\). In the remaining
+cases either parity works. Solve \(xy\equiv T\pmod b\) with \(x-1\)
+and \(y-1\) units. At each \(p^e\parallel b\), \(p\ge5\), choose
+\(x\bmod p\) outside \(\{0,1,T\}\), lift to \(p^e\) and put
+\(y=T/x\). At \(3\) use \(x=2\), \(y=T/2\), since \(T\equiv0,1\pmod3\).
+Combine by the Chinese remainder theorem. Choose primes \(q_1,q_2\)
+congruent to \(3\bmod4\) and respectively \(x-1,y-1\bmod b\).
+Tensor the two Paley matrices with \(H_2^{\otimes a}\). Its order is
+\(N_0=2^a(q_1+1)(q_2+1)\equiv R\pmod{4b}\).
+
+Set \(l=r_1+r_2\) and take \(a\ge l+\lceil\log_2 l\rceil\).
+The binary factor has entries \((-1)^{u\cdot w}\),
+\(u,w\in\F_2^a\). On the first \(l\) coordinate rows we can prescribe
+the first \(l\) bits of each column \(w\) and distinguish the columns
+by their trailing bits. With a fixed positive entry of each Paley
+factor we can therefore place \(F_i\otimes H_\rho\) on disjoint row
+and column sets.
+
+\emph{Expansion.}
+For either corner suppress \(i\), and choose a prime
+\(h\equiv R/r-1\pmod b\), odd and also \(3\bmod4\) if \(\rho=1\).
+Take \(L=4b/\rho\), \(g\) prime with \(gh=s\equiv1\pmod L\).
+For \(\rho=1\) then \(g\equiv3\pmod4\).
+Use \cref{lem:exp} modulo \(b\) with \(A=F\otimes H_\rho\) and
+\(K=F\otimes K_\rho\). The block sums give \(KX=XA\). By
+\eqref{eq:gram} and \eqref{eq:k},
+\[
+ KK\T\equiv rI_r\otimes\bigl((1+h)I_s-hJ_s\bigr)
+ \equiv NI_{rs}+(r-N)I_r\otimes J_s\pmod b
+\]
+since \(N\equiv R\equiv r(1+h)\pmod b\).
+This is \eqref{eq:condition} because \(AA\T\equiv rI_r\).
+The order changes by \(r(s-1)\), a multiple of \(4b\).
+
+\emph{The factor four.}
+In the exact matrix all row products agree. Indeed two distinct
+rows differ in \(N_0/2\) positions, an even number.
+Expansion preserves each product. The upper strips repeat signs
+an odd number of times. In \(K_1\) each row has \((s-1)/2\) negative
+entries, an even number. In \(K_2\) the upper rows have product
+\((-1)^{s-1}=1\), since the two blocks have opposite off-diagonal
+entries and positive diagonals. Transposition preserves this argument
+and negating the last block contributes \((-1)^s=-1\) in the lower
+rows. These products agree with those of \(H_\rho\).
+Each factor \(F_{ij}\) in a block replaces one sign multiplier by
+\(s\) copies, with the same product. Equal row products imply even
+pairwise distances \(d\), so inner products \(N-2d\) vanish modulo
+four at any new order \(N\). This proves orthogonality modulo \(4b\).
+
+\emph{Iteration.}
+The common internal coordinate recovers the expanded corner, and
+the other corner remains in \(U\) of \cref{fig:corner}. The increments
+are \(4b\,v_iQ_i\), \(Q_i=(h_i g_i-1)/L\).
+By \cref{lem:increment} choose \(Q_1\) coprime to \(v_2\), then
+\(Q_2\) coprime to \(v_1Q_1\). Hence \(v_1Q_1\) and \(v_2Q_2\) are
+coprime. The argument after \cref{lem:increment} gives an effective
+threshold in this class. Take the maximum over the finitely many
+classes \(R\).
+\end{proof}
+
+\section{Separating the order and weight of a corner}
+
+For a general modulus put \(M=\operatorname{lcm}(8,m)\), and let
+\(b\) be its odd part. Fix \(R\bmod M\) divisible by four.
+Choose an odd positive \(t\) such that \(\gcd(t(R-2t),b)=1\).
+At each odd prime dividing \(b\) this excludes at most two residues.
+Choose a prime
+\[
+ h\equiv (R/2)t^{-1}-1\pmod{M/2}.
+\]
+The class is odd and coprime to \(b\), so this is possible. Put
+\(r=2^t\) and \(D=rM\).
+
+\begin{proposition}\label{prop:seed}
+Suppose each class modulo \(D\) above \(R\) contains an exact order
+\(N_0>1+4\cdot2^{2r}\). Then \(\mathcal H_M(N)\ne\varnothing\)
+for every sufficiently large \(N\equiv R\pmod M\). The threshold
+can be computed from the initial orders.
+\end{proposition}
+\begin{proof}
+A weighing matrix of weight \(j\) is a square matrix \(V\) over
+\(\{0,\pm1\}\) with \(VV\T=jI\). For \(j>0\) this implies
+\(V\T V=jI\). Starting from \(H_1\), the recursion
+\[
+ V\longmapsto \begin{pmatrix}V&I\\-I&V\T\end{pmatrix}
+\]
+doubles the order and raises the weight by one. The mixed Gram
+block is \(-V+V=0\). Thus we obtain \(W\) of order \(2^{t-1}\)
+and weight \(t\). Put
+\[
+ A=H_2\otimes W,\qquad
+ B=\begin{cases}
+ \left(\begin{smallmatrix}1&-1\\-1&-1\end{smallmatrix}\right)
+       \otimes W,&h\equiv1\pmod4,\\
+ A,&h\equiv3\pmod4 .
+ \end{cases}
+\]
+Both matrices have the same support and weight \(2t\).
+In the first case \(AB\T=t\bigl(\begin{smallmatrix}0&-2\\2&0\end{smallmatrix}\bigr)
+\otimes I_{r/2}\). Let \(F\) be zero on this support and \(1\)
+elsewhere. The required corner is \(A+F\).
+
+\emph{Embedding.}
+Normalize one column of an exact matrix of order \(N_0\) to ones by
+row signs. The remaining columns are balanced. Any two of them have
+all four pairs of signs equally often by balance and orthogonality.
+Choose \(r\) uniform independent row indices with replacement.
+Each remaining column induces a uniform word in \(\Sgn^r\), and the
+words from distinct columns are pairwise independent.
+For a word \(w\), let \(Y_w\) count its occurrences. Then
+\[
+ \mathbb E Y_w=\mu=(N_0-1)2^{-r}>4\cdot2^r,\qquad
+ \operatorname{Var}Y_w=(1-2^{-r})\mu\le\mu .
+\]
+Since \(r<\mu/2\), Chebyshev's inequality gives
+\[
+ \Pr(\exists w:\ Y_w<r)\le2^r\mu/(\mu-r)^2
+ <4\cdot2^r/\mu<1 .
+\]
+If every word occurs, the rows are distinct, since for any two
+coordinates there is a word separating them. Having \(r\) copies
+of each word permits the selection of distinct columns even when
+columns of \(A+F\) coincide.
+
+\emph{Expansion.}
+For \(g\) prime with \(s=gh\equiv1\pmod M\), take \(C\) as in
+\eqref{eq:gram}. Set
+\[
+ K=A\otimes I_s+B\otimes C+F\otimes J_s .
+\]
+On the common support of \(A,B\) the two terms fill complementary
+positions, and \(F\) supplies all remaining signs. The block row
+sums are \(A+sF\equiv A+F\pmod M\). The terms in \(KK\T\) from
+\(A,B\) cancel in pairs since
+\(AB\T\otimes C\T+BA\T\otimes C=0\). Those from \(B,F\) vanish by
+the zero sums of \(C\). Since \(J_s^2=sJ_s\) and \(2t(1+h)\equiv R\),
+\begin{align*}
+ KK\T&\equiv2tI_r\otimes\bigl((1+h)I_s-hJ_s\bigr)
+ +(AF\T+FA\T+FF\T)\otimes J_s\\
+ &\equiv RI_{rs}+\bigl((A+F)(A+F)\T-RI_r\bigr)\otimes J_s
+ \pmod M .
+\end{align*}
+This gives \eqref{eq:condition} at every order \(N\equiv R\pmod M\).
+The diagonal positions in the blocks recover \(A+F\).
+By \cref{lem:exp} the increment is \(r(s-1)=D Q\), where
+\(Q=(hg-1)/M\). Choose one such \(Q\), then another coprime to it
+by \cref{lem:increment}. The two increments suffice in each class
+modulo \(D\), as required.
+\end{proof}
+
+\section{Exact initial orders}
+
+We now supply the initial orders in \cref{prop:seed}. We use the
+following form of the Goethals--Seidel array \cite{gs}. Let \(A,B,C,E\)
+be commuting real square matrices which also commute with all their
+transposes, and let \(P=P\T=P^{-1}\) satisfy \(PZP=Z\T\) for each
+of them. Define
+\[
+ \mathcal G(A,B,C,E)=
+ \begin{pmatrix}
+ A&BP&CP&EP\\
+ -BP&A&-E\T P&C\T P\\
+ -CP&E\T P&A&-B\T P\\
+ -EP&-C\T P&B\T P&A
+ \end{pmatrix}.
+\]
+Then
+\begin{equation}\label{eq:gs}
+ \mathcal G\mathcal G\T=I_4\otimes(AA\T+BB\T+CC\T+EE\T).
+\end{equation}
+Indeed the four diagonal blocks have this common value by normality.
+Writing \([Y,Z]=YZ-ZY\), the six upper mixed blocks in row order are
+\[
+\begin{array}{ll}
+ [B,A]P+[E,C],&[C,A]P+[B,E],\\
+ {}[E,A]P+[C,B],&[B,C\T]+[A,E\T]P,\\
+ {}[B,E\T]+[C\T,A]P,&[C,E\T]+[A,B\T]P .
+\end{array}
+\]
+These vanish. In particular, on an abelian group the matrices
+\(Z_{ij}=z(j-i)\) commute by convolution, their transposes have the
+same form and \(P\) can be taken as inversion.
+
+\subsection{Sequence lengths}
+A \(T\)-sequence of length \(l\) is a quadruple of words \(a_j\)
+over \(\{0,\pm1\}\) with exactly one nonzero letter at each position
+across the four words, satisfying
+\[
+ \sum_{j=1}^4\sum_{i=0}^{l-1-d}a_j(i)a_j(i+d)=0
+ \qquad(1\le d<l).
+\]
+A base sequence \(BS(v,w)\) is a quadruple of sign words
+\(A,B,C,E\) of lengths \(v,v,w,w\) with the same vanishing sum at
+every positive lag, summing within each word. It gives a \(T\)-sequence
+of length \(v+w\) by placing \((A+B)/2,(A-B)/2\) in the first
+\(v\) places of the first two words and \((C+E)/2,(C-E)/2\)
+in the last \(w\) places of the last two, with zeros elsewhere.
+Exactly one entry is nonzero at each place and the sum at each
+lag is halved.
+
+Define
+\begin{equation}\label{eq:lengths}
+ \begin{aligned}
+ Y&=\{1,5,9,\ldots,81\}\cup\{7,11,15,19,23,27,51,59\},\\
+ \mathcal T&=\{ab:a\in Y,\ b\in\{1,3,5,\ldots,87\}\}.
+ \end{aligned}
+\end{equation}
+Every element of \(\mathcal T\) is a \(T\)-sequence length. Here are
+the precise sequence results used. A normal or near-normal sequence
+of index \(j\) is a \(BS(j+1,j)\) with first two words agreeing,
+respectively alternating in relative sign starting with agreement,
+through position \(j\), and opposite at the last position, up to
+normalization. Yang multiplication \cite{yang,dj}, in the form of
+\cite[(2.4)--(2.5)]{dj}, takes either such sequence and a \(BS(v,w)\)
+to a \(T\)-sequence of length \((2j+1)(v+w)\). Wang and Zhu
+\cite[Proposition 1.1 and Section 3]{wz} record or construct
+\[
+\begin{array}{ll}
+ BS(n+1,n)&1\le n\le43,\\
+ \text{near-normal sequences}& j=2,4,\ldots,40,\\
+ \text{normal sequences}& j=3,5,7,9,11,13,25,29 .
+\end{array}
+\]
+These give all products with \(a,b>1\). When one factor is \(1\),
+the other is at most \(87\), so the direct base sequence construction
+suffices. At length \(1\) take \((1,0,0,0)\).
+
+\begin{lemma}\label{lem:exact}
+Let \(l\in\mathcal T\). If \(u=1\) or \(2u-1\) is a prime congruent to
+\(1\bmod4\), there is an exact matrix of order \(4lu\).
+\end{lemma}
+\begin{proof}
+We construct four commuting symmetric sign matrices \(X_j\) of
+order \(u\) with \(\sum_j X_j^2=4uI_u\). For \(u=1\) use \(H_1\)
+four times. Otherwise put \(q=2u-1\) and take one vector \(x_i\ne0\)
+on each line of \(\F_q^2\). The matrix
+\(S_{ij}=\chi_q(\det(x_i,x_j))\) is symmetric since
+\(\chi_q(-1)=1\), with zero diagonal and signs elsewhere. For
+\(i\ne j\) the two forms \(\det(x_i,x)\), \(\det(x_j,x)\) are
+independent. Their character product sums to
+\((\sum_{a\in\F_q}\chi_q(a))^2=0\) over all \(x\). It vanishes at
+zero and is constant on nonzero multiples of \(x\), so division by
+\(q-1\) gives zero for the row inner product. Thus \(S^2=qI_{2u}\).
+
+For a nonsquare \(\alpha\), the map \(T(x,y)=(\alpha y,x)\)
+pairs the lines without fixed points, since \(T^2=\alpha I\)
+and no eigenvalue in \(\F_q\) squares to \(\alpha\).
+Use representatives \(x_i,Tx_i\), listing the first members first.
+As \(\det T=-\alpha\) is nonsquare and
+\(\det(x,Ty)=\det(y,Tx)\), we get
+\[
+ S=\begin{pmatrix}U&V\\V&-U\end{pmatrix},\quad
+ U\T=U,\quad V\T=V,\quad UV=VU,\quad U^2+V^2=qI_u .
+\]
+Hence \((X_1,X_2,X_3,X_4)=(I_u+U,I_u-U,V,V)\) has the required
+properties, since \(2I_u+2U^2+2V^2=4uI_u\).
+
+Take the circulants \(T_j(x,y)=a_j(y-x)\) on \(\Z/l\Z\) from a
+\(T\)-sequence. For \(0<d<l\) the periodic sum at lag \(d\) adds
+the ordinary sums at \(d\) and \(l-d\), by splitting at the wrap.
+Thus \(\sum_j T_jT_j\T=lI_l\), the diagonal following from disjoint
+support. Put
+\[
+ L=\begin{pmatrix}
+ X_1&X_2&X_3&X_4\\
+ -X_2&X_1&-X_4&X_3\\
+ -X_3&X_4&X_1&-X_2\\
+ -X_4&-X_3&X_2&X_1
+ \end{pmatrix},\qquad
+ Z_i=\sum_{j=1}^4 T_j\otimes L_{ij}.
+\]
+By \eqref{eq:gs} with \(P=I_u\), \(LL\T=4uI_{4u}\), hence also
+\(L\T L=4uI_{4u}\). The \(Z_i\) are sign matrices by disjoint
+support. All factors commute with the others and their transposes
+in their respective tensor positions. Inversion on \(\Z/l\Z\)
+tensored with \(I_u\) conjugates each \(Z_i\) to \(Z_i\T\). Since
+\[
+ \sum_i Z_iZ_i\T=\sum_{j,k} T_jT_k\T\otimes
+ \left(\sum_i L_{ij}L_{ik}\T\right)
+ =4u\sum_j T_jT_j\T\otimes I_u=4luI_{lu}
+\]
+by symmetry of the \(L_{ij}\), \eqref{eq:gs} applied to the four
+\(Z_i\) gives the assertion.
+\end{proof}
+
+\subsection{A finite residue problem}
+
+\begin{lemma}\label{lem:cover}
+For each odd \(b\) with \(\omega_o(b)\le9\) and every integer \(z\)
+there exists \(l\in\mathcal T\) with \(\gcd(l(z-l),b)=1\).
+\end{lemma}
+\begin{proof}
+Each \(p\mid b\) removes lengths in the classes \(0,z\bmod p\).
+We allow an arbitrary second class at each prime. If it is zero,
+we can enlarge the deletion by choosing a nonzero class.
+Every prime above \(7047=\max\mathcal T\) removes at most one
+length. Conversely any \(k\) lengths can be removed by \(k\)
+fresh primes above this maximum, one per length.
+
+For each odd prime \(p\le7047\) put
+\[
+ \mathcal C_p=\bigl\{\{l\in\mathcal T:l\equiv0
+       \text{ or }a\pmod p\}:1\le a<p\bigr\},\qquad
+ m_p(S)=\max_{C\in\mathcal C_p}\abs{C\cap S}.
+\]
+Equal subsets occur only once in \(\mathcal C_p\).
+For instance, \(m_p(S)\) is the number of multiples of \(p\) in
+\(S\) plus the largest size of a nonzero residue class in \(S\).
+List the primes with \(m_p(\mathcal T)\ge2\) as \(p_1,\ldots,p_r\)
+in decreasing order of the pair \((m_p(\mathcal T),p)\), using
+lexicographic order. For \(1\le j\le r+1\) let \(B_j(S,k)\) be
+the sum of the \(k\) largest members of the multiset
+\[
+ \{m_{p_i}(S):j\le i\le r\}\ \sqcup\
+ \{\underbrace{1,\ldots,1}_{k}\}.
+\]
+Thus \(B_j(S,k)\) bounds the number of elements of \(S\) covered
+by at most \(k\) distinct primes from this suffix and primes
+covering at most one element each. Overlap can only decrease the
+size of the union.
+
+Suppose a cover by at most nine primes exists. Order the listed
+primes in it by increasing index. Whenever one of them covers at
+most one of the remaining lengths, postpone that deletion to the
+end. Indeed, any length lost by omitting this prime can be covered
+by a fresh large prime. The postponement cannot reduce the set
+covered by any other prime. Thus before the final single deletions
+each chosen prime covers at least two remaining lengths.
+
+To count the resulting possibilities, let \(\mathcal F_0\) consist
+of the single pair \((\mathcal T,0)\). In \(\mathcal F_h\) a pair
+\((S,i)\) records the remaining lengths and the last index after
+\(h\) deletions. With \(k=9-h\), the finite recurrence is
+\begin{equation}\label{eq:families}
+ \mathcal F_{h+1}=
+ \bigsqcup_{(S,i)\in\mathcal F_h}
+ \ \bigsqcup_{\substack{i<j\le r\\B_j(S,k)\ge\abs S}}
+ \ \bigsqcup_{\substack{C\in\mathcal C_{p_j}\\\abs{C\cap S}\ge2}}
+ \{(S\setminus C,j)\}\qquad(0\le h<9).
+\end{equation}
+The unions retain multiplicities from distinct choices.
+If a cover exists, it yields some \((S,i)\in\mathcal F_h\)
+with \(\abs S\le9-h\). To see this, take the ordered cover just
+described. At each step before the single deletions, its next index
+\(j\) satisfies the bound in \eqref{eq:families}, since the
+remaining primes together cover \(S\). Its next subset also meets
+the last condition. After those steps the single deletions must
+suffice.
+
+\begin{table}[!htbp]\centering\small
+\caption{Evaluation of \eqref{eq:families}. The minimum is over all
+pairs in the indicated family. The last column counts pairs for
+which the inner unions are empty.}
+\label{tab:cover}
+\begin{tabular}{rrrrr}
+\toprule
+\(h\)&\(9-h\)&\(\abs{\mathcal F_h}\)&\(\min\abs S\)&No continuation\\
+\midrule
+0&9&1&716&0\\
+1&8&50&177&16\\
+2&7&1\,008&88&648\\
+3&6&9\,520&52&7\,484\\
+4&5&54\,250&38&47\,509\\
+5&4&231\,352&27&226\,028\\
+6&3&161\,558&18&161\,366\\
+7&2&6\,048&12&6\,048\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For detail on the finite sums in \cref{tab:cover}, the products
+in \eqref{eq:lengths} give \(716\) distinct lengths and \(r=486\).
+The first nine maxima \(m_{p_j}(\mathcal T)\) are
+\(539,349,261,183,147,131,112,104,85\).
+The first seven values \(B_j(\mathcal T,9)\) are
+\(1911,1437,1153,952,828,739,664\), respectively. Since the
+suffix bound is nonincreasing in \(j\), only \(3,5,7,11,13,17\)
+contribute at the first step. They give \(2+4+6+10+12+16=50\)
+choices. Modulo three the class sizes are \(357,182,177\), giving
+the minimum \(177\) after one deletion. At each subsequent step
+each allowed \(C\) contributes one term of size
+\(\abs S-\abs{S\cap C}\) to the next row. The total number of
+pairs is \(463\,787\). Every minimum exceeds \(9-h\), and
+\(\mathcal F_8=\varnothing\). This excludes a cover.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large]
+ 4lu \arrow[r,"{\otimes H_2^{\otimes w}}"] &
+ N_0=4\cdot 2^w lu
+ \arrow[r,"{+\,D Q_1}"] \arrow[d,"{+\,D Q_2}"'] &
+ N_0+D Q_1 \arrow[d,"{+\,D Q_2}"] \\
+ & N_0+D Q_2 \arrow[r,"{+\,D Q_1}"'] & N_0+D(Q_1+Q_2)
+\end{tikzcd}
+\caption{Orders in a fixed residue class. Doubling gives the exact
+initial order. The two expansions commute on orders.}
+\label{fig:orders}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:main} when \(\omega_o(m)\le9\)]
+As in \cref{fig:orders}, use \(R,M,b,D\) from \cref{prop:seed}. Write a class above \(R\)
+as \(4a\bmod D\) with \(a>0\). Put
+\[
+ w=\min\{\nu_2(a),\nu_2(D/4)\},\qquad
+ z\equiv 2a\,2^{-w}\pmod b ,
+\]
+where \(\nu_2\) denotes the exponent of \(2\). Choose \(l\)
+by \cref{lem:cover}. We require an odd \(u\) with
+\[
+ 2^w l u\equiv a\pmod{D/4}.
+\]
+Modulo \(b\) this fixes \(u\) by inversion. At \(2\) divide by
+\(2^w\). The remaining congruence is vacuous or fixes an odd
+class since \(l\) and, in the latter case, \(a/2^w\) are odd.
+Combining with oddness gives one progression \(u_0+d\Z\), \(d\)
+even with odd part \(b\). The progression
+\(2u_0-1+2d\Z\) is reduced, since
+\(2u_0-1\equiv(z-l)/l\pmod b\). Hence \(q=2u-1\) can be chosen
+arbitrarily large and prime, with \(q\equiv1\pmod4\).
+By \cref{lem:exact} and \(w\) doublings, \(4\cdot2^wlu\)
+is an exact order in the required class. Increase \(q\) until the
+threshold of \cref{prop:seed} is exceeded. This proves eventual
+existence modulo \(M\), hence modulo \(m\). All searches terminate
+by the stated existence results, and there are finitely many classes.
+\end{proof}
+
+\section{Every order divisible by four at modulus 56}
+
+It suffices to construct order \(N=4n\) for odd \(n\), since tensoring
+with \(H_2\) preserves the congruence. Thus \(56\nmid N\).
+
+\subsection{Available corners}
+For \(H\in\mathcal H_{56}(N)\) any four rows contain an exact corner
+of order four. To see this, negate columns to make the first of the
+four rows positive. Denote by \(A,B,C\) the negative sets of the
+other three rows. Each has size \(N/2\bmod28\) by its inner product
+with the first row. Pairwise symmetric differences have the same
+size modulo \(28\), so
+\[
+ 2\abs{A\cap B}=\abs A+\abs B-\abs{A\mathbin\triangle B}
+ \equiv N/2\pmod{28},
+\]
+and likewise for the other pairs. Put \(T=\abs{A\cap B\cap C}\).
+For any given membership pattern of weight \(j\), inclusion-exclusion
+gives the following number of columns modulo \(14\).
+\[
+ \begin{array}{c|cccc}
+ j &0&1&2&3\\ \hline
+ \text{count}&N-3N/2+3N/4-T&N/2-2N/4+T&N/4-T&T
+ \end{array}
+\]
+Thus each odd pattern occurs \(T\bmod14\) times and each even one
+\(N/4-T\bmod14\) times. These residues cannot both vanish since
+\(14\nmid N/4\). All four patterns of one parity occur, and any
+two distinct patterns of that parity have distance two. The four
+columns are orthogonal. Any exact sign matrix of order four can
+be normalized to have first row and column positive. Each remaining
+row then has one positive sign in its last three positions, in a
+different position for each row. Permutations and sign changes
+therefore give any prescribed exact corner of order four, and also
+\(H_2\) or \(H_1\) by restriction.
+
+\subsection{Three possible sizes}
+For \(r=\rho=1,2\) take \(A=H_\rho\), \(K=K_\rho\) of
+\eqref{eq:k}. Suppose \(56\mid\rho(s-1)\) and
+\(N\equiv\rho(1+h)\pmod{56}\). If \(\rho=1\) require also
+\(g\equiv h\equiv3\pmod4\).
+Then the term \(\rho(s-1)I_g\otimes J_h\) vanishes modulo \(56\),
+so \eqref{eq:k} becomes
+\[
+ KK\T\equiv NI_{\rho s}+(\rho-N)I_\rho\otimes J_s .
+\]
+The upper Gram correction of \cref{lem:exp} vanishes since \(56\mid s-1\)
+or \(\rho=2\) and \(BB\T\) has even entries. Thus one can add
+\(\rho(s-1)\) to the order.
+
+For \(r=4\) use \(s=57\) and translation matrices on the additive
+group of \(\F_3\times\F_{19}\). Each of the following \(Z\) has row
+and column sums \(1\bmod56\) and
+\(ZZ\T\equiv J_s+w(I_s-J_s)\pmod{56}\).
+\[
+ \begin{array}{c|ccc}
+ Z & J_s &2I_s-J_s&I_s+C\quad(g=3,\ h=19)\\ \hline
+ w & 0&4&20
+ \end{array}
+\]
+Indeed \(J_s^2=sJ_s\), \((2I_s-J_s)^2=4I_s+(s-4)J_s\), and the
+last entry follows from skew symmetry and \eqref{eq:gram}.
+Use four of these matrices in \(\mathcal G\) with inversion \(P\).
+Take as corner \(A=\mathcal G(1,1,1,1)\) with scalar \(P=1\).
+Then \(AA\T=4I_4\) and the block row sums of \(K=\mathcal G\)
+give \(KX\equiv XA\). If the four weights sum to \(N\bmod56\),
+\eqref{eq:gs} gives
+\[
+ KK\T\equiv NI_{4s}+(4-N)I_4\otimes J_s\pmod{56}.
+\]
+Thus \cref{lem:exp} adds \(224\) to the order.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Progressions at modulus \(56\). The fourth column gives
+the four weights if \(r=4\) and the pair \((g,h)\) otherwise.
+The increment in \(N\) is \(\Delta=r(s-1)\).}
+\label{tab:56}
+\begin{tabular}{rrrcrl}
+\toprule
+\(n\bmod14\)&\(r\)&\(s\)&Parameters&\(\Delta\)&Initial orders \(N\)\\
+\midrule
+3&4&57&\(4,4,4,0\)&224&\(12,68,124,180\)\\
+5&1&57&\((3,19)\)&56&\(20\)\\
+7&4&57&\(20,4,4,0\)&224&\(28,84,140,196\)\\
+9&2&85&\((5,17)\)&168&\(36,92,148\)\\
+11&4&57&\(20,20,4,0\)&224&\(44,100,156,212\)\\
+13&2&225&\((9,25)\)&448&\(52,108,164,220,276,332,388,444\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{proof}[Proof of \cref{thm:main} for \(m=56\)]
+If \(n\equiv1\pmod{14}\), the matrix \(2I_N-J_N\) has off-diagonal
+Gram entries \(N-4\equiv0\pmod{56}\). For all other odd classes use
+\cref{tab:56}. In each row the indicated weight sum or
+\(r(1+h)\) equals \(4(n\bmod14)\). The necessary divisibility
+\(56\mid\Delta\) holds, and the required corners exist after each
+expansion since the residue of \(N\) is unchanged.
+
+All initial orders in the table are exact by \cref{lem:exact}.
+Indeed when \(N\le348\) take \(l=N/4\le87\), \(u=1\).
+For \(444\) use \(l=111=37\cdot3\), \(u=1\). For \(388\)
+take \(l=1\), \(u=97\), with \(2u-1=193\) prime.
+For a first-column entry \(a\), the last column consists of
+\(4a+56j\), \(0\le j<\Delta/56\). Division with remainder by
+\(\Delta/56\) therefore places each order \(4a+56k\), \(k\ge0\),
+in exactly one of these progressions. Doubling now supplies the
+orders with \(n\) even.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{dav} H.~Davenport, \emph{Multiplicative Number Theory},
+3rd ed., Graduate Texts in Mathematics \textbf{74}, Springer,
+New York, 2000.
+\bibitem{dj} D.~Z.~\DJ okovi\'c, Hadamard matrices of small order and
+Yang conjecture, arXiv:0912.5091 (2009).
+\bibitem{el} S.~Eliahou, An update on modular Hadamard matrices,
+\emph{J. Algebraic Combin.} (2026), doi:10.1007/s10801-026-01544-5.
+\bibitem{ek} S.~Eliahou and M.~Kervaire, A survey on modular Hadamard
+matrices, \emph{Discrete Math.} \textbf{302} (2005), 85--106.
+\bibitem{gs} J.-M.~Goethals and J.~J.~Seidel, Orthogonal matrices with
+zero diagonal, \emph{Canad. J. Math.} \textbf{19} (1967), 1001--1010.
+\bibitem{paley} R.~E.~A.~C.~Paley, On orthogonal matrices,
+\emph{J. Math. Phys.} \textbf{12} (1933), 311--320.
+\bibitem{wz} X.~Wang and J.~Zhu, On base, normal and near-normal
+sequences, arXiv:2506.20296 (2025).
+\bibitem{yang} C.~H.~Yang, On composition of four-symbol
+\(\delta\)-codes and Hadamard matrices,
+\emph{Proc. Amer. Math. Soc.} \textbf{107} (1989), 763--776.
+\end{thebibliography}
+\end{document}
