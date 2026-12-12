@@ -1,0 +1,602 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Minimal Forbidden Induced Subgraphs for Word-Representability}
+\newcommand{\PaperShortTitle}{Obstructions to Word-Representability}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 12, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We give a recursive description of all minimal forbidden induced subgraphs for word-representability. The construction starts from marked triangles, chordless cycles and diamonds. It eliminates an edge direction by gluing two induced subgraphs along opposite markings. At order \(n\), derivations of height at most \(\binom n2\) suffice. A second description uses the integer periods of cycles. A Laurent polynomial detects the obstruction and its behavior under every vertex deletion. We construct an induced antichain of triangle-free minimal obstructions on \(10+15t\) vertices for \(t\geq 1\), with all degrees in \(\{4,5\}\). Filling every square leaves first homology infinite cyclic. Two pentagons then represent a generator and three times that generator. Their required periods are incompatible even though the parity character lifts to an integral class.
+\end{abstract}
+\maketitle
+
+\section{Orientations and induced polygons}
+
+All graphs are finite and simple. For a word \(w\) using every letter of \(V\), let \(w|_S\) denote the word obtained by erasing the letters outside \(S\). The word \emph{represents} \(G=(V,E)\) if, for distinct \(u,v\),
+\[
+ uv\in E
+ \quad\Longleftrightarrow\quad
+ w|_{\{u,v\}}\ \text{has no two consecutive equal letters}.
+\]
+Restriction to \(S\) represents the induced graph \(G[S]\). A \emph{minimal obstruction} is a graph with no representing word for which every vertex deletion has one.
+
+Kenkireth, Sajith and Sasidharan~\cite[Theorem~13]{KSS} characterize the minimal obstructions with a universal vertex by deleting that vertex and testing minimal non-comparability and word-representability. The family in Theorem~\ref{thm:family} has maximum degree five and no universal vertex. Kitaev and Zhong~\cite{KZ} develop short certificates of non-word-representability for a given graph. Here the inputs are marked polygons. Our rules generate the graphs themselves, with a bound on the derivation height at each order. We first identify the local configurations that witness failure of a fixed orientation. We then eliminate the directions, keeping the underlying induced graphs. Finally we give an algebraic criterion for minimality and use it to construct obstructions of unbounded order.
+
+For a traversal of a simple cycle \(Q\), let \(s_D(Q)\) be the number of forward edges minus the number of backward edges in an orientation \(D\). Put
+\begin{equation}\label{eq:bound}
+ b(Q)=
+ \begin{cases}
+ |Q|-2,&G[V(Q)]\text{ is complete},\\
+ |Q|-4,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+We call \(D\) \emph{admissible} if \(|s_D(Q)|\le b(Q)\) for all \(Q\).
+
+\begin{lemma}[Cycle form of the semi-transitive orientation theorem~\cite{HKP}]
+\label{lem:orientation}
+A graph is word-representable if and only if it has an admissible orientation.
+\end{lemma}
+
+\begin{proof}
+If \(k\) edges oppose the traversal, then
+\[
+ |s_D(Q)|=\bigl||Q|-2k\bigr|=|Q|-2\min\{k,|Q|-k\}.
+\]
+Thus the bound \(|Q|-2\) excludes directed cycles. In an acyclic orientation the stronger bound excludes a directed path with adjacent ends whose vertices fail to span a clique. These two conditions express semi-transitivity. We include the word construction to fix the conventions.
+
+Direct edges by first occurrences in a representing word. This orientation is acyclic because first occurrences strictly increase along each arc. On a directed path \(v_0,\ldots,v_r\) with adjacent ends, let \(n_i\) count the copies of \(v_i\) and write \(v_i^{(j)}\) for the \(j\)th copy. Alternation gives
+\[
+ n_0\ge n_1\ge\cdots\ge n_r\ge n_0-1,
+ \qquad v_0^{(j)}<v_1^{(j)}<\cdots<v_r^{(j)}
+ \quad(1\le j\le n_r).
+\]
+Here \(<\) compares positions. The endpoint edge gives \(v_r^{(j)}<v_0^{(j+1)}\) whenever both occur. A last incomplete round consists of an initial segment of the path in path order. Every pair alternates.
+
+Conversely, fix an admissible \(D\). We produce one word for each nonedge \(uv\), using every vertex twice. Its restriction to each arc \(a\to b\) will be \(abab\), while \(u,v\) will fail to alternate. If \(u,v\) are incomparable under reachability, concatenate two topological orders with opposite orders on this pair. Both orders exist since either comparison can be added without a cycle.
+
+Otherwise suppose \(u\) reaches \(v\). On two copies of the vertices impose
+\[
+ a_1<a_2\quad(a\in V),\qquad
+ a_1<b_1<a_2<b_2\quad(a\to b).
+\]
+These inequalities are acyclic by layer and topological order. We can add \(u_2<v_1\). Indeed, a prior path from \(v_1\) to \(u_2\) must cross layers once, at \(b_1<a_2\), where \(a=b\) or \(a\to b\). Thus
+\[
+ a\leadsto u\leadsto v\leadsto b .
+\]
+The outer paths may have length zero. Equality \(a=b\) contradicts acyclicity, and \(a\to b\) contradicts the clique condition because \(uv\notin E\). A linear extension with subscripts erased now has the required restrictions. Concatenating the words preserves every edge and every failure of alternation. For a complete graph use a single permutation.
+\end{proof}
+
+A \emph{marking} assigns directions to any subset of the edges. A blank edge has no assigned direction. We use the following \emph{seeds}, allowing either traversal of a perimeter.
+\begin{enumerate}
+ \item On a triangle mark a directed cycle.
+ \item On an induced cycle of length at least four mark a directed cycle, or reverse exactly one of its arrows.
+ \item On a diamond \(K_4-e\) apply the second rule to its four-edge perimeter and leave its unique diagonal blank.
+\end{enumerate}
+An occurrence requires an induced copy of the underlying graph and agreement on every marked edge.
+
+\begin{lemma}\label{lem:seeds}
+An orientation is admissible exactly when it has no seed occurrence.
+\end{lemma}
+\begin{proof}
+Each seed violates~\eqref{eq:bound}. Conversely, a shortest directed cycle has no chord, since either direction of a chord closes a shorter directed cycle. Thus a cyclic orientation contains a seed.
+
+For an acyclic orientation read a topological ordering on a circle. A cycle has exactly one backward edge in a traversal if and only if its vertices occur in traversal order on that circle. Indeed, cutting just after the unique descent gives a strictly increasing sequence. Cutting such a polygon along a chord yields two polygons with the same circular order property.
+
+If the orientation is inadmissible, it has a cycle with one backward edge and a vertex set that fails to span a clique. Choose a shortest such cycle. A chordless one gives the second seed. Otherwise a chord \(uv\) divides it into two cycles, both spanning cliques by minimality. Some \(x,y\) on opposite open arcs of the perimeter between \(u,v\) are nonadjacent. The vertices \(u,x,v,y\) in that circular order induce a diamond with diagonal \(uv\). Its perimeter has one backward edge.
+\end{proof}
+
+\section{Elimination of marked directions}
+
+Suppose \((H_1,M_1)\) and \((H_2,M_2)\) are marked graphs. Take induced embeddings into a graph \(H\) with images covering \(V(H)\). In the images, choose a common marked edge \(uv\) on which the directions oppose. Call this edge the \emph{pivot}. Require agreement on all other edges marked in both images. The output is \((H,M)\) with
+\begin{equation}\label{eq:pivot}
+ M=(M_1\cup M_2)\setminus\{(u,v),(v,u)\}.
+\end{equation}
+We identify markings with sets of ordered pairs in \(H\). All further identifications of vertices consistent with the induced embeddings are allowed. Edges with one end exclusive to each input may be added freely and remain blank. The pivot edge remains in \(H\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  dot/.style={circle,fill=black,inner sep=1.55pt},
+  marked/.style={->,line width=.7pt,shorten <=2pt,shorten >=2.5pt},
+  pivot/.style={marked,line width=1.3pt}]
+  \foreach \x/\name in {0/L,3.8/R,8.1/O}{
+    \coordinate (\name u) at (\x,0);
+    \coordinate (\name v) at (\x+2.1,0);
+    \coordinate (\name x) at (\x+1.05,1.25);
+    \coordinate (\name y) at (\x+1.05,-1.25);
+    \node[dot,label=left:$u$] at (\name u) {};
+    \node[dot,label=right:$v$] at (\name v) {};
+  }
+  \foreach \name in {L,O}{
+    \node[dot,label=above:$x$] at (\name x) {};
+    \draw[marked] (\name v)--(\name x);
+    \draw[marked] (\name x)--(\name u);
+  }
+  \foreach \name in {R,O}{
+    \node[dot,label=below:$y$] at (\name y) {};
+    \draw[marked] (\name u)--(\name y);
+    \draw[marked] (\name y)--(\name v);
+  }
+  \draw[pivot] (Lu)--(Lv);
+  \draw[pivot] (Rv)--(Ru);
+  \draw[thin] (Ou)--(Ov);
+  \node at (2.95,0) {$+$};
+  \node at (7,0) {$\Longrightarrow$};
+\end{tikzpicture}
+\caption{Two directed triangles with opposite marks on \(uv\). The output retains \(uv\) as a blank diagonal. Either direction of that edge restores one of the directed triangles.}
+\label{fig:pivot}
+\end{figure}
+
+Figure~\ref{fig:pivot} illustrates the resolution rule~\cite{Robinson} applied to forbidden partial orientations, with the induced subgraphs retained as part of the construction. A derivation is a binary tree with seeds at the leaves and rule~\eqref{eq:pivot} at each internal node. A leaf has height zero.
+
+\begin{theorem}\label{thm:recursion}
+For \(n\ge1\), form the family \(\mathcal B_n\) of blank outputs of order \(n\) from derivations of height at most \(\binom n2\) using graphs on at most \(n\) vertices. Up to isomorphism define
+\[
+ \mathcal F_n=
+ \left\{H\in\mathcal B_n:
+ \ \text{no }F\in\bigcup_{j<n}\mathcal F_j
+ \text{ is an induced subgraph of }H\right\}.
+\]
+Then \(\bigcup_{n\ge1}\mathcal F_n\) is exactly the family of minimal obstructions to word-representability.
+\end{theorem}
+
+\begin{proof}
+No admissible orientation can extend a derived marking. For a leaf this is Lemma~\ref{lem:seeds}. At a gluing, either direction assigned to the pivot completes the marking of one input. An admissible orientation restricts to an admissible orientation on an induced graph because completeness of every cycle vertex set is preserved. Induction proves the assertion. In particular, each blank output is nonrepresentable.
+
+For the converse, let \(G\) be nonrepresentable with ordered edges \(e_1,\ldots,e_m\). Branch on both directions of these edges in order. At any node let \(P\) be the partial assignment at that node. We construct a derivation of a marked induced subgraph of \(G\) whose marks are contained in \(P\), of height at most \(m-|P|\).
+
+At a leaf the full orientation fails by Lemma~\ref{lem:orientation}, so choose a seed by Lemma~\ref{lem:seeds}. At a parent with next edge \(e_i\), use either child result that leaves \(e_i\) unmarked or omits it. If neither does, the marks on \(e_i\) oppose. Glue inside \(G\) on the union of the two vertex sets, taking every induced edge. All other common marks agree because they belong to \(P\). The rule removes the mark on \(e_i\), and the asserted height bound follows.
+
+At the root we obtain a blank output induced in \(G\). If \(G\) is minimal, the output must equal \(G\). Its derivation uses at most \(|V(G)|\) vertices at each node and has height at most \(m\). Finally, every nonminimal blank output contains a smaller minimal obstruction. Induction on \(n\) gives the stated filter.
+\end{proof}
+
+There are finitely many choices at each order, including the choices of embeddings. The theorem gives an infinite recursive presentation with no representability test in its generation or filtering rules.
+
+\section{Periods and a direct test for minimality}
+
+Choose one reference direction on each edge. Write \(Z_1(G)\subseteq\Z^E\) for the kernel of the signed vertex-edge incidence map. An oriented cycle denotes its signed edge vector in \(Z_1(G)\). Write
+\[
+ \epsilon\colon Z_1(G)\longrightarrow\Z/2\Z,\qquad
+ \epsilon(c)=\sum_{e\in E} c_e \pmod 2 .
+\]
+For a cycle \(Q\), \(\epsilon(Q)=|Q|\bmod 2\).
+
+\begin{lemma}\label{lem:period}
+A graph is word-representable if and only if it admits a homomorphism \(z\colon Z_1(G)\to\Z\) with
+\begin{equation}\label{eq:period}
+ z\bmod 2=\epsilon,\qquad
+ |z(Q)|\le b(Q)\quad\text{for every simple cycle }Q .
+\end{equation}
+For sufficiency it is enough to impose the bounds on the perimeters of the three types of seed.
+\end{lemma}
+\begin{proof}
+The edge signs in an admissible orientation give such a homomorphism by summation. Conversely, suppose the bounds hold on the specified perimeters. Then
+\begin{equation}\label{eq:weak}
+ |z(Q)|\le |Q|-2
+\end{equation}
+on every simple cycle. Indeed a cycle with a chord is the sum of two shorter cycles \(Q',Q''\) traversing the chord in opposite directions, and
+\[
+ |Q'|+|Q''|=|Q|+2,\qquad
+ (|Q'|-2)+(|Q''|-2)=|Q|-2 .
+\]
+Induct on length, starting with triangles and chordless cycles.
+
+We realize \(z\) by edge signs. Let \(T\) be a spanning forest. For \(e\notin T\), orient the fundamental cycle \(Q_e\) along \(e\). These cycles are an integral basis because subtracting the coefficient of each nontree edge times its cycle leaves a circulation supported on a forest, necessarily zero. Put \(a_0(e)=1\) on all reference edges and set
+\[
+ a(e)=
+ \begin{cases}
+  1,& e\in T,\\
+  1+z(Q_e)-a_0(Q_e),& e\notin T.
+ \end{cases}
+\]
+Here and below, evaluation of a cochain on a walk means signed summation. Extend \(a\) antisymmetrically. All its entries are odd by parity, and \(a(Q_e)=z(Q_e)\) by construction.
+
+Give both directed steps along each edge the integral lengths
+\[
+ \ell(u,v)=\frac{1-a(u,v)}2 .
+\]
+A directed simple cycle \(Q\) of at least three edges has length
+\((|Q|-z(Q))/2\ge 1\) by~\eqref{eq:weak}. An immediate reversal has length one.
+Splitting any closed walk at repeated vertices writes its length as a sum of these lengths. Thus no negative closed walk exists. Let \(h\) be shortest distances from an extra source with a zero-length arc to every vertex. The two inequalities for opposite directions of \(uv\) give
+\[
+ \begin{aligned}
+ h(v)-h(u)&\le\ell(u,v)\\
+ h(u)-h(v)&\le\ell(v,u)
+ \end{aligned}
+ \quad\Longrightarrow\quad
+ -1\le a(u,v)+2\bigl(h(v)-h(u)\bigr)\le1
+\]
+and the middle expression is odd. It is therefore a sign, with the same periods as \(a\) since the potential differences telescope. Direct the edge toward \(v\) if this sign is positive. The specified bounds exclude all seeds. Lemmas~\ref{lem:seeds} and~\ref{lem:orientation} apply.
+\end{proof}
+
+The following formula tests an individual output without reference to smaller graphs in the recursion. List each triangle, induced cycle of length at least four and induced diamond perimeter once. Choose a traversal of each, giving columns \(Q_1,\ldots,Q_p\) of a matrix \(A\in\Z^{E\times p}\). Put
+\begin{align*}
+ L_i&=\{-b(Q_i),-b(Q_i)+2,\ldots,b(Q_i)\},\\
+ R&\in\Z^{d\times p},\qquad
+ \operatorname{row}_{\Q} R=(\ker_{\Q}A)^{\mathsf T},
+ \qquad d=\dim_{\Q}\ker_{\Q} A .
+\end{align*}
+For \(R\) take a rational basis of the relations, written as rows after clearing denominators. Denote its \(i\)th column by \(R_i\). With \(X^u=\prod_{j=1}^{d} X_j^{u_j}\), set
+\begin{equation}\label{eq:poly}
+ P_G(X)=\prod_{i=1}^p\left(\sum_{a\in L_i} X^{aR_i}\right),
+ \qquad N_G=[X^0]P_G(X).
+\end{equation}
+For \(d=0\) every monomial is \(1\). A product with no factors is \(1\).
+
+\begin{proposition}\label{prop:count}
+The number \(N_G\) counts the homomorphisms in~\eqref{eq:period}. In particular, \(G\) is a minimal obstruction exactly when
+\begin{equation}\label{eq:deletion}
+ N_G=0,\qquad N_{G-v}>0\quad(v\in V).
+\end{equation}
+Each deletion count can be obtained from the original relation space by retaining only relations supported on the surviving polygons.
+\end{proposition}
+
+\begin{proof}
+The constant coefficient counts tuples \(q\in\prod_i L_i\) satisfying \(Rq=0\). By chord splitting and the fundamental cycle basis,
+\(\im_{\Z} A=Z_1(G)\). For any such tuple the formula
+\[
+ z(Ac)=q^{\mathsf T}c\qquad(c\in\Z^p)
+\]
+is well defined because \(q\) annihilates all integral relations. It satisfies parity on the generators and hence on \(Z_1(G)\). The proof of Lemma~\ref{lem:period} realizes these periods by an admissible orientation, so the bounds hold on all cycles. Conversely a homomorphism satisfying~\eqref{eq:period} gives the unique tuple \(q_i=z(Q_i)\), and each row of \(R\) annihilates it.
+
+Let \(I_v=\{i:v\notin V(Q_i)\}\). The surviving induced polygons are exactly the polygons of \(G-v\). Deleting the rows of \(A\) for edges incident with \(v\) makes no change to relations on the surviving columns, as those rows are zero there. Thus the required rational relation space is
+\[
+ \left\{r|_{I_v}:r\in\operatorname{row}_{\Q}R,\ 
+       r_i=0\ \text{for } i\notin I_v\right\}.
+\]
+Choose a basis in this space before applying~\eqref{eq:poly}. Equivalently, let \(A_v\) be the matrix of surviving polygons on the surviving edges, and let \(\iota_P,\iota_E\) insert zeros in the deleted coordinates. Then \(A\iota_P=\iota_E A_v\). Since \(\iota_E\) is injective, a vector on surviving polygons is a relation exactly when its extension by zero is a relation, as in Figure~\ref{fig:deletion}. Finally, heredity gives~\eqref{eq:deletion}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=3.2em,row sep=2.1em]
+ \ker_{\Q} A_v \arrow[r,hook] \arrow[d,hook,"\iota_P"'] &
+ \Q^{I_v} \arrow[r,"A_v"] \arrow[d,hook,"\iota_P"'] &
+ \Q^{E(G-v)} \arrow[d,hook,"\iota_E"] \\
+ \ker_{\Q} A \arrow[r,hook] &
+ \Q^p \arrow[r,"A"] & \Q^{E(G)}
+\end{tikzcd}
+\caption{Relations after deletion of a vertex. The left square is a pullback. Only relations supported on the surviving polygons enter the upper row.}
+\label{fig:deletion}
+\end{figure}
+
+\section{Two pentagons and a family of minimal obstructions}
+
+Let \(X(G)\) be the space formed by attaching a disk to each simple four-cycle whose vertices do not span a clique. Such a cycle has \(b(Q)=0\). Every \(z\) in~\eqref{eq:period} therefore descends to
+\[
+ H_1(X(G);\Z)=Z_1(G)\big/\big\langle Q: |Q|=4,\ b(Q)=0\big\rangle .
+\]
+The parity character also descends. A torsion element of odd parity precludes an integral lift since every map to \(\Z\) kills torsion. The next family has a lift, but no lift within the required bounds.
+
+\begin{construction}\label{con:rings}
+For \(t\ge1\), let \(G_t\) have disjoint cycles
+\[
+ A=(a_i)_{i\in\Z/5\Z},\qquad
+ B_j=(b_{j,i})_{i\in\Z/15\Z}\ (1\le j\le t),\qquad
+ C=(c_i)_{i\in\Z/5\Z}.
+\]
+The displayed index orders give their positive directions. Define
+\[
+ p(i)=i\bmod 5,\qquad
+ f(3r+s)=r+s\bmod 5\quad(0\le s\le2).
+\]
+Add precisely the following edges between distinct cycles, for all \(i\in\Z/15\Z\),
+\[
+ b_{1,i}a_{p(i)},\qquad
+ b_{j,i}b_{j+1,i}\quad(1\le j<t),\qquad
+ b_{t,i}c_{f(i)} .
+\]
+\end{construction}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.72cm,y=.72cm,>=stealth,
+    point/.style={circle,fill=black,inner sep=1.65pt},
+    ringstep/.style={->,line width=.65pt,shorten <=2pt,shorten >=3pt}]
+  \foreach \i in {0,1,2,3,4,5,6}{
+    \node[point] (b\i) at (2*\i,0) {};
+    \node[above right=1pt and 1pt] at (b\i) {\(\scriptstyle \i\)};
+    \node[point] (a\i) at (2*\i,1.9) {};
+    \node[above=2pt] at (a\i) {\(\scriptstyle \i\)};
+    \draw[thin] (b\i)--(a\i);
+  }
+  \foreach \i in {0,1,2,3,4}{
+    \node[point] (c\i) at (3*\i,-2) {};
+    \node[below=2pt] at (c\i) {\(\scriptstyle \i\)};
+  }
+  \foreach \i/\j in {0/0,1/1,2/2,3/1,4/2,5/3,6/2}
+   {\draw[thin] (b\i)--(c\j);}
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,5}{
+    \draw[ringstep] (b\i)--(b\j);
+    \draw[ringstep] (a\i)--(a\j);
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,3}
+    \draw[ringstep] (c\i)--(c\j);
+  \node[left=10pt] at (a0) {\(A\)};
+  \node[left=10pt] at (b0) {\(B_1\)};
+  \node[left=10pt] at (c0) {\(C\)};
+  \node[right=9pt] at (a6) {\(\bmod 5\)};
+  \node[right=9pt] at (b6) {\(\bmod 15\)};
+  \node[right=9pt] at (c4) {\(\bmod 5\)};
+\end{tikzpicture}
+\caption{Six successive edges for \(t=1\), with the indices on \(A\) lifted to integers. Their images on \(C\) take the steps \(+1,+1,-1\) twice. Only solid dots denote vertices. Each consecutive pair of joins bounds a square with the corresponding source and target edges.}
+\label{fig:strips}
+\end{figure}
+
+\begin{theorem}\label{thm:family}
+The graphs \(G_t\), \(t\ge1\), form an induced antichain of triangle-free minimal obstructions. They satisfy
+\[
+ |V(G_t)|=10+15t,\quad \delta(G_t)=4,\quad \Delta(G_t)=5,
+ \qquad H_1(X(G_t);\Z)\cong\Z .
+\]
+The class \([A]\) generates this group and \([C]=3[A]\).
+\end{theorem}
+
+\begin{proof}
+Each vertex on a \(B_j\) has two neighbors on its cycle and one on either side. Each vertex on \(A\) or \(C\) has three preimages and two cycle neighbors. Every layer is triangle-free. A triangle meeting two layers would require two consecutive source indices to have equal images, or one source vertex to have two images. Both are impossible. Joins occur only between consecutive layers.
+
+\smallskip
+\noindent\emph{The period obstruction.}
+Each pair of consecutive source indices gives a square between successive layers, as in Figure~\ref{fig:strips}. For each strip, sum the oriented squares along the source cycle. The joins cancel in opposite pairs. The first map \(p\) takes fifteen positive steps on a pentagon. The final map \(f\) takes the steps \(+1,+1,-1\) five times. The middle maps are identities. Every admissible period must satisfy
+\begin{equation}\label{eq:three}
+ 3z(A)=z(B_1)=\cdots=z(B_t)=z(C).
+\end{equation}
+Yet~\eqref{eq:period} gives \(z(A),z(C)\in\{-1,1\}\). Thus \(G_t\) is nonrepresentable.
+
+\smallskip
+\noindent\emph{The full square complex.}
+First fill only the strip squares to obtain \(Y_t\). For a map \(g\) from a source cycle \(B\) to its target \(D\), the strip is the mapping cylinder
+\[
+ \bigl((B\times[0,1])\sqcup D\bigr)/\bigl((x,1)\sim g(x)\bigr).
+\]
+Indeed each edge of \(B\) times the interval gives one square, and its upper edge is attached by \(g\). Moving the interval coordinate \(s\) to \((1-u)s+u\), \(0\le u\le1\), retracts the strip to \(D\).
+
+Cut the union along \(B_1\). Retract the left strip onto \(A\) and the successive right strips, in order, onto \(C\). The common circle \(B_1\) maps to the two terminal circles with degrees \(3\) and \(1\), respectively, by the step counts in~\eqref{eq:three}. The Mayer--Vietoris sequence for the two subcomplexes~\cite[\S2.2]{Hatcher} gives
+\begin{equation}\label{eq:mv}
+ \begin{tikzcd}[column sep=large]
+  \Z \arrow[r,"{(3,-1)}"] &
+  \Z[A]\oplus\Z[C] \arrow[r] &
+  H_1(Y_t;\Z) \arrow[r] &
+  0 .
+ \end{tikzcd}
+\end{equation}
+The last zero follows from \(\widetilde H_0(B_1;\Z)=0\) by connectedness. The quotient in~\eqref{eq:mv} is infinite cyclic on \([A]\), since \((m,n)\mapsto m+3n\) is onto with kernel \(\Z(3,-1)\).
+
+To control every further square, use an antisymmetric integral edge function \(w\). Its values in the stated directions are
+\begin{equation}\label{eq:weights}
+\begin{aligned}
+ w(a_i,a_{i+1})&=w(b_{j,i},b_{j,i+1})=1,
+ & w(c_i,c_{i+1})&=3,\\
+ w(b_{1,i},a_{p(i)})&=w(b_{j,i},b_{j+1,i})=0,
+ & w(b_{t,i},c_{f(i)})&=2(s-1),
+\end{aligned}
+\end{equation}
+where \(i=3r+s\), \(0\le s\le2\), in the last entry. Modulo five this is the difference of the following endpoint values,
+\[
+ H(a_i)=i,\qquad H(b_{j,i})=i,\qquad H(c_i)=3i-2 .
+\]
+In particular \(H(c_{f(i)})-H(b_{t,i})=3(r+s)-2-(3r+s)=2(s-1)\)
+modulo five. Hence \(z_0=w/5\) has integral periods. They have the required parity, since the joins have even weights, ring edges have odd weights, and any closed walk changes layers an even number of times.
+
+A square changes layers at least twice. Therefore
+\[
+ |w(Q)|\le 2\cdot3+2\cdot2=10\qquad(|Q|=4).
+\]
+Equality would require two consistently traversed \(C\)-edges and two joins. The two \(C\)-edges would be consecutive in the cyclic traversal, since the other two edges must enter and leave \(C\). They would have distinct outer ends joined to the same \(B_t\)-vertex. This contradicts the definition of \(f\). Thus the even integer \(z_0(Q)\) has absolute value less than two and vanishes. Since \(z_0(A)=1\), its induced map \(H_1(Y_t;\Z)\to\Z\) is injective. Every additional square already has zero class there. This proves the homology assertion.
+
+\smallskip
+\noindent\emph{Deletion on \(C\).}
+After any such deletion the same \(z_0\) vanishes on squares. For cycle length \(L\ge6\),
+\[
+ |z_0(Q)|\le 3L/5 < L-2
+ \quad\Longrightarrow\quad |z_0(Q)|\le L-4
+\]
+by integrality and parity. At \(L=5\), equality in \(|z_0(Q)|\le3\) requires five \(C\)-edges, which no longer exist. The bound is then one. Lemma~\ref{lem:period} proves representability.
+
+\smallskip
+\noindent\emph{Deletion on \(A\) or \(B_j\).}
+A proper three-coloring yields an admissible orientation by directing edges from lower to higher colors. Directed paths have length at most two. Table~\ref{tab:colors} gives three-colorings for \(t=1\) using digits in \(\Z/3\Z\). Read each string in increasing index order starting at zero, with a dash at the deleted vertex.
+\begin{table}[htbp]
+\centering
+\caption{Colorings after one vertex deletion from \(G_1\).}
+\label{tab:colors}
+\(
+\begin{array}{c@{\qquad}ccc}
+ \toprule
+ \text{deleted}& A & B_1 & C\\
+ \midrule
+ a_0      &\texttt{-0101}&\texttt{010101201021212}&\texttt{20120}\\
+ b_{1,0}  &\texttt{01012}&\texttt{-21201010120201}&\texttt{20201}\\
+ b_{1,1}  &\texttt{01201}&\texttt{2-0101012010120}&\texttt{12120}\\
+ b_{1,2}  &\texttt{01021}&\texttt{12-102021010102}&\texttt{20210}\\
+ \bottomrule
+\end{array}
+\)
+\end{table}
+
+Consecutive digits on every surviving cycle edge differ, including at the wrap. For the two joins at each surviving \(B_1\)-index, compare the middle string with the outer strings read on the lists
+\[
+ \begin{aligned}
+ (p(i))_{i=0}^{14}&=(0,1,2,3,4,\ 0,1,2,3,4,\ 0,1,2,3,4),\\
+ (f(i))_{i=0}^{14}&=(0,1,2,\ 1,2,3,\ 2,3,4,\ 3,4,0,\ 4,0,1).
+ \end{aligned}
+\]
+The entries differ wherever both are present. The simultaneous shifts of \(A,B_j,C\) by \(3,3,1\), respectively, preserve all edges. They cover every remaining deletion in those layers.
+
+For an arbitrary \(t\), suppose the deleted vertex lies on \(B_j\). Use the corresponding row, denoting its three color functions by \(\alpha,\beta,\gamma\). Retain \(\beta\) on \(B_j\) and define all other colors modulo three by
+\[
+\begin{aligned}
+ \chi(b_{h,i})&=
+ \begin{cases}
+ \alpha(p(i))+j-h-1,& h<j,\\
+ \gamma(f(i))+h-j-1,& h>j ,
+ \end{cases}\\
+ \chi(a_i)&=\alpha(i)+j-1,\qquad
+ \chi(c_i)=\gamma(i)+t-j .
+\end{aligned}
+\]
+The adjacent layers use the outer strings of the row, pulled back if needed. Each further join changes color by one. Pullback preserves a proper coloring since both maps take edges to edges. If \(a_0\) is deleted, keep the first row on \(A,B_1\) and use the same formulas on the \(C\)-side with \(j=1\). This accounts for every deletion.
+
+All proper induced subgraphs are now representable. Distinct \(t\) give different orders, so no member can occur as an induced subgraph of another.
+\end{proof}
+
+\begin{thebibliography}{9}
+
+\bibitem{HKP}
+M.~M. Halld\'orsson, S.~Kitaev and A.~Pyatkin,
+\emph{Semi-transitive orientations and word-representable graphs},
+Discrete Appl. Math. \textbf{201} (2016), 164--171.
+\href{https://doi.org/10.1016/j.dam.2015.07.033}{doi:10.1016/j.dam.2015.07.033}.
+
+\bibitem{Hatcher}
+A.~Hatcher,
+\emph{Algebraic Topology},
+Cambridge University Press, Cambridge, 2002.
+
+\bibitem{KSS}
+B.~G. Kenkireth, G.~Sajith and S.~Sasidharan,
+\emph{Word-representability and comparability: Minimal forbidden induced subgraphs and cover number bounds},
+\href{https://arxiv.org/abs/2502.06979v5}{arXiv:2502.06979v5} (2026).
+
+\bibitem{KZ}
+S.~Kitaev and J.~Zhong,
+\emph{Algorithms for short human-verifiable proofs of non-word-representability},
+\href{https://arxiv.org/abs/2611.08553}{arXiv:2611.08553} (2026).
+
+\bibitem{Robinson}
+J.~A. Robinson,
+\emph{A machine-oriented logic based on the resolution principle},
+J. ACM \textbf{12} (1965), 23--41.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,699 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Face Charges and Word-Representable Planar Graphs}
+\newcommand{\PaperShortTitle}{Face Charges}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 12, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+We characterize word-representable planar graphs by integral charges on the
+faces of any plane embedding. The charges sum to zero and have the parities
+of the face lengths. Across a dual cut of size $d>0$, the absolute total
+charge on either side is at most $d-4$, with an allowance of $d-2$ when the
+primal boundary vertices form a clique. We prove sufficiency by assigning
+each edge to one of its incident faces, then constructing a representing
+word. A prescribed charge vector can be tested by polynomially many minimum
+cuts. For a two-connected plane graph the search uses at most $2^{t+e}$
+vectors, where $t$ counts components of a graph on the triangular faces and
+$e$ counts the excess length of faces longer than four.
+\end{abstract}
+\maketitle
+
+\section{The face criterion}
+
+Let $G=(V,E)$ be a finite simple graph. A representing word $W$ over $V$ must use every letter. For $x\ne y$, let $W|_{x,y}$ denote its restriction to $\{x,y\}$.
+The word \emph{represents} $G$ if
+\[
+ xy\in E
+ \quad\Longleftrightarrow\quad
+ W|_{x,y}\ \text{contains neither }xx\text{ nor }yy .
+\]
+A graph admitting such a word is \emph{word-representable}.
+Kitaev asks for a characterization within the planar graphs
+\cite{Kitaev}. Roy and Hariharasubramanian
+\cite[Theorem~16]{RH} propose a forbidden induced subgraph criterion for
+near-triangulations, where all bounded faces are triangles. We allow
+arbitrary face boundaries. The criterion assigns one integer to each face.
+The only primal adjacency test in its inequalities concerns the vertices
+on a dual cut.
+
+Fix a connected plane graph and include its exterior face in the face
+set $F$. Count edge sides with multiplicity in the length $\ell(f)$.
+Thus a bridge contributes twice to one face. Write $f_e,g_e$ for the
+incident faces of $e$, possibly equal. For $q:F\to\Z$ and $S\subseteq F$ put
+\begin{align*}
+ D(S)&=\{e\in E:\ \text{exactly one of } f_e,g_e\text{ belongs to }S\},\\
+ d(S)&=|D(S)|,\qquad
+ X(S)=\bigcup_{uv\in D(S)}\{u,v\},\qquad
+ q(S)=\sum_{f\in S}q(f).
+\end{align*}
+For a vertex set $X$, define
+\[
+ \lambda(X)=
+ \begin{cases}
+  1 &\text{if }G[X]\text{ is complete},\\
+  2 &\text{otherwise}.
+ \end{cases}
+\]
+In particular, a cycle with a chord can still have $\lambda=2$.
+
+\begin{theorem}[Face charges]\label{thm:charges}
+A connected plane graph $G$ is word-representable if and only if there is
+a function $q:F\to\mathbb Z$ such that
+\begin{align}
+ q(F)&=0,\qquad q(f)\equiv\ell(f)\pmod 2\quad(f\in F),\label{eq:parity}\\
+ |q(S)|&\le d(S)-2\lambda(X(S))
+       \qquad\bigl(S\subseteq F,\ d(S)>0\bigr).\label{eq:cut}
+\end{align}
+\end{theorem}
+
+The equivalence holds in every plane embedding. For a disconnected graph
+apply it to the components separately, each with its own exterior face.
+
+The condition $d(S)>0$ makes the criterion valid for trees, including
+a single vertex. In that case $F$ has one member and $q=0$.
+For every other connected plane graph the dual is connected, so applying
+\eqref{eq:cut} to one face gives $|q(f)|\le d(\{f\})\le\ell(f)$.
+The search is therefore finite.
+
+\section{Alternation and cycle sums}
+
+For an orientation $A$ assign the following signs to the two traversals
+of each edge.
+\[
+ a(u,v)=
+ \begin{cases}
+  1 & u\to v\text{ in }A,\\
+ -1 & v\to u\text{ in }A.
+ \end{cases}
+ \qquad
+ z_A(C)=\sum_{uv\text{ along } C}a(u,v).
+\]
+Here $C$ is a simple cycle with a chosen direction of traversal.
+Changing that direction negates $z_A(C)$. For its forward and backward
+edge counts $p$ and $r$ one has
+\begin{equation}\label{eq:imbalance}
+ |z_A(C)|=|p-r|=|C|-2\min(p,r).
+\end{equation}
+
+\begin{lemma}[Cycle form of semi-transitivity]\label{lem:cycles}
+The graph $G$ is word-representable if and only if it has an orientation
+$A$ satisfying
+\begin{equation}\label{eq:cycle}
+ |z_A(C)|\le |C|-2\lambda(V(C))
+ \qquad\text{for every simple cycle }C.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:imbalance}, the first requirement is acyclicity. The second
+excludes a cycle with exactly one backward edge when its vertices fail
+to span a clique. Equivalently, in the acyclic orientation,
+\begin{equation}\label{eq:semi}
+ v_0\to v_1\to\cdots\to v_s,\quad v_0v_s\in E
+ \quad\Longrightarrow\quad
+ G[\{v_0,\ldots,v_s\}]\text{ is complete}.
+\end{equation}
+This is the semi-transitive orientation theorem of
+Halld\'orsson, Kitaev and Pyatkin \cite{HKP}. We give the word
+construction to make the converse of Theorem~\ref{thm:charges} explicit.
+
+Given a representing word, orient each edge from the earlier first
+occurrence to the later one. This order excludes directed cycles. On a
+path in \eqref{eq:semi} write $n_i$ for the multiplicity of $v_i$ and
+$v_i^{(j)}$ for its $j$th occurrence. Alternation on the path and the
+edge between its endpoints gives
+\[
+ n_0\ge n_1\ge\cdots\ge n_s\ge n_0-1,\qquad
+ v_0^{(j)}<v_1^{(j)}<\cdots<v_s^{(j)}\quad(1\le j\le n_s),
+\]
+where $<$ compares positions. If $v_0^{(j+1)}$ exists then
+$v_s^{(j)}<v_0^{(j+1)}$. The letters with an extra occurrence form an
+initial segment of the path and appear in path order. Every pair on
+the path therefore alternates.
+
+Conversely suppose $A$ is acyclic and satisfies \eqref{eq:semi}.
+For every nonedge $uv$ construct a word $W_{uv}$ with two copies of
+each vertex such that
+\[
+ W_{uv}|_{a,b}=abab\quad(a\to b),\qquad
+ W_{uv}|_{u,v}\text{ fails to alternate}.
+\]
+If neither of $u,v$ reaches the other, concatenate two topological orders
+that put the pair in opposite orders. They exist because adding either
+one of the two arcs preserves acyclicity.
+
+Otherwise name the vertices so that $u$ reaches $v$. Order two copies of
+each vertex by the transitive closure of
+\[
+ x_1<x_2\quad(x\in V),\qquad
+ a_1<b_1<a_2<b_2\quad(a\to b).
+\]
+Within each layer the relations follow $A$, and all changes of layer
+go from the first to the second. Thus the relation is a strict partial
+order. We claim that we may add $u_2<v_1$. A path of comparisons from
+$v_1$ to $u_2$ would use exactly one change $b_1<a_2$ with $a=b$ or
+$a\to b$. In $A$ this gives
+\[
+ a\leadsto u\leadsto v\leadsto b,
+\]
+where the middle path is nonempty and the other two may be trivial.
+Equality $a=b$ contradicts acyclicity. The arc $a\to b$ contradicts
+\eqref{eq:semi}, since the concatenated path contains the nonedge $uv$.
+This proves the claim. Erasing the indices from a linear extension now
+gives $W_{uv}|_{u,v}=uuvv$.
+
+Concatenate the words $W_{uv}$ over all nonedges. Every arc $a\to b$
+gives a repetition of $ab$, and each nonedge retains its failure of
+alternation in one factor. For a complete graph take one permutation.
+\end{proof}
+
+Every simple cycle lies in one two-connected block. Hence
+Lemma~\ref{lem:cycles} allows the blocks to be tested separately.
+Orientations on the blocks agree automatically on their disjoint edge
+sets, and bridges can be oriented arbitrarily. This also proves the
+component assertion of Theorem~\ref{thm:charges}.
+
+\section{Dual cuts and recovery of an orientation}
+
+Direct each facial boundary walk with the face on its left. Denote the
+resulting integral edge chain by $\partial f$. The two traversals of a
+bridge cancel. For any orientation $A$, extend $a$ by linearity to
+chains and put
+\[
+ q_A(f)=a(\partial f),\qquad
+ \partial S=\sum_{f\in S}\partial f,\qquad
+ q_A(S)=a(\partial S).
+\]
+Each edge occurs with opposite signs on its two sides.
+Consequently
+\begin{equation}\label{eq:boundary}
+ \partial F=0,\qquad
+ \operatorname{supp}(\partial S)=D(S),\qquad
+ \sum_{f\in S}\ell(f)=2i(S)+d(S),
+\end{equation}
+where $i(S)$ counts edges with both incident faces in $S$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:charges}]
+Suppose first that $A$ satisfies \eqref{eq:cycle}. Set $q=q_A$.
+The first equality of \eqref{eq:boundary} gives $q(F)=0$, and every
+edge side contributes $1$ modulo two. For $d(S)>0$, direct the edges of
+$D(S)$ according to $\partial S$. These directions follow the facial
+walks and can differ from $A$. Every vertex has equal in- and outdegree.
+Following directed edges until a vertex repeats, and deleting the
+resulting directed simple cycle, gives a decomposition
+\[
+ \partial S=C_1+\cdots+C_j,\qquad
+ \sum_{h=1}^j|C_h|=d(S),\qquad j\ge1.
+\]
+No edge repeats because every surviving coefficient is $1$ or $-1$.
+Thus
+\[
+ |q(S)|\le\sum_{h=1}^j|z_A(C_h)|
+ \le d(S)-2\sum_{h=1}^j\lambda(V(C_h)).
+\]
+If $j=1$ then $V(C_1)=X(S)$. If $j\ge2$ the last sum is at least
+$2\ge\lambda(X(S))$. This proves \eqref{eq:cut} in both cases.
+
+Conversely, fix $q$ satisfying \eqref{eq:parity} and \eqref{eq:cut}.
+We will choose the face on the left of every directed primal edge.
+The required number of choices of each face is
+\[
+ b(f)=\frac{\ell(f)+q(f)}{2}\in\mathbb Z_{\ge0},\qquad
+ b(F)=\sum_{f\in F}b(f)=|E|.
+\]
+Write $b(S)=\sum_{f\in S} b(f)$.
+Nonnegativity follows from $|q(f)|\le\ell(f)$. By
+\eqref{eq:boundary}, for all $S\subseteq F$,
+\begin{equation}\label{eq:hall}
+ b(S)-i(S)=\frac{d(S)+q(S)}2\ge0 .
+\end{equation}
+For $d(S)=0$ we used connectivity of the dual, so $S=\varnothing$ or
+$S=F$. This connectivity follows by joining interior points of faces
+with an arc that avoids vertices and crosses edges transversely.
+
+Form a bipartite graph with one left vertex for each primal edge and
+$b(f)$ right vertices for each face $f$. Join an edge to all copies of
+its incident faces. For $U\subseteq E$ let $S$ be its set of incident
+faces. The size of its neighborhood is
+\[
+ |N(U)|=b(S)\ge i(S)\ge |U|.
+\]
+Hall's theorem~\cite{Hall} gives a matching covering the edges. Both parts have size
+$|E|$, so all copies are used. Orient each edge to put its matched face
+on its left. A bridge allows either direction. Each face now has exactly
+$b(f)$ positive side contributions, including one for every incident
+bridge. Therefore
+\begin{equation}\label{eq:recovered}
+ q_A(f)=b(f)-(\ell(f)-b(f))=q(f).
+\end{equation}
+
+Finally let $C$ be a simple cycle and let $S$ consist of the faces in
+its bounded complementary region. The Jordan curve theorem gives
+$D(S)=E(C)$, since an edge off $C$ has both its sides in the same
+region. With $C$ traversed counterclockwise, $\partial S=C$. Thus
+\[
+ |z_A(C)|=|q(S)|\le |C|-2\lambda(V(C)).
+\]
+Lemma~\ref{lem:cycles} constructs a representing word. In particular
+every orientation realizing these charges works.
+\end{proof}
+
+\begin{corollary}\label{cor:slack}
+For any orientation realizing $q$, the counts of edges in $D(S)$
+having a face of $S$ on their left and on their right, respectively,
+are
+\[
+  L(S)=\frac{d(S)+q(S)}2,\qquad
+  R(S)=\frac{d(S)-q(S)}2.
+\]
+Consequently, the orientation is semi-transitive exactly when
+$\min\{L(S),R(S)\}\ge\lambda(X(S))$ on every nonempty cut.
+\end{corollary}
+\begin{proof}
+A cut edge contributes $+1$ or $-1$ according to its incident face in
+$S$. Thus $L(S)+R(S)=d(S)$ and $L(S)-R(S)=q(S)$. The last assertion
+follows from the two directions of the proof above.
+\end{proof}
+
+The charges determine all cycle sums, even when several orientations
+realize them. To see this, let $Z_1(G;\Z)$ be the group of integral
+edge chains with zero net coefficient at each vertex. In edge chains,
+reversing an edge negates its coefficient. Write $\mathbf 1$ for the
+constant face vector with entries one. Figure~\ref{fig:boundary}
+records the change of coordinates.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=5em,row sep=2.2em]
+ \Z^F/\Z\mathbf 1 \arrow[r,"\partial","\sim"'] \arrow[d,"q_A"'] &
+ Z_1(G;\Z) \arrow[d,"a"] \\
+ \Z \arrow[r,equal] & \Z
+\end{tikzcd}
+\qquad
+$\begin{aligned}
+  \partial[x]&=\sum_{f\in F}x_f\partial f,\\
+  q_A[x]&=\sum_{f\in F}x_f q_A(f).
+\end{aligned}$
+\caption{Evaluation on faces and on cycles. For $x=\mathbf 1_S$ the
+two routes give the charge of $S$ and the signed sum along its boundary.}
+\label{fig:boundary}
+\end{figure}
+
+Both maps on classes are well defined by $\partial F=0$ and $q_A(F)=0$.
+At an edge with distinct incident faces $f,g$, the coefficient of
+$\partial[x]$ is $\pm(x_f-x_g)$. Thus $\partial[x]=0$ forces $x$ to be
+constant by dual connectivity. For surjectivity, replace a coefficient
+of absolute value $k$ by $k$ copies of the edge with the indicated sign.
+The resulting directed multigraph is balanced. Decomposing it into cycles
+as above expresses the chain as a sum of simple cycles. Each is the
+boundary of its interior faces up to sign. Finally,
+$a(\partial[x])=\sum_f x_f a(\partial f)=q_A[x]$ by linearity.
+
+\section{Testing a given vector}
+
+Let $G^*$ be the plane dual. Its vertices are the faces of $G$.
+Each nonbridge $e$ gives an edge $e^*$ of $G^*$ with distinct ends.
+Retain parallel edges and omit loops when computing cuts.
+
+\begin{proposition}\label{prop:verify}
+For a vector satisfying \eqref{eq:parity}, the cut inequalities
+\eqref{eq:cut} can be checked by $O(|E|^2)$ minimum cuts in networks
+of size $O(|F|+|E|)$. A violated inequality can be returned upon failure.
+\end{proposition}
+
+\begin{proof}
+Introduce terminals $s,t$ and write $Q=\sum_{q(f)>0}q(f)$.
+Use the following capacities, adding parallel contributions.
+\[
+ \begin{array}{c|c|c}
+  \text{condition}&\text{arc}&\text{capacity}\\ \hline
+  e^*=fg,\ f\ne g & f\to g,\ g\to f&1\text{ each}\\
+  q(f)>0 &s\to f &q(f)\\
+  q(f)<0 &f\to t &-q(f)
+ \end{array}
+\]
+For the cut with source side $\{s\}\cup S$ its capacity is
+\[
+ c(S)
+ =d(S)+\sum_{\substack{f\notin S\\q(f)>0}}q(f)
+                  -\sum_{\substack{f\in S\\q(f)<0}}q(f)
+   =Q+d(S)-q(S).
+\]
+Taking complements gives
+\[
+ \min\{c(S),c(F\setminus S)\}-Q=d(S)-|q(S)|.
+\]
+A face can be forced to the source or sink side by identification
+with that terminal. Discard all inconsistent prescriptions.
+
+For each dual edge with distinct ends, force its ends to opposite sides
+in each of the two orders. Require the minimum capacity in each network
+to be at least $Q+2$. This checks every $S$ with $d(S)>0$ and its
+complement.
+
+For every pair of primal edges $e,e'$ with nonadjacent, distinct
+endpoints $u\in e$, $v\in e'$, force both dual edges to cross the cut.
+Try all four choices of sides and require minimum capacity at least
+$Q+4$. Such a cut has $u,v\in X(S)$, so $\lambda(X(S))=2$.
+Conversely if $\lambda(X(S))=2$, select a nonadjacent pair in $X(S)$
+and one edge of $D(S)$ incident with each member of the pair. This
+choice tests $S$ and its complement. The criterion follows from the
+capacity formula. There are at most $2|E|+4\binom{|E|}{2}$ networks.
+Each uses at most $|F|+2$ vertices and $2|E|+|F|$ arcs.
+A polynomial minimum cut algorithm therefore suffices~\cite{EK}.
+\end{proof}
+
+\section{Local restrictions and the size of the search}
+
+Assume now that $G$ is two-connected and $|V|\ge3$. Its facial
+boundaries are simple cycles. Form a graph $T$ on the triangular faces
+by joining $f=uvx$ to $g=uvy$ when $x\ne y$ and $xy\notin E$.
+Let
+\[
+ t=\#\{\text{connected components of }T\},\qquad
+ e=\sum_{\ell(f)\ge5}\bigl(\ell(f)-4\bigr).
+\]
+Here an isolated triangular face contributes one to $t$.
+
+\begin{theorem}\label{thm:parameter}
+If $T$ is not bipartite then $G$ is not word-representable.
+Otherwise at most
+\[
+ 2^t\prod_{\ell(f)\ge5}\bigl(\ell(f)-3\bigr)\ \le\ 2^{t+e}
+\]
+charge vectors suffice. Each vector takes polynomial time to check.
+\end{theorem}
+
+\begin{proof}
+The single-face cuts and parity give
+\[
+ q(f)\in
+ \begin{cases}
+   \{-1,1\} & \ell(f)=3,\\
+   \{0\} & \ell(f)=4,\\
+   \{4-\ell(f),\,6-\ell(f),\ldots,\,\ell(f)-4\}
+        & \ell(f)\ge5 .
+ \end{cases}
+\]
+Indeed, on a quadrilateral face the two diagonals would have to lie in
+the complementary disk on the sphere. Their endpoints interlace,
+so they cannot both occur. For larger faces completeness would
+give a planar $K_5$.
+
+If $fg\in E(T)$ the boundary of $\{f,g\}$ is a quadrilateral with
+the nonadjacent pair $x,y$. Thus
+\[
+ |q(f)+q(g)|\le 4-4=0 .
+\]
+The signs must alternate along every walk in $T$. An odd cycle is
+impossible, and on each bipartite component one sign determines all
+the rest. A face of length $l\ge5$ contributes $l-3\le2^{l-4}$
+choices. Multiplication gives the stated bound. Discard vectors with
+nonzero total and apply Proposition~\ref{prop:verify} to the rest.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,line cap=round,line join=round,
+  ordinary/.style={line width=.52pt},
+  boundary/.style={line width=1.65pt},
+  face/.style={circle,draw,fill=white,inner sep=1.6pt,
+                minimum size=6.4mm,font=\small}]
+\begin{scope}
+  \foreach \i/\ang in {a/90,b/150,c/210,d/270,e/330,f/30}
+    \coordinate (\i) at (\ang:1.8);
+  \draw[ordinary] (a)--(b)--(c)--(d)--(e)--(f)--cycle
+                  (a)--(c)--(e)--cycle;
+  \draw[boundary] (a)--(b)--(c)--(e)--cycle;
+  \foreach \i in {a,b,c,d,e,f} \fill (\i) circle (1.6pt);
+  \node at (0,0) {$f_0$};
+  \node at (150:1.29) {$f_1$};
+  \node at (270:1.30) {$f_2$};
+  \node at (30:1.29) {$f_3$};
+  \node at (1.68,1.42) {$f_\infty$};
+  \node at (0,-2.25) {$G$};
+\end{scope}
+\begin{scope}[shift={(3.48,0)}]
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (2,1.5);
+  \coordinate (Q) at (2,0);
+  \coordinate (R) at (2,-1.5);
+  \coordinate (I) at (4,0);
+  \draw[ordinary] (O)--(P);
+  \draw[boundary] (Q)--(O)--(R);
+  \foreach \j in {Q,R} {
+     \draw[ordinary] (\j) to[bend left=14] (I);
+     \draw[ordinary] (\j) to[bend right=14] (I);
+  }
+  \draw[boundary] (P) to[bend left=14] (I);
+  \draw[boundary] (P) to[bend right=14] (I);
+  \draw[densely dashed] (1,.75) ellipse
+       [x radius=2.01cm,y radius=.74cm,rotate=36.87];
+  \node at (-.24,1.13) {$S$};
+  \foreach \vertex/\index in {O/0,P/1,Q/2,R/3,I/\infty}
+    \node[face] at (\vertex) {$f_{\index}$};
+  \node at (2,-2.25) {$G^*$};
+\end{scope}
+\end{tikzpicture}
+\caption{A cut in the dual of a triangulated hexagon.
+The dashed curve encloses $S=\{f_0,f_1\}$. The four heavy edges
+on the left correspond to the four heavy dual edges on the right.
+The edge shared by $f_0$ and $f_1$ cancels. The missing diagonal gives
+$q(f_0)+q(f_1)=0$.}
+\label{fig:hex}
+\end{figure}
+
+\FloatBarrier
+\begin{example}[A forced exterior charge]\label{ex:hex}
+In Figure~\ref{fig:hex} the three tips of the hexagon give
+\[
+ q(f_1)=q(f_2)=q(f_3)=-q(f_0),\qquad
+ q(f_\infty)=2q(f_0)\in\{-2,2\}.
+\]
+Thus even face length does not force zero charge.
+Color the central triangle with three distinct colors and give each tip
+the color missing from its neighbors. Orienting edges from lower to
+higher color gives directed paths of length at most two. This implies
+\eqref{eq:semi}, so the graph is word-representable.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line cap=round,line join=round,font=\small]
+\begin{scope}[xshift=-2.8cm]
+ \coordinate (a) at (90:1.85);
+ \coordinate (b) at (210:1.85);
+ \coordinate (c) at (330:1.85);
+ \coordinate (d) at (0,0);
+ \foreach \u/\v in {a/b,a/c,b/c,a/d,b/d,c/d}
+   \draw[-{Stealth[length=1.85mm]},semithick,shorten >=2.6pt] (\u)--(\v);
+ \foreach \v/\pos in {a/above,b/left,c/right,d/below}
+   \fill (\v) circle (1.6pt) node[\pos] {$\v$};
+ \node at (-.57,.38) {$+$};
+ \node at (.57,.38) {$-$};
+ \node at (0,-.73) {$+$};
+ \node at (0,-1.33) {$-$};
+ \node at (0,-2.17) {(a) $K_4$};
+\end{scope}
+\begin{scope}[xshift=2.8cm]
+ \foreach \i in {0,...,4}{
+   \coordinate (v\i) at (90-72*\i:1.75);
+   \draw[semithick] (0,0)--(v\i);
+   \fill (v\i) circle (1.6pt);
+ }
+ \draw[semithick] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+ \draw[line width=1.5pt] (0,0)--(v0);
+ \fill (0,0) circle (1.8pt);
+ \foreach \i/\value in {0/+,1/-,2/+,3/-,4/+}
+  \node at (54-72*\i:.96) {$\value$};
+ \node at (0,-2.17) {(b) A pentagonal wheel};
+\end{scope}
+\end{tikzpicture}
+\caption{Triangular charges. In (a) the order $a<b<c<d$ gives two
+positive and two negative faces, including the negative exterior face.
+In (b) the signs alternate along four successive pairs of faces. Across
+the heavy edge both signs are positive, so the last pair violates the cut bound.}
+\label{fig:signs}
+\end{figure}
+\FloatBarrier
+
+\begin{example}[The clique exception]
+Embed $K_4$ as in Figure~\ref{fig:signs}(a). A union of two incident
+faces has a four-edge boundary on a clique. If every such boundary had
+to carry zero charge, every two of the four triangular charges would
+be opposite, which is impossible. A permutation represents $K_4$, so
+the allowance of $d(S)-2$ on clique boundaries is necessary.
+\end{example}
+
+\begin{example}[Odd wheels]
+Take a rim $C_{2r+1}$ with $r\ge2$ and add a universal vertex. Its
+triangular faces form an odd cycle in $T$, as each spoke separates
+two triangles with nonadjacent opposite corners. Figure~\ref{fig:signs}(b)
+shows the sign conflict for $r=2$. Deleting the center leaves a
+cycle. Deleting a rim vertex leaves a path and a universal vertex. Both
+graphs admit three colors, hence satisfy Lemma~\ref{lem:cycles}. Since
+restriction to an induced subgraph preserves a representing word, these
+wheels are minimal obstructions of unbounded order.
+\end{example}
+
+\begin{thebibliography}{9}
+\bibitem{EK}
+J.~Edmonds and R.~M. Karp,
+\emph{Theoretical improvements in algorithmic efficiency for network flow problems},
+J. ACM \textbf{19} (1972), 248--264.
+
+\bibitem{Hall}
+P.~Hall, \emph{On representatives of subsets},
+J. London Math. Soc. \textbf{10} (1935), 26--30.
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{doi:10.1112/jlms/s1-10.37.26}.
+
+\bibitem{HKP}
+M.~M. Halld\'orsson, S.~Kitaev and A.~Pyatkin,
+\emph{Semi-transitive orientations and word-representable graphs},
+Discrete Appl. Math. \textbf{201} (2016), 164--171.
+\href{https://doi.org/10.1016/j.dam.2015.07.033}{doi:10.1016/j.dam.2015.07.033}.
+
+\bibitem{Kitaev}
+S.~Kitaev, \emph{A comprehensive introduction to the theory of
+word-representable graphs}, Developments in Language Theory (2017).
+\href{https://arxiv.org/abs/1705.05924}{arXiv:1705.05924}.
+
+\bibitem{RH}
+S.~Roy and R.~Hariharasubramanian,
+\emph{Characterization of word-representable near-triangulations},
+preprint (2026).
+\href{https://arxiv.org/abs/2605.25733}{arXiv:2605.25733}.
+\end{thebibliography}
+\end{document}

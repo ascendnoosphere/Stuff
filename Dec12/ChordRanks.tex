@@ -1,0 +1,474 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{A Circle Graph Criterion for Representation Number Three}
+\newcommand{\PaperShortTitle}{Chord Ranks and Representation Number Three}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 12, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+A graph has representation number three if and only if it is not a circle graph and each two-connected block of order at least three admits a circle graph expansion. Each vertex gives three ordinary chords and three markers. The crossings between ordinary chords of two vertices have three allowed matrices on edges and ten on nonedges. The criterion extends to every uniform multiplicity \(k\geq3\). The binary rank of a pair's crossing matrix equals the number of occupied gaps minus one. Conversely, connectivity after vertex deletion forces auxiliary chords to isolate the endpoint pairs needed to reconstruct the word.
+\end{abstract}
+\maketitle
+
+\section{The three-copy criterion}
+
+Let \(G=(V,E)\) be a finite simple graph. For a word \(W\) on \(V\), let \(|W|_v\) count occurrences of \(v\) and let \(W|_S\) retain only letters in \(S\). A \(k\)-uniform representation satisfies
+\[
+ |W|_v=k\quad(v\in V),\qquad
+ uv\in E\ \Longleftrightarrow\
+ W|_{\{u,v\}}\in\{(uv)^k,(vu)^k\}\quad(u\ne v).
+\]
+Write \(\rho(G)\) for the least such \(k\geq1\), with value \(\infty\) when there is none. In a uniform word every two-letter restriction has equal multiplicities. Its alternating forms are rotations of one another, so rotation preserves both alternation and its failure.
+
+A \emph{circle graph} is the intersection graph of chords of a circle with all endpoints distinct. Reading or placing the endpoints in order gives the equivalence between circle graphs and \(2\)-uniform representability. This includes all complete graphs, the only graphs with \(\rho=1\). See \cite{Kitaev} for \(\rho=3\) and \cite[pp.~31--56]{KL} for general background.
+
+A two-connected block is a maximal connected subgraph of order at least three that stays connected after any one vertex deletion. Such a block is induced, since adding an edge cannot destroy connectivity. Given a graph \(B\) and \(k\geq3\), put \(I_k=\mathbb Z/k\mathbb Z\). Replace each \(v\in V(B)\) by two sets
+\[
+ X_v=\{x_{v,i}: i\in I_k\},\qquad
+ Y_v=\{y_{v,i}: i\in I_k\}.
+\]
+Each \(X_v\) is independent. The vertices of \(Y_v\), called \emph{markers}, have precisely the neighborhoods
+\begin{equation}\label{eq:mark}
+ N(y_{v,i})=\{x_{v,i-1},x_{v,i}\}.
+\end{equation}
+For \(u\neq v\), choose binary matrices \(M_{uv}=M_{vu}^{\mathsf T}\) of size \(k\times k\) and set
+\[
+ x_{u,i}x_{v,j}\in E(H)\ \Longleftrightarrow\ (M_{uv})_{ij}=1.
+\]
+These rules define the graph \(H=H_k(B,M)\) on \(2k|V(B)|\) vertices.
+
+\begin{theorem}\label{thm:three}
+We have \(\rho(G)=3\) if and only if \(G\) is not a circle graph and every two-connected block \(B\) of order at least three admits a circle graph \(H_3(B,M)\) with
+\begin{align}
+ uv\in E(B)&:\quad (M_{uv})_{ij}=[\,j-i\in\{h-1,h\}\,],
+       \qquad h\in I_3,\label{eq:edge3}\\
+ uv\notin E(B)&:\quad M_{uv}\in
+ \{0\}\cup\{\mathbf 1_S\mathbf 1_T^{\mathsf T}: S,T\subset I_3,\ |S|=|T|=2\}.
+ \label{eq:none3}
+\end{align}
+Here \([P]\) denotes the indicator of a proposition \(P\), and \(\mathbf 1_S=([i\in S])_{i\in I_3}\). 
+\end{theorem}
+
+The three edge matrices and one nonzero nonedge matrix are
+\[
+ \underbrace{\begin{pmatrix}1&0&1\\1&1&0\\0&1&1\end{pmatrix}}_{h=0}
+ \quad
+ \underbrace{\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}}_{h=1}
+ \quad
+ \underbrace{\begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}}_{h=2}
+ \qquad
+ \underbrace{\begin{pmatrix}1&0&1\\0&0&0\\1&0&1\end{pmatrix}}_{S=T=\{0,2\}}.
+\]
+The ranks are \(2,2,2,1\), respectively. The role of the markers is to recover a cyclic sequence of letters from \emph{any} chord diagram realizing \(H\).
+
+\section{How alternation determines a rank}
+
+A \emph{slot} is a point on a circle assigned to one occurrence of a letter. In reading order label the \(k\) slots of \(v\) by \(v_i\), \(i\in I_k\). Split each \(v_i\) into two consecutive endpoints \(v_i^-,v_i^+\), in this order. Draw the chords
+\[
+ x_{v,i}=[v_i^+,v_{i+1}^-].
+\]
+They are pairwise disjoint for fixed \(v\). Place the two ends of \(y_{v,i}\) immediately outside the pair \(v_i^-,v_i^+\). The arc between these ends that contains the pair has no other ordinary endpoint. The marker arcs can be chosen disjoint, so the marker chords satisfy \eqref{eq:mark}. See \cref{fig:split}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,scale=1.18,line cap=round,line join=round]
+\begin{scope}[xshift=-2.45cm]
+ \draw[thin] (0,0) circle (1.35);
+ \foreach \i in {0,1,2}{
+   \pgfmathsetmacro{\ang}{90-120*\i}
+   \draw[line width=.85pt] (\ang:1.35)--(\ang-120:1.35);
+   \draw[densely dashed,line width=.7pt] (\ang-60:1.35)--(\ang-180:1.35);
+ }
+ \foreach \i in {0,1,2}{
+   \pgfmathsetmacro{\ang}{90-120*\i}
+   \fill (\ang:1.35) circle (1.65pt) node[at={(\ang:1.63)}] {$u_{\i}$};
+   \draw[fill=white] (\ang-60:1.35) circle (1.65pt) node[at={(\ang-60:1.63)}] {$v_{\i}$};
+ }
+ \node at (0,-2.02) {(a) Six slots};
+\end{scope}
+\begin{scope}[xshift=2.45cm]
+ \draw[thin] (0,0) circle (1.35);
+ \foreach \i in {0,1,2}{
+   \pgfmathsetmacro{\ang}{90-120*\i}
+   \draw[line width=.85pt] (\ang-6:1.35)--(\ang-114:1.35);
+   \draw[densely dashed,line width=.7pt] (\ang-66:1.35)--(\ang-174:1.35);
+   \foreach \shift in {-6,6}{
+     \fill (\ang+\shift:1.35) circle (1.2pt);
+     \draw[fill=white] (\ang-60+\shift:1.35) circle (1.2pt);
+   }
+ }
+ \foreach \i in {0,1,...,5}{
+   \pgfmathsetmacro{\ang}{90-60*\i}
+   \draw[line width=1.1pt] (\ang+21:1.35)--(\ang-21:1.35);
+ }
+ \node at (90:1.64) {$y_{u,0}$};
+ \node at (30:1.88) {$y_{v,0}$};
+ \node at (0,-2.02) {(b) Six markers};
+\end{scope}
+\end{tikzpicture}
+\caption{The cyclic restriction \(u_0v_0u_1v_1u_2v_2\). Solid and dashed sides record \(u\) and \(v\). Each short heavy chord in (b) crosses the two sides incident at a slot in (a). The ordinary chord \(x_{u,0}\) crosses \(x_{v,2}\) and \(x_{v,0}\).}
+\label{fig:split}
+\end{figure}
+
+\begin{lemma}\label{lem:rank}
+For distinct letters \(u,v\), let \(r\) be the number of open gaps between successive \(u\)-slots containing a \(v\)-slot. The matrix \(M_{uv}\) of crossings of the ordinary chords has even row and column sums and satisfies
+\begin{equation}\label{eq:rank}
+ \operatorname{rank}_{\mathbb F_2} M_{uv}=r-1.
+\end{equation}
+In particular \(u,v\) alternate if and only if the rank is \(k-1\).
+\end{lemma}
+
+\begin{proof}
+Let \(g(j)=i\) when \(v_j\) belongs to the gap from \(u_i\) to \(u_{i+1}\), and put \(b_j=e_{g(j)}\), a standard basis vector of \(\mathbb F_2^k\). A chord crosses \(x_{u,i}\) exactly when its ends lie on opposite sides of that chord. For the chord from \(v_j\) to \(v_{j+1}\) this means that exactly one of the two slots lies in gap \(i\). Hence
+\[
+ M_{uv}e_j=b_j+b_{j+1},\qquad
+ \mathbf 1^{\mathsf T} M_{uv}=0,\qquad
+ M_{uv}\mathbf 1=\sum_{j\in I_k}(b_j+b_{j+1})=0.
+\]
+Here \(\mathbf 1\) is the all-ones column. Write \(S=g(I_k)\). The image lies in
+\[
+ L_S=\left\{z\in\mathbb F_2^k: z_i=0\ (i\notin S),\
+                  \sum_{i\in S}z_i=0\right\}.
+\]
+For any \(p,q\in S\), choose \(g(s)=p\), \(g(t)=q\). Summing columns from \(s\) up to, but excluding, \(t\) in cyclic order gives \(e_p+e_q\). Fixing \(p\) and varying \(q\ne p\) gives a basis of \(L_S\). Thus the image equals \(L_S\), of dimension \(|S|-1\). Since the \(k\) slots of \(v\) occupy \(k\) gaps precisely when each gap contains one slot, the last assertion follows.
+\end{proof}
+
+The two operations in \cref{lem:rank} can be separated. Let \(E_v\) be the vector space over \(\F_2\) with basis the sides of the \(v\)-polygon, and \(V_v\) the space with basis its slots. A side has two ends. The map \(\partial\) adds these ends, and \(g_*\) sends each slot to the basis vector of its gap. With \(\iota\) the coordinate inclusion, the column formula gives \(\iota M_{uv}=g_*\partial\) when we take \(L_S\) as the target of \(M_{uv}\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=3.6em,row sep=2em]
+ E_v \arrow[r,"\partial"] \arrow[d,two heads,"M_{uv}"'] &
+ V_v \arrow[d,"g_*"]\\
+ L_S \arrow[r,hook,"\iota"'] & \F_2^k
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=2em,row sep=2em]
+ x_{v,j} \arrow[r,mapsto] \arrow[d,mapsto] &
+ v_j+v_{j+1}\arrow[d,mapsto]\\
+ b_j+b_{j+1} \arrow[r,mapsto] & b_j+b_{j+1}
+\end{tikzcd}
+\caption{The crossing map factors through the two endpoints of a side. If the endpoints lie in the same gap, their two contributions cancel in \(\F_2\).}
+\label{fig:factor}
+\end{figure}
+
+Figure~\ref{fig:factor} explains the loss of one dimension. Every image has even coordinate sum, and paths between slots give every pair of occupied coordinates.
+
+\section{The inverse construction}
+
+All ranks and matrix products in this section are over \(\F_2\). The general criterion uses two conditions on the matrices of an expansion.
+\begin{align}
+ M_{uv}\mathbf 1=0,\qquad \mathbf 1^{\mathsf T}M_{uv}=0
+     &\qquad (u\ne v),\label{eq:parity}\\
+ \rank M_{uv}=k-1\quad\Longleftrightarrow\quad uv\in E(B)
+     &\qquad (u\ne v).\label{eq:full}
+\end{align}
+
+\begin{lemma}\label{lem:connected}
+Let \(k\geq3\) and let \(M\in\F_2^{k\times k}\) satisfy \eqref{eq:parity} and have rank \(k-1\). The bipartite graph on the rows and columns of \(M\), with an edge for every \(1\), is connected.
+\end{lemma}
+\begin{proof}
+Both \(\ker M\) and \(\ker M^{\mathsf T}\) equal \(\Span\{\mathbf 1\}\). An isolated vertex would put a coordinate vector in one of these kernels. For a component with column set \(T\), the vector \(M\mathbf 1_T\) vanishes. Indeed, rows in that component have even sum and all other rows vanish on \(T\). Thus \(T\ne\varnothing\) implies \(T=I_k\), and there is only one component.
+\end{proof}
+
+\begin{theorem}\label{thm:general}
+For \(k\geq3\), a graph \(G\) admits a \(k\)-uniform representation if and only if each maximal two-connected block \(B\) of order at least three has matrices satisfying \eqref{eq:parity}--\eqref{eq:full} such that \(H_k(B,M)\) is a circle graph.
+\end{theorem}
+
+\begin{proof}
+Restrict a representing word to each block. Splitting its slots and adding markers gives the required circle graph by \cref{lem:rank}.
+
+Conversely, fix such a block and a chord diagram of \(H_k(B,M)\). Call the chords in the \(X_v\) ordinary. For each \(v\) consider the induced graph
+\[
+ D_v=H_k(B,M)\left[\bigcup_{u\ne v}X_u\right].
+\]
+Since \(B-v\) is connected on at least two vertices, every vertex of \(B-v\) lies on an edge. For each such edge \(uw\), the graph on \(X_u\cup X_w\) is connected by \cref{lem:connected}. Consecutive edges of a path yield subgraphs sharing a whole group \(X_u\). Hence \(D_v\) is connected. Also, each chord of \(X_v\) crosses a chord of \(D_v\), by applying the same lemma to any edge incident with \(v\).
+
+\smallskip
+\noindent\emph{Isolation of a pair.}
+Fix a marker \(y_{v,i}\). Its endpoints divide the circumference into two open arcs. Each chord of \(D_v\) has both endpoints in the same arc since it misses the marker. Chords in opposite arcs cannot intersect. Connectivity of \(D_v\) therefore places all its endpoints in a single arc. Write \(J_i\) for the other arc, as in \cref{fig:inverse}.
+
+By \eqref{eq:mark}, \(J_i\) contains one endpoint each of \(x_{v,i-1}\) and \(x_{v,i}\). Any other chord of \(X_v\) with an endpoint there would have both ends there. It would miss all chords of \(D_v\), a contradiction. Thus
+\begin{equation}\label{eq:two}
+ \#\{\text{ordinary endpoints in }J_i\}=2.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,line cap=round,line join=round]
+\begin{scope}[xshift=-2.95cm]
+ \draw[thin] (0,0) circle (1.65);
+ \draw[line width=1.15pt] (48:1.65) arc[start angle=48,end angle=132,radius=1.65];
+ \node at (90:1.95) {$J_i$};
+ \draw[line width=.7pt,densely dashed] (132:1.65)--(48:1.65);
+ \node[right] at (48:1.65) {$y_{v,i}$};
+ \draw[line width=.9pt] (103:1.65)--(200:1.65);
+ \draw[line width=.9pt] (77:1.65)--(340:1.65);
+ \foreach \a in {103,77,200,340} \fill (\a:1.65) circle (1.6pt);
+ \foreach \a in {132,48} \draw[fill=white] (\a:1.65) circle (1.7pt);
+ \node at (-.48,.39) {$x_{v,i-1}$};
+ \node at (.54,.39) {$x_{v,i}$};
+ \draw[thin] (178:1.65)--(309:1.65);
+ \draw[thin] (257:1.65)--(2:1.65);
+ \foreach \a in {178,309,257,2} \fill (\a:1.65) circle (1pt);
+ \node at (-.56,-1.02) {$D_v$};
+\end{scope}
+\draw[-{Stealth[length=2.2mm]},line width=.65pt] (-.86,-.12)--(.86,-.12)
+ node[midway,above] {join};
+\begin{scope}[xshift=2.95cm]
+ \draw[thin] (0,0) circle (1.65);
+ \draw[line width=.9pt] (200:1.65)--(90:1.65)--(340:1.65);
+ \foreach \a in {200,340,90} \fill (\a:1.65) circle (1.6pt);
+ \node at (90:1.95) {$v_i$};
+ \node at (-.40,.29) {$x_{v,i-1}$};
+ \node at (.50,.29) {$x_{v,i}$};
+ \draw[thin] (178:1.65)--(309:1.65);
+ \draw[thin] (257:1.65)--(2:1.65);
+ \foreach \a in {178,309,257,2} \fill (\a:1.65) circle (1pt);
+ \node at (-.56,-1.02) {$D_v$};
+\end{scope}
+\end{tikzpicture}
+\caption{A local view of the inverse construction. The dashed marker has all endpoints of \(D_v\) on one side. The heavy arc \(J_i\) on the other side contains exactly two ordinary endpoints. Joining them preserves their chords' crossings with all external chords. Only the participating chords and two chords of \(D_v\) are shown.}
+\label{fig:inverse}
+\end{figure}
+
+\smallskip
+\noindent\emph{Pairing all endpoints.}
+Cut the circumference at an endpoint of a chord of \(D_v\). The arcs \(J_i\) become intervals, and no two can overlap without nesting because their marker chords are disjoint. If \(J_i\subset J_j\), equation \eqref{eq:two} forces the same pair of ordinary endpoints, whence
+\[
+ \{i-1,i\}=\{j-1,j\}\quad\text{in }I_k.
+\]
+As \(k\geq3\), this implies \(i=j\). Hence the \(k\) intervals are disjoint and account for all \(2k\) endpoints of \(X_v\). Erase all markers. Each selected pair is now consecutive. The pairs for different \(v\) use different endpoints, so all pairs can be contracted at once.
+
+\FloatBarrier
+\noindent\emph{Recovery of a word.}
+Denote by \(v_i\) the point obtained from the pair isolated by \(y_{v,i}\). The endpoints of \(x_{v,i}\) now lie at \(v_i,v_{i+1}\). For chords from different groups the cyclic order of their four endpoints has not changed. For disjoint chords within one group the same is true unless they have acquired a common endpoint. Thus each group gives a simple polygon on its \(k\) points with no crossing of its sides.
+
+This polygon follows the circular order up to reversal. Indeed, a diagonal between nonconsecutive points would leave points on both open sides. Deleting the diagonal from the polygon leaves a path whose interior vertices visit both sides, forcing an edge across the diagonal. This contradicts disjointness. Reading group names around the circle now gives a \(k\)-uniform word for \(B\). Reversing or shifting a local indexing only permutes the rows or columns of a crossing matrix. Thus \cref{lem:rank} and \eqref{eq:full} give exactly the required alternations.
+
+\smallskip
+\noindent\emph{Assembly of blocks.}
+A bridge \(xy\) has the word \((xy)^k\) and an isolated vertex \(x\) has the word \(x^k\). Suppose two graphs meet only in \(x\) and there are no edges between their exclusive vertices. Rotate their words to the form
+\[
+ W_1=\prod_{i=1}^k xU_i,\qquad W_2=\prod_{i=1}^k xV_i.
+\]
+Products of words denote concatenation. Use the word
+\[
+ W=xV_1U_1\prod_{i=2}^k xU_iV_i.
+\]
+Its restrictions give \(W_1,W_2\). For a cross pair \(u,v\) from the first and second graph respectively, two copies of \(u\) in a single \(U_i\), or of \(v\) in a single \(V_i\), prevent alternation. Otherwise each \(U_i\) contains one \(u\) and each \(V_i\) one \(v\). The restriction is \(vu(uv)^{k-1}\), again nonalternating. To justify the iteration, split a connected graph at a cut vertex \(x\) into the subgraphs induced by \(x\) together with each component of \(G-x\). A two-connected subgraph meets only one such component, since otherwise deletion of \(x\) disconnects it. Thus the split preserves all the two-connected blocks. Repeated splitting decreases the orders and ends at blocks, single edges or singletons. Reverse the splits by the displayed construction. Concatenate the component words. A cross-component restriction \(u^kv^k\) fails to alternate because \(k\geq2\).
+\end{proof}
+
+\section{The matrices determined by runs}
+
+The parity and rank conditions admit a smaller search space. We now describe all matrices obtained by splitting two letters with their slots labelled in reading order. A \emph{run} is a maximal cyclic string of identical letters in the two-letter restriction.
+
+\begin{proposition}\label{prop:runs}
+For \(k\geq3\) put
+\[
+ (P_h)_{ij}=[\,j-i\in\{h-1,h\}\,]\qquad(i,j,h\in I_k).
+\]
+In \cref{thm:general} it suffices to choose \(P_h\) on edges and, on nonedges, the zero matrix or a matrix of the following form. Choose two lists \(i_0,\ldots,i_{r-1}\) and \(j_0,\ldots,j_{r-1}\) of distinct indices in circular order in \(I_k\), where \(2\le r<k\). Use the matrix
+\begin{equation}\label{eq:runs}
+ M=\sum_{t\in I_r}e_{i_t}(e_{j_{t-1}}+e_{j_t})^{\mathsf T}.
+\end{equation}
+The number of distinct nonedge matrices in this list is
+\begin{equation}\label{eq:count}
+ N_k=1+\binom{k}{2}^2+\sum_{r=3}^{k-1}r\binom{k}{r}^{\!2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+In a cyclic restriction to \(u,v\) there are equally many runs of each letter, say \(r\). Write \(i_t\) for the last slot of the \(t\)-th \(u\)-run and \(j_t\) for the last slot of the \(v\)-run immediately following it. The gap leaving \(i_t\) contains just that \(v\)-run. All other \(u\)-gaps are empty. For \(r=1\) no chord crosses between groups. For \(r\geq2\) precisely two \(v\)-chords have one endpoint in the gap leaving \(i_t\), namely the chords entering and leaving the run. Their indices are \(j_{t-1},j_t\). This proves \eqref{eq:runs}. When \(r=k\), relabel the run counter so that \(i_t=t\). Then \(j_t=t+h\) for a fixed \(h\), giving \(P_h\).
+
+Conversely, for either list the positive cyclic distances between successive listed indices give the lengths of the runs ending at those indices. Interleave the two sequences of runs, placing the run ending at \(j_t\) just after the run ending at \(i_t\). This realizes \eqref{eq:runs} on the pair. Its rank is \(r-1\) by \cref{lem:rank}. The same construction gives rank \(k-1\) for \(P_h\). Hence every listed choice satisfies \eqref{eq:parity}--\eqref{eq:full}, and a simultaneous circle graph realization suffices by \cref{thm:general}.
+
+The nonzero row and column sets recover the two sets of indices. For \(r=2\) each pair of sets gives a single rectangle. For \(r\geq3\), fix \(i_0\) in the row set. The \(r\) choices of \(j_0\) have different supports in row \(i_0\), since an unordered consecutive pair in a cyclic list of length at least three determines its later member in the specified direction. This proves \eqref{eq:count}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:three}]
+At \(k=3\) the nonzero nonedge case requires \(r=2\), giving exactly the nine matrices in \eqref{eq:none3} with four ones. On edges the matrices \(P_h\) are precisely \eqref{eq:edge3}. Apply \cref{prop:runs} and exclude circle graphs to remove representation numbers one and two.
+\end{proof}
+
+\section{A finite algebraic test}
+
+For a graph \(J\) use variables \(\beta_{vw}\in\F_2\) indexed by ordered pairs of distinct vertices. Naji's theorem \cite{Naji}, in the form of \cite[Theorem~1.1]{GL}, identifies circle graphs with the graphs for which the following system is consistent. In each row the named vertices are distinct.
+\begin{align*}
+ \beta_{vw}+\beta_{wv}&=1&
+       & vw\in E(J),\\
+ \beta_{xv}+\beta_{xw}&=0&
+       & vw\in E(J),\quad xv,xw\notin E(J),\\
+ \beta_{vw}+\beta_{wv}+\beta_{xv}+\beta_{xw}&=1&
+       & vw\notin E(J),\quad xv,xw\in E(J).
+\end{align*}
+Thus \cref{thm:three} requires inconsistency for \(J=G\) and, for each block \(B\) under test, consistency for at least one \(J=H_3(B,M)\).
+
+\begin{corollary}\label{cor:tree}
+For a block \(B\) with \(n\) vertices and \(m\) edges, the \(k\)-copy test of \cref{prop:runs} uses at most
+\[
+ k^{m-n+1}\, N_k^{\binom n2-m}
+\]
+systems on \(2kn(2kn-1)\) binary variables each. In particular the bound for three copies is \(3^{m-n+1}10^{\binom n2-m}\).
+\end{corollary}
+
+\begin{proof}
+Choose a rooted spanning tree. Use the direction from parent to child on its edges. For each group \(v\) replace every index \(i\) by \(i+s_v\) in both \(X_v\) and \(Y_v\). The marker neighborhoods and the allowed lists on nonedges are preserved. An edge shift transforms by
+\[
+ h_{uv}\longmapsto h_{uv}+s_v-s_u\quad\text{in }I_k.
+\]
+Set \(s_{\rm root}=0\) and \(s_v=s_u-h_{uv}\) along each tree edge \(uv\). This is a relabelling of the same graph, with the \(n-1\) tree shifts fixed at zero. The remaining \(m-n+1\) edges each have \(k\) choices. Equation \eqref{eq:count} accounts for the nonedges. The graph has \(2kn\) vertices, giving the asserted variable count.
+\end{proof}
+
+The systems are linear once the matrices are fixed. The number of choices in \cref{cor:tree} can grow exponentially.
+
+\begin{thebibliography}{9}
+\bibitem{GL}
+J.~Geelen and E.~Lee,
+\href{https://doi.org/10.1002/jgt.22466}{\emph{Naji's characterization of circle graphs}},
+J. Graph Theory \textbf{93} (2020), no.~1, 21--33.
+
+\bibitem{Kitaev}
+S.~Kitaev,
+\href{https://jalc.de/issues/2013/issue_18_2/abs-097.pdf}{\emph{On graphs with representation number 3}},
+J. Autom. Lang. Comb. \textbf{18} (2013), no.~2, 97--112.
+
+\bibitem{KL}
+S.~Kitaev and V.~Lozin,
+\href{https://doi.org/10.1007/978-3-319-25859-1}{\emph{Words and Graphs}},
+Springer, Cham, 2015.
+
+\bibitem{Naji}
+W.~Naji, \emph{Graphes de cordes: une caract\'erisation et ses applications},
+Th\`ese d'\'Etat, Universit\'e scientifique et m\'edicale de Grenoble, 1985.
+\end{thebibliography}
+\end{document}
