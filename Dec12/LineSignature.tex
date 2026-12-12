@@ -1,0 +1,723 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Cycle Rank and the Signature of a Line Graph}
+\newcommand{\PaperShortTitle}{Cycle Rank and the Signature of a Line Graph}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 12, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+
+\DeclareMathOperator{\In}{In}
+\DeclareMathOperator{\sig}{sig}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\U}{\mathrm U}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+\begin{abstract}
+For a connected simple graph with \(c\) independent cycles, the
+signature of its line graph is at most \(\lfloor(c+1)/2\rfloor\).
+Equality occurs for every \(c\ge0\). This proves the conjecture of
+A.~Paone and M.~Paone and their two conjectures on pendant forests.
+We pass from the edge space to the vertex space and allow each
+diagonal entry to exceed the degree minus two by an arbitrary
+nonnegative integer. The resulting bound holds for multigraphs
+with unitary matrices on the edges. At a vertex of degree two with zero
+diagonal and distinct neighbors, elimination identifies their
+variables by a unitary map.
+\end{abstract}
+\maketitle
+
+\section{The maximum at fixed cycle rank}
+
+For a Hermitian matrix \(T\), let
+\[
+ \In T=(n_+(T),n_0(T),n_-(T)),\qquad
+ \sig T=n_+(T)-n_-(T),
+\]
+where the three entries count positive, zero and negative eigenvalues
+with multiplicity. Write \(s(G)=\sig A(G)\) for the signature of the
+adjacency matrix. The line graph \(L(G)\) has vertex set \(E(G)\).
+Two distinct vertices of \(L(G)\) are adjacent if their edges share
+an endpoint in \(G\).
+
+Let \(G\) be a finite connected simple graph with \(n\) vertices and
+\(m\) edges. Its cycle rank is \(c(G)=m-n+1\), the number of edges
+outside a spanning tree. Put
+\[
+ f(c)=\max_{c(G)=c}s(L(G)).
+\]
+Wang and Fan \cite{WF} bounded the signature in terms of cycle
+counts in the line graph. Akbari et al.\ \cite[Conjecture~4.12]{AEKPT}
+asked whether \(s(L(G))\le1\). The examples of Paone \cite{P} and
+Francis and Uptain \cite{FU} give unbounded signatures. At fixed
+cycle rank, Paone and Paone \cite[Proposition~5.2 and Theorem~5.3]{PP}
+proved that \(\lfloor(c+1)/2\rfloor\le f(c)\le c\).
+
+\begin{theorem}[{\cite[Conjecture~5.4]{PP}}]\label{thm:main}
+For every finite connected simple graph \(G\),
+\begin{equation}\label{eq:main}
+ 2s(L(G))\le c(G)+1.
+\end{equation}
+Consequently \(f(c)=\lfloor(c+1)/2\rfloor\) for every integer \(c\ge0\).
+\end{theorem}
+
+The upper bound follows from a signature inequality on the vertex
+space. We prove it in \cref{sec:bound}. We then compute the inertia
+of the equality examples and deduce the two assertions on pendant
+forests.
+
+\section{From edges to vertices}\label{sec:inc}
+
+Let \(B\) be the unsigned \(n\times m\) incidence matrix. Its column
+for \(uv\) is \(e_u+e_v\), where \(e_u\) is the coordinate vector at \(u\).
+Write \(D(G)=\operatorname{diag}(\deg_G v)\) and put
+\[
+ Q(G)=D(G)+A(G),\qquad M(G)=Q(G)-2I_n .
+\]
+The inner product of two distinct columns of \(B\) counts their common
+endpoints. The inner product of two distinct rows counts their common
+edges. Thus
+\begin{equation}\label{eq:gram}
+ B^*B=2I_m+A(L(G)),\qquad BB^*=Q(G).
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[column sep=4.7em,row sep=2.35em]
+ \C^{E(G)} \arrow[r,"B"] \arrow[d,"A(L(G))"'] &
+ \C^{V(G)} \arrow[d,"M(G)"] \\
+ \C^{E(G)} \arrow[r,"B"'] &
+ \C^{V(G)}
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=3em,row sep=2.35em]
+ \ker(B^*B-\lambda I_m)
+ \arrow[d,shift left=1.5,"B"]\\
+ \ker(BB^*-\lambda I_n)
+ \arrow[u,shift left=1.5,"\lambda^{-1}B^*"]
+\end{tikzcd}
+\caption{The incidence map intertwines the shifted matrices.
+For \(\lambda>0\) the two maps on the right are inverse.}
+\label{fig:inc}
+\end{figure}
+
+For \(\lambda>0\) and \(B^*Bx=\lambda x\), we have
+\(BB^*(Bx)=\lambda Bx\) and \(\lambda^{-1}B^*Bx=x\).
+Conversely, if \(BB^*y=\lambda y\), then
+\(B^*B(B^*y)=\lambda B^*y\) and \(B(\lambda^{-1}B^*y)=y\).
+Thus the positive spectra agree with multiplicity, as in \cref{fig:inc}.
+Since \(x^*B^*Bx=\norm{Bx}^2\) and \(y^*BB^*y=\norm{B^*y}^2\),
+both Gram matrices are positive semidefinite with kernels
+\(\ker B\) and \(\ker B^*\), respectively. If \(\rho=\rank B\),
+their nullities are \(m-\rho\) and \(n-\rho\). After the shift by
+\(-2I\), each of these zero eigenvalues contributes \(-1\) to the
+signature. Subtracting gives \cite[Lemma~2.2]{PP}
+\begin{equation}\label{eq:transfer}
+ s(L(G))=\sig M(G)+n-m.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:target}
+ \eqref{eq:main}\quad\Longleftrightarrow\quad
+ 2\sig M(G)\le 3(m-n)+2.
+\end{equation}
+
+Deleting the row and column of \(v\) leaves the diagonal entry at
+each neighbor \(u\) equal to \(\deg_G u-2\). In \(M(G-v)\) this
+entry is one less. In fact, with \(N_G(v)\) the set of neighbors,
+\[
+ M(G)[V(G)\setminus\{v\}]
+ = M(G-v)+\sum_{u\in N_G(v)}e_ue_u^* .
+\]
+We therefore keep a separate integer at each vertex. A second
+change is needed when elimination identifies two variables with
+opposite signs. We allow a unitary change of coordinates at each
+end of an edge.
+
+\section{A signature inequality on multigraphs}\label{sec:bound}
+
+Let \(H\) be a finite multigraph with \(N\) vertices, \(E\) edges
+and \(k\) connected components. A loop counts twice in the degree
+and once in \(E\). Set \(k=0\) for the empty graph. Fix an integer
+\(r\ge1\). Choose
+\begin{equation}\label{eq:admissible}
+ a_v\in\Z,\qquad a_v\ge\deg_H v-2,\qquad
+ U_e\in\U(r)=\{U\in\C^{r\times r}:U^*U=I_r\}.
+\end{equation}
+Orient each edge once. Write \(T\) for the Hermitian matrix of
+the form
+\begin{equation}\label{eq:form}
+ q(x)=\sum_v a_v\norm{x_v}^2+
+ 2\operatorname{Re}\sum_{e:u\to v} x_u^*U_e x_v,\qquad x_v\in\C^r .
+\end{equation}
+Reversing \(e\) replaces \(U_e\) by \(U_e^*\). A loop at \(v\)
+adds \(U_e+U_e^*\) to the block \(a_v I_r\).
+Set \(\Phi(H,a)=\sum_v a_v+E-N+2k\). For \(H=G\) and
+\(a_v=\deg_G v-2\), this is precisely the right side of
+\eqref{eq:target}.
+
+\begin{theorem}\label{thm:form}
+Under \eqref{eq:admissible}, the matrix in \eqref{eq:form} satisfies
+\begin{equation}\label{eq:block}
+ 2\sig T\le r\Phi(H,a).
+\end{equation}
+\end{theorem}
+
+We use two facts about Hermitian forms. The positive index is the
+largest dimension of a subspace on which the form is positive
+definite. Indeed, the positive eigenspace has that dimension, and
+any larger subspace meets the sum of the other eigenspaces.
+Apply the same argument to the negative of the form. Thus invertible
+changes of variables preserve both indices. They add under direct
+sums. If \(T'\) is the restriction to a subspace of codimension \(r\),
+intersection with that subspace gives
+\begin{equation}\label{eq:interlace}
+ 0\le n_\pm(T)-n_\pm(T')\le r,\qquad
+ \abs{\sig T-\sig T'}\le r .
+\end{equation}
+
+\begin{lemma}\label{lem:zero}
+Let \(F:W\to\C^r\) be a surjective linear map from a finite-dimensional
+complex vector space. If
+\[
+ q(x,y)=2\operatorname{Re}(x^*Fy)+q_0(y),
+ \qquad (x,y)\in\C^r\oplus W ,
+\]
+with \(q_0\) Hermitian, then
+\(\In q=(r,0,r)+\In(q_0|_{\ker F})\). Here \(\In q\) denotes
+the inertia of a matrix of \(q\) in any basis.
+\end{lemma}
+
+\begin{proof}
+Choose \(J:\C^r\to W\) with \(FJ=I_r\) by lifting a basis.
+Write \(z=Fy\) and \(w=y-Jz\). Then \(Fw=0\) and \(y=Jz+w\).
+For some \(D=D^*\) and \(K\) we have
+\[
+ q_0(Jz+w)=z^*Dz+2\operatorname{Re}(z^*Kw)+q_0(w).
+\]
+Set \(x'=x+Dz/2+Kw\). This change is invertible with \(z,w\)
+fixed. It gives
+\[
+ q(x,y)=2\operatorname{Re}((x')^*z)+q_0(w)
+ =\tfrac12\norm{x'+z}^2-\tfrac12\norm{x'-z}^2+q_0(w).
+\]
+The coordinates \(x'+z,x'-z,w\) are independent, as required.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:form}]
+We induct on \(N\). The empty form gives equality. For a disconnected
+graph the forms on the components form a direct sum. Both \(\sig T\)
+and \(\Phi\) add over these components, each of which has fewer
+vertices. Thus assume \(H\) connected.
+
+If \(N=1\), let \(t\) be the number of loops and \(a\) the vertex
+label. We have \(\Phi=a+t+1\). For \(t\ge1\),
+\(a\ge2t-2\) gives \(\Phi\ge3t-1\ge2\), and \(\sig T\le r\).
+For \(t=0\) we need \(2\sgn(a)\le a+1\). This holds for
+\(a=-2,-1,0\) by substitution and for \(a\ge1\) since \(a+1\ge2\).
+
+Suppose \(N\ge2\). Take a leaf \(v\) of a spanning tree of \(H\).
+The remaining tree spans \(H-v\), so \(H-v\) is connected. Write
+\(d\) for the number of nonloop edges at \(v\), with multiplicity,
+\(t\) for its number of loops and \(a=a_v\). Then
+\[
+ d\ge1,\qquad a\ge d+2t-2,\qquad a+d+t\ge 2d+3t-2.
+\]
+In each reduction primes denote the smaller graph, labels and
+matrix. Put \(\Delta\Phi=\Phi(H,a_\bullet)-\Phi(H',a'_\bullet)\),
+where \(a_\bullet\) denotes the full list of labels.
+By induction it suffices to prove
+\begin{equation}\label{eq:step}
+ 2(\sig T-\sig T')\le r\Delta\Phi .
+\end{equation}
+
+\smallskip\noindent
+\textit{Deletion.}
+Suppose \(a+d+t\ge3\). Delete \(v\) and keep the other labels.
+Degrees cannot increase, so \eqref{eq:admissible} holds. We have
+\[
+ E-E'=d+t,\quad N-N'=1,\quad k=k'=1,\qquad
+ \Delta\Phi=a+d+t-1\ge2.
+\]
+Now \eqref{eq:interlace} gives \eqref{eq:step}.
+Otherwise \(2d+3t\le4\), so \(t=0\) and
+\[
+ (d,a)\in\{(1,-1),(1,0),(1,1),(2,0)\}.
+\]
+
+\smallskip\noindent
+\textit{A leaf with \(a=\pm1\).}
+Write \(v\to y\) for its edge, with matrix \(U\). Since \(U^*U=I_r\)
+and \(a^{-1}=a\),
+\[
+ a\norm{x_v}^2+2\operatorname{Re}(x_v^*U x_y)
+   =a\norm{x_v+a Ux_y}^2-a\norm{x_y}^2 .
+\]
+Delete \(v\) and replace \(a_y\) by \(a'_y=a_y-a\).
+Then \(a'_y\ge a_y-1\ge\deg_{H'}y-2\).
+Both \(E\) and \(N\) fall by one. The removed label and the change
+at \(y\) give \(\Delta\Phi=a+a=2a\). The square contributes \(ra\)
+to the signature, so \eqref{eq:step} is an equality for either sign.
+
+\smallskip\noindent
+\textit{Two distinct neighbors and \(a=0\).}
+Orient the two edges out of \(v\), with matrices \(U,V\) at the
+ends \(y,z\), respectively. The map \(F(x)=Ux_y+Vx_z\) is onto
+because \(U\) is invertible. By \cref{lem:zero} the signature is
+that of the remaining form subject to
+\begin{equation}\label{eq:merge}
+ x_z=Wx_y,\qquad W=-V^*U,\qquad W^*W=I_r .
+\end{equation}
+Delete \(v\) and identify \(y,z\) to a single vertex \(p\).
+Retain each remaining edge. In particular, an edge \(yz\) becomes
+a loop, as in \cref{fig:merge}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,line cap=round,
+  dot/.style={circle,fill,inner sep=1.7pt}]
+ \node[dot,label=below:\(y\)] (y) at (0,0) {};
+ \node[dot,label=above:\(v\)] (v) at (1.35,1.16) {};
+ \node[dot,label=below:\(z\)] (z) at (2.7,0) {};
+ \node[dot,label=below:\(i\)] (i) at (-1.45,0) {};
+ \node[dot,label=below:\(j\)] (j) at (4.15,0) {};
+ \draw[->] (v)--node[above left]{\(U\)} (y);
+ \draw[->] (v)--node[above right]{\(V\)} (z);
+ \draw[->] (i)--node[above]{\(A\)} (y);
+ \draw[->] (y)--node[above]{\(B\)} (z);
+ \draw[->] (z)--node[above]{\(C\)} (j);
+ \draw[->,thick] (4.72,.42)--node[above]{\(\ker F\)}(6.04,.42);
+ \node[dot,label=below:\(i\)] (ii) at (6.66,0) {};
+ \node[dot,label=below:\(p\)] (p) at (8.46,0) {};
+ \node[dot,label=below:\(j\)] (jj) at (10.45,0) {};
+ \draw[->] (ii)--node[above]{\(A\)}(p);
+ \draw[->] (p)--node[above]{\(W^*C\)}(jj);
+ \draw[->] (p) .. controls +(140:1.3) and +(40:1.3) ..
+ node[above]{\(BW\)} (p);
+\end{tikzpicture}
+\caption{Restriction to \(Ux_y+Vx_z=0\). The new variable is
+\(x_p=x_y\). The edge \(y\to z\) contributes the loop matrix \(BW\).}
+\label{fig:merge}
+\end{figure}
+
+Set \(R_z=W\) and \(R_i=I_r\) for \(i\ne v,z\). For each surviving
+edge \(e:i\to j\) use \(R_i^*U_eR_j\). This product is unitary
+and the rule includes loops at \(z\).
+Since \(\norm{Wx_p}=\norm{x_p}\), the new label satisfies
+\[
+ a'_p=a_y+a_z\ge\deg_H y+\deg_H z-4=\deg_{H'}p-2.
+\]
+The other degrees do not change. The graph \(H-v\) was connected
+and identification preserves connectivity. We have \(E'=E-2\),
+\(N'=N-2\), and \(\sum a'_i=\sum a_i\). Thus
+\(\Delta\Phi=0\) and \(\sig T=\sig T'\), which proves \eqref{eq:step}.
+
+\smallskip\noindent
+\textit{One neighbor and \(a=0\).}
+Let \(j\in\{1,2\}\) edges join \(v\) to \(y\). Suppose \(y\)
+has \(b\) nonloop edges, including these \(j\), and \(\ell\) loops.
+Delete \(v,y\), retaining all other labels. Every component of
+\(H'\) had an edge to \(y\), since \(H\) was connected and \(v\)
+had no other neighbor. Distinct components require distinct edges.
+Thus \(k'\le b-j\), also when \(H'\) is empty. We obtain
+\begin{align*}
+ \Delta\Phi
+ &=a_y+(b+\ell)-2+2(1-k')\\
+ &\ge (b+2\ell-2)+b+\ell-2(b-j)=2j+3\ell-2 .
+\end{align*}
+If \(j=1\), \cref{lem:zero} with \(F(x)=Ux_y\) sets \(x_y=0\).
+The restricted form has matrix \(T'\). Thus \(\sig T=\sig T'\)
+and \(\Delta\Phi\ge0\).
+If \(j=2\), deleting only \(y\) leaves \(0_r\oplus T'\), with
+\(0_r\) the zero block on \(v\). By \eqref{eq:interlace},
+\[
+ 2(\sig T-\sig T')\le 2r\le r\Delta\Phi .
+\]
+This argument allows the sum of the two edge matrices to be singular.
+The cases exhaust the induction.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in \cref{thm:main}]
+Set \(H=G\), \(r=1\), \(U_e=1\) and \(a_v=\deg_G v-2\).
+Then \(T=M(G)\). Each edge contributes two to the degree sum, so
+\[
+ 2\sig M(G)\le(2m-2n)+m-n+2=3(m-n)+2 .
+\]
+By \eqref{eq:transfer}, \(2s(L(G))\le m-n+2=c(G)+1\).
+\end{proof}
+
+\section{Graphs attaining the bound}\label{sec:sharp}
+
+We verify the lower bound of \cite[Theorem~5.3]{PP} by eliminating
+the new vertices in the two attachments of \cref{fig:sharp}.
+Let \(C_j\) denote a cycle on \(j\) vertices. For \(c=0\), one edge
+has line graph with adjacency matrix \([0]\). For \(c\ge1\), write
+\[
+ c=1+2k+\varepsilon,\qquad k\ge0,\quad\varepsilon\in\{0,1\}.
+\]
+Start with \(C_5\) and fix a vertex \(h\). Take \(k\) disjoint copies
+of a square and a pentagon. In each copy join a vertex \(u\) of
+the square to \(h\), and a neighbor \(v\) of \(u\) on the square
+to a vertex \(w\) of the pentagon. If \(\varepsilon=1\), join one
+more disjoint square to \(h\) by one edge.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,line cap=round,line join=round,
+  dot/.style={circle,fill,inner sep=1.8pt}]
+ \foreach \a/\x/\y in {h/0/0,u/1.55/0,v/3.1/0,b/3.1/1.55,a/1.55/1.55}
+  \node[dot] (\a) at (\x,\y) {};
+ \draw (u)--(v)--(b)--(a)--(u);
+ \draw[very thick] (h)--(u);
+ \foreach \i in {0,...,4}
+  \node[dot] (w\i) at ($(5.56,0)+(180-72*\i:0.94)$) {};
+ \draw (w0)--(w1)--(w2)--(w3)--(w4)--(w0);
+ \draw[very thick] (v)--(w0);
+ \foreach \a in {h,u,v} \node[below] at (\a) {\(\a\)};
+ \node[below left] at (w0) {\(w\)};
+ \node[above] at (a) {\(p\)};
+ \node[above] at (b) {\(q\)};
+ \draw[dotted] (7.3,-1.1)--(7.3,1.9);
+ \foreach \a/\x/\y in {s/8.12/0,i/9.65/0,j/11.2/0,l/9.65/1.55,f/11.2/1.55}
+   \node[dot] (\a) at (\x,\y) {};
+ \draw (i)--(j)--(f)--(l)--(i);
+ \draw[very thick] (s)--(i);
+ \node[below] at (s) {\(h\)};
+ \node[below] at (i) {\(u\)};
+ \node[above] at (f) {\(u'\)};
+ \node at (3.13,-1.46) {(a) Two new cycles};
+ \node at (9.7,-1.46) {(b) One new cycle};
+\end{tikzpicture}
+\caption{The vertex \(h\) belongs to the original pentagon.
+Heavy edges are bridges. In (a) the two bridges meet the square
+at adjacent vertices. In (b) the vertices \(u,u'\) are opposite.}
+\label{fig:sharp}
+\end{figure}
+
+For an attachment write \(\Delta\) for the value after attachment
+minus the value before it. Each bridge increases the two endpoint
+diagonals of \(M\) by one. We use the identity
+\begin{equation}\label{eq:square}
+ y^*Dy+2\operatorname{Re}(y^*Dz)
+ =(y+z)^*D(y+z)-z^*Dz
+\end{equation}
+for \(D=D^*\), with \(z\) linear in the retained variables.
+The substitution \((y,x)\mapsto(y+z(x),x)\) is invertible
+even if \(D\) is singular.
+
+On a bare pentagon, \(M(C_5)=A(C_5)\).
+For \(\zeta=\exp(2\pi i/5)\) the five vectors
+\((\zeta^{j\ell})_{\ell=0}^4\), \(0\le j<5\), are orthogonal by
+the geometric sum formula. The two neighbors of \(\ell\) give
+eigenvalue \(\zeta^j+\zeta^{-j}=2\cos(2\pi j/5)\), positive for
+\(j=0,1,4\) and negative for \(j=2,3\). Thus \(\In M(C_5)=(3,0,2)\).
+
+\subsection*{Two new cycles}
+In \cref{fig:sharp}(a), take \(y=(x_p,x_q)^{\mathsf T}\) and
+\(x=(x_u,x_v)^{\mathsf T}\). The block on \(p,q\) is
+\(D=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)\).
+The cross term is \(2\operatorname{Re}(y^*x)\).
+Order the square variables as \(p,q,u,v\). The two bridge endpoints
+have degree three and the other two vertices have degree two. The
+principal block on the square therefore satisfies
+\begin{equation}\label{eq:squareblock}
+ \begin{pmatrix}I_2&0\\-D&I_2\end{pmatrix}
+ \begin{pmatrix}D&I_2\\I_2&I_2+D\end{pmatrix}
+ \begin{pmatrix}I_2&-D\\0&I_2\end{pmatrix}
+ =
+ \begin{pmatrix}D&0\\0&I_2\end{pmatrix}.
+\end{equation}
+Indeed \(D^2=I_2\), so the first two coordinates give the square
+\((y+Dx)^*D(y+Dx)\) in \eqref{eq:square}. Its term \(x^*Dx\)
+accounts for the edge \(uv\). The coordinates \(x_u,x_v\) do not
+change. Thus the two bridge terms stay fixed and the block on
+\(p,q\) contributes \((1,0,1)\). For
+\((i,j)=(u,h),(v,w)\), the terms at the bridge are
+\[
+ |x_i|^2+2\operatorname{Re}(\overline{x_i}x_j)+|x_j|^2
+ =|x_i+x_j|^2 ,
+\]
+where the last term on the left is the increment at \(j\).
+The two positive squares leave the old graph and a bare pentagon.
+Hence \(\Delta\In M=(1,0,1)+(2,0,0)+(3,0,2)=(6,0,3)\).
+
+\subsection*{One new cycle}
+In \cref{fig:sharp}(b) the new block is \(D=A(C_4)+e_ue_u^*\).
+Put \(b=e_u-e_{u'}\). The two opposite vertices have the same
+neighbors, so \(Db=e_u\) and \(b^*Db=1\). Taking \(z=bx_h\)
+in \eqref{eq:square} cancels the increment \(|x_h|^2\).
+In the basis \(b\) followed by the three coordinate vectors off \(u\),
+the first entry is one and all its cross terms vanish. Deleting \(u\) from the square leaves a path on three vertices.
+If \(P\) has the indicated basis as columns, with the last three
+in path order, then
+\[
+ P^*DP=[1]\oplus
+ \begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix},
+ \qquad
+ \det\begin{pmatrix}
+ \lambda&-1&0\\-1&\lambda&-1\\0&-1&\lambda
+ \end{pmatrix}=\lambda(\lambda^2-2).
+\]
+The path contributes \((1,1,1)\), so \(\In D=(2,1,1)\).
+The two computations give \cref{tab:change}.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{@{}lrrrrcc@{}}
+\toprule
+Attachment & \(\Delta n\)&\(\Delta m\)&\(\Delta c\)&
+\(\Delta\sig M\)&\(\Delta\In M\)&\(\Delta s(L(G))\)\\
+\midrule
+Square and pentagon &9&11&2&3&\((6,0,3)\)&1\\
+Square alone &4&5&1&1&\((2,1,1)\)&0\\
+\bottomrule
+\end{tabular}
+\caption{Each new block restores the old diagonal at \(h\).
+The last column uses \(\Delta\sig M+\Delta n-\Delta m\).}
+\label{tab:change}
+\end{table}
+
+\FloatBarrier
+\begin{proof}[Proof of equality in \cref{thm:main}]
+All new cycles have disjoint vertex sets and all new connecting
+edges are bridges. The resulting graph is simple and connected.
+Starting with the pentagon, \cref{tab:change} gives
+\begin{align*}
+ (n,m)&=(5,5)+k(9,11)+\varepsilon(4,5),\\
+ \In M(G)&=(3,0,2)+k(6,0,3)+\varepsilon(2,1,1).
+\end{align*}
+In \eqref{eq:gram} the edge space has \(m-n=2k+\varepsilon\)
+additional eigenvalues equal to \(-2\) after the shift. Therefore
+\[
+ \In A(L(G))=(3+6k+2\varepsilon,\ \varepsilon,\ 2+5k+2\varepsilon).
+\]
+It follows that \(c(G)=1+2k+\varepsilon\) and
+\(s(L(G))=1+k=\lfloor(c(G)+1)/2\rfloor\).
+Together with the single edge, these graphs attain every maximum.
+\end{proof}
+
+\section{Pendant forests}
+
+The \(2\)-core of \(G\) is the maximal induced subgraph of minimum
+degree at least two. It is obtained by successively deleting vertices
+of degree less than two. Indeed, no such vertex can belong to an
+induced subgraph of minimum degree at least two. If the core \(H\)
+is nonempty, the graph stays connected throughout and every deletion
+removes a leaf and its edge. Thus \(c(H)=c(G)\).
+
+\begin{corollary}[{\cite[Conjectures~6.1 and 6.2]{PP}}]\label{cor:trees}
+Let \(G\) be a finite connected simple graph with nonempty
+\(2\)-core \(H\). Then
+\[
+ s(L(G))-s(L(H))
+ \le \left\lfloor\frac{c(G)+1-2s(L(H))}{2}\right\rfloor .
+\]
+If \(s(L(H))=f(c(H))\), no forest attached to \(H\) by one edge
+per tree increases the line graph signature.
+\end{corollary}
+\begin{proof}
+Subtract the integer \(s(L(H))\) from the bound in \cref{thm:main}
+and move it inside the floor. Removing each attached tree from
+its leaves inward recovers \(H\). In the extremal case the right
+side is \(f(c(G))-f(c(H))=0\).
+\end{proof}
+
+\subsection*{The response at a vertex}
+We derive the single-leaf assertion
+in terms of the response of \cite[Definition~2.1]{PP}.
+For \(x\in V(H)\) put \(e=e_x\) and \(M=M(H)\).
+If \(My=e\) has a solution, set \(g_x=e^{\mathsf T}y\), taking
+\(y\) real. This is independent of the solution since
+\(e\in\im M=(\ker M)^\perp\). If there is no solution,
+\(g_x\) is undefined.
+
+Suppose \(s(L(H))=f(c(H))\). Obtain \(G\) from \(H\) by
+adding one leaf at \(x\).
+Writing the leaf first gives
+\[
+ M(G)=\begin{pmatrix}-1&e^{\mathsf T}\\e&M+ee^{\mathsf T}\end{pmatrix}
+ \ \sim\ [-1]\oplus(M+2ee^{\mathsf T}),
+\]
+where \(\sim\) denotes congruence by an invertible change of variables.
+The first square is \(-(t-e^{\mathsf T}z)^2\) in leaf and old
+coordinates \(t,z\). When \(My=e\), completion of squares in the two
+possible orders gives
+\[
+ [-\tfrac12]\oplus(M+2ee^{\mathsf T})
+ \ \sim\
+ \begin{pmatrix}-\tfrac12&e^{\mathsf T}\\e&M\end{pmatrix}
+ \ \sim\
+ [-\tfrac12-g_x]\oplus M .
+\]
+Indeed \(y^{\mathsf T}My=g_x\) and
+\begin{align*}
+ -\tfrac12t^2+2te^{\mathsf T}z+z^{\mathsf T}Mz
+ &=-\tfrac12(t-2e^{\mathsf T}z)^2+z^{\mathsf T}(M+2ee^{\mathsf T})z\\
+ &=(z+ty)^{\mathsf T}M(z+ty)-(\tfrac12+g_x)t^2 .
+\end{align*}
+Each change is triangular with unit diagonal. Taking signatures gives
+\[
+ \sig(M+2ee^{\mathsf T})-\sig M
+   =1+\sgn(-\tfrac12-g_x).
+\]
+Both \(n\) and \(m\) increase by one. Hence \eqref{eq:transfer}
+and \cref{cor:trees} give
+\[
+ \sgn(-\tfrac12-g_x)=s(L(G))-s(L(H))\le0 .
+\]
+Thus every defined response satisfies \(g_x\ge-1/2\).
+
+\begin{thebibliography}{9}
+\bibitem{AEKPT}
+S.~Akbari, C.~Elphick, H.~Kumar, S.~Pragada, and Q.~Tang,
+\href{https://doi.org/10.1016/j.disc.2025.114953}{\emph{A new conjecture on the inertia of graphs}},
+Discrete Math. \textbf{349} (2026), no.~4, article 114953.
+
+\bibitem{FU}
+L.~Francis and T.~Uptain,
+\href{https://arxiv.org/abs/2607.22874}{\emph{The signature of connected line graphs is unbounded}},
+arXiv:2607.22874, 2026.
+
+\bibitem{P}
+A.~Paone,
+\href{https://doi.org/10.5281/zenodo.21534809}{\emph{Unbounded signature of line graphs:
+counterexamples and transfer principles}},
+version~2.0, Zenodo, 2026.
+
+\bibitem{PP}
+A.~Paone and M.~Paone,
+\href{https://doi.org/10.5281/zenodo.21706797}{\emph{Line-graph signature beyond the 2-core:
+counterexamples, pendant attachments, and bounds at fixed cyclomatic number}},
+version~1.3, Zenodo, 2026.
+
+\bibitem{WF}
+L.~Wang and Y.-Z.~Fan,
+\href{https://doi.org/10.1016/j.laa.2014.01.020}{\emph{The signature of line graphs and power trees}},
+Linear Algebra Appl. \textbf{448} (2014), 264--273.
+\end{thebibliography}
+\end{document}
