@@ -220,7 +220,43 @@ and cubing. We now fix \(d=2^n\) as notation for the degree at the
 \(n\)-th level of the squaring tower.
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=\linewidth]{Figures/PowerSupports.pdf}
+ \resizebox{\linewidth}{!}{%
+ \begin{tikzpicture}[x=145.57bp,y=-44.43bp,
+   inherited/.style={circle,inner sep=0bp,minimum size=4bp,
+         fill=white,draw=black!75,line width=.7bp},
+   added/.style={diamond,inner sep=0bp,minimum size=6.5bp,fill=black!95}]
+   \path[use as bounding box] (-37bp,-167bp) rectangle (348bp,36bp);
+   \foreach \d/\offset/\name in {2/0/Squaring,3/188/Cubing}{
+     \begin{scope}[xshift=\offset bp]
+       \node[font=\large] at (.5,-.56) {\name};
+       \foreach \j in {0,1,2}
+         \draw[black!20,line width=.65bp] (0,\j)--(1,\j);
+       \foreach \a in {0,1} {
+         \draw[black!32,line width=.65bp] (\a,0)--(\a,2);
+         \foreach \j in {0,1,2} \node[inherited] at (\a,\j) {};
+       }
+       \foreach \j in {1,2,3}{
+         \pgfmathsetmacro{\e}{1/(\d^\j)}
+         \foreach \a in {\e,1-\e}{
+           \ifnum\j<3
+             \draw[black!32,line width=.65bp] ({\a},\j-1)--({\a},2);
+             \foreach \h in {\j,...,2} \node[inherited] at ({\a},\h) {};
+           \fi
+           \node[added] at ({\a},\j-1) {};
+         }
+       }
+       \draw[black!55,line width=.65bp] (-.054,2.43)--(1.054,2.43);
+       \foreach \a/\b in {0/0,.5/{1/2},1/1} \node at (\a,2.6) {\(\b\)};
+     \end{scope}
+   }
+   \foreach \j in {1,2,3} \node at (-.1,\j-1) {\(\j\)};
+   \node[rotate=90] at (-.18,1) {Level};
+   \node at (1.11,2.84) {Exponent divided by degree};
+   \node[inherited,minimum size=6bp,line width=1bp] at (.825,3.42) {};
+   \node[right=10bp] at (.825,3.42) {Inherited};
+   \node[added,minimum size=10bp] at (1.355,3.42) {};
+   \node[right=10bp] at (1.355,3.42) {New};
+ \end{tikzpicture}}
  \caption{Coordinate exponents at successive levels for squaring
  (left) and cubing (right). Normalization by the degree sends each
  pullback to the same horizontal position. At level one the two
@@ -310,7 +346,26 @@ vanish on \(C\).
 
 \begin{figure}[!ht]
  \centering
- \includegraphics[width=.70\linewidth]{Figures/SquaringNormals.pdf}
+ \resizebox{.70\linewidth}{!}{%
+ \begin{tikzpicture}[x={(82.64bp,11.02bp)},y={(0bp,79.14bp)},
+   z={(-40.57bp,24.04bp)},
+   axis/.style={-{Triangle[length=4.8bp,width=4.8bp]},
+                line width=.8bp,draw=black!58}]
+   \path[use as bounding box] (-96bp,-63bp) rectangle (142bp,118bp);
+   \filldraw[fill=black!10,draw=black!42,line width=.8bp]
+     (0,-.46,-.66)--(0,.74,-.66)--(0,.74,.66)--(0,-.46,.66)--cycle;
+   \draw[axis] (-.93,0,0)--(1.1,0,0) node[right=4bp] {\(A\)};
+   \draw[axis] (0,-.53,0)--(0,.87,0) node[above=1bp] {\(u\)};
+   \draw[axis] (0,0,-.53)--(0,0,.88);
+   \node at (-22bp,37bp) {\(B\)};
+   \draw[black!62,line width=2bp] plot[domain=-1:0,samples=61,variable=\t]
+     (\t,{\t*\t},{\t*\t*\t});
+   \draw[black!93,line width=2bp] plot[domain=0:1,samples=61,variable=\t]
+     (\t,{\t*\t},{\t*\t*\t});
+   \fill[black!93] (0,0,0) circle[radius=3.1bp];
+   \node[right=4bp] at (43bp,107bp) {\((t,t^2,t^3)\)};
+   \node[text=black!75] at (94bp,-49bp) {Normal plane \(A=0\)};
+ \end{tikzpicture}}
  \caption{Level two in the affine chart of the inherited cone.
  The curve \((A,u,B)=(t,t^2,t^3)\) has tangent the \(A\)-axis at
  \(t=0\). The gray plane \(A=0\) represents the normal directions

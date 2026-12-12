@@ -262,7 +262,25 @@ observable before projection. Every point projects to \(\nu\).
 
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=.44\linewidth]{Figures/StochasticThreshold.pdf}
+ \begin{tikzpicture}[x=30pt,y=-30pt,font=\small]
+  \foreach \i/\row in {0/{8,3,3,3,3},1/{3,13,13,8,8},
+                        2/{3,8,8,13,13},3/{3,13,13,8,8},
+                        4/{3,8,8,13,13}}{
+    \foreach \val [count=\j from 0] in \row {
+      \ifnum\val=13 \def\shadecell{77}\def\ink{white}
+      \else \def\ink{black}
+        \ifnum\val=8 \def\shadecell{42}\else\def\shadecell{11}\fi
+      \fi
+      \path[fill=black!\shadecell,draw=white,line width=1pt]
+        (\j,\i) rectangle ++(1,1)
+        node[midway,text=\ink] {\(\val\)};
+    }
+    \node at (-.22,\i+.5) {\(\i\)};
+    \node at (\i+.5,5.26) {\(\i\)};
+  }
+  \node[rotate=90] at (-.65,2.5) {Left input \(i\)};
+  \node at (2.5,5.74) {Right input \(j\)};
+ \end{tikzpicture}
  \caption{Exact values of \(-25\min_z b_{ij}(z)\). The darkest
  cells have \(i,j>0\) and \(b_i=a_j\), so their zeroth output
  coordinate vanishes at \(t=5/13\).}

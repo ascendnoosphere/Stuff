@@ -56,7 +56,7 @@
 \newcommand{\PaperTitle}{Projective Schemes in Square-Zero Loci of Gorenstein Algebras}
 \newcommand{\PaperShortTitle}{Projective Schemes in Short Gorenstein Algebras}
 \newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
-\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
 
 \usepackage{aliascnt}
 \usepackage[hyphens]{url}
@@ -657,7 +657,82 @@ isolated real node. At \(x=1\) the Hessian is
 
 \begin{figure}[!ht]
  \centering
- \includegraphics[width=.78\linewidth]{Figures/EllipticSaddle.pdf}
+ \resizebox{.78\linewidth}{!}{%
+ \begin{tikzpicture}[
+   x={(1.68cm,-.306cm)},y={(.82cm,.63cm)},z={(0cm,1.07cm)},
+   line join=round,line cap=round,>=Stealth,font=\small]
+  % The three back faces of the window in (x,y,b).
+  \begin{scope}[black!22,line width=.32pt]
+   \draw (-1.6,-1.6,3.15)--(-1.6,1.6,3.15)--(2.25,1.6,3.15);
+   \draw (-1.6,-1.6,-2.25)--(-1.6,1.6,-2.25)--(2.25,1.6,-2.25);
+   \draw (-1.6,1.6,-2.25)--(-1.6,1.6,3.15);
+   \foreach \xx in {-1,0,1,2}{
+    \draw (\xx,-1.6,-2.25)--(\xx,1.6,-2.25)--(\xx,1.6,3.15);
+   }
+   \foreach \yy in {-1,0,1}{
+    \draw (2.25,\yy,-2.25)--(-1.6,\yy,-2.25)--(-1.6,\yy,3.15);
+   }
+   \foreach \bb in {-2,0,2}{
+    \draw (-1.6,-1.6,\bb)--(-1.6,1.6,\bb)--(2.25,1.6,\bb);
+   }
+  \end{scope}
+  % A vertical section is a parabola b=y^2+h. The two cubic
+  % controls below give its exact Bezier parametrization on [l,r].
+  \def\parabola#1#2#3#4{%
+   .. controls (#1,{(2*(#3)+(#4))/3},{#2+((#3)*(#3)+2*(#3)*(#4))/3})
+           and (#1,{((#3)+2*(#4))/3},{#2+((#4)*(#4)+2*(#3)*(#4))/3})
+   .. (#1,#4,{#2+(#4)*(#4)})}
+  \foreach \i in {0,...,54}{
+   \pgfmathsetmacro{\xa}{-1.60+.07*\i}
+   \pgfmathsetmacro{\xb}{\xa+.07}
+   \pgfmathsetmacro{\ha}{3*\xa-(\xa)*(\xa)*(\xa)}
+   \pgfmathsetmacro{\hb}{3*\xb-(\xb)*(\xb)*(\xb)}
+   \pgfmathsetmacro{\la}{sqrt(max(0,-2.25-\ha))}
+   \pgfmathsetmacro{\lb}{sqrt(max(0,-2.25-\hb))}
+   \pgfmathsetmacro{\ra}{sqrt(min(2.56,3.15-\ha))}
+   \pgfmathsetmacro{\rb}{sqrt(min(2.56,3.15-\hb))}
+   \foreach \sgn in {-1,1}{
+    \pgfmathsetmacro{\ya}{\sgn*\la}
+    \pgfmathsetmacro{\yb}{\sgn*\lb}
+    \pgfmathsetmacro{\za}{\sgn*\ra}
+    \pgfmathsetmacro{\zb}{\sgn*\rb}
+    \pgfmathsetmacro{\tone}{13+5*cos(90*\xa)+2*\sgn}
+    \fill[black,opacity={.01*\tone}]
+      (\xa,\ya,{\ha+\ya*\ya}) \parabola{\xa}{\ha}{\ya}{\za}
+      --(\xb,\zb,{\hb+\zb*\zb}) \parabola{\xb}{\hb}{\zb}{\yb}
+      --cycle;
+   }
+  }
+  % At b=2 the branches are y=+-(x-1)sqrt(x+2).
+  \foreach \sgn in {-1,1}{
+   \draw[black!88,line width=1.55pt] plot[domain=-.188914:1.818764,
+       samples=67,variable=\xx] (\xx,{\sgn*(\xx-1)*sqrt(\xx+2)},2);
+  }
+  % At b=-2 take x=2+t^2 and y=(3+t^2)t on the unbounded component.
+  \draw[black!65,line width=1.55pt] plot[domain=-.493315:.493315,
+      samples=53,variable=\t] ({2+\t*\t},{(3+\t*\t)*\t},-2);
+  \draw[fill=white,thick] (-1,0,-2) circle[radius=2.7pt];
+  \fill (1,0,2) circle[radius=2.5pt];
+  \draw[thin] (-1,0,-2) ++(-3pt,3pt)--++(-11pt,11pt)
+    node[above left=-1pt,inner sep=1pt,fill=white]{Isolated point};
+  \draw[thin] (1,0,2) ++(3pt,3pt)--++(12pt,14pt)
+    node[above right=-1pt,inner sep=1pt,fill=white]{Crossing};
+  \begin{scope}[black!75,line width=.5pt]
+   \draw (-1.6,-1.6,-2.25)--(2.25,-1.6,-2.25)--(2.25,1.6,-2.25)
+     --(2.25,1.6,3.15);
+   \foreach \xx in {-1,0,1,2}
+    \draw (\xx,-1.6,-2.25)--(\xx,-1.69,-2.25)
+      node[below=2pt]{\(\xx\)};
+   \foreach \yy in {-1,0,1}
+    \draw (2.25,\yy,-2.25)--(2.33,\yy,-2.25)
+      node[below right=1pt]{\(\yy\)};
+   \foreach \bb in {-2,0,2}
+    \draw (2.25,1.6,\bb)--(2.33,1.6,\bb) node[right=1pt]{\(\bb\)};
+   \node[below=17pt] at (.35,-1.6,-2.25){\(x\)};
+   \node[below right=16pt] at (2.25,0,-2.25){\(y\)};
+   \node[above] at (2.25,1.6,3.15){\(b\)};
+  \end{scope}
+ \end{tikzpicture}}%
  \caption{Horizontal sections of \(b=y^2-x^3+3x\) at \(b=-2\) and
  \(b=2\). The open circle is the isolated point \((-1,0,-2)\).
  The filled circle marks the crossing of the two branches at

@@ -56,7 +56,7 @@
 \newcommand{\PaperTitle}{Which Energy Barriers Are Computable?}
 \newcommand{\PaperShortTitle}{Computability of Energy Barriers}
 \newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
-\newcommand{\PaperDate}{\today}
+\newcommand{\PaperDate}{December 10, 2026}
 
 \usepackage{aliascnt}
 \usepackage[hyphens]{url}
@@ -397,7 +397,87 @@ decrease to the barrier $1$.
 
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=.91\linewidth]{Figures/EnergyRidge.pdf}
+ % Begin native diagram
+ \begin{minipage}[t]{.455\linewidth}
+ \centering\small (a) Energy surface\par\smallskip
+ \resizebox{.97\linewidth}{!}{%
+ \begin{tikzpicture}[x={(1.68cm,-.41cm)},y={(.73cm,.74cm)},z={(0cm,1.18cm)},
+     font=\small,line cap=round,line join=round,
+     declare function={ridge(\s,\t)=(1-\s*\s)^2*(1+exp(-\t*\t/2));}]
+  \foreach \t in {0,1,2}{
+   \draw[black!32,thin] (-1,0,\t)--(-1,2.45,\t)--(1,2.45,\t);
+   \draw[black!32,thin] (-1,\t,2)--(-1,\t,0)--(1,\t,0);
+   \draw[black!32,thin] ({\t-1},0,0)--({\t-1},2.45,0)--({\t-1},2.45,2);
+  }
+  \foreach \j in {14,13,...,1}{
+   \pgfmathsetmacro{\t}{.175*\j}
+   \pgfmathsetmacro{\v}{\t-.175}
+   \pgfmathtruncatemacro{\tone}{8+10*exp(-\v*\v/2)}
+   \fill[black!\tone]
+     plot[domain=-1:1,samples=37,variable=\s] (\s,\t,{ridge(\s,\t)})
+     -- plot[domain=1:-1,samples=37,variable=\s] (\s,\v,{ridge(\s,\v)}) --cycle;
+   \draw[thin,black!35] plot[domain=-1:1,samples=37,variable=\s]
+      (\s,\t,{ridge(\s,\t)});
+  }
+  \draw[thin,black!40] plot[domain=-1:1,samples=37,variable=\s]
+     (\s,0,{ridge(\s,0)});
+  \foreach \s in {-.8,-.6,...,.8}{
+   \draw[thin,black!32] plot[domain=0:2.45,samples=27,variable=\t]
+     (\s,\t,{ridge(\s,\t)});
+  }
+  \draw[preaction={draw=white,solid,line width=1.9pt},line width=1pt,dotted,black!75]
+    plot[domain=0:2.45,samples=41,variable=\t] (0,\t,{ridge(0,\t)});
+  \draw[line width=1pt] (-1,0,0)--(-1,1.85,0)
+    -- plot[domain=-1:1,samples=61,variable=\s] (\s,1.85,{ridge(\s,1.85)})
+    --(1,0,0);
+  \draw[black!72,dashed,line width=1pt] (-1,0,0)--(-1,.8,0)
+    -- plot[domain=-1:1,samples=61,variable=\s] (\s,.8,{ridge(\s,.8)})
+    --(1,0,0);
+  \draw[draw=black!75,fill=white,thick] (0,.8,{ridge(0,.8)}) circle (2pt);
+  \fill (0,1.85,{ridge(0,1.85)}) circle (2pt);
+  \draw (-1,0,0)--(1,0,0)--(1,2.45,0)--(1,2.45,2.05);
+  \foreach \t in {0,1,2}{
+   \draw ({\t-1},0,0)--++(0,-.07,0) node[below left=-1pt] {\(\number\numexpr\t-1\relax\)};
+   \draw (1,\t,0)--++(.05,0,0) node[below right=-1pt] {\(\t\)};
+   \draw (1,2.45,\t)--++(.06,0,0) node[right] {\(\t\)};
+  }
+  \node[below] at (0,-.74,0) {\(x\)};
+  \node[below right] at (1.33,1.27,0) {\(y\)};
+  \node[right] at (1.43,2.45,1) {\(E\)};
+ \end{tikzpicture}}
+ \end{minipage}\hfill
+ \begin{minipage}[t]{.525\linewidth}
+ \centering\small (b) Contours and crossing paths\par\smallskip
+ \resizebox{\linewidth}{!}{%
+ \begin{tikzpicture}[x=2.72cm,y=1.74cm,font=\small,line join=round,
+    declare function={halfwidth(\y,\h)=sqrt(max(0,1-sqrt(\h/(1+exp(-\y*\y/2)))));}]
+  \fill[black!3] (-1,0) rectangle (1,2.45);
+  \foreach \h/\tone in {.25/8,.5/14,.75/20,1/27,1.25/36,1.5/44,1.75/53}{
+   \pgfmathsetmacro{\Y}{min(2.45,sqrt(-2*ln(max(.001,\h-1))))}
+   \path[fill=black!\tone,draw=black!36,line width=.25pt]
+    plot[domain=0:1,variable=\s,samples=35]
+     ({-halfwidth(\Y*(1-\s*\s),\h)},{\Y*(1-\s*\s)})
+    --plot[domain=1:0,variable=\s,samples=35]
+     ({halfwidth(\Y*(1-\s*\s),\h)},{\Y*(1-\s*\s)}) --cycle;
+  }
+  \draw (-1.12,2.45)--(-1.12,-.24)--(1.1,-.24);
+  \foreach \s in {-.5,0,.5}{
+   \draw (\s,-.24)--++(0,-.05) node[below] {\(\pgfmathprintnumber{\s}\)};
+  }
+  \node[below] at (0,-.53) {\(x\)};
+  \foreach \t/\i in {.8/1,1.85/2}{
+   \draw (-1.12,\t)--++(-.035,0) node[left] {\(R_{\i}\)};
+  }
+  \node[left] at (-1.51,1.28) {\(y\)};
+  \draw[line width=1pt] (-1,0)--(-1,1.85)--(1,1.85)--(1,0);
+  \draw[black!72,dashed,line width=1pt] (-1,0)--(-1,.8)--(1,.8)--(1,0);
+  \fill (-1,0) circle (2pt) node[below right=-1pt] {\(a\)}
+        (1,0) circle (2pt) node[below left=-1pt] {\(b\)}
+        (0,1.85) circle (2pt);
+  \draw[draw=black!75,fill=white,thick] (0,.8) circle (2pt);
+ \end{tikzpicture}}
+ \end{minipage}
+% End native diagram
  \caption{For \(G(s)=1+e^{-s/2}\), the dotted ridge in (a) is
  the energy at the mandatory crossing \(x=0\). The dashed and
  solid paths cross at \(R_1=0.8\) and \(R_2=1.85\), respectively.

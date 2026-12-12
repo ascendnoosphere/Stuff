@@ -326,7 +326,27 @@ excess dimension with zero multiplication.
 \Cref{fig:chains} shows the two-chain summand at \(q=5\).
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=.91\linewidth]{Figures/FrobeniusChains.pdf}
+ \resizebox{.91\linewidth}{!}{%
+ \begin{tikzpicture}[x=54bp,y=49bp,
+    edge/.style={-{Triangle[length=5bp,width=5bp]},
+      draw=black!75,line width=.95bp,shorten >=7bp,shorten <=7bp},
+    dot/.style={draw=black!90,line width=.95bp,fill=white}]
+   \path[use as bounding box] (-.54,-.81) rectangle (5.65,1.8);
+   \node[text=black!75] at (1.5,1.58) {Multiply by \(x\)};
+   \node[text=black!75] at (1.5,-.48) {Multiply by \(y\)};
+   \foreach \i in {0,...,4} \draw[edge] (\i,1)--++(1,0);
+   \foreach \i in {0,...,2} \draw[edge] (\i,0)--++(1,0);
+   \draw[edge] (3,0)--(5,1);
+   \foreach \i/\j in {0/{},1/2,2/3,3/4}{
+     \draw[dot] (\i,1) circle[radius=2.5bp];
+     \draw[dot] (\i,0) circle[radius=2.5bp];
+     \node at (\i,1.23) {\(x^{\j}\)};
+     \node at (\i,-.2) {\(y^{\j}\)};
+   }
+   \foreach \i in {4,5} \fill[black!90] (\i,1) circle[radius=3.45bp];
+   \node at (4,1.23) {\(x^5\)};
+   \node at (5,1.23) {\(x^6=y^5\)};
+ \end{tikzpicture}}
  \caption{Multiplication by \(x\) along the upper chain and by \(y\)
  along the lower chain. The two filled vertices are the Frobenius values
  \(x^5\) and \(y^5=x^6\). The merger at \(x^6\) makes the index \(7\)
@@ -402,7 +422,30 @@ The count of divisors in \cref{fig:exponent-box} gives the lower
 bound and its attainment in a single example.
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=.74\linewidth]{Figures/FrobeniusDivisors.pdf}
+ \resizebox{.74\linewidth}{!}{%
+ \begin{tikzpicture}[x={(39bp,0bp)},y={(19.5bp,13.3bp)},z={(0bp,50.8bp)}]
+   \path[use as bounding box] (-27bp,-24bp) rectangle (284bp,100bp);
+   \foreach \k/\tone in {0/4,1/14}{
+     \fill[black!\tone] (0,0,\k)--(5,0,\k)--(5,2,\k)--(0,2,\k)--cycle;
+     \foreach \i in {0,...,5}
+       \draw[black!32,line width=.8bp] (\i,0,\k)--(\i,2,\k);
+     \foreach \j in {0,1,2}
+       \draw[black!32,line width=.8bp] (0,\j,\k)--(5,\j,\k);
+   }
+   \foreach \i in {0,...,5} \foreach \j in {0,1,2}{
+     \draw[black!58,line width=.75bp,dash pattern=on 2.5bp off 1.5bp]
+       (\i,\j,0)--(\i,\j,1);
+   }
+   \foreach \i in {0,...,5} \foreach \j in {0,1,2}{
+     \foreach \k in {0,1}
+       \fill[black!90] (\i,\j,\k) circle[radius=2.18bp];
+   }
+   \fill[black!90] (0,0,0) circle[radius=3bp] (5,2,1) circle[radius=3bp];
+   \node[below left] at (0,0,0) {\(1\)};
+   \node[left=2bp] at (0,0,1) {\(z\)};
+   \node[below=2bp] at (5,0,0) {\(x^5\)};
+   \node[above right,inner sep=3bp] at (5,2,1) {\(x^5y^2z\)};
+ \end{tikzpicture}}
  \caption{Exponent box for \(q=3,r=1,L=8\). Each lattice point is
  a divisor of \(x^5y^2z\). Shading separates the \(z\)-exponent
  layers \(0\) and \(1\). The box has \(6\cdot3\cdot2=36\)

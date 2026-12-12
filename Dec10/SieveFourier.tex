@@ -56,7 +56,7 @@
 \newcommand{\PaperTitle}{Fourier Approximation of Prime Sieves}
 \newcommand{\PaperShortTitle}{Fourier Approximation of Prime Sieves}
 \newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
-\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
 
 \usepackage{aliascnt}
 \usepackage[hyphens]{url}
@@ -757,7 +757,38 @@ term \(w\) in \eqref{eq:critJ} and \eqref{eq:critB}.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.85\linewidth]{Figures/SieveBudgets.pdf}
+\begin{tikzpicture}[x=11.3cm,y=2.52cm,font=\small,
+  declare function={
+    entterm(\t)=-\t*ln(max(\t,0.0001));
+    correction(\t,\h)=2*(entterm(\t)+entterm(1-\t))+\t*\h;
+    abscissa(\t)=(1-cos(\t))/2;
+  }]
+\foreach \y/\lab in {0/0,.5/{1/2},1/1,1.5/{3/2}}{
+  \draw[black!16,thin] (0,\y)--(1,\y);
+  \draw[black!80] (0,\y)--(-.011,\y) node[left=1pt,text=black]{\(\lab\)};
+}
+\foreach \x/\lab in {0/0,.25/{1/4},.5/{1/2},.75/{3/4},1/1}{
+  \draw[black!80] (\x,0)--(\x,-.05) node[below=1pt,text=black]{\(\lab\)};
+}
+\draw[black!75,line width=.65pt] (0,1.94)--(0,0)--(1,0);
+\node[above right,inner sep=0pt] at (0,2.02) {Correction in units of \(y/L\)};
+\node[below] at (.5,-.27) {\(c=w/y\)};
+\fill[black!18]
+  plot[domain=0:180,samples=151,variable=\t]
+    ({abscissa(\t)},{correction(abscissa(\t),ln(2))})
+  --plot[domain=180:0,samples=151,variable=\t]
+    ({abscissa(\t)},{correction(abscissa(\t),2*ln(4/pi))})--cycle;
+\draw[line width=1.1pt,line join=round]
+  plot[domain=0:180,samples=151,variable=\t]
+    ({abscissa(\t)},{correction(abscissa(\t),ln(2))});
+\draw[black!85,line width=.95pt,dash pattern=on 4pt off 2.5pt]
+  plot[domain=0:180,samples=151,variable=\t]
+    ({abscissa(\t)},{correction(abscissa(\t),2*ln(4/pi))});
+\draw[line width=1.1pt] (.21,.2)--(.275,.2)
+   node[right=3pt,font=\footnotesize] {Conductor cutoff};
+\draw[black!85,line width=.95pt,dash pattern=on 4pt off 2.5pt]
+   (.555,.2)--(.62,.2) node[right=3pt,font=\footnotesize,text=black] {Energy cutoff};
+\end{tikzpicture}
 \caption{The solid curve is \(2\mathcal H(c)+c\log 2\).
 The dashed curve is \(2\mathcal H(c)+2c\log(4/\pi)\).
 At fixed \(c\in(0,1)\), the vertical separation \(g\) gives

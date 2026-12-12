@@ -331,7 +331,21 @@ initial value \(13\) is in the table.
  \end{minipage}\hfill
  \begin{minipage}[c]{.62\linewidth}
  \centering
- \includegraphics[width=\linewidth]{Figures/EllipticOmission.pdf}
+ \resizebox{\linewidth}{!}{%
+ \begin{tikzpicture}[x=.95cm,y=.55cm,font=\small]
+  \foreach \row/\labels in {1/{1,2,3,4},2/{2,3,4,5},
+      3/{3,4,5,6},4/{4,5,6,7},5/{1,2,4,6},6/{2,4,6,7}}{
+   \foreach \col in {1,...,7}
+    \fill[black!5] (\col-.47,-\row-.455) rectangle (\col+.47,-\row+.455);
+   \foreach \col in \labels
+    \fill[black!80] (\col-.47,-\row-.455) rectangle (\col+.47,-\row+.455);
+  }
+  \draw[black!45,densely dashed,thin] (.42,-4.5)--(7.58,-4.5);
+  \foreach \col in {1,...,7}\node at (\col,-7){\(\col\)};
+  \node[left] at (.38,-2.5){Four cyclic rows};
+  \node[left] at (.38,-5.5){Two extra rows};
+  \node at (4,-8.16){Retained branch label};
+ \end{tikzpicture}}%
  \par\smallskip\textup{(b)}
  \end{minipage}
  \caption{(a) The four complements at \(i\) contain its antipode.

@@ -56,7 +56,7 @@
 \newcommand{\PaperTitle}{Equidistribution in Progressions and Gaps in a Sifted Set}
 \newcommand{\PaperShortTitle}{Equidistribution and Gaps in a Sifted Set}
 \newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
-\newcommand{\PaperDate}{\today} % Or use a fixed date, e.g. December 3, 2026.
+\newcommand{\PaperDate}{December 10, 2026} % Or use a fixed date, e.g. December 3, 2026.
 
 \usepackage{aliascnt}
 \usepackage[hyphens]{url}
@@ -537,7 +537,41 @@ length-weighted law escapes.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.76\linewidth]{Figures/GapTails.pdf}
+\begin{tikzpicture}[
+  x={(1.18cm,-.404cm)},y={(.61cm,.368cm)},z={(0cm,5.20cm)},
+  font=\small,line join=round,line cap=round]
+\draw[black!65] (1.5,0,0)--(6.15,0,0)--(6.15,6.1,0)--(6.15,6.1,.68);
+\foreach \t in {2,4,6}{
+  \draw[black!65] (\t,0,0)--(\t,-.12,0)
+    node[below left=1pt,inner sep=1pt] {\(\t\)};
+}
+\foreach \t in {0,2,4,6}{
+  \draw[black!65] (6.15,\t,0)--(6.26,\t,0)
+    node[below right=1pt,inner sep=1pt] {\(\t\)};
+}
+\foreach \t/\lab in {0/0,.25/{1/4},.5/{1/2}}{
+  \draw[black!65] (6.07,6.1,\t)--(6.23,6.1,\t)
+    node[right=2pt,text=black] {\(\lab\)};
+}
+\node at (4,-1.33,0) {\(\lambda\)};
+\node at (6.92,3,0) {\(v\)};
+\node[rotate=90] at ([xshift=1.42cm]6.15,6.1,.35) {\(\Pr(Y_\lambda>v)\)};
+\fill[black!5] plot[variable=\t,domain=1.5:6,samples=110]
+    (\t,\t,{1/\t}) -- plot[variable=\t,domain=6:1.5,samples=110]
+    (\t,0,{1/\t}) --cycle;
+\foreach \t in {2.5,3,3.5,4.5,5,5.5}{
+  \draw[densely dotted,black!40,thin] (\t,0,{1/\t})--(\t,\t,{1/\t});
+}
+\foreach \t in {2,4,6}{
+  \filldraw[fill=black!22,draw=black!75,line width=.55pt]
+    (\t,0,0)--(\t,\t,0)--(\t,\t,{1/\t})--(\t,0,{1/\t})--cycle;
+}
+\draw[black!70,line width=.55pt] plot[variable=\t,domain=1.5:6,samples=110]
+    (\t,0,{1/\t});
+\draw[black!85,line width=.95pt] plot[variable=\t,domain=1.5:6,samples=110]
+    (\t,\t,{1/\t});
+\node[above=3pt] at (4,4,.25) {\(v=\lambda\)};
+\end{tikzpicture}
 \caption{The comparison law \(\Pr(Y_\lambda=\lambda)=1/\lambda\)
 has tail \(\lambda^{-1}\mathbf 1_{[0,\lambda)}(v)\) for \(v\ge0\).
 Each vertical slice has area one. As \(\lambda\to\infty\),

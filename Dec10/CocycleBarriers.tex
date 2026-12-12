@@ -56,7 +56,7 @@
 \newcommand{\PaperTitle}{Barriers Between Marked Group Extensions}
 \newcommand{\PaperShortTitle}{Barriers Between Group Extensions}
 \newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
-\newcommand{\PaperDate}{\today}
+\newcommand{\PaperDate}{December 10, 2026}
 
 \usepackage{aliascnt}
 \usepackage[hyphens]{url}
@@ -378,7 +378,47 @@ Changing the two coordinates in succession has height \(1/2\)
 
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=.79\linewidth]{Figures/CocycleProduct.pdf}
+ \begin{tikzpicture}[x=180pt,y=180pt,font=\small]
+  % In the lower left quadrant the contour E=c is y=1-(1-c)/(1-x).
+  \fill[black!63] (0,0) rectangle (1,1);
+  \foreach \angle in {0,90,180,270}{
+    \begin{scope}[rotate around={\angle:(.5,.5)}]
+      \clip (0,0) rectangle (.501,.501);
+      \foreach \lev/\tone in {.6875/58,.625/52,.5625/46,.5/40,
+         .4375/33,.375/26,.3125/21,.25/16,.1875/12,.125/8,.0625/5}{
+        \fill[black!\tone] (0,0) --
+          plot[domain=0:\lev,samples=33] (\x,{1-(1-\lev)/(1-\x)}) -- cycle;
+      }
+      \foreach \lev/\tone/\wd in {.25/50/.55,.5/78/.9,.625/35/.55}{
+        \draw[black!\tone,line width=\wd pt]
+          plot[domain=0:\lev,samples=33] (\x,{1-(1-\lev)/(1-\x)});
+      }
+    \end{scope}
+  }
+  \draw[semithick] (0,0) rectangle (1,1);
+  \foreach \t/\lab in {0/0,.5/{1/2},1/1}{
+    \draw (\t,0)--++(0,-.018) node[below] {\(\lab\)};
+    \draw (0,\t)--++(-.018,0) node[left] {\(\lab\)};
+  }
+  \node at (.5,-.14) {\(t_1\)};
+  \node[rotate=90] at (-.19,.5) {\(t_2\)};
+  \node[font=\footnotesize,rotate=-41,fill=black!16,inner sep=.5pt]
+      at (.070,.19355) {\(1/4\)};
+  \node[font=\footnotesize,rotate=-36,fill=black!40,inner sep=.5pt]
+      at (.17,.39759) {\(1/2\)};
+  \node[font=\footnotesize,rotate=49,fill=black!52,text=white,inner sep=.5pt]
+      at (.43,.65789) {\(5/8\)};
+  \draw[dashed,line width=1pt] (0,0)--(1,1);
+  \draw[line width=1.7pt] (0,0)--(1,0)--(1,1);
+  \foreach \p in {(0,0),(1,1)} \fill \p circle[radius=2.6pt];
+  \foreach \p in {(.5,0),(1,.5)}
+    \draw[fill=white,line width=1pt] \p ++(-.013,-.013) rectangle ++(.026,.026);
+  \draw (.5,.5)--(.645,.48) node[right=2pt,fill=white,inner sep=1pt] {\(3/4\)};
+  \draw[fill=white,line width=1pt] (.5,.5) circle[radius=2.8pt];
+  \draw[dashed,line width=1pt] (1.04,.97)--(1.16,.97) node[right=2pt] {Diagonal};
+  \draw[line width=1.7pt] (1.04,.89)--(1.16,.89)
+      node[right=2pt] {Two successive changes};
+ \end{tikzpicture}
  \caption{Inverse energy for two independent binary corrections.
  Darker bands have larger energy. The open circle is the maximum
  on the diagonal. The open squares mark the maxima on the two
