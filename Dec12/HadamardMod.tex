@@ -1,0 +1,718 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[
+  letterpaper,
+  left=1.25in,
+  right=1.25in,
+  top=1in,
+  bottom=1.25in,
+  headheight=14pt,
+  headsep=18pt,
+  footskip=24pt
+]{geometry}
+
+\pagestyle{plain}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@}{\global\topskip16\p@}
+  {}{\PackageError{ams_template}{Cannot adjust title spacing}{Check the installed amsart class.}}
+\patchcmd{\@settitle}{\baselineskip14\p@\relax}{\large}
+  {}{\PackageError{ams_template}{Cannot adjust title font}{Check the installed amsart class.}}
+\patchcmd{\@setauthors}{\centering\footnotesize \@topsep30\p@}{\centering\large \@topsep22\p@}
+  {}{\PackageError{ams_template}{Cannot adjust author font}{Check the installed amsart class.}}
+\patchcmd{\abstract}{\normalfont\Small}{\normalfont\normalsize}
+  {}{\PackageError{ams_template}{Cannot adjust abstract font}{Check the installed amsart class.}}
+\patchcmd{\@adminfootnotes}
+  {\ifx\@empty\@date\else \@footnotetext{\@setdate}\fi}
+  {}{}{\PackageError{ams_template}{Cannot remove the AMS date footnote}{Check the installed amsart class.}}
+\patchcmd{\@maketitle}
+  {\ifx\@empty\authors \else \@setauthors \fi}
+  {\ifx\@empty\authors \else \@setauthors \fi
+   \ifx\@empty\@date\else
+     \vskip 3pt
+     {\centering\normalfont\normalsize\@date\par}%
+   \fi}
+  {}{\PackageError{ams_template}{Cannot position the date in the title block}{Check the installed amsart class.}}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm,mathrsfs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array,booktabs,tabularx}
+\usepackage[dvipsnames,gray]{xcolor}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,shapes.geometric,
+  decorations.pathreplacing}
+
+\newcommand{\PaperTitle}{Hadamard Matrices Modulo 128}
+\newcommand{\PaperShortTitle}{Hadamard Matrices Modulo 128}
+\newcommand{\PaperAuthor}{Alexander (@AscendNoosphere)}
+\newcommand{\PaperDate}{December 12, 2026}
+
+\usepackage{aliascnt}
+\usepackage[hyphens]{url}
+\usepackage[
+  unicode,
+  hidelinks,
+  bookmarksnumbered=true,
+  pdftitle={\PaperTitle},
+  pdfauthor={\PaperAuthor},
+  pdfsubject={Mathematics}
+]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+
+\newcommand{\SharedTheorem}[3]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}%
+  \Crefname{#1}{#2}{#3}%
+}
+
+\theoremstyle{plain} % italic body
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\SharedTheorem{lemma}{Lemma}{Lemmas}
+\SharedTheorem{proposition}{Proposition}{Propositions}
+\SharedTheorem{corollary}{Corollary}{Corollaries}
+\SharedTheorem{conjecture}{Conjecture}{Conjectures}
+\SharedTheorem{claim}{Claim}{Claims}
+
+\theoremstyle{definition} % upright body
+\SharedTheorem{definition}{Definition}{Definitions}
+\SharedTheorem{assumption}{Assumption}{Assumptions}
+\SharedTheorem{example}{Example}{Examples}
+\SharedTheorem{problem}{Problem}{Problems}
+\SharedTheorem{construction}{Construction}{Constructions}
+
+\theoremstyle{remark} % upright body, italic heading
+\SharedTheorem{remark}{Remark}{Remarks}
+\SharedTheorem{notation}{Notation}{Notations}
+\newtheorem*{acknowledgments}{Acknowledgments}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\kfield}{k}
+\newcommand{\Cat}{\mathbf{Cat}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Tor}{Tor}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Sgn}{\{\pm1\}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ringR}{\mathcal R}
+\newcommand{\Gram}[1]{\mathcal G(#1)}
+\newcommand{\ag}{\mathop{\rm aug}}
+\newcommand{\zero}{\mathbf 0}
+\newcommand{\pp}{\phantom{+}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\LL}{\Lambda}
+\newcommand{\GSm}{\mathcal K}
+\newcommand{\XX}{\mathcal X}
+\begin{document}
+\title[\PaperShortTitle]{\PaperTitle}
+\author{\NoCaseChange{\PaperAuthor}}
+\date{\PaperDate}
+
+\begin{abstract}
+For every positive multiple \(N\) of four we construct a sign matrix
+\(H\) of order \(N\) with \(HH\T\equiv NI_N\pmod{128}\). This proves
+the modular Hadamard conjecture for \(128\) and hence for \(64\).
+We replace a Hadamard submatrix of order four by a Goethals--Seidel
+array. The replacement must agree with the original submatrix only
+on vectors whose coordinates have the same parity. Quadratic
+characters and a cyclic Legendre pair of length \(57\) give three
+increments in the order. The construction starts from known ordinary
+Hadamard matrices of orders at most \(3308\).
+\end{abstract}
+\maketitle
+
+\section{The order problem}
+
+For positive integers \(m,N\), put
+\[
+ \HH_m(N)=\{H\in\Sgn^{N\times N}:HH\T\equiv NI_N\pmod m\}.
+\]
+Congruences are entrywise. An ordinary Hadamard matrix satisfies
+\(HH\T=NI_N\) over \(\Z\). For fixed \(m\), the modular Hadamard
+conjecture asks whether \(\HH_m(4n)\ne\varnothing\) for every \(n\ge1\).
+
+Marrero and Butson \cite{MB} introduced modular Hadamard matrices.
+Eliahou and Kervaire \cite{EK,Survey} obtained all orders \(4n\) for
+\(m=32\). For \(m=64\), Eliahou \cite{E25,E26} constructed order
+\(668\) and families including \(4n\) with \(n\equiv3\pmod{16}\) or
+\(n\equiv7\pmod{32}\).
+
+\begin{theorem}\label{thm:main}
+For every \(N\ge1\) with \(4\mid N\), there is a sign matrix \(H\)
+of order \(N\) such that
+\[
+ HH\T\equiv NI_N\pmod {2^{\nu_2(N)+5}},
+ \qquad \nu_2(N)=\max\{j\ge0:2^j\mid N\}.
+\]
+In particular, \(\HH_{128}(N)\ne\varnothing\).
+\end{theorem}
+
+We first treat \(N\equiv4\pmod8\). We keep the entries outside four
+rows and four columns. We repeat the parts adjacent to their intersection
+and prescribe the Gram matrix inside it. The increase in order is
+\(4(s-1)\), where \(s\) is the number of copies in each group.
+
+\par
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=0.81cm,y=0.81cm,thick,>=Stealth]
+\begin{scope}
+\fill[black!17] (0,1.55) rectangle (.84,2.39);
+\draw (0,0) rectangle (2.39,2.39) (.84,0)--(.84,2.39) (0,1.55)--(2.39,1.55);
+\node at (.42,1.97) {\(D\)};
+\node at (1.615,1.97) {\(E\)};
+\node at (.42,.775) {\(F\)};
+\node at (1.615,.775) {\(U\)};
+\node[below] at (1.195,-.04) {\(N\)};
+\end{scope}
+\draw[->] (2.96,1.23) -- node[above]{\(\scriptstyle X=I_4\otimes\one_s\)}
+ node[below]{\(\scriptstyle 4\ \mapsto\ 4s\)} (6.20,1.23);
+\begin{scope}[xshift=5.5cm]
+\fill[black!17] (0,1.55) rectangle (2,3.55);
+\foreach \k in {1,2,3}{
+ \draw[thin,black!45] (.5*\k,0)--(.5*\k,3.55) (0,1.55+.5*\k)--(3.55,1.55+.5*\k);}
+\draw (0,0) rectangle (3.55,3.55) (2,0)--(2,3.55) (0,1.55)--(3.55,1.55);
+\node[fill=black!17,inner sep=2pt] at (1,2.55) {\(K\)};
+\node[fill=white,inner sep=2pt] at (2.775,2.55) {\(XE\)};
+\node[fill=white,inner sep=2pt] at (1,.775) {\(FX\T\)};
+\node at (2.775,.775) {\(U\)};
+\node[below] at (1.775,-.04) {\(N+4(s-1)\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Replacement of the shaded corner. The thin lines separate
+the four groups of \(s\) rows and columns.}\label{fig:corner}
+\end{figure}
+
+\vfill\newpage
+\section{Replacement of four rows and columns}\label{sec:corner}
+
+Write \(\ringR=\Z/128\Z\), \(\one_s=(1,\ldots,1)\T\in\Z^s\)
+and \(J_s=\one_s\one_s\T\). Let
+\[
+ D=\begin{pmatrix}
+  1&1&1&1\\-1&1&-1&1\\-1&1&1&-1\\-1&-1&1&1
+ \end{pmatrix},\qquad
+ \LL=\{v\in\ringR^4:v_i\equiv v_j\pmod2\ \text{for all }i,j\}.
+\]
+Thus \(DD\T=4I_4\) and every sign column of length four lies in \(\LL\).
+
+\begin{lemma}\label{lem:four}
+If \(H\in\HH_{128}(N)\) and \(N\equiv4\pmod8\), any four rows
+contain a copy of \(D\) up to signed row and column permutations.
+\end{lemma}
+\begin{proof}
+Negate columns to make the first chosen row positive. In the other
+three rows let \(S_i\) be the negative positions. Inner products give
+\[
+ N-2|S_i|\equiv N-2|S_i\triangle S_j|\equiv0\pmod{128}
+ \quad(i\ne j).
+\]
+Hence \(|S_i|\equiv N/2\pmod{64}\) and
+\(2|S_i\cap S_j|=|S_i|+|S_j|-|S_i\triangle S_j|\equiv N/2\pmod{64}\).
+The individual sizes are even and the intersections odd. For two of these
+three rows, the four counts are \(c,|S_i|-c,|S_j|-c,N-|S_i|-|S_j|+c\),
+where \(c=|S_i\cap S_j|\). All four counts are odd.
+
+Let \(c(v)\) count columns with last three signs \(v\in\Sgn^3\).
+If \(v,w\) differ in one coordinate, \(c(v)+c(w)\) is one of these
+odd counts. Flipping a sign thus changes the parity of the count.
+A flip also changes the sign of \(v_1v_2v_3\). Every triple can be
+reached from \((1,1,1)\) by flips. Hence \(c(v)\) is odd on one
+of the two product classes and even on the other. Each of the four
+triples in the odd class occurs at least once.
+Negate one of the last three rows if needed to make its product \(-1\). These triples, in a suitable order, are
+exactly the last three entries of the columns of \(D\).
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+Let \(s\equiv1\pmod{64}\), \(s>1\), \(X=I_4\otimes\one_s\).
+For \(N\equiv4\pmod8\), suppose a sign matrix \(K\) of order \(4s\)
+satisfies over \(\ringR\)
+\begin{equation}\label{eq:lift}
+ KK\T=NI_{4s}+(4-N)XX\T,\qquad KX|_{\LL}=XD|_{\LL}.
+\end{equation}
+Then \(\HH_{128}(N)\ne\varnothing\) implies
+\(\HH_{128}(N+4(s-1))\ne\varnothing\).
+\end{lemma}
+\begin{proof}
+Signed permutations preserve the Gram congruence. By \cref{lem:four}
+we can use the blocks in \cref{fig:corner} and form
+\[
+ H=\begin{pmatrix}D&E\\ F&U\end{pmatrix},\qquad
+ H'=\begin{pmatrix}K&XE\\ FX\T&U\end{pmatrix}.
+\]
+All entries are signs since \(X\) repeats coordinates. Each column
+of \(F\T\) lies in \(\LL\), and \(X\T X=sI_4\). From \(HH\T=NI_N\)
+over \(\ringR\) we have \(EE\T=(N-4)I_4\), \(DF\T=-EU\T\)
+and \(FF\T+UU\T=NI_{N-4}\). Thus the three blocks of \(H'(H')\T\) on and above the diagonal are
+\begin{align*}
+ KK\T+XEE\T X\T&=NI_{4s}+X((4-N)I_4+EE\T)X\T=NI_{4s},\\
+ KXF\T+XEU\T&=X(DF\T+EU\T)=0,\\
+ sFF\T+UU\T&=NI_{N-4}+(s-1)FF\T=NI_{N-4}.
+\end{align*}
+Here \(FF\T\) has even entries and \(64\mid s-1\). The new order
+is congruent to \(N\) modulo \(128\). This also covers \(N=4\),
+with empty exterior blocks.
+\end{proof}
+
+\vfill\newpage
+\section{Translation matrices and the two conditions}
+
+Let \(G\) be a finite abelian group of order \(s\), written additively.
+For \(u:G\to\Z\) set \(A(u)_{x,y}=u(y-x)\) and let \(P\) be the
+permutation matrix of \(x\mapsto-x\). We have
+\[
+ \begin{aligned}
+ A(u)A(v)&=A(u*v),&
+ (u*v)(z)&=\sum_{t\in G}u(t)v(z-t)=(v*u)(z),\\
+ PA(u)P&=A(u)\T,&
+ A(u)\one_s&=A(u)\T\one_s=\Big(\sum_{t\in G}u(t)\Big)\one_s .
+ \end{aligned}
+\]
+The first line follows by setting \(t=y-x\) at the intermediate
+index \(y\). Transposition replaces \(u(t)\) by \(u(-t)\). Thus all
+translation matrices and their transposes commute, and \(AP\) is
+symmetric for each such matrix \(A\).
+
+For four sign translation matrices \(A,B,C,L\) on the same group,
+use the Goethals--Seidel array \cite{GS,E25}
+\begin{equation}\label{eq:array}
+ K=\begin{pmatrix}
+ A&BP&CP&LP\\
+ -BP&A&-L\T P&C\T P\\
+ -CP&L\T P&A&-B\T P\\
+ -LP&-C\T P&B\T P&A
+ \end{pmatrix}.
+\end{equation}
+Set \(\Gram A=AA\T\), and use the same notation for any matrix.
+Since \(P^2=I_s\) and \(\Gram{A\T}=\Gram A\), each diagonal
+block of \(KK\T\) is \(S=\Gram A+\Gram B+\Gram C+\Gram L\).
+With \([U,V]=UV-VU\), the upper off-diagonal blocks are
+\[
+ \begin{array}{ll}
+ (1,2): [B,A]P+[L,C], & (2,3): [B,C\T]+[A,L\T]P,\\
+ (1,3): [C,A]P+[B,L], & (2,4): [B,L\T]+[C\T,A]P,\\
+ (1,4): [L,A]P+[C,B], & (3,4): [C,L\T]+[A,B\T]P .
+ \end{array}
+\]
+All six vanish. As \(XX\T=I_4\otimes J_s\), the first condition
+of \eqref{eq:lift} is equivalent to
+\begin{equation}\label{eq:target}
+ S\equiv NI_s+(4-N)J_s\pmod{128}.
+\end{equation}
+
+\subsection*{The row sums}
+Let \(r=(r_A,r_B,r_C,r_L)\) list the row sums. Replacing each block
+of \eqref{eq:array} by its signed row sum gives \(D(r)\) with
+\(KX=XD(r)\) and \(D(1,1,1,1)=D\). The square in \cref{fig:restricted}
+commutes if and only if
+\begin{equation}\label{eq:parity}
+ r_i\equiv1\pmod{64}\quad\text{for all }i,\qquad
+ \sum_i(r_i-1)\equiv0\pmod{128}.
+\end{equation}
+Indeed, \(X\) is injective. Apply the first row of \(D(r)-D\) to
+\(2e_i\) and \(\one_4\) in \(\LL\), with \(e_i\) the coordinate vectors,
+to obtain \eqref{eq:parity}. Conversely, each row is a signed permutation
+of the four differences. Since \(64\equiv-64\pmod{128}\), each row
+annihilates \(\one_4\) and all \(2e_i\). These generate \(\LL\), since
+any \(v\in\LL\) has the form \(t\one_4+2u\), \(t\in\{0,1\}\).
+
+\par
+\begin{figure}[!ht]
+\centering
+\begin{tikzcd}[column sep=3.4em,row sep=1.3em]
+ \ringR^{N-4}\arrow[r,"F^{\mathsf T}"] &
+ \LL \arrow[r,"D"] \arrow[d,"X"'] &
+ \ringR^4\arrow[d,"X"] \\
+ & \ringR^{4s}\arrow[r,"K"'] & \ringR^{4s}
+\end{tikzcd}
+\caption{The two maps agree on \(\LL\). The external columns enter
+through \(F\T\), so agreement on all of \(\ringR^4\) is unnecessary.}
+\label{fig:restricted}
+\end{figure}
+\subsection*{The Gram coefficients}
+If \(s\equiv1\pmod{128}\), then \(J_s^2=J_s\) over \(\ringR\).
+On \(\ringR\one_s\) and \(\ker(\one_s\T)\), the target in
+\eqref{eq:target} acts by \(4\) and \(N\), respectively.
+Only the second scalar depends on \(N\).
+
+\vfill\newpage
+\section{Single matrices from quadratic characters}
+
+For \(s\equiv1\pmod{128}\), give a sign translation matrix \(A\)
+weight \(w\) when, over \(\ringR\),
+\begin{equation}\label{eq:weight}
+ A\one_s=\one_s,\qquad \Gram A=J_s+w(I_s-J_s).
+\end{equation}
+Four weights summing to \(N\) in \(\ringR\) suffice for
+\eqref{eq:target} and \eqref{eq:parity}. The matrices \(J_s,T_s=2I_s-J_s\)
+have row sums \(s,2-s\) and weights \(0,4\), respectively, since
+\(J_s^2=sJ_s\) and \(T_s^2=4I_s+(s-4)J_s\).
+
+\subsection*{The character identity}
+For an odd prime power \(q\), let \(\chi_q(0)=0\) and let
+\(\chi_q\) be \(1\) on nonzero squares in \(\F_q\) and \(-1\) on
+nonsquares. Put \(C_q=A(\chi_q)\) on \((\F_q,+)\), as in the Paley
+construction \cite{Paley}. The cyclic group \(\F_q^\times\) has
+equally many squares and nonsquares, with
+\(\chi_q(-1)=(-1)^{(q-1)/2}\). Thus
+\begin{equation}\label{eq:char}
+ C_q\one_q=0,\qquad C_q\T=(-1)^{(q-1)/2}C_q,\qquad
+ C_qC_q\T=qI_q-J_q.
+\end{equation}
+For the last equality each row has squared norm \(q-1\).
+For \(a\ne0\), the map \(x\mapsto x/(x+a)\) takes
+\(\F_q\setminus\{-a\}\) bijectively onto \(\F_q\setminus\{1\}\)
+with inverse \(u\mapsto au/(1-u)\). Hence
+\[
+ \sum_{x\in\F_q}\chi_q(x)\chi_q(x+a)
+ =\sum_{x\ne-a}\chi_q\bigl(x/(x+a)\bigr)
+ =\sum_{u\ne1}\chi_q(u)=-1.
+\]
+
+\subsection*{Two orders of the factors}
+On \(\F_g\times\F_h\) with \(g,h\) odd prime powers and \(s=gh\), set
+\[
+ V_{g,h}=C_g\otimes J_h+I_g\otimes C_h,\qquad
+ B_{g,h}=I_s+V_{g,h}.
+\]
+The first summand fills the off-diagonal blocks. The second fills
+the diagonal blocks except on their diagonals. Hence \(B_{g,h}\)
+is a sign translation matrix with row sum \(1\).
+Both mixed products in \(\Gram{V_{g,h}}\) vanish by \eqref{eq:char}.
+Since \(J_h^2=hJ_h\), over \(\Z\) we obtain
+\begin{align*}
+ \Gram{V_{g,h}}
+ &=(gI_g-J_g)\otimes hJ_h+I_g\otimes(hI_h-J_h)\\
+ &=hI_s+(s-1)I_g\otimes J_h-hJ_s.
+\end{align*}
+If \(g\equiv h\equiv3\pmod4\), then \(V_{g,h}\T=-V_{g,h}\).
+For \(s\equiv1\pmod{128}\) it follows that
+\[
+ \Gram{B_{g,h}}=I_s+\Gram{V_{g,h}}
+ \equiv(h+1)I_s-hJ_s\pmod{128}.
+\]
+Thus \(B_{g,h}\) has weight \(h+1\). Pulling \(B_{h,g}\) back
+along \((x,y)\mapsto(y,x)\) gives weight \(g+1\) on the same group.
+Indeed, simultaneous reindexing preserves the Gram formula and the
+group isomorphism preserves differences.
+
+\subsection*{Twelve residue classes}
+Write \(N\equiv4a\pmod{128}\) with \(1\le a<32\) odd.
+For \(513=19\cdot27\) the weights divided by four are \(0,1,5,7\).
+For \(129=3\cdot43\) we use \(0,1,11\). In \cref{tab:single} each
+column gives a sum \(a=\sum_{i=1}^4 w_i/4\). In both cases \(128\mid s-1\).
+
+\par
+\begin{table}[!ht]
+\centering
+\caption{Weights divided by four for the first twelve classes.}\label{tab:single}
+\begin{tabular}{@{}c*{12}{r}@{}}
+\toprule
+\(s\)&\multicolumn{11}{c}{\(513\)}&\(129\)\\
+\cmidrule(lr){2-12}\cmidrule(l){13-13}
+\(a\)&1&3&5&7&9&11&13&15&17&19&21&23\\
+\midrule
+\(w_1/4\)&0&0&0&0&0&0&0&0&0&0&0&0\\
+\(w_2/4\)&0&1&0&0&1&1&1&1&5&5&7&1\\
+\(w_3/4\)&0&1&0&0&1&5&5&7&5&7&7&11\\
+\(w_4/4\)&1&1&5&7&7&5&7&7&7&7&7&11\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vfill\newpage
+\section{Lifting a pair of translation matrices}\label{sec:pair}
+
+The remaining residues are \(100,108,116,124\) modulo \(128\). We now impose a condition on a sum of two Gram
+matrices. This permits cancellation between the two mixed products.
+
+Let \(Y\) be an abelian group of order \(h\). A \emph{Legendre pair}
+here means two sign translation matrices \(U,V\) on \(Y\) with
+\begin{equation}\label{eq:leg}
+ U\one_h=V\one_h=\one_h,\qquad
+ UU\T+VV\T=2(h+1)I_h-2J_h.
+\end{equation}
+Equivalently, the two defining functions have sum one each and their
+periodic autocorrelations add to \(-2\) off zero.
+
+\begin{lemma}\label{lem:pair}
+Let \(g\) be an odd prime power, \(s=gh\equiv1\pmod{64}\),
+\(s>1\), and suppose \eqref{eq:leg} holds. For
+\[
+ N\equiv2(h+1)+8\epsilon\pmod{128},\qquad \epsilon\in\{0,1\},
+ \qquad N\equiv4\pmod8,
+\]
+a matrix in \(\HH_{128}(N)\) gives one in
+\(\HH_{128}(N+4(s-1))\).
+\end{lemma}
+
+\begin{proof}
+On \(G=\F_g\times Y\) put \(W=C_g\otimes J_h\) and take
+\[
+ A=I_g\otimes U+W,\qquad B=I_g\otimes V-W,\qquad
+ C=L=\begin{cases}J_s&\epsilon=0,\\ T_s&\epsilon=1.\end{cases}
+\]
+The supports in each sum are disjoint and cover the square. All four
+matrices are sign translation matrices. Their row sums are
+\(1,1,1+(-1)^\epsilon(s-1),1+(-1)^\epsilon(s-1)\).
+Hence \eqref{eq:parity} follows from \(128\mid2(s-1)\).
+
+The mixed terms in \(\Gram A+\Gram B\) are
+\[
+ C_g\T\otimes(U-V)J_h+C_g\otimes J_h(U-V)\T=0
+\]
+by \eqref{eq:leg}. Using \eqref{eq:char} gives the integral identity
+\begin{align}
+ \Gram A+\Gram B
+ &=I_g\otimes(2(h+1)I_h-2J_h)
+   +2h(gI_g-J_g)\otimes J_h \notag\\
+ &=2(h+1)I_s-2hJ_s+2(s-1)I_g\otimes J_h.\label{eq:pair}
+\end{align}
+The last term in \eqref{eq:pair} (see \cref{fig:fiber}) acts on \(z\in\Z^{G}\) by
+\[
+ z\longmapsto\Big(2(s-1)\sum_{y\in Y}z_{x,y}\Big)_{(x,t)\in G}.
+\]
+Each coordinate is divisible by \(128\). For the other two blocks,
+\(2\Gram C=8\epsilon I_s+(2s-8\epsilon)J_s\). Adding and using
+\(2s\equiv2\pmod{128}\) gives
+\[
+ S\equiv(2(h+1)+8\epsilon)I_s+(2-2h-8\epsilon)J_s
+ \equiv NI_s+(4-N)J_s.
+\]
+Equations \eqref{eq:target} and \eqref{eq:parity} now give
+\eqref{eq:lift}, as required.
+\end{proof}
+
+\par
+\begin{figure}[!ht]
+\centering
+\begin{tikzcd}[row sep=1.35em,column sep=4em]
+ \Z^{gh}\arrow[r,"I_g\otimes\one_h^{\mathsf T}"]
+ \arrow[rr,bend right=23,swap,"I_g\otimes J_h"]
+ &\Z^g\arrow[r,"I_g\otimes\one_h"]&\Z^{gh}
+\end{tikzcd}
+\caption{The last operator in \eqref{eq:pair} sums along each
+fiber and repeats that sum. Its coefficient \(2(s-1)\) vanishes
+modulo \(128\), even for \(s\equiv65\pmod{128}\).}\label{fig:fiber}
+\end{figure}
+
+\vfill\newpage
+\section{The two Legendre pairs}
+
+\subsection*{Order 49}
+Take \(Y=(\F_{49},+)\) and \(U=I_{49}+C_{49}\),
+\(V=I_{49}-C_{49}\). The diagonal entries are \(1\), the other
+entries are signs, and both row sums are \(1\). By \eqref{eq:char},
+\[
+ UU\T+VV\T=2I_{49}+2C_{49}C_{49}\T=100I_{49}-2J_{49}.
+\]
+With \(g=17\), we have \(s=833\) and \(2(s-1)=1664=13\cdot128\).
+Thus \cref{lem:pair} gives \(N\equiv100,108\pmod{128}\) with
+increment \(3328\). Here the last two row sums differ from \(1\)
+by \(\pm832\equiv64\pmod{128}\). Their two
+contributions cancel on \(\LL\) as in \cref{fig:restricted}.
+
+\subsection*{Order 57}
+For cyclic Legendre pairs of this length see Arasu, Bulutoglu and
+Hollon \cite[Section 2.4]{ABH}. We give the complete difference
+counts for the pair used here. In \(Y=\Z/57\Z\) define
+\(\mathcal O(B)=B\cup7B\cup49B\). Since \(7^3\equiv1\pmod{57}\),
+each such union is invariant under multiplication by \(7\). Put
+\[
+ \begin{aligned}
+ S_1&=\mathcal O(\{5,8,10,11,16,22,24,30,31,38\}),\\
+ S_2&=\mathcal O(\{8,10,11,15,16,23,24,30,31,38\}).
+ \end{aligned}
+\]
+In each line \(38\) is fixed and the other nine representatives
+generate disjoint triples, so \(|S_i|=28\).
+Let \(u_i(x)=1-2\mathbf1_{S_i}(x)\), where \(\mathbf1_{S_i}\)
+denotes the indicator. Then \(\sum_x u_i(x)=57-2\cdot28=1\).
+
+For \(t\in Y\), write \(d_i(t)=\sum_{x\in S_i}\mathbf1_{S_i}(x+t)\).
+Translation gives \(d_i(-t)=d_i(t)\) and multiplication by \(7\)
+gives \(d_i(7t)=d_i(t)\). The orbits on nonzero shifts modulo sign
+are listed below using \(\langle x\rangle=\min(r,57-r)\), where
+\(r\in\{0,\ldots,56\}\) represents \(x\).
+
+\par
+\begin{table}[!ht]
+\centering
+\caption{Shifts modulo sign and the numbers of differences in the
+two supports. The orbit of \(19\) is a singleton.}\label{tab:57}
+\begin{tabular}{@{}c*{10}{r}@{}}
+\toprule
+\(t\)&1&2&3&4&5&6&10&11&12&19\\
+\(\langle7t\rangle\)&7&14&21&28&22&15&13&20&27&19\\
+\(\langle49t\rangle\)&8&16&24&25&17&9&23&26&18&19\\
+\midrule
+\(d_1(t)\)&12&14&13&14&13&15&13&13&14&15\\
+\(d_2(t)\)&15&13&14&13&14&12&14&14&13&12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first three rows of \cref{tab:57} cover \(1,\ldots,28\).
+The last two follow by counting \(x,x+t\) in each orbit union.
+For \(S_1\) at \(t=1\) (see \cref{fig:shift}) the starting positions are
+\[
+ 10,16,30,34,35,36,37,38,39,45,54,55.
+\]
+\par
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=.235cm,y=.42cm]
+\foreach \k in {0,7,14,21,28,35,42,49,56}{
+ \draw[black!26,thin] (\k,-.35)--(\k,1.45);
+ \node[above,font=\scriptsize] at (\k,1.36) {\k};}
+\foreach \k in {0,...,56}{
+ \fill[black!28] (\k,0) circle[radius=.58pt] (\k,1) circle[radius=.58pt];}
+\foreach \k in {5,8,10,11,13,16,17,20,22,24,26,30,31,34,35,36,37,38,39,40,43,45,46,50,52,54,55,56}{
+ \fill (\k,1) circle[radius=1.55pt] (\k-1,0) circle[radius=1.55pt];}
+\foreach \k in {10,16,30,34,35,36,37,38,39,45,54,55}
+ \draw[thick] (\k,0)--(\k,1);
+\node[left,font=\small] at (-.5,1) {\(S_1\)};
+\node[left,font=\small] at (-.5,0) {\(S_1-1\)};
+\end{tikzpicture}
+\caption{Black dots mark membership. The twelve vertical segments
+join equal positions in \(S_1\) and \(S_1-1\).}\label{fig:shift}
+\end{figure}
+Thus \(d_1(t)+d_2(t)=27\) for every \(t\ne0\). Expanding the product,
+\[
+ \sum_{i=1}^2\sum_{x\in Y}u_i(x)u_i(x+t)
+ =114-4(|S_1|+|S_2|)+4(d_1(t)+d_2(t))=-2
+ \quad(t\ne0).
+\]
+At \(t=0\) the sum is \(114\), so \(U=A(u_1)\), \(V=A(u_2)\)
+satisfy \eqref{eq:leg}. With \(g=9\), \(s=513\) and
+\(2(s-1)=1024\), \cref{lem:pair} gives \(N\equiv116,124\pmod{128}\)
+with increment \(2048\).
+
+\vfill\newpage
+\section{Initial orders and induction}
+
+\begin{proof}[Proof of \cref{thm:main}]
+First let \(N\equiv4\pmod8\). Write \(N=4a+128k\), where
+\(a\in\{1,3,\ldots,31\}\) and \(k\ge0\). By \cref{lem:lift},
+\cref{tab:single} and \cref{lem:pair}, the implication
+\[
+ \HH_{128}(N)\ne\varnothing\quad\Longrightarrow\quad
+ \HH_{128}(N+128d_a)\ne\varnothing
+\]
+holds with \(d_a=4(s-1)/128\) as in \cref{tab:orders}.
+\par
+\begin{table}[!ht]
+\centering
+\caption{Order increments and initial orders.}\label{tab:orders}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\(a\)&\(s\)&\(128d_a\)&\(d_a\)&largest initial order\\
+\midrule
+\(1,3,\ldots,21\)&513&2048&16&2004\\
+\(23\)&129&512&4&476\\
+\(25,27\)&833&3328&26&3308\\
+\(29,31\)&513&2048&16&2044\\
+\bottomrule
+\end{tabular}
+\end{table}
+The initial orders \(4a+128j\), \(0\le j<d_a\), number
+\(11\cdot16+4+2\cdot26+2\cdot16=264\).
+We use the ordinary Hadamard constructions recorded by Egan,
+Kotsireas, London and \'O Cath\'ain \cite[Sections 3--4, Table 5]{EKLO}.
+For \(4\mid n\), \(4\le n\le3308\), these supply order \(n\)
+outside the set
+\[
+ \{4\cdot599,4\cdot643,12\cdot223,4\cdot719,4\cdot739,4\cdot751\}.
+\]
+The cutoffs are \(p\le827\) for \(4p\) and \(p\le275\) for \(12p\).
+All other rows start above \(3308\). All six displayed orders exceed \(2048\),
+and their residues modulo \(128\) are \(92,12,116,60,12,60\).
+Only residues \(100,108\) require initial orders above \(2048\).
+Thus every initial order has an ordinary Hadamard matrix.
+
+Write \(k=qd_a+j\) with \(0\le j<d_a\). Starting at \(4a+128j\),
+apply the implication \(q\) times. The residue is unchanged, so
+\cref{lem:four} supplies the corner at each step. This gives
+\(\HH_{128}(N)\ne\varnothing\) for every \(N\equiv4\pmod8\).
+
+Finally, for arbitrary \(4\mid N\), write \(N=2^bM\) with
+\(M\equiv4\pmod8\). Take \(H_0\in\HH_{128}(M)\) and
+\(W_b=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)^{\otimes b}\),
+where \(W_0=(1)\). Since \(W_bW_b\T=2^bI_{2^b}\), the sign matrix
+\(H=W_b\otimes H_0\) satisfies
+\[
+ HH\T-NI_N=2^b I_{2^b}\otimes(H_0H_0\T-MI_M)
+ \equiv0\pmod{2^{b+7}}.
+\]
+Now \(b+7=\nu_2(N)+5\), as claimed.
+\end{proof}
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem{ABH} K.~T.~Arasu, D.~A.~Bulutoglu and J.~R.~Hollon,
+Legendre \(G\)-array pairs and the theoretical unification of several
+\(G\)-array families, \href{https://arxiv.org/abs/2004.05608}{arXiv:2004.05608} (2020).
+\bibitem{EKLO} R.~Egan, I.~S.~Kotsireas, S.~London and P.~\'O~Cath\'ain,
+Recent progress in the construction of Hadamard matrices,
+\href{https://arxiv.org/abs/2610.27175v1}{arXiv:2610.27175v1} (2026).
+\bibitem{E25} S.~Eliahou, A \(64\)-modular Hadamard matrix of order \(668\),
+\emph{Australas. J. Combin.} \textbf{93} (2025), 422--427.
+\bibitem{E26} S.~Eliahou, An update on modular Hadamard matrices,
+\emph{J. Algebraic Combin.} \textbf{64} (2026), article 1,
+\href{https://doi.org/10.1007/s10801-026-01544-5}{doi:10.1007/s10801-026-01544-5}.
+\bibitem{EK} S.~Eliahou and M.~Kervaire, Modular sequences and modular
+Hadamard matrices, \emph{J. Combin. Des.} \textbf{9} (2001), 187--214.
+\bibitem{Survey} S.~Eliahou and M.~Kervaire, A survey on modular Hadamard
+matrices, \emph{Discrete Math.} \textbf{302} (2005), 85--106.
+\bibitem{GS} J.~M.~Goethals and J.~J.~Seidel, A skew Hadamard matrix of
+order \(36\), \emph{J. Austral. Math. Soc.} \textbf{11} (1970), 343--344.
+\bibitem{MB} O.~Marrero and A.~T.~Butson, Modular Hadamard matrices and
+related designs II, \emph{Canad. J. Math.} \textbf{24} (1972), 1100--1109,
+and Modular Hadamard matrices and related designs, \emph{J. Combin.
+Theory Ser. A} \textbf{15} (1973), 257--269.
+\bibitem{Paley} R.~E.~A.~C.~Paley, On orthogonal matrices,
+\emph{J. Math. Phys.} \textbf{12} (1933), 311--320.
+\end{thebibliography}
+\end{document}
